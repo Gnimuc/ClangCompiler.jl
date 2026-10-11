@@ -227,8 +227,32 @@ end
     addRemappedFile(x::AbstractPreprocessorOptions, from::AbstractString, to::LLVM.MemoryBuffer)
 Give the file `from` the contents of `to`.
 
-The buffer is borrowed and must outlive the compiler instance that reads it;
-[`getRetainRemappedFileBuffers`](@ref) decides whether that instance frees it.
+The options store the address of `to` and nothing else: this call moves no ownership, the
+`to` wrapper is left as it was, and the buffer must stay alive until every compiler instance
+that reads it is gone. Who frees it is settled later, inside clang, each time an instance
+sets up its file remapping (`createPreprocessor`, which a frontend action runs as it begins
+its source file):
+
+- with [`getRetainRemappedFileBuffers`](@ref) false, clang's default, that instance's
+  `SourceManager` takes the buffer and frees it when the instance is disposed of. Once it
+  has, say so with `LLVM.consume!(to; borrow=true)`: `to` then stays readable while the
+  instance lives and `LLVM.dispose(to)` does nothing. Disposing of `to` as well is a second
+  free. Until an instance has set up its remapping nothing has taken the buffer, so if none
+  ever does (the remapping is cleared first, or no preprocessor is created), `to` is still
+  the caller's to `LLVM.dispose`, and consuming it earlier leaks it.
+- with it true, the instance only reads the buffer, which stays the caller's to
+  `LLVM.dispose` once the instance is gone.
+
+An `ASTUnit` built from the invocation frees the buffers when it is disposed of, whatever
+the flag is, unless [`setOwnsRemappedFileBuffers`](@ref) turned that off; hand `to` over
+the same way there. [`LoadFromCompilerInvocation`](@ref) also raises the flag before it
+parses, so the instance it parses with leaves the buffers to the unit.
+
+Each of those takes the buffer anew, so options that more than one instance or unit sets
+up from can hand it over at most once: under the default, the second instance to set up its
+remapping frees it a second time. Options shared that way need the flag true in every
+instance and ownership turned off in every unit, and then the caller disposes of `to`
+once, after the last of them is gone.
 """
 function addRemappedFile(x::AbstractPreprocessorOptions, from::AbstractString, to::LLVM.MemoryBuffer)
     @check_ptrs x
