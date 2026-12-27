@@ -5,10 +5,12 @@ using Clang_jll
 using libclangex_jll
 using Libdl
 
-import ..ClangCompiler: libclangex
+import ..ClangCompiler: ClangCompiler, libclangex
 
 function __init__()
-    if !has_preference("ClangCompiler", "libclangex") && !libclangex_jll.is_available()
+    # `has_preference` is given the module because it looks a name up in the projects on the load
+    # path, and those need not mention a package that only another package depends on.
+    if !has_preference(ClangCompiler, "libclangex") && !libclangex_jll.is_available()
         error("libclangex_jll $(pkgversion(libclangex_jll)) has no build for LLVM " *
               "$(Base.libllvm_version.major) on this platform. ClangCompiler binds the Clang that " *
               "matches the LLVM of the running Julia, so it needs a libclangex built against it: " *
@@ -18,7 +20,7 @@ function __init__()
     end
     if Clang_jll.libclang_cpp_handle == C_NULL
         global libclang_cpp_handle = Libdl.dlopen(Clang_jll.libclang_cpp_path, RTLD_LAZY | RTLD_DEEPBIND)
-        if has_preference("ClangCompiler", "libclangex")
+        if has_preference(ClangCompiler, "libclangex")
             Libdl.dlopen(libclangex, RTLD_LAZY | RTLD_DEEPBIND)
         else
             global libclangex_handle = Libdl.dlopen(libclangex_jll.libclangex_path, RTLD_LAZY | RTLD_DEEPBIND)

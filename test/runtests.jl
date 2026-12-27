@@ -180,3 +180,6 @@ include("llvm/pointer_from_objref.jl")
 
 # a process of its own, with LLVM.jl's memcheck on
 include("memcheck.jl")
+
+# another, with a project that does not list ClangCompiler
+include("dependent.jl")
