@@ -124,7 +124,11 @@ function (x::DeclFinder)(i::Union{CxxInterpreter,IncrementalParser}, code::Strin
         nns = getName(getScopeRep(x.spec))
         declname = diagnose_declname(code, type_name, nns)
         setLookupName(x.result, DeclarationName(get_name(get_ast_context(i), declname)))
-        LookupParsedName(sema, x.result, getCurScope(parser), x.spec, true, true)
+        # Looking inside a class template specialization completes it first, which can instantiate
+        # a function, and an interpreter generates code for that.
+        with_frontend_timer(get_instance(i)) do
+            LookupParsedName(sema, x.result, getCurScope(parser), x.spec, true, true)
+        end
     else
         setLookupName(x.result, DeclarationName(get_name(get_ast_context(i), code)))
         LookupName(sema, x.result, getCurScope(parser), true)

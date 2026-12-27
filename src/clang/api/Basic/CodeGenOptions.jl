@@ -86,7 +86,8 @@ Return whether code generation times its passes, which `-ftime-report` sets.
 Everything that reads this flag goes on to read the `CompilerInstance`'s timer group, and
 only [`createFrontendTimer`](@ref) creates that: clang's own `cc1_main` makes that call when
 the flag is set, and nothing else in clang does. So with this `true`, an instance has to be
-given its frontend timer before anything generates code from it.
+given its frontend timer, and [`startFrontendTimer`](@ref) has to start it, before anything
+generates code from it.
 """
 function getTimePasses(x::AbstractCodeGenOptions)
     @check_ptrs x

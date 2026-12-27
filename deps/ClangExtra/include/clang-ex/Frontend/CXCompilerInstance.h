@@ -231,15 +231,23 @@ void clang_CompilerInstance_LoadRequestedPlugins(CXCompilerInstance CI);
 bool clang_CompilerInstance_hasFrontendTimer(CXCompilerInstance CI);
 
 // getFrontendTimer is not exposed as a handle: llvm::Timer is an LLVM type with
-// no llvm-c representation (MARSHALLING.md section 0), so the timer's state is
-// published through these two composite accessors instead of a parallel CX type.
-// PRECONDITION for both: clang_CompilerInstance_hasFrontendTimer — the C++
+// no llvm-c representation (MARSHALLING.md section 0), so the timer is read and
+// driven through these four composite functions instead of a parallel CX type.
+// PRECONDITION for all four: clang_CompilerInstance_hasFrontendTimer — the C++
 // accessor asserts on it.
 // helper. Caller frees the string with clang_disposeString.
 CXString clang_CompilerInstance_getFrontendTimerName(CXCompilerInstance CI);
 
 // helper.
 bool clang_CompilerInstance_isFrontendTimerRunning(CXCompilerInstance CI);
+
+// helper. PRECONDITION: the timer is not running — llvm::Timer asserts on it.
+void clang_CompilerInstance_startFrontendTimer(CXCompilerInstance CI);
+
+// helper. PRECONDITION: the timer is running — llvm::Timer asserts on it, and with
+// assertions compiled out adds the time since its last start, or since the Unix
+// epoch if it never had one.
+void clang_CompilerInstance_stopFrontendTimer(CXCompilerInstance CI);
 
 void clang_CompilerInstance_createFrontendTimer(CXCompilerInstance CI);
 

@@ -52,15 +52,22 @@ function create_interpreter(args=String[]; is_cxx=true, version=JLLEnvs.GCC_MIN_
         ci = CreateCpp(builder)
         @check_ptrs ci
         # Under `-ftime-report` code generation times itself against the instance's timer
-        # group and never creates it; clang's own `cc1_main` does that before it runs anything.
-        getTimePasses(getCodeGenOpts(ci)) && !hasFrontendTimer(ci) && createFrontendTimer(ci)
+        # group and takes over from its frontend timer, but neither creates the one nor starts
+        # the other; clang's own `cc1_main` does both before it runs anything.
+        if getTimePasses(getCodeGenOpts(ci))
+            createFrontendTimer(ci)
+            startFrontendTimer(ci)
+        end
         Interpreter(ci)
     finally
         dispose(builder)
     end
     # The instance went to clang with the call, so there is nothing left to release here.
     I.ptr == C_NULL && throw(ArgumentError(_no_interpreter_message(triple)))
-    return CxxInterpreter(I)
+    x = CxxInterpreter(I)
+    # Not beside the start: an `Interpreter` that failed has freed the instance and its timer.
+    hasFrontendTimer(get_instance(x)) && stopFrontendTimer(get_instance(x))
+    return x
 end
 
 function _no_interpreter_message(triple)
@@ -178,7 +185,8 @@ from the lookup map. So neither the counters nor per-declaration validity substi
 the unit: what the unit says is that this increment will not be code-generated or executed.
 """
 function parse(x::CxxInterpreter, code::String)
-    ptu = Parse(x.interp, code)
+    ci = get_instance(x)
+    ptu = with_frontend_timer(() -> Parse(x.interp, code), ci)
     # Drop the cached parent map. `ASTContext` builds it lazily on the first parent query
     # and then keeps it, and clang never invalidates it here because a translation unit does
     # not normally grow after it is built -- an incremental interpreter is exactly the case
@@ -189,7 +197,7 @@ function parse(x::CxxInterpreter, code::String)
     #
     # The map rebuilds lazily on the next query, so the cost is only paid by callers that
     # ask for parents, and it is paid once per increment rather than once per interpreter.
-    clear(getParentMapContext(getASTContext(get_instance(x))))
+    clear(getParentMapContext(getASTContext(ci)))
     return ptu
 end
 execute(x::CxxInterpreter, tu::PartialTranslationUnit) = Execute(x.interp, tu)

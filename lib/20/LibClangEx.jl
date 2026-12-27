@@ -37995,6 +37995,14 @@ function clang_CompilerInstance_isFrontendTimerRunning(CI)
     @ccall libclangex.clang_CompilerInstance_isFrontendTimerRunning(CI::CXCompilerInstance)::Bool
 end
 
+function clang_CompilerInstance_startFrontendTimer(CI)
+    @ccall libclangex.clang_CompilerInstance_startFrontendTimer(CI::CXCompilerInstance)::Cvoid
+end
+
+function clang_CompilerInstance_stopFrontendTimer(CI)
+    @ccall libclangex.clang_CompilerInstance_stopFrontendTimer(CI::CXCompilerInstance)::Cvoid
+end
+
 function clang_CompilerInstance_createFrontendTimer(CI)
     @ccall libclangex.clang_CompilerInstance_createFrontendTimer(CI::CXCompilerInstance)::Cvoid
 end
