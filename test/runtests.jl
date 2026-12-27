@@ -183,3 +183,6 @@ include("memcheck.jl")
 
 # another, with a project that does not list ClangCompiler
 include("dependent.jl")
+
+# another, under -ftime-report, which nothing turns off again
+include("time_report.jl")

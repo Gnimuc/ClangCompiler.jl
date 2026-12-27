@@ -108,6 +108,11 @@ middle-layer helpers in `test/clang/*.jl`, thin wrappers in `test/clang/api/**` 
 file they exercise. **A new test file must be added to `test/runtests.jl` by hand** — nothing
 discovers them, so one that is never registered passes forever by not running.
 
+A test that needs a different process, or would change this one for every file after it, starts
+its own: `memcheck.jl`, `dependent.jl` and `time_report.jl`. The last is the easy one to miss.
+Generating code under `-ftime-report` turns on timing in LLVM that nothing turns off again, so in
+the main process it ends the run with a table of every pass Julia's JIT ran after it.
+
 Objects wrapping C++ resources need explicit `dispose(x)`; tests follow create → use → dispose.
 
 ## Reading a run
