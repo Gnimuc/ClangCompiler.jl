@@ -64,7 +64,7 @@ end
 @testset "EmitBackendOutput under -ftime-report needs the frontend timer" begin
     # The flag has the pipeline time itself against the instance's timer group, which only
     # createFrontendTimer creates. A parser generates no code, so nothing has made one. With a
-    # timer the pipeline does run, and that half is in test/time_report_probes.jl.
+    # timer running the pipeline does run, and that half is in test/time_report_probes.jl.
     P = ClangCompiler.create_parser(["-ftime-report"])
     ci = CC.get_instance(P)
     opts = CC.getCodeGenOpts(ci)
@@ -73,6 +73,9 @@ end
     lctx = LLVM.Context()
     empty = LLVM.Module("beu_timed_empty")
     out = joinpath(mktempdir(), "timed.ll")
+    @test_throws AssertionError CC.EmitBackendOutput(ci, empty, LX.CXBackendAction_Backend_EmitLL, out)
+    # one that exists is not enough: the pipeline stops it to start its own
+    CC.createFrontendTimer(ci)
     @test_throws AssertionError CC.EmitBackendOutput(ci, empty, LX.CXBackendAction_Backend_EmitLL, out)
     CC.setTimePasses(opts, false)
     @test !CC.getTimePasses(opts)

@@ -13,7 +13,8 @@ Everything the C++ entry point takes separately is read off `ci`: its diagnostic
 its header-search / codegen / target / language options, the data layout of its target, and
 the virtual file system its file manager holds.
 
-PRECONDITIONS: `ci` must have a file manager and a target. The return value then reports
+PRECONDITIONS: `ci` must have a file manager and a target, and under `-ftime-report` its
+frontend timer must be running ([`startFrontendTimer`](@ref)). The return value then reports
 whether the pipeline added an error to `ci`'s diagnostics — the C++ function returns void
 and says so only through them.
 """
@@ -21,6 +22,6 @@ function EmitBackendOutput(ci::CompilerInstance, m::LLVM.Module, action::CXBacke
     @check_ptrs ci
     @assert hasFileManager(ci) "CompilerInstance has no file manager."
     @assert hasTarget(ci) "CompilerInstance has no target."
-    @assert !getTimePasses(getCodeGenOpts(ci)) || hasFrontendTimer(ci) "with `-ftime-report` the pipeline times itself against the instance's timer group; call `createFrontendTimer(ci)` first"
+    @assert !getTimePasses(getCodeGenOpts(ci)) || (hasFrontendTimer(ci) && isFrontendTimerRunning(ci)) "with `-ftime-report` the pipeline takes over from the instance's frontend timer; call `startFrontendTimer(ci)` first, after `createFrontendTimer(ci)` if it has none"
     return clang_EmitBackendOutput(ci, m, action, output_path)
 end

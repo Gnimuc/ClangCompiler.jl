@@ -608,11 +608,44 @@ end
 
 """
     createFrontendTimer(ci::CompilerInstance)
-Create the frontend timer, replacing any existing one.
+Create the frontend timer, replacing any existing one. It does not run until
+[`startFrontendTimer`](@ref).
 """
 function createFrontendTimer(ci::CompilerInstance)
     @check_ptrs ci
     return clang_CompilerInstance_createFrontendTimer(ci)
+end
+
+"""
+    startFrontendTimer(ci::CompilerInstance)
+Start the frontend timer. The instance must have one, and it must not be running already.
+
+Under `-ftime-report` it has to be running whenever clang generates code from `ci`. Clang
+divides the time between the report's rows by handing over: it stops this timer, runs the
+row's own, and starts this one again. Stopping a timer that never started adds the whole time
+since the Unix epoch to it.
+
+Clang therefore also leaves it running when it returns, so pair this with
+[`stopFrontendTimer`](@ref), or the frontend is charged for everything up to the next call.
+[`with_frontend_timer`](@ref) does both around one call.
+"""
+function startFrontendTimer(ci::CompilerInstance)
+    @check_ptrs ci
+    @assert hasFrontendTimer(ci) "the compiler instance has no frontend timer"
+    @assert !isFrontendTimerRunning(ci) "the frontend timer is already running"
+    return clang_CompilerInstance_startFrontendTimer(ci)
+end
+
+"""
+    stopFrontendTimer(ci::CompilerInstance)
+Stop the frontend timer, adding the time since it was last started to its total. The instance
+must have one, and it must be running.
+"""
+function stopFrontendTimer(ci::CompilerInstance)
+    @check_ptrs ci
+    @assert hasFrontendTimer(ci) "the compiler instance has no frontend timer"
+    @assert isFrontendTimerRunning(ci) "the frontend timer is not running"
+    return clang_CompilerInstance_stopFrontendTimer(ci)
 end
 
 # Ownership transfer
@@ -691,8 +724,8 @@ end
 """
     getFrontendTimerName(ci::CompilerInstance) -> String
 Return the name of the instance's frontend timer. `llvm::Timer` has no LLVM-C handle, so the
-timer is published through this accessor and [`isFrontendTimerRunning`](@ref) rather than as
-a carrier of its own. The instance must have a frontend timer.
+timer is reached through functions of the instance that owns it, like this one, rather than
+as a carrier of its own. The instance must have a frontend timer.
 """
 function getFrontendTimerName(ci::CompilerInstance)
     @check_ptrs ci

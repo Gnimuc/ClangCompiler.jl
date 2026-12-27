@@ -69,7 +69,8 @@ void clang_CodeGenOptions_setDisableFree(CXCodeGenOptions CGO, unsigned Value);
 // goes on to read the CompilerInstance's timer group, which only
 // clang_CompilerInstance_createFrontendTimer creates -- clang's own cc1_main makes that call
 // when this is set, and nothing else does. With this set and no timer, generating code
-// dereferences a null timer group. Same one-bit CODEGENOPT shape as above.
+// dereferences a null timer group, and the timer must be running too
+// (clang_CompilerInstance_startFrontendTimer). Same one-bit CODEGENOPT shape as above.
 unsigned clang_CodeGenOptions_getTimePasses(CXCodeGenOptions CGO);
 void clang_CodeGenOptions_setTimePasses(CXCodeGenOptions CGO, unsigned Value);
 

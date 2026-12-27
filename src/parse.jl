@@ -86,7 +86,9 @@ function parse_cxx_scope_spec(ci::CompilerInstance, p::Parser, ss::CXXScopeSpec,
         # namespace-name '::'
         # nested-name-specifier identifier '::'
         # type-name '<'
-        TryAnnotateOptionalCXXScopeToken(p, CXDeclSpecContext_DSC_top_level)
+        #
+        # Naming `S<f<int>()>::` instantiates `f<int>`, and an interpreter generates code for it.
+        with_frontend_timer(() -> TryAnnotateOptionalCXXScopeToken(p, CXDeclSpecContext_DSC_top_level), ci)
         type_name = ""
         while !is_annot_repl_input_end(tok)
             if is_coloncolon(tok)

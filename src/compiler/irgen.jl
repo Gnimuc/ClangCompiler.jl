@@ -221,11 +221,17 @@ function create_irgenerator(code::AbstractString; args=String[], language::Symbo
         # on disk, and an existing file of that name is shadowed rather than read.
         addRemappedFile(ppopts, name, buffer)
 
-        # Under `-ftime-report` code generation times itself against the instance's timer
-        # group and never creates it; clang's own `cc1_main` does that before it runs anything.
-        getTimePasses(getCodeGenOpts(ci)) && !hasFrontendTimer(ci) && createFrontendTimer(ci)
         act = LLVMOnlyAction(LLVM.context(ts_ctx))
+        # Under `-ftime-report` code generation times itself against the instance's timer
+        # group and takes over from its frontend timer, but neither creates the one nor starts
+        # the other; clang's own `cc1_main` does both, and stops the timer when it is done.
+        timed = getTimePasses(getCodeGenOpts(ci))
+        if timed
+            createFrontendTimer(ci)
+            startFrontendTimer(ci)
+        end
         compiled = ExecuteAction(ci, act)
+        timed && stopFrontendTimer(ci)
         if !compiled
             n = getNumErrors(getDiagnostics(ci))
             failure = "clang failed to compile the source ($n error(s))" * _diagnostic_detail(diag_consumer, mark)

@@ -398,6 +398,14 @@ bool clang_CompilerInstance_isFrontendTimerRunning(CXCompilerInstance CI) {
   return reinterpret_cast<clang::CompilerInstance *>(CI)->getFrontendTimer().isRunning();
 }
 
+void clang_CompilerInstance_startFrontendTimer(CXCompilerInstance CI) {
+  reinterpret_cast<clang::CompilerInstance *>(CI)->getFrontendTimer().startTimer();
+}
+
+void clang_CompilerInstance_stopFrontendTimer(CXCompilerInstance CI) {
+  reinterpret_cast<clang::CompilerInstance *>(CI)->getFrontendTimer().stopTimer();
+}
+
 void clang_CompilerInstance_createFrontendTimer(CXCompilerInstance CI) {
   reinterpret_cast<clang::CompilerInstance *>(CI)->createFrontendTimer();
 }

@@ -292,9 +292,31 @@ end
     # instance up is that driver's decision, not CompilerInstance's.
     bare = CC.CompilerInstance()
     @test CC.hasFrontendTimer(bare) == false
+    @test_throws AssertionError CC.startFrontendTimer(bare)
+    @test_throws AssertionError CC.stopFrontendTimer(bare)
+    @test CC.with_frontend_timer(() -> CC.hasFrontendTimer(bare), bare) == false
     CC.createFrontendTimer(bare)
     @test CC.hasFrontendTimer(bare)
-    dispose(bare)
+
+    # Starting and stopping take turns: llvm::Timer asserts on two of either in a row, and the
+    # LLVM julia ships has its assertions compiled out.
+    @test_throws AssertionError CC.stopFrontendTimer(bare)
+    CC.startFrontendTimer(bare)
+    @test CC.isFrontendTimerRunning(bare)
+    @test_throws AssertionError CC.startFrontendTimer(bare)
+    # one that is running stays with whoever started it
+    @test CC.with_frontend_timer(() -> CC.isFrontendTimerRunning(bare), bare)
+    @test CC.isFrontendTimerRunning(bare)
+    CC.stopFrontendTimer(bare)
+    @test !CC.isFrontendTimerRunning(bare)
+    # and one that is not runs for the length of the call, however that ends
+    @test CC.with_frontend_timer(() -> CC.isFrontendTimerRunning(bare), bare)
+    @test !CC.isFrontendTimerRunning(bare)
+    @test_throws ErrorException CC.with_frontend_timer(() -> error("not today"), bare)
+    @test !CC.isFrontendTimerRunning(bare)
+
+    # a timer that has run is reported on stderr when its instance goes
+    redirect_stderr(() -> dispose(bare), devnull)
 end
 
 @testset "CompilerInstance module-building flag" begin
