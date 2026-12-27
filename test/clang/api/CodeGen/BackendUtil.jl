@@ -63,7 +63,8 @@ end
 
 @testset "EmitBackendOutput under -ftime-report needs the frontend timer" begin
     # The flag has the pipeline time itself against the instance's timer group, which only
-    # createFrontendTimer creates. A parser generates no code, so nothing has made one.
+    # createFrontendTimer creates. A parser generates no code, so nothing has made one. With a
+    # timer the pipeline does run, and that half is in test/time_report_probes.jl.
     P = ClangCompiler.create_parser(["-ftime-report"])
     ci = CC.get_instance(P)
     opts = CC.getCodeGenOpts(ci)
@@ -80,28 +81,5 @@ end
     LLVM.dispose(empty)
     LLVM.dispose(lctx)
     dispose(P)
-
-    # An interpreter was given its timer when it was built, so its own module goes through
-    # the timed pipeline. It is left undisposed for the ownership reason given above, which
-    # also means its report is never printed.
-    J = create_interpreter(["-ftime-report"])
-    mod = CC.getModule(CC.parse(J, "extern \"C\" int beu_timed(int a) { return a; }"))
-    @test CC.hasFrontendTimer(CC.get_instance(J))
-    @test CC.EmitBackendOutput(CC.get_instance(J), mod, LX.CXBackendAction_Backend_EmitLL, out)
-    @test occursin("beu_timed", read(out, String))
-end
-
-@testset "the drivers give an instance its timer only under -ftime-report" begin
-    plain = create_interpreter(String[])
-    @test !CC.getTimePasses(CC.getCodeGenOpts(CC.get_instance(plain)))
-    @test !CC.hasFrontendTimer(CC.get_instance(plain))
-    dispose(plain)
-    # the report is written to stderr when the instance is released
-    redirect_stderr(devnull) do
-        timed = create_interpreter(["-ftime-report"])
-        @test CC.getTimePasses(CC.getCodeGenOpts(CC.get_instance(timed)))
-        @test CC.hasFrontendTimer(CC.get_instance(timed))
-        dispose(timed)
-    end
 end
 
