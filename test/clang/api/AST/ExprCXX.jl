@@ -2512,3 +2512,23 @@ end
     dispose(f)
     dispose(I)
 end
+
+@testset "TypeTraitExpr | a trait whose value is not a boolean" begin
+    I = create_interpreter(["-std=c++20"])
+    CC.parse(I, """
+             struct TtThree { int a, b, c; };
+             auto tt_count = __builtin_structured_binding_size(TtThree);
+             bool tt_same = __is_same(int, int);
+             """)
+    trait(name) = only(n for n in CC.subtree(CC.getInit(CC.VarDecl(CC.find_decl(I, name)))) if n isa CC.TypeTraitExpr)
+    count, same = trait("tt_count"), trait("tt_same")
+    @test !CC.isStoredAsBoolean(count)
+    value = CC.getAPValue(count)
+    @test CC.getKind(value) == CC.CXAPValueKind_Int
+    @test CC.getAsString(value, CC.get_ast_context(I), CC.getType(count)) == "3"
+    @test_throws AssertionError CC.getBoolValue(count)
+    @test CC.isStoredAsBoolean(same)
+    @test CC.getBoolValue(same)
+    @test_throws AssertionError CC.getAPValue(same)
+    dispose(I)
+end

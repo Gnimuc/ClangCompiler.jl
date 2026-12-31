@@ -2026,3 +2026,27 @@ end
     dispose(f)
     dispose(I)
 end
+
+@testset "LoopControlStmt | the loop a labelled break names" begin
+    P = CC.create_parser(["-std=c2y"]; language=:c)
+    CC.parse(P, """
+             void lc_f(int n) {
+                 outer: for (;;) { while (n) { if (n > 1) break outer; if (n > 2) continue outer; break; } }
+             }
+             """)
+    body = CC.getBody(CC.FunctionDecl(CC.find_decl(P, "lc_f")))
+    named_break, plain = [n for n in CC.subtree(body) if n isa CC.BreakStmt]
+    named_continue = only(n for n in CC.subtree(body) if n isa CC.ContinueStmt)
+    outer = only(n for n in CC.subtree(body) if n isa CC.ForStmt)
+    for s in (named_break, named_continue)
+        @test CC.hasLabelTarget(s)
+        @test CC.getName(CC.getLabelDecl(s)) == "outer"
+        @test CC.getRawEncoding(CC.getLabelLoc(s)) > CC.getRawEncoding(CC.getKwLoc(s))
+        @test CC.getNamedLoopOrSwitch(s).ptr == outer.ptr
+    end
+    @test !CC.hasLabelTarget(plain)
+    @test CC.is_null_handle(CC.getLabelDecl(plain))
+    @test !CC.isValid(CC.getLabelLoc(plain))
+    @test CC.is_null_handle(CC.getNamedLoopOrSwitch(plain))
+    dispose(P)
+end

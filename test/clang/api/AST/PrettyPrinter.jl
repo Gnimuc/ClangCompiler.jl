@@ -71,3 +71,17 @@ using Test
     dispose(f)
     dispose(I)
 end
+
+@testset "PrintingPolicy | PrintAsCanonical strips sugar" begin
+    I = create_interpreter(String[])
+    CC.parse(I, "typedef int PcTd; PcTd pc_v;")
+    ty = CC.getType(CC.VarDecl(CC.find_decl(I, "pc_v")))
+    policy = CC.PrintingPolicy(CC.getPrintingPolicy(CC.get_ast_context(I)))
+    @test !CC.getPrintAsCanonical(policy)
+    @test CC.printAsString(ty, policy) == "PcTd"
+    CC.setPrintAsCanonical(policy, true)
+    @test CC.getPrintAsCanonical(policy)
+    @test CC.printAsString(ty, policy) == "int"
+    dispose(policy)
+    dispose(I)
+end

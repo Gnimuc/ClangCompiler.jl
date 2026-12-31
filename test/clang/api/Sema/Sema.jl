@@ -3234,10 +3234,19 @@ end
     pm_from = first(n for n in CC.subtree(CC.getInit(pm_vd)) if n isa CC.UnaryOperator)
     @test CC.isMemberPointerType(CC.getTypePtr(CC.getType(pm_from)))
     pm_to_ty = CC.resolve(CC.getTypePtr(CC.getCanonicalType(ctx, pm_to)))
-    pm_result, pm_kind = CC.CheckMemberPointerConversion(sema, CC.getType(pm_from), pm_to_ty, loc, rng,
-                                                         CC.CXMemberPointerConversionDirection_Upcast)
+    pm_from_qt = CC.getType(pm_from)
+    pm_from_ty = CC.resolve(CC.getTypePtr(CC.getCanonicalType(ctx, pm_from_qt)))
+    down, up = CC.CXMemberPointerConversionDirection_Downcast, CC.CXMemberPointerConversionDirection_Upcast
+    pm_check(from, to, dir) = CC.CheckMemberPointerConversion(sema, from, to, loc, rng, dir)
+    pm_result, pm_kind = pm_check(pm_from_qt, pm_to_ty, down)
     @test pm_result == CC.CXMemberPointerConversionResult_Success
     @test pm_kind == CC.LibClangEx.CXCastKind_CK_BaseToDerivedMemberPointer
+    # the direction has to arrive: the same pair of types is refused the other way round, and
+    # the way back succeeds only as an upcast
+    @test pm_check(pm_from_qt, pm_to_ty, up)[1] == CC.CXMemberPointerConversionResult_NotDerived
+    pm_result, pm_kind = pm_check(pm_to, pm_from_ty, up)
+    @test pm_result == CC.CXMemberPointerConversionResult_Success
+    @test pm_kind == CC.LibClangEx.CXCastKind_CK_DerivedToBaseMemberPointer
 
     # --- Declaration-level checks -----------------------------------------------------
     @test f(I, "SemaChkVBase")
@@ -4996,5 +5005,35 @@ end
     @test !accepts(template_named("SemaTTTwo"))
 
     dispose(f)
+    dispose(I)
+end
+
+@testset "Sema | CheckTemplateIdType makes a specialization on demand" begin
+    I = create_interpreter(String[])
+    CC.parse(I, """
+             template <class T> struct CtiA {};
+             template <class T> struct CtiB {};
+             template <template <class> class X> struct CtiBox {};
+             template <template <class> class X = CtiA, template <class> class Y = CtiB> struct CtiArgs;
+             CtiBox<CtiA> cti_v;
+             """)
+    ctx, sema = CC.get_ast_context(I), CC.get_sema(I)
+    v = CC.VarDecl(CC.find_decl(I, "cti_v"))
+    loc = CC.getLocation(v)
+    name = CC.getCanonicalTemplateName(ctx, CC.getTemplateName(CC.resolve(CC.getTypePtr(CC.getType(v)))))
+    # the two parameters' defaults serve as template arguments already written in source
+    params = CC.getTemplateParameters(CC.ClassTemplateDecl(CC.find_decl(I, "CtiArgs")))
+    function specialize(i)
+        list = CC.TemplateArgumentListInfo(loc, loc)
+        CC.addArgument(list, CC.getDefaultArgument(CC.TemplateTemplateParmDecl(CC.getParam(params, i))))
+        ty = CC.CheckTemplateIdType(sema, CC.CXElaboratedTypeKeyword_None, name, loc, list)
+        dispose(list)
+        return ty
+    end
+    # an existing specialization is found again, a new argument makes another one
+    @test CC.hasSameType(ctx, specialize(0), CC.getType(v))
+    made = specialize(1)
+    @test CC.get_name(made) == "CtiBox<CtiB>"
+    @test !CC.hasSameType(ctx, made, CC.getType(v))
     dispose(I)
 end

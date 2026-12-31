@@ -281,7 +281,9 @@ regenerate with the bindings.
   compile if the enum sits further down the header. `-fsyntax-only` catches this; the design
   agent cannot, since it only sees its own additions, not where a prior batch put the enum.
 - Copy Clang's explicit underlying type when it has one (`: unsigned char` → Julia
-  `@enum ...::UInt8`); the default maps to UInt32. The one type NOT to copy is
+  `@enum ...::UInt8`); the default maps to UInt32. Do NOT copy `bool`: the generator reads a
+  one-bit 1 as -1, so the binding passes 0xff for `true`, which one platform took as `false`
+  and another as `true`. Nor copy
   `signed char`/`int8_t` (`llvm::RoundingMode`): the binding generator dies on it with
   "Unknown EnumConstantDecl type: CXType_SChar" — Clang.jl reads `CXType_Char_S` but not
   `CXType_SChar`. Mirror those with no explicit underlying type and say why in a comment;

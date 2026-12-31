@@ -3304,8 +3304,9 @@ typedef enum CXMemberPointerConversionResult {
   CXMemberPointerConversionResult_Inaccessible
 } CXMemberPointerConversionResult;
 
-// Mirrors clang::Sema::MemberPointerConversionDirection.
-typedef enum CXMemberPointerConversionDirection : bool {
+// Mirrors clang::Sema::MemberPointerConversionDirection, whose underlying type is bool.
+// That is not repeated here: the binding generator reads a one-bit 1 as -1.
+typedef enum CXMemberPointerConversionDirection {
   CXMemberPointerConversionDirection_Downcast,
   CXMemberPointerConversionDirection_Upcast
 } CXMemberPointerConversionDirection;

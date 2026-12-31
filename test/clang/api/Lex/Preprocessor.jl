@@ -1004,3 +1004,13 @@ end
     CC.end_diag(ci)
     dispose(I)
 end
+
+@testset "Preprocessor | isImportingCXXNamedModules needs C++ modules" begin
+    with = create_interpreter(["-std=c++20"])
+    # nothing is being imported: that takes a module built beforehand
+    @test !CC.isImportingCXXNamedModules(CC.getPreprocessor(CC.get_instance(with)))
+    dispose(with)
+    without = create_interpreter(["-std=c++17"])
+    @test_throws AssertionError CC.isImportingCXXNamedModules(CC.getPreprocessor(CC.get_instance(without)))
+    dispose(without)
+end

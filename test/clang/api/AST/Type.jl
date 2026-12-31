@@ -2772,3 +2772,40 @@ end
 
     dispose(I)
 end
+
+@testset "TagType injection and template, PredefinedSugarType" begin
+    I = create_interpreter(String[])
+    CC.parse(I, """
+             struct TgSelf { TgSelf *me; };
+             TgSelf tg_self;
+             template <class T> struct TgTpl {};
+             TgTpl<int> tg_tpl;
+             auto tg_size = sizeof(int);
+             """)
+    ctx = CC.get_ast_context(I)
+    var(name) = CC.VarDecl(CC.find_decl(I, name))
+    outside = CC.resolve(CC.getTypePtr(CC.getType(var("tg_self"))))
+    @test outside isa CC.RecordType
+    @test !CC.isInjected(outside)
+    @test CC.is_null_handle(CC.getTemplateDecl(outside))
+
+    # inside its own class the name found is the injected one
+    me = only(CC.getFields(CC.CXXRecordDecl(CC.find_decl(I, "TgSelf"))))
+    inside = CC.resolve(CC.getTypePtr(CC.getPointeeType(CC.getTypePtr(CC.getType(me)))))
+    @test inside isa CC.RecordType
+    @test CC.isInjected(inside)
+
+    spec = CC.resolve(CC.getTypePtr(CC.getCanonicalType(ctx, CC.getType(var("tg_tpl")))))
+    @test spec isa CC.RecordType
+    @test CC.getName(CC.getTemplateDecl(spec)) == "TgTpl"
+
+    # `sizeof` has a named type that no header declares; the integer under it is the target's
+    size = only(n for n in CC.subtree(CC.getInit(var("tg_size"))) if n isa CC.UnaryExprOrTypeTraitExpr)
+    sugar = CC.resolve(CC.getTypePtr(CC.getType(size)))
+    @test sugar isa CC.PredefinedSugarType
+    @test CC.getName(CC.getIdentifier(sugar)) == "__size_t"
+    @test CC.isSugared(sugar)
+    @test CC.getCanonicalType(ctx, CC.desugar(sugar)).ptr == CC.getCanonicalType(ctx, CC.getSizeType(ctx)).ptr
+    @test CC.resolve(CC.getTypePtr(CC.desugar(sugar))) isa CC.BuiltinType
+    dispose(I)
+end

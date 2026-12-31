@@ -49865,9 +49865,9 @@ end
     CXMemberPointerConversionResult_Inaccessible = 5
 end
 
-@enum CXMemberPointerConversionDirection::Int8 begin
+@enum CXMemberPointerConversionDirection::UInt32 begin
     CXMemberPointerConversionDirection_Downcast = 0
-    CXMemberPointerConversionDirection_Upcast = -1
+    CXMemberPointerConversionDirection_Upcast = 1
 end
 
 function clang_Sema_CheckMemberPointerConversion(S, FromType, ToPtrType, Kind, CheckLoc, OpRange_begin, OpRange_end, IgnoreBaseAccess, Direction)

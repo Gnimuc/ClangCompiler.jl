@@ -75,3 +75,15 @@ using Test
 
     dispose(opts)
 end
+
+@testset "CodeGenOptions | the exception model a command line picks" begin
+    predicates = (CC.hasSjLjExceptions, CC.hasSEHExceptions, CC.hasDWARFExceptions, CC.hasWasmExceptions)
+    plain = CC.CodeGenOptions()
+    @test !any(p -> p(plain), predicates)
+    dispose(plain)
+    for (i, model) in enumerate(("sjlj", "seh", "dwarf"))
+        inv = CC.create_invocation("eh.cpp", ["-fsyntax-only", "-Xclang", "-exception-model=$model"])
+        @test [p(CC.getCodeGenOpts(inv)) for p in predicates] == [j == i for j in 1:4]
+        dispose(inv)
+    end
+end
