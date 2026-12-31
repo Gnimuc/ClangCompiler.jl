@@ -10,9 +10,11 @@ LLVM_CLANG_C_EXTERN_C_BEGIN
 
 // clang/Basic/Builtins.h: enum BuiltinTemplateKind
 typedef enum CXBuiltinTemplateKind {
+  CXBuiltinTemplateKind_BTK__builtin_common_type,
+  CXBuiltinTemplateKind_BTK__builtin_dedup_pack,
+  CXBuiltinTemplateKind_BTK__hlsl_spirv_type,
   CXBuiltinTemplateKind_BTK__make_integer_seq,
-  CXBuiltinTemplateKind_BTK__type_pack_element,
-  CXBuiltinTemplateKind_BTK__builtin_common_type
+  CXBuiltinTemplateKind_BTK__type_pack_element
 } CXBuiltinTemplateKind;
 
 // clang::Builtin::Context. The class segment spells the handle rather than the bare C++

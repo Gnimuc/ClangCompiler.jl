@@ -71,8 +71,16 @@ unsigned clang_ExprWithCleanups_getNumObjects(CXExprWithCleanups E);
 bool clang_ExprWithCleanups_cleanupsHaveSideEffects(CXExprWithCleanups E);
 
 // TypeTraitExpr
-// PRECONDITION: !isValueDependent() - Clang asserts.
-bool clang_TypeTraitExpr_getValue(CXTypeTraitExpr E);
+// Whether the result is a bool; a trait such as __builtin_structured_binding_size stores
+// an APValue instead, and each getter below reads only its own form.
+bool clang_TypeTraitExpr_isStoredAsBoolean(CXTypeTraitExpr E);
+
+// PRECONDITION: !isValueDependent() && isStoredAsBoolean() - Clang asserts.
+bool clang_TypeTraitExpr_getBoolValue(CXTypeTraitExpr E);
+
+// BORROWED from the node: never dispose.
+// PRECONDITION: !isValueDependent() && !isStoredAsBoolean() - Clang asserts.
+CXAPValue clang_TypeTraitExpr_getAPValue(CXTypeTraitExpr E);
 
 unsigned clang_TypeTraitExpr_getNumArgs(CXTypeTraitExpr E);
 
@@ -658,12 +666,8 @@ bool clang_SubstNonTypeTemplateParmExpr_getPackIndex(CXSubstNonTypeTemplateParmE
 CXNonTypeTemplateParmDecl
 clang_SubstNonTypeTemplateParmExpr_getParameter(CXSubstNonTypeTemplateParmExpr E);
 
-bool clang_SubstNonTypeTemplateParmExpr_isReferenceParameter(
-    CXSubstNonTypeTemplateParmExpr E);
-
 CXQualType
-clang_SubstNonTypeTemplateParmExpr_getParameterType(CXSubstNonTypeTemplateParmExpr E,
-                                                    CXASTContext Ctx);
+clang_SubstNonTypeTemplateParmExpr_getParameterType(CXSubstNonTypeTemplateParmExpr E);
 
 // CXXOperatorCallExpr
 // Whether the call was written as an infix binary operator (`a + b`) rather than
@@ -1236,12 +1240,12 @@ CXCXXFunctionalCastExpr clang_CXXFunctionalCastExpr_CreateEmpty(CXASTContext Con
 // the node's trailing storage, so the buffer need not outlive the call and may be empty.
 // Arena-allocated: there is no dispose.
 CXFunctionParmPackExpr clang_FunctionParmPackExpr_Create(CXASTContext Context, CXQualType T,
-                                                         CXVarDecl ParamPack,
+                                                         CXValueDecl ParamPack,
                                                          CXSourceLocation_ NameLoc,
-                                                         const CXVarDecl *Params,
+                                                         const CXValueDecl *Params,
                                                          unsigned NumParams);
 
-CXVarDecl clang_FunctionParmPackExpr_getParameterPack(CXFunctionParmPackExpr E);
+CXValueDecl clang_FunctionParmPackExpr_getParameterPack(CXFunctionParmPackExpr E);
 
 CXSourceLocation_
 clang_FunctionParmPackExpr_getParameterPackLocation(CXFunctionParmPackExpr E);
@@ -1252,7 +1256,7 @@ clang_FunctionParmPackExpr_getParameterPackLocation(CXFunctionParmPackExpr E);
 unsigned clang_FunctionParmPackExpr_getNumExpansions(CXFunctionParmPackExpr E);
 
 // PRECONDITION: I < getNumExpansions(E) - the shim indexes the trailing array unchecked.
-CXVarDecl clang_FunctionParmPackExpr_getExpansion(CXFunctionParmPackExpr E, unsigned I);
+CXValueDecl clang_FunctionParmPackExpr_getExpansion(CXFunctionParmPackExpr E, unsigned I);
 
 // SubstNonTypeTemplateParmPackExpr
 // Build the reference to a non-type template parameter pack that has been substituted with
@@ -1264,7 +1268,7 @@ CXVarDecl clang_FunctionParmPackExpr_getExpansion(CXFunctionParmPackExpr E, unsi
 CXSubstNonTypeTemplateParmPackExpr clang_SubstNonTypeTemplateParmPackExpr_Create(
     CXASTContext Context, CXQualType T, CXExprValueKind ValueKind,
     CXSourceLocation_ NameLoc, const CXTemplateArgument *Args, unsigned NumArgs,
-    CXDecl AssociatedDecl, unsigned Index);
+    CXDecl AssociatedDecl, unsigned Index, bool Final);
 
 CXDecl clang_SubstNonTypeTemplateParmPackExpr_getAssociatedDecl(
     CXSubstNonTypeTemplateParmPackExpr E);
@@ -1566,8 +1570,8 @@ CXLambdaExpr clang_LambdaExpr_CreateDeserialized(CXASTContext C, unsigned NumCap
 // RParenLoc the closing parenthesis and Value the already-evaluated result. The Args
 // handles are copied into the node's trailing storage, so the buffer need not outlive the
 // call. Only a node built from non-dependent arguments answers
-// clang_TypeTraitExpr_getValue, which asserts !isValueDependent(). Arena-allocated: there
-// is no dispose.
+// clang_TypeTraitExpr_getBoolValue, which asserts !isValueDependent(). Arena-allocated:
+// there is no dispose.
 CXTypeTraitExpr clang_TypeTraitExpr_Create(CXASTContext C, CXQualType T,
                                            CXSourceLocation_ Loc, CXTypeTrait Kind,
                                            const CXTypeSourceInfo *Args, unsigned NumArgs,
@@ -1575,7 +1579,8 @@ CXTypeTraitExpr clang_TypeTraitExpr_Create(CXASTContext C, CXQualType T,
 
 // The empty shell clang deserializes into; the NumArgs argument slots and the trait kind
 // behind them are left uninitialized.
-CXTypeTraitExpr clang_TypeTraitExpr_CreateDeserialized(CXASTContext C, unsigned NumArgs);
+CXTypeTraitExpr clang_TypeTraitExpr_CreateDeserialized(CXASTContext C, bool IsStoredAsBool,
+                                                       unsigned NumArgs);
 
 // SizeOfPackExpr (cont.)
 // Build the `sizeof...(Pack)` expression in Context's arena, with OperatorLoc, PackLoc and

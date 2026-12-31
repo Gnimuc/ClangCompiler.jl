@@ -129,11 +129,6 @@ function isTriviallyCopyConstructibleType(x::QualType, ctx::ASTContext)
     return clang_QualType_isTriviallyCopyConstructibleType(x, ctx)
 end
 
-function isTriviallyRelocatableType(x::QualType, ctx::ASTContext)
-    @check_ptrs ctx
-    return clang_QualType_isTriviallyRelocatableType(x, ctx)
-end
-
 getAsString(x::QualType) = get_string(clang_QualType_getAsString(x))
 
 dump(x::QualType) = clang_QualType_dump(x)
@@ -792,19 +787,9 @@ function isa_TemplateSpecializationType(x::AbstractType)
     return clang_isa_TemplateSpecializationType(x)
 end
 
-function isa_ElaboratedType(x::AbstractType)
-    @check_ptrs x
-    return clang_isa_ElaboratedType(x)
-end
-
 function isa_DependentNameType(x::AbstractType)
     @check_ptrs x
     return clang_isa_DependentNameType(x)
-end
-
-function isa_DependentTemplateSpecializationType(x::AbstractType)
-    @check_ptrs x
-    return clang_isa_DependentTemplateSpecializationType(x)
 end
 
 function isa_UnresolvedUsingType(x::AbstractType)
@@ -1047,9 +1032,14 @@ function getPointeeType(x::AbstractMemberPointerType)
     return QualType(clang_MemberPointerType_getPointeeType(x))
 end
 
-function getClass(x::AbstractMemberPointerType)
+"""
+    getQualifier(x::AbstractMemberPointerType) -> NestedNameSpecifier
+Return what the pointee is a member of, as the specifier it was written with: a type for
+`int S::*`. [`getMostRecentCXXRecordDecl`](@ref) answers the class itself.
+"""
+function getQualifier(x::AbstractMemberPointerType)
     @check_ptrs x
-    return Type_(clang_MemberPointerType_getClass(x))
+    return NestedNameSpecifier(clang_MemberPointerType_getQualifier(x))
 end
 
 function desugar(x::AbstractMemberPointerType)
@@ -1324,14 +1314,14 @@ function desugar(x::UsingType)
     return QualType(clang_UsingType_desugar(x))
 end
 
-function getFoundDecl(x::AbstractUsingType)
+function getDecl(x::AbstractUsingType)
     @check_ptrs x
-    return UsingShadowDecl(clang_UsingType_getFoundDecl(x))
+    return UsingShadowDecl(clang_UsingType_getDecl(x))
 end
 
-function getUnderlyingType(x::AbstractUsingType)
+function getQualifier(x::AbstractUsingType)
     @check_ptrs x
-    return QualType(clang_UsingType_getUnderlyingType(x))
+    return NestedNameSpecifier(clang_UsingType_getQualifier(x))
 end
 
 function isSugared(x::AbstractUsingType)
@@ -1343,6 +1333,15 @@ end
 function desugar(x::TypedefType)
     @check_ptrs x
     return QualType(clang_TypedefType_desugar(x))
+end
+
+"""
+    getQualifier(x::AbstractTypedefType) -> NestedNameSpecifier
+Return the qualifier the typedef name was written with, the empty specifier for none.
+"""
+function getQualifier(x::AbstractTypedefType)
+    @check_ptrs x
+    return NestedNameSpecifier(clang_TypedefType_getQualifier(x))
 end
 
 function getDecl(x::AbstractTypedefType)
@@ -1560,32 +1559,6 @@ function getName(x::TemplateSpecializationType)
     return getName(getAsTemplateDecl(getTemplateName(x)))
 end
 
-# ElaboratedType
-function desugar(x::ElaboratedType)
-    @check_ptrs x
-    return QualType(clang_ElaboratedType_desugar(x))
-end
-
-function getNamedType(x::AbstractElaboratedType)
-    @check_ptrs x
-    return QualType(clang_ElaboratedType_getNamedType(x))
-end
-
-function getOwnedTagDecl(x::AbstractElaboratedType)
-    @check_ptrs x
-    return TagDecl(clang_ElaboratedType_getOwnedTagDecl(x))
-end
-
-function getQualifier(x::AbstractElaboratedType)
-    @check_ptrs x
-    return NestedNameSpecifier(clang_ElaboratedType_getQualifier(x))
-end
-
-function isSugared(x::AbstractElaboratedType)
-    @check_ptrs x
-    return clang_ElaboratedType_isSugared(x)
-end
-
 # DependentNameType
 
 function desugar(x::AbstractDependentNameType)
@@ -1609,30 +1582,6 @@ function isSugared(x::AbstractDependentNameType)
 end
 
 # DependentTemplateSpecializationType
-
-function desugar(x::AbstractDependentTemplateSpecializationType)
-    @check_ptrs x
-    return QualType(clang_DependentTemplateSpecializationType_desugar(x))
-end
-
-function getIdentifier(x::AbstractDependentTemplateSpecializationType)
-    @check_ptrs x
-    return IdentifierInfo(clang_DependentTemplateSpecializationType_getIdentifier(x))
-end
-
-function getQualifier(x::AbstractDependentTemplateSpecializationType)
-    @check_ptrs x
-    return NestedNameSpecifier(clang_DependentTemplateSpecializationType_getQualifier(x))
-end
-
-function getTemplateArguments(x::AbstractDependentTemplateSpecializationType)
-    @check_ptrs x
-    return clang_DependentTemplateSpecializationType_template_arguments(x)
-end
-function isSugared(x::AbstractDependentTemplateSpecializationType)
-    @check_ptrs x
-    return clang_DependentTemplateSpecializationType_isSugared(x)
-end
 
 # ArrayType
 # ---- Increment 1a: generated accessors for existing-carrier type classes ----
@@ -2050,24 +1999,31 @@ function getDecl(x::AbstractInjectedClassNameType)
     return CXXRecordDecl(clang_InjectedClassNameType_getDecl(x))
 end
 
-function getInjectedSpecializationType(x::AbstractInjectedClassNameType)
-    @check_ptrs x
-    return QualType(clang_InjectedClassNameType_getInjectedSpecializationType(x))
-end
-
-function getInjectedTST(x::AbstractInjectedClassNameType)
-    @check_ptrs x
-    return TemplateSpecializationType(clang_InjectedClassNameType_getInjectedTST(x))
-end
-
-function getTemplateName(x::AbstractInjectedClassNameType)
-    @check_ptrs x
-    return TemplateName(clang_InjectedClassNameType_getTemplateName(x))
-end
-
 function isSugared(x::AbstractInjectedClassNameType)
     @check_ptrs x
     return clang_InjectedClassNameType_isSugared(x)
+end
+
+# PredefinedSugarType
+"""
+    getIdentifier(x::AbstractPredefinedSugarType) -> IdentifierInfo
+Return the name clang prints for the type — `__size_t`, `__ptrdiff_t` or `__signed_size_t`. It
+names no declaration: `sizeof` and its relatives have this type whether or not a header
+defining `size_t` was ever included.
+"""
+function getIdentifier(x::AbstractPredefinedSugarType)
+    @check_ptrs x
+    return IdentifierInfo(clang_PredefinedSugarType_getIdentifier(x))
+end
+
+function isSugared(x::AbstractPredefinedSugarType)
+    @check_ptrs x
+    return clang_PredefinedSugarType_isSugared(x)
+end
+
+function desugar(x::AbstractPredefinedSugarType)
+    @check_ptrs x
+    return QualType(clang_PredefinedSugarType_desugar(x))
 end
 
 # MacroQualifiedType
@@ -2147,6 +2103,16 @@ end
 function getLocallyUnqualifiedSingleStepDesugaredType(x::AbstractType)
     @check_ptrs x
     return QualType(clang_Type_getLocallyUnqualifiedSingleStepDesugaredType(x))
+end
+
+"""
+    getPrefix(x::AbstractType) -> NestedNameSpecifier
+Return the nested-name-specifier `x` was written with, where its class carries one; empty for
+an unqualified type and for a class that never has one.
+"""
+function getPrefix(x::AbstractType)
+    @check_ptrs x
+    return NestedNameSpecifier(clang_Type_getPrefix(x))
 end
 
 """
@@ -2279,19 +2245,7 @@ function getZExtSize(x::AbstractConstantArrayType)
 end
 
 # VariableArrayType
-function getBracketsRange(x::AbstractVariableArrayType)
-    @check_ptrs x
-    r = clang_VariableArrayType_getBracketsRange(x)
-    return SourceRange(SourceLocation(r.B), SourceLocation(r.E))
-end
-
 # DependentSizedArrayType
-function getBracketsRange(x::AbstractDependentSizedArrayType)
-    @check_ptrs x
-    r = clang_DependentSizedArrayType_getBracketsRange(x)
-    return SourceRange(SourceLocation(r.B), SourceLocation(r.E))
-end
-
 # FunctionProtoType
 """
     getMethodQuals(x::AbstractFunctionProtoType) -> UInt32
@@ -2319,9 +2273,50 @@ function isParamConsumed(x::AbstractFunctionProtoType, i::Integer)
 end
 
 # TagType
-function isBeingDefined(x::AbstractTagType)
+"""
+    getQualifier(x::AbstractTagType) -> NestedNameSpecifier
+Return the qualifier `x` was written with; empty when it had none.
+"""
+function getQualifier(x::AbstractTagType)
     @check_ptrs x
-    return clang_TagType_isBeingDefined(x)
+    return NestedNameSpecifier(clang_TagType_getQualifier(x))
+end
+
+"""
+    isTagOwned(x::AbstractTagType) -> Bool
+Return whether the type specifier also declared the tag, as in `struct S { int i; } s;`.
+"""
+function isTagOwned(x::AbstractTagType)
+    @check_ptrs x
+    return clang_TagType_isTagOwned(x)
+end
+
+"""
+    isInjected(x::AbstractTagType) -> Bool
+Return whether the type was named through the injected-class-name.
+"""
+function isInjected(x::AbstractTagType)
+    @check_ptrs x
+    return clang_TagType_isInjected(x)
+end
+
+"""
+    getTemplateDecl(x::AbstractTagType) -> ClassTemplateDecl
+Return the class template `x` is a specialization or the pattern of; a NULL handle for any
+other tag.
+"""
+function getTemplateDecl(x::AbstractTagType)
+    @check_ptrs x
+    return ClassTemplateDecl(clang_TagType_getTemplateDecl(x))
+end
+
+"""
+    getTemplateName(x::AbstractTagType, ctx::ASTContext) -> TemplateName
+Return the name of [`getTemplateDecl`](@ref)'s template; NULL when there is none.
+"""
+function getTemplateName(x::AbstractTagType, ctx::ASTContext)
+    @check_ptrs x ctx
+    return TemplateName(clang_TagType_getTemplateName(x, ctx))
 end
 
 # AttributedType
@@ -2348,7 +2343,7 @@ end
 # AutoType
 function getTypeConstraintConcept(x::AbstractAutoType)
     @check_ptrs x
-    return ConceptDecl(clang_AutoType_getTypeConstraintConcept(x))
+    return TemplateDecl(clang_AutoType_getTypeConstraintConcept(x))
 end
 
 function isConstrained(x::AbstractAutoType)
@@ -2730,11 +2725,6 @@ function typeMatchesDecl(x::AbstractTypedefType)
 end
 
 # UsingType
-function typeMatchesDecl(x::AbstractUsingType)
-    @check_ptrs x
-    return clang_UsingType_typeMatchesDecl(x)
-end
-
 # AutoType
 function getKeyword(x::AbstractAutoType)
     @check_ptrs x
@@ -2767,27 +2757,7 @@ function getIndexTypeQualifiers(x::AbstractArrayType)
 end
 
 # VariableArrayType
-function getLBracketLoc(x::AbstractVariableArrayType)
-    @check_ptrs x
-    return SourceLocation(clang_VariableArrayType_getLBracketLoc(x))
-end
-
-function getRBracketLoc(x::AbstractVariableArrayType)
-    @check_ptrs x
-    return SourceLocation(clang_VariableArrayType_getRBracketLoc(x))
-end
-
 # DependentSizedArrayType
-function getLBracketLoc(x::AbstractDependentSizedArrayType)
-    @check_ptrs x
-    return SourceLocation(clang_DependentSizedArrayType_getLBracketLoc(x))
-end
-
-function getRBracketLoc(x::AbstractDependentSizedArrayType)
-    @check_ptrs x
-    return SourceLocation(clang_DependentSizedArrayType_getRBracketLoc(x))
-end
-
 # FunctionProtoType
 function getEllipsisLoc(x::AbstractFunctionProtoType)
     @check_ptrs x
@@ -3624,7 +3594,7 @@ function getMaxSizeBits(ctx::ASTContext)
 end
 
 """
-    isValidElementType(t::QualType) -> Bool
+    isValidElementType(t::QualType, lang_opts::LangOptions) -> Bool
 Return whether `t` may be the element type of a matrix type: a dependent type, an integer
 type that is neither `bool` nor an enumeration, or a real floating type. Static: it takes no
 matrix-type receiver.
@@ -3632,24 +3602,11 @@ matrix-type receiver.
 `clang::MatrixType::isValidElementType` reaches the type with `operator->`, so a null
 `QualType` is undefined behaviour in the shim; the precondition is restated here.
 """
-function isValidElementType(t::QualType)
+function isValidElementType(t::QualType, lang_opts::LangOptions)
+    @check_ptrs lang_opts
     @assert !isNull(t) "QualType must be non-null"
-    return clang_MatrixType_isValidElementType(t)
+    return clang_MatrixType_isValidElementType(t, lang_opts)
 end
-
-"""
-    getMaxElementsPerDimension() -> UInt32
-Return the per-dimension element cap of a `clang::ConstantMatrixType`. Static: it takes no
-receiver.
-"""
-getMaxElementsPerDimension() = clang_ConstantMatrixType_getMaxElementsPerDimension()
-
-"""
-    isDimensionValid(n::Integer) -> Bool
-Return whether `n` is a valid matrix dimension: non-zero and no larger than
-[`getMaxElementsPerDimension`](@ref). Static: it takes no receiver.
-"""
-isDimensionValid(n::Integer) = clang_ConstantMatrixType_isDimensionValid(n)
 
 """
     getArmZAState(attr_bits::Integer) -> CXArmStateValue

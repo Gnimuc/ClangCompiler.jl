@@ -21,7 +21,8 @@ jobs:
       fail-fast: false
       matrix:
         version:
-          - '1.13'
+          # admits the release candidates, and the releases once there are any
+          - '~1.14.0-0'
           # - 'pre'
           # - 'nightly'
         os:
@@ -95,7 +96,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
         with:
-          version: '1.13'
+          version: '~1.14.0-0'
           arch: x64
       - uses: actions/cache@v4
         env:
@@ -128,7 +129,7 @@ jobs:
           fetch-depth: 0
       - uses: julia-actions/setup-julia@v2
         with:
-          version: '1.13'
+          version: '~1.14.0-0'
           arch: x64
       - uses: actions/cache@v4
         env:

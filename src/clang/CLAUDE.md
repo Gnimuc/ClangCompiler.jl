@@ -309,7 +309,7 @@ platform-dependent (a garbage enum on one host, a clean zero on another, a segfa
 third). When the gating condition is not observable through the existing C API, **add the
 one-line accessor that makes it observable** rather than settling for a docstring warning:
 `getBorland(getLangOpts(pp))` exists so `PoisonSEHIdentifiers` can `@assert` instead of
-crashing. Fall back to document-only when there is genuinely no proxy (`getLTOMode` — a
+crashing. Fall back to document-only when there is genuinely no proxy (`isSaveTempsEnabled` — a
 `Driver` exposes no "arguments processed" flag), and say so in the docstring. See
 `MARSHALLING.md` §13.
 

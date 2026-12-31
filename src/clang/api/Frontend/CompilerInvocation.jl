@@ -116,19 +116,19 @@ function getPreprocessorOutputOpts(ci::CompilerInvocation)
 end
 
 """
-    getModuleHash(ci::CompilerInvocation) -> String
-Return a hash string that uniquely identifies the conditions under which a module
-built with this invocation would be built.
+    computeContextHash(ci::CompilerInvocation) -> String
+Return a hash string that identifies the conditions under which a module built with this
+invocation would be built. [`initializeModuleCachePath`](@ref) takes it.
 """
-function getModuleHash(ci::CompilerInvocation)
+function computeContextHash(ci::CompilerInvocation)
     @check_ptrs ci
-    return get_string(clang_CompilerInvocation_getModuleHash(ci))
+    return get_string(clang_CompilerInvocation_computeContextHash(ci))
 end
 
 """
     resetNonModularOptions(ci::CompilerInvocation)
 Reset every option that is not considered when building a module, so that invocations
-differing only in non-modular options agree on `getModuleHash`. The invocation stays
+differing only in non-modular options agree on `computeContextHash`. The invocation stays
 usable.
 """
 function resetNonModularOptions(ci::CompilerInvocation)
@@ -189,20 +189,6 @@ function CreateFromArgs(ci::CompilerInvocation, args::Vector{String}, diag::Diag
 end
 
 """
-    GetResourcesPath(argv0::AbstractString, main_addr::Ptr{Cvoid}) -> String
-Return the directory holding the compiler's own headers, relative to the executable that
-`argv0` and `main_addr` locate. `main_addr` may be `C_NULL`: it is only consulted by the
-`dladdr` fallback inside `llvm::sys::fs::getMainExecutable`, which macOS, Linux and
-Windows do not take. The result is pure path arithmetic — nothing on disk is checked.
-
-`main_addr` has no default on purpose: the one-argument `GetResourcesPath` is
-`clang::driver::Driver`'s, which takes an already-resolved binary path.
-"""
-function GetResourcesPath(argv0::AbstractString, main_addr::Ptr{Cvoid})
-    return get_string(clang_CompilerInvocation_GetResourcesPath(argv0, main_addr))
-end
-
-"""
     checkCC1RoundTrip(args::Vector{String}, diag::DiagnosticsEngine,
                       argv0::Union{Nothing,AbstractString}=nothing) -> Bool
 Check that the `-cc1` argument list `args` parses and re-serializes unchanged, reporting
@@ -232,9 +218,8 @@ end
     CowCompilerInvocation(ci::CompilerInvocation) -> CowCompilerInvocation
 Deep-copy every option object out of `ci` into a fresh copy-on-write invocation. `ci` is
 *not* adopted: it keeps its own storage, stays independently usable, and its owner still
-disposes it — unlike `setInvocation`, which rewraps the raw handle in a fresh
-`shared_ptr`, or `clang_Interpreter_create`, which consumes its `CompilerInstance` even
-on failure. This function allocates and one should call `dispose` to release the
+disposes it — unlike `CompilerInstance(ci)`, which takes the invocation over, or
+`clang_Interpreter_create`, which consumes its `CompilerInstance` even on failure. This function allocates and one should call `dispose` to release the
 resources after using this object.
 """
 function CowCompilerInvocation(ci::CompilerInvocation)

@@ -99,13 +99,13 @@ function needSystemDependencies(x::AbstractDependencyCollector)
 end
 
 """
-    maybeAddDependency(x::AbstractDependencyCollector, filename::AbstractString; from_module=false, is_system=false, is_module_file=false, is_missing=false)
+    maybeAddDependency(x::AbstractDependencyCollector, filename::AbstractString; from_module=false, is_system=false, is_module_file=false, is_direct_module_import=false, is_missing=false)
 Offer one filename to the collector exactly as the preprocessor callbacks would, honouring
 its filter and its already-seen set. Lets a caller seed or extend the list without a parse.
 """
-function maybeAddDependency(x::AbstractDependencyCollector, filename::AbstractString; from_module::Bool=false, is_system::Bool=false, is_module_file::Bool=false, is_missing::Bool=false)
+function maybeAddDependency(x::AbstractDependencyCollector, filename::AbstractString; from_module::Bool=false, is_system::Bool=false, is_module_file::Bool=false, is_direct_module_import::Bool=false, is_missing::Bool=false)
     @check_ptrs x
-    return clang_DependencyCollector_maybeAddDependency(x, filename, from_module, is_system, is_module_file, is_missing)
+    return clang_DependencyCollector_maybeAddDependency(x, filename, from_module, is_system, is_module_file, is_direct_module_import, is_missing)
 end
 
 """

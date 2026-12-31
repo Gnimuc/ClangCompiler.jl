@@ -105,7 +105,10 @@ CXTemplateName clang_SubstTemplateTemplateParmStorage_getReplacement(
 
 CXNestedNameSpecifier
 clang_QualifiedTemplateName_getQualifier(CXQualifiedTemplateName QTN) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::QualifiedTemplateName *>(QTN)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::QualifiedTemplateName *>(QTN)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 bool clang_QualifiedTemplateName_hasTemplateKeyword(CXQualifiedTemplateName QTN) {
@@ -123,26 +126,21 @@ clang_QualifiedTemplateName_getUnderlyingTemplate(CXQualifiedTemplateName QTN) {
 
 CXNestedNameSpecifier
 clang_DependentTemplateName_getQualifier(CXDependentTemplateName DTN) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::DependentTemplateName *>(DTN)->getQualifier());
-}
-
-bool clang_DependentTemplateName_isIdentifier(CXDependentTemplateName DTN) {
-  return reinterpret_cast<clang::DependentTemplateName *>(DTN)->isIdentifier();
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::DependentTemplateName *>(DTN)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 CXIdentifierInfo clang_DependentTemplateName_getIdentifier(CXDependentTemplateName DTN) {
   return reinterpret_cast<CXIdentifierInfo>(const_cast<clang::IdentifierInfo *>(
-      reinterpret_cast<clang::DependentTemplateName *>(DTN)->getIdentifier()));
-}
-
-bool clang_DependentTemplateName_isOverloadedOperator(CXDependentTemplateName DTN) {
-  return reinterpret_cast<clang::DependentTemplateName *>(DTN)->isOverloadedOperator();
+      reinterpret_cast<clang::DependentTemplateName *>(DTN)->getName().getIdentifier()));
 }
 
 CXOverloadedOperatorKind
 clang_DependentTemplateName_getOperator(CXDependentTemplateName DTN) {
   return static_cast<CXOverloadedOperatorKind>(
-      reinterpret_cast<clang::DependentTemplateName *>(DTN)->getOperator());
+      reinterpret_cast<clang::DependentTemplateName *>(DTN)->getName().getOperator());
 }
 
 bool clang_SubstTemplateTemplateParmStorage_getPackIndex(

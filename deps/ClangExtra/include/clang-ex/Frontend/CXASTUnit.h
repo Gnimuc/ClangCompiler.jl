@@ -207,9 +207,9 @@ size_t clang_ASTUnit_cached_completion_size(CXASTUnit AU);
 
 // visitLocalTopLevelDecls
 
-// heap-boxes the `clang::FileEntryRef` (call `clang_FileEntryRef_dispose` to
-// release); returns nullptr when the unit included no precompiled header.
-CXFileEntryRef clang_ASTUnit_getPCHFile(CXASTUnit AU);
+// The path of the precompiled header the unit included; empty when it included none.
+// Caller frees the string with clang_disposeString.
+CXString clang_ASTUnit_getPCHFile(CXASTUnit AU);
 
 bool clang_ASTUnit_isModuleFile(CXASTUnit AU);
 
@@ -264,9 +264,8 @@ typedef enum CXASTUnit_WhatToLoad {
 // Diags stays the caller's: it lands in an IntrusiveRefCntPtr member, so it is pinned with
 // an explicit Retain (MARSHALLING.md section 12) and must outlive the unit.
 // FileSystemOpts is borrowed and copied; pass NULL for a default-constructed set.
-// HSOpts is COPIED rather than adopted -- clang wants a std::shared_ptr and rewrapping a
-// borrowed handle in one would make the unit's release free the caller's object
-// (MARSHALLING.md section 14). Pass NULL for a default-constructed set.
+// HSOpts is borrowed and copied. Pass NULL for a default-constructed set.
+// The DiagnosticOptions Diags was created with must outlive the unit too.
 // PCHContainerOperations and the VFS are not part of the C surface: the shim supplies the
 // raw PCH container reader and the real file system, which are clang's own defaults.
 CXASTUnit clang_ASTUnit_LoadFromASTFile(const char *Filename, CXASTUnit_WhatToLoad ToLoad,

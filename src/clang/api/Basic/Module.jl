@@ -191,16 +191,13 @@ function isNamedModuleInterfaceHasInit(x::AbstractModule)
 end
 
 """
-    getASTFile(x::AbstractModule) -> Union{FileEntryRef,Nothing}
-Return a heap-boxed `FileEntryRef` for the serialized AST file of `x`'s top-level module,
-or `nothing` when there is none.
-
-This function allocates and one should call `dispose` to release the resources after using this object.
+    getASTFileName(x::AbstractModule) -> String
+Return the name of the serialized AST file of `x`'s top-level module, or an empty string when
+there is none.
 """
-function getASTFile(x::AbstractModule)
+function getASTFileName(x::AbstractModule)
     @check_ptrs x
-    ptr = clang_Module_getASTFile(x)
-    return ptr == C_NULL ? nothing : FileEntryRef(ptr)
+    return get_string(clang_Module_getASTFileName(x))
 end
 
 function addTopHeaderFilename(x::AbstractModule, filename::AbstractString)
@@ -241,6 +238,9 @@ Register `x` as a submodule of `parent`, which from then on owns `x` — never `
 
 `clang::Module::setParent` asserts that the module has no parent yet, so `x` must be a
 top-level module (`getParent(x).ptr == C_NULL`).
+
+LLVM 23 files `x` under `parent`'s own name rather than `x`'s, so [`findSubmodule`](@ref) does not
+find a module attached this way by its name.
 """
 function setParent(x::AbstractModule, parent::AbstractModule)
     @check_ptrs x parent

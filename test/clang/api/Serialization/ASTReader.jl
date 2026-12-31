@@ -17,6 +17,8 @@ const SER_LXB = CC.LibClangEx
     lang_opts = CC.getLangOpts(inv)
     target_opts = CC.getTargetOpts(inv)
     pp_opts = CC.getPreprocessorOpts(inv)
+    cg_opts = CC.getCodeGenOpts(inv)
+    hs_opts = CC.getHeaderSearchOpts(inv)
 
     missing_pch = joinpath(mktempdir(), "no-such-file.pch")
     @test !isfile(missing_pch)
@@ -42,12 +44,12 @@ const SER_LXB = CC.LibClangEx
     # isAcceptableASTFile answers with the bool alone and reports nothing, which is what
     # makes it usable as a pre-flight check: neither file is acceptable, and the error
     # count is exactly where the previous call left it.
-    @test CC.isAcceptableASTFile(missing_pch, fm, lang_opts, target_opts, pp_opts) == false
-    @test CC.isAcceptableASTFile(plain_source, fm, lang_opts, target_opts, pp_opts) == false
-    @test CC.isAcceptableASTFile(plain_source, fm, lang_opts, target_opts, pp_opts;
+    @test CC.isAcceptableASTFile(missing_pch, fm, lang_opts, cg_opts, target_opts, pp_opts, hs_opts) == false
+    @test CC.isAcceptableASTFile(plain_source, fm, lang_opts, cg_opts, target_opts, pp_opts, hs_opts) == false
+    @test CC.isAcceptableASTFile(plain_source, fm, lang_opts, cg_opts, target_opts, pp_opts, hs_opts;
                                  require_strict_option_matches=true) == false
-    @test CC.isAcceptableASTFile(plain_source, fm, lang_opts, target_opts, pp_opts;
-                                 existing_module_cache_path="/nonexistent/cache") == false
+    @test CC.isAcceptableASTFile(plain_source, fm, lang_opts, cg_opts, target_opts, pp_opts, hs_opts;
+                                 specific_module_cache_path="/nonexistent/cache") == false
     @test errs() == n2
 
     # The success half the two failures exist to partition: a PCH this instance just
@@ -59,10 +61,9 @@ const SER_LXB = CC.LibClangEx
         write(src, "int ser_value = 1;\n")
         pch = joinpath(dir, "ser_input.pch")
 
-        ci = CC.CompilerInstance()
+        invok = CC.create_invocation(src, ["-std=c++17"])
+        ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
         CC.createDiagnostics(ci)
-        invok = CC.createFromCommandLine(src, ["-std=c++17"], CC.getDiagnostics(ci))
-        CC.setInvocation(ci, invok)
         CC.setOutputFile(CC.getFrontendOpts(ci), pch)
         act = CC.GeneratePCHAction()
         @test CC.ExecuteAction(ci, act) == true
@@ -72,8 +73,8 @@ const SER_LXB = CC.LibClangEx
 
         orig = CC.getOriginalSourceFile(pch, fm, diag)
         @test basename(orig) == "ser_input.cpp"
-        @test CC.isAcceptableASTFile(pch, fm, CC.getLangOpts(ci), CC.getTargetOpts(ci),
-                                     CC.getPreprocessorOpts(ci))
+        @test CC.isAcceptableASTFile(pch, fm, CC.getLangOpts(ci), CC.getCodeGenOpts(ci),
+                                     CC.getTargetOpts(ci), CC.getPreprocessorOpts(ci), CC.getHeaderSearchOpts(ci))
         dispose(ci)
     end
 

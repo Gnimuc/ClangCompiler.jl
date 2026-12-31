@@ -15,7 +15,8 @@
 #include <string>
 
 CXPreprocessorOptions clang_Preprocessor_getPreprocessorOpts(CXPreprocessor PP) {
-  return reinterpret_cast<CXPreprocessorOptions>(&reinterpret_cast<clang::Preprocessor *>(PP)->getPreprocessorOpts());
+  return reinterpret_cast<CXPreprocessorOptions>(const_cast<clang::PreprocessorOptions *>(
+      &reinterpret_cast<clang::Preprocessor *>(PP)->getPreprocessorOpts()));
 }
 
 unsigned clang_Preprocessor_getNumDirectives(CXPreprocessor PP) {
@@ -266,23 +267,17 @@ void clang_Preprocessor_getLeafModuleMacros(CXPreprocessor PP, CXIdentifierInfo 
 }
 
 unsigned clang_Preprocessor_getNumMacros(CXPreprocessor PP, bool IncludeExternalMacros) {
-  auto *P = reinterpret_cast<clang::Preprocessor *>(PP);
-  unsigned N = 0;
-  for (auto It = P->macro_begin(IncludeExternalMacros),
-            E = P->macro_end(IncludeExternalMacros);
-       It != E; ++It)
-    ++N;
-  return N;
+  auto Macros = reinterpret_cast<clang::Preprocessor *>(PP)->macros(IncludeExternalMacros);
+  return static_cast<unsigned>(std::distance(Macros.begin(), Macros.end()));
 }
 
 void clang_Preprocessor_getMacros(CXPreprocessor PP, bool IncludeExternalMacros,
                                   CXIdentifierInfo *Buffer) {
-  auto *P = reinterpret_cast<clang::Preprocessor *>(PP);
   unsigned I = 0;
-  for (auto It = P->macro_begin(IncludeExternalMacros),
-            E = P->macro_end(IncludeExternalMacros);
-       It != E; ++It)
-    Buffer[I++] = reinterpret_cast<CXIdentifierInfo>(const_cast<clang::IdentifierInfo *>(It->first));
+  for (const auto &Macro :
+       reinterpret_cast<clang::Preprocessor *>(PP)->macros(IncludeExternalMacros))
+    Buffer[I++] = reinterpret_cast<CXIdentifierInfo>(
+        const_cast<clang::IdentifierInfo *>(Macro.first));
 }
 
 unsigned clang_Preprocessor_getNumBuildingSubmodules(CXPreprocessor PP) {
@@ -638,8 +633,8 @@ CXSourceLocation_ clang_Preprocessor_getLastFPEvalPragmaLocation(CXPreprocessor 
       .getPtrEncoding());
 }
 
-bool clang_Preprocessor_isInImportingCXXNamedModules(CXPreprocessor PP) {
-  return reinterpret_cast<clang::Preprocessor *>(PP)->isInImportingCXXNamedModules();
+bool clang_Preprocessor_isImportingCXXNamedModules(CXPreprocessor PP) {
+  return reinterpret_cast<clang::Preprocessor *>(PP)->isImportingCXXNamedModules();
 }
 
 CXModule_ clang_Preprocessor_getModuleForLocation(CXPreprocessor PP, CXSourceLocation_ Loc,
@@ -831,13 +826,16 @@ void clang_Preprocessor_setCodeCompletionReached(CXPreprocessor PP) {
 }
 
 CXIdentifierInfo clang_Preprocessor_getPragmaARCCFCodeAuditedIdent(CXPreprocessor PP) {
-  return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::Preprocessor *>(PP)->getPragmaARCCFCodeAuditedInfo().first);
+  return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::Preprocessor *>(PP)
+                                                ->getPragmaARCCFCodeAuditedInfo()
+                                                .getIdentifierInfo());
 }
 
 CXSourceLocation_ clang_Preprocessor_getPragmaARCCFCodeAuditedLoc(CXPreprocessor PP) {
   return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::Preprocessor *>(PP)
-      ->getPragmaARCCFCodeAuditedInfo()
-      .second.getPtrEncoding());
+                                                 ->getPragmaARCCFCodeAuditedInfo()
+                                                 .getLoc()
+                                                 .getPtrEncoding());
 }
 
 void clang_Preprocessor_setPragmaARCCFCodeAuditedInfo(CXPreprocessor PP,

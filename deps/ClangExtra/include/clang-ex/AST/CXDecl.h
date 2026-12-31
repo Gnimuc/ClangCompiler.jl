@@ -733,7 +733,7 @@ clang_FunctionDecl_getDefaultedFunctionInfo(CXFunctionDecl FD);
 // FunctionDecl::DefaultedFunctionInfo
 // Allocated in the ASTContext arena (no dispose). Decls and Accesses are two
 // caller buffers of NumLookups entries read in lockstep — entry i of each builds
-// one DeclAccessPair.
+// one DeclAccessPair. The info carries no floating-point overrides and no deleted message.
 CXFunctionDecl_DefaultedFunctionInfo clang_FunctionDecl_DefaultedFunctionInfo_Create(
     CXASTContext C, CXNamedDecl *Decls, CXAccessSpecifier *Accesses, unsigned NumLookups);
 
@@ -901,7 +901,8 @@ bool clang_FunctionDecl_isTargetClonesMultiVersion(CXFunctionDecl FD);
 
 // associated constraints: two-call protocol (the C++ API fills a SmallVector).
 // getNumAssociatedConstraints counts; getAssociatedConstraints fills a caller
-// buffer of that size. Count is exact; no slot is null.
+// buffer of that size. Count is exact; no slot is null. Only the ConstraintExpr of each
+// clang::AssociatedConstraint crosses; its ArgPackSubstIndex is dropped.
 unsigned clang_FunctionDecl_getNumAssociatedConstraints(CXFunctionDecl FD);
 
 void clang_FunctionDecl_getAssociatedConstraints(CXFunctionDecl FD, CXExpr *Buf);
@@ -1297,8 +1298,6 @@ bool clang_TagDecl_isFreeStanding(CXTagDecl TD);
 
 void clang_TagDecl_setFreeStanding(CXTagDecl TD, bool isFreeStanding);
 
-bool clang_TagDecl_mayHaveOutOfDateDef(CXTagDecl TD);
-
 bool clang_TagDecl_isDependentType(CXTagDecl TD);
 
 bool clang_TagDecl_isThisDeclarationADemotedDefinition(CXTagDecl TD);
@@ -1532,8 +1531,6 @@ bool clang_RecordDecl_isRandomized(CXRecordDecl RD);
 
 void clang_RecordDecl_setIsRandomized(CXRecordDecl RD, bool V);
 
-bool clang_RecordDecl_isInjectedClassName(CXRecordDecl RD);
-
 bool clang_RecordDecl_isLambda(CXRecordDecl RD);
 
 bool clang_RecordDecl_isCapturedRecord(CXRecordDecl RD);
@@ -1583,7 +1580,9 @@ void clang_FileScopeAsmDecl_setRParenLoc(CXFileScopeAsmDecl FSAD, CXSourceLocati
 
 CXSourceRange_ clang_FileScopeAsmDecl_getSourceRange(CXFileScopeAsmDecl FSAD);
 
-CXStringLiteral clang_FileScopeAsmDecl_getAsmString(CXFileScopeAsmDecl FSAD);
+CXString clang_FileScopeAsmDecl_getAsmString(CXFileScopeAsmDecl FSAD);
+
+CXExpr clang_FileScopeAsmDecl_getAsmStringExpr(CXFileScopeAsmDecl FSAD);
 
 void clang_FileScopeAsmDecl_setAsmString(CXFileScopeAsmDecl FSAD, CXStringLiteral Asm);
 

@@ -146,14 +146,11 @@ const TLX = CC.LibClangEx
     CC.dispose(q)
     CC.dispose(tl)
 
-    # template specialization (written under elaborated sugar, no keyword)
+    # template specialization, written with no keyword
     tl = tl_of("tbox")
-    el = CC.resolve(tl)
-    @test el isa CC.ElaboratedTypeLoc
-    @test CC.is_null_handle(CC.getElaboratedKeywordLoc(el))
-    nxt2 = CC.getNextTypeLoc(el)
-    ts = CC.resolve(nxt2)
+    ts = CC.resolve(tl)
     @test ts isa CC.TemplateSpecializationTypeLoc
+    @test !CC.isValid(CC.getElaboratedKeywordLoc(ts))
     @test CC.getNumArgs(ts) == 1
     @test CC.isValid(CC.getTemplateNameLoc(ts))
     la = CC.getLAngleLoc(ts)
@@ -161,22 +158,18 @@ const TLX = CC.LibClangEx
     @test CC.isValid(la) && CC.isValid(ra)
     @test UInt(la.ptr) < UInt(ra.ptr)
     CC.dispose(ts)
-    CC.dispose(nxt2)
-    CC.dispose(el)
     CC.dispose(tl)
 
-    # elaborated with keyword -> record name loc through TypeSpecTypeLoc
+    # a record written with its keyword carries both locations itself
     tl = tl_of("sval")
     se = CC.resolve(tl)
-    @test se isa CC.ElaboratedTypeLoc
-    @test CC.isValid(CC.getElaboratedKeywordLoc(se))
-    rn = CC.getNextTypeLoc(se)
-    @test CC.getTypeLocClass(rn) == TLX.CXTypeLocClass_Record
-    tspec = CC.resolve(rn)
-    @test tspec isa CC.TypeSpecTypeLoc
-    @test CC.isValid(CC.getNameLoc(tspec))
-    CC.dispose(tspec)
-    CC.dispose(rn)
+    @test CC.getTypeLocClass(tl) == TLX.CXTypeLocClass_Record
+    @test se isa CC.AbstractTagTypeLoc
+    kw_loc = CC.getElaboratedKeywordLoc(se)
+    name_loc = CC.getNameLoc(se)
+    @test CC.isValid(kw_loc)
+    @test CC.isValid(name_loc)
+    @test UInt(kw_loc.ptr) < UInt(name_loc.ptr)
     CC.dispose(se)
     CC.dispose(tl)
 

@@ -19,20 +19,21 @@ function getOriginalSourceFile(ast_file_name::AbstractString, file_mgr::Abstract
 end
 
 """
-    isAcceptableASTFile(filename, file_mgr, lang_opts, target_opts, pp_opts; existing_module_cache_path="", require_strict_option_matches=false) -> Bool
+    isAcceptableASTFile(filename, file_mgr, lang_opts, cg_opts, target_opts, pp_opts, hs_opts; specific_module_cache_path="", require_strict_option_matches=false) -> Bool
 Return whether the AST file at `filename` can be loaded into a translation unit compiled
-with the given `LangOptions`, `TargetOptions` and `PreprocessorOptions`.
+with the given `LangOptions`, `CodeGenOptions`, `TargetOptions`, `PreprocessorOptions` and
+`HeaderSearchOptions`.
 
 This is the pre-flight check clang's driver runs before attaching an implicit PCH: it turns
 a diagnostic-spewing load failure into a clean rebuild decision. No diagnostics are
 emitted — the answer is the returned `Bool`, and a missing or corrupt file is simply not
 acceptable.
 
-`existing_module_cache_path` is the module cache a loaded module file must have come from;
+`specific_module_cache_path` is the module cache a loaded module file must have come from;
 `require_strict_option_matches` turns benign option differences into rejections. Both
 defaults match clang's.
 """
-function isAcceptableASTFile(filename::AbstractString, file_mgr::AbstractFileManager, lang_opts::AbstractLangOptions, target_opts::AbstractTargetOptions, pp_opts::AbstractPreprocessorOptions; existing_module_cache_path::AbstractString="", require_strict_option_matches::Bool=false)
-    @check_ptrs file_mgr lang_opts target_opts pp_opts
-    return clang_ASTReader_isAcceptableASTFile(filename, file_mgr, lang_opts, target_opts, pp_opts, existing_module_cache_path, require_strict_option_matches)
+function isAcceptableASTFile(filename::AbstractString, file_mgr::AbstractFileManager, lang_opts::AbstractLangOptions, cg_opts::AbstractCodeGenOptions, target_opts::AbstractTargetOptions, pp_opts::AbstractPreprocessorOptions, hs_opts::AbstractHeaderSearchOptions; specific_module_cache_path::AbstractString="", require_strict_option_matches::Bool=false)
+    @check_ptrs file_mgr lang_opts cg_opts target_opts pp_opts hs_opts
+    return clang_ASTReader_isAcceptableASTFile(filename, file_mgr, lang_opts, cg_opts, target_opts, pp_opts, hs_opts, specific_module_cache_path, require_strict_option_matches)
 end

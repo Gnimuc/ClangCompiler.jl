@@ -65,6 +65,11 @@ CXTypeLoc clang_TypeLoc_getUnqualifiedLoc(CXTypeLoc TL) {
       reinterpret_cast<clang::TypeLoc *>(TL)->getUnqualifiedLoc()));
 }
 
+CXNestedNameSpecifierLoc clang_TypeLoc_getPrefix(CXTypeLoc TL) {
+  return reinterpret_cast<CXNestedNameSpecifierLoc>(new clang::NestedNameSpecifierLoc(
+      reinterpret_cast<clang::TypeLoc *>(TL)->getPrefix())); // NOLINT(*-owning-memory)
+}
+
 CXTypeLoc clang_TypeLoc_IgnoreParens(CXTypeLoc TL) {
   return reinterpret_cast<CXTypeLoc>(new clang::TypeLoc( // NOLINT(*-owning-memory)
       reinterpret_cast<clang::TypeLoc *>(TL)->IgnoreParens()));
@@ -243,12 +248,99 @@ unsigned clang_TemplateSpecializationTypeLoc_getNumArgs(CXTypeLoc TL) {
       .getNumArgs();
 }
 
-// ElaboratedTypeLoc
-CXSourceLocation_ clang_ElaboratedTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL) {
+// TagTypeLoc
+CXSourceLocation_ clang_TagTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL) {
   return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
-      ->castAs<clang::ElaboratedTypeLoc>()
-      .getElaboratedKeywordLoc()
-      .getPtrEncoding());
+                                                 ->castAs<clang::TagTypeLoc>()
+                                                 .getElaboratedKeywordLoc()
+                                                 .getPtrEncoding());
+}
+
+CXSourceLocation_ clang_TagTypeLoc_getNameLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::TagTypeLoc>()
+                                                 .getNameLoc()
+                                                 .getPtrEncoding());
+}
+
+// TypedefTypeLoc
+CXSourceLocation_ clang_TypedefTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::TypedefTypeLoc>()
+                                                 .getElaboratedKeywordLoc()
+                                                 .getPtrEncoding());
+}
+
+CXSourceLocation_ clang_TypedefTypeLoc_getNameLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::TypedefTypeLoc>()
+                                                 .getNameLoc()
+                                                 .getPtrEncoding());
+}
+
+// UsingTypeLoc
+CXSourceLocation_ clang_UsingTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::UsingTypeLoc>()
+                                                 .getElaboratedKeywordLoc()
+                                                 .getPtrEncoding());
+}
+
+CXSourceLocation_ clang_UsingTypeLoc_getNameLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::UsingTypeLoc>()
+                                                 .getNameLoc()
+                                                 .getPtrEncoding());
+}
+
+// UnresolvedUsingTypeLoc
+CXSourceLocation_ clang_UnresolvedUsingTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::UnresolvedUsingTypeLoc>()
+                                                 .getElaboratedKeywordLoc()
+                                                 .getPtrEncoding());
+}
+
+CXSourceLocation_ clang_UnresolvedUsingTypeLoc_getNameLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::UnresolvedUsingTypeLoc>()
+                                                 .getNameLoc()
+                                                 .getPtrEncoding());
+}
+
+// DependentNameTypeLoc
+CXSourceLocation_ clang_DependentNameTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::DependentNameTypeLoc>()
+                                                 .getElaboratedKeywordLoc()
+                                                 .getPtrEncoding());
+}
+
+CXSourceLocation_ clang_DependentNameTypeLoc_getNameLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::TypeLoc *>(TL)
+                                                 ->castAs<clang::DependentNameTypeLoc>()
+                                                 .getNameLoc()
+                                                 .getPtrEncoding());
+}
+
+// TemplateSpecializationTypeLoc
+CXSourceLocation_
+clang_TemplateSpecializationTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(
+      reinterpret_cast<clang::TypeLoc *>(TL)
+          ->castAs<clang::TemplateSpecializationTypeLoc>()
+          .getElaboratedKeywordLoc()
+          .getPtrEncoding());
+}
+
+// DeducedTemplateSpecializationTypeLoc
+CXSourceLocation_
+clang_DeducedTemplateSpecializationTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL) {
+  return reinterpret_cast<CXSourceLocation_>(
+      reinterpret_cast<clang::TypeLoc *>(TL)
+          ->castAs<clang::DeducedTemplateSpecializationTypeLoc>()
+          .getElaboratedKeywordLoc()
+          .getPtrEncoding());
 }
 
 // TypeLoc Cast — value-based getAs re-boxed on the heap; nullptr on a class
@@ -296,4 +388,11 @@ CXArrayTypeLoc clang_TypeLoc_castToArrayTypeLoc(CXTypeLoc TL) {
   if (L.isNull())
     return nullptr;
   return reinterpret_cast<CXArrayTypeLoc>(new clang::TypeLoc(L)); // NOLINT(*-owning-memory)
+}
+
+CXTagTypeLoc clang_TypeLoc_castToTagTypeLoc(CXTypeLoc TL) {
+  clang::TagTypeLoc L = reinterpret_cast<clang::TypeLoc *>(TL)->getAs<clang::TagTypeLoc>();
+  if (L.isNull())
+    return nullptr;
+  return reinterpret_cast<CXTagTypeLoc>(new clang::TypeLoc(L)); // NOLINT(*-owning-memory)
 }

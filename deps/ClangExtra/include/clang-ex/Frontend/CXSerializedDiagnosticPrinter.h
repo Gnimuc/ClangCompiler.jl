@@ -11,10 +11,8 @@ LLVM_CLANG_C_EXTERN_C_BEGIN
 // format libclang's own diagnostic reader understands, so a build system or IDE gets
 // structured diagnostics without parsing clang's text output.
 //
-// The file is written incrementally and finished in the consumer's `finish()`, which
-// clang_DiagnosticConsumer_finish reaches: a consumer that is disposed without a parse
-// having ended still leaves a valid, empty `.dia`, but a caller driving the pipeline by
-// hand should call finish before reading the file.
+// The diagnostics are buffered and the file is written when the consumer is destroyed, so
+// dispose of the consumer, or of the engine that owns it, before reading the file.
 //
 // `Diags` is the DiagnosticOptions the serializer reads its formatting settings from; it is
 // stored by reference and must outlive the consumer.

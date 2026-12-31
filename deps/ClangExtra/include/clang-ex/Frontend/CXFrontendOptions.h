@@ -48,7 +48,6 @@ typedef enum CXActionKind {
   CXActionKind_RewriteTest,
   CXActionKind_RunAnalysis,
   CXActionKind_TemplightDump,
-  CXActionKind_MigrateSource,
   CXActionKind_RunPreprocessorOnly,
   CXActionKind_PrintDependencyDirectivesSourceMinimizerOutput
 } CXActionKind;

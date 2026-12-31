@@ -232,10 +232,10 @@ end
     # Building the same invocation by hand first is what makes that a partition: without the
     # "before" half, two `== false` assertions would pass just as happily if clang had never
     # set the flags at all.
-    probe = CC.CompilerInstance()
+    invok = CC.create_invocation("input.cc", CC.get_default_args())
+    probe = CC.CompilerInstance(invok)  # adopts invok -- no dispose
     CC.setShowColors(probe, false)
     CC.createDiagnostics(probe)
-    CC.setInvocation(probe, CC.createFromCommandLine("input.cc", CC.get_default_args(), CC.getDiagnostics(probe)))
     @test CC.getDisableFree(CC.getFrontendOpts(probe)) == true
     @test CC.getDisableFree(CC.getCodeGenOpts(probe)) == true
     dispose(probe)

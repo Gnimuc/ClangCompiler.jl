@@ -425,8 +425,8 @@ void clang_ASTContext_mergeDefinitionIntoModule(CXASTContext Ctx, CXNamedDecl ND
       NotifyListeners);
 }
 
-void clang_ASTContext_deduplicateMergedDefinitonsFor(CXASTContext Ctx, CXNamedDecl ND) {
-  reinterpret_cast<clang::ASTContext *>(Ctx)->deduplicateMergedDefinitonsFor(
+void clang_ASTContext_deduplicateMergedDefinitionsFor(CXASTContext Ctx, CXNamedDecl ND) {
+  reinterpret_cast<clang::ASTContext *>(Ctx)->deduplicateMergedDefinitionsFor(
       reinterpret_cast<clang::NamedDecl *>(ND));
 }
 
@@ -473,12 +473,14 @@ CXExternCContextDecl clang_ASTContext_getExternCContextDecl(CXASTContext Ctx) {
   return reinterpret_cast<CXExternCContextDecl>(reinterpret_cast<clang::ASTContext *>(Ctx)->getExternCContextDecl());
 }
 
-CXBuiltinTemplateDecl clang_ASTContext_getMakeIntegerSeqDecl(CXASTContext Ctx) {
-  return reinterpret_cast<CXBuiltinTemplateDecl>(reinterpret_cast<clang::ASTContext *>(Ctx)->getMakeIntegerSeqDecl());
+CXBuiltinTemplateDecl clang_ASTContext_get__make_integer_seqDecl(CXASTContext Ctx) {
+  return reinterpret_cast<CXBuiltinTemplateDecl>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)->get__make_integer_seqDecl());
 }
 
-CXBuiltinTemplateDecl clang_ASTContext_getTypePackElementDecl(CXASTContext Ctx) {
-  return reinterpret_cast<CXBuiltinTemplateDecl>(reinterpret_cast<clang::ASTContext *>(Ctx)->getTypePackElementDecl());
+CXBuiltinTemplateDecl clang_ASTContext_get__type_pack_elementDecl(CXASTContext Ctx) {
+  return reinterpret_cast<CXBuiltinTemplateDecl>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)->get__type_pack_elementDecl());
 }
 
 // setExternalSource
@@ -824,11 +826,14 @@ CXQualType clang_ASTContext_getRValueReferenceType(CXASTContext Ctx, CXQualType 
 }
 
 CXQualType clang_ASTContext_getMemberPointerType(CXASTContext Ctx, CXQualType T,
-                                                 CXType_ Cls) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getMemberPointerType(clang::QualType::getFromOpaquePtr(T),
-                             reinterpret_cast<clang::Type *>(Cls))
-      .getAsOpaquePtr());
+                                                 CXNestedNameSpecifier Qualifier,
+                                                 CXCXXRecordDecl Cls) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getMemberPointerType(clang::QualType::getFromOpaquePtr(T),
+                                 clang::NestedNameSpecifier::getFromVoidPointer(Qualifier),
+                                 reinterpret_cast<clang::CXXRecordDecl *>(Cls))
+          .getAsOpaquePtr());
 }
 
 // getVariableArrayType
@@ -837,29 +842,26 @@ CXQualType clang_ASTContext_getMemberPointerType(CXASTContext Ctx, CXQualType T,
 
 CXQualType clang_ASTContext_getVariableArrayType(CXASTContext Ctx, CXQualType EltTy,
                                                  CXExpr NumElts, CXArraySizeModifier ASM,
-                                                 unsigned IndexTypeQuals,
-                                                 CXSourceRange_ Brackets) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getVariableArrayType(
-          clang::QualType::getFromOpaquePtr(EltTy), reinterpret_cast<clang::Expr *>(NumElts),
-          static_cast<clang::ArraySizeModifier>(ASM), IndexTypeQuals,
-          clang::SourceRange(clang::SourceLocation::getFromPtrEncoding(Brackets.B),
-                             clang::SourceLocation::getFromPtrEncoding(Brackets.E)))
-      .getAsOpaquePtr());
+                                                 unsigned IndexTypeQuals) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getVariableArrayType(clang::QualType::getFromOpaquePtr(EltTy),
+                                 reinterpret_cast<clang::Expr *>(NumElts),
+                                 static_cast<clang::ArraySizeModifier>(ASM), IndexTypeQuals)
+          .getAsOpaquePtr());
 }
 
 CXQualType clang_ASTContext_getDependentSizedArrayType(CXASTContext Ctx, CXQualType EltTy,
                                                        CXExpr NumElts,
                                                        CXArraySizeModifier ASM,
-                                                       unsigned IndexTypeQuals,
-                                                       CXSourceRange_ Brackets) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getDependentSizedArrayType(
-          clang::QualType::getFromOpaquePtr(EltTy), reinterpret_cast<clang::Expr *>(NumElts),
-          static_cast<clang::ArraySizeModifier>(ASM), IndexTypeQuals,
-          clang::SourceRange(clang::SourceLocation::getFromPtrEncoding(Brackets.B),
-                             clang::SourceLocation::getFromPtrEncoding(Brackets.E)))
-      .getAsOpaquePtr());
+                                                       unsigned IndexTypeQuals) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getDependentSizedArrayType(clang::QualType::getFromOpaquePtr(EltTy),
+                                       reinterpret_cast<clang::Expr *>(NumElts),
+                                       static_cast<clang::ArraySizeModifier>(ASM),
+                                       IndexTypeQuals)
+          .getAsOpaquePtr());
 }
 
 CXQualType clang_ASTContext_getConstantArrayType(CXASTContext Ctx, CXQualType EltTy,
@@ -996,55 +998,49 @@ CXQualType clang_ASTContext_adjustStringLiteralBaseType(CXASTContext Ctx,
       .getAsOpaquePtr());
 }
 
-CXQualType clang_ASTContext_getTypeDeclType(CXASTContext Ctx, CXTypeDecl Decl,
-                                            CXTypeDecl PrevDecl) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getTypeDeclType(reinterpret_cast<clang::TypeDecl *>(Decl),
-                        reinterpret_cast<clang::TypeDecl *>(PrevDecl))
-      .getAsOpaquePtr());
+CXQualType clang_ASTContext_getTypeDeclType(CXASTContext Ctx, CXTypeDecl Decl) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getTypeDeclType(reinterpret_cast<clang::TypeDecl *>(Decl))
+          .getAsOpaquePtr());
 }
 
-CXQualType clang_ASTContext_getUsingType(CXASTContext Ctx, CXUsingShadowDecl Found,
-                                         CXQualType Underlying) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getUsingType(reinterpret_cast<clang::UsingShadowDecl *>(Found),
-                     clang::QualType::getFromOpaquePtr(Underlying))
-      .getAsOpaquePtr());
+CXQualType clang_ASTContext_getUsingType(CXASTContext Ctx, CXElaboratedTypeKeyword Keyword,
+                                         CXNestedNameSpecifier Qualifier,
+                                         CXUsingShadowDecl D, CXQualType Underlying) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getUsingType(static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+                         clang::NestedNameSpecifier::getFromVoidPointer(Qualifier),
+                         reinterpret_cast<clang::UsingShadowDecl *>(D),
+                         clang::QualType::getFromOpaquePtr(Underlying))
+          .getAsOpaquePtr());
 }
 
-CXQualType clang_ASTContext_getTypedefType(CXASTContext Ctx, CXTypedefNameDecl Decl,
-                                           CXQualType Underlying) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getTypedefType(reinterpret_cast<clang::TypedefNameDecl *>(Decl),
-                       clang::QualType::getFromOpaquePtr(Underlying))
-      .getAsOpaquePtr());
-}
-
-CXQualType clang_ASTContext_getRecordType(CXASTContext Ctx, CXRecordDecl Decl) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getRecordType(reinterpret_cast<clang::RecordDecl *>(Decl))
-      .getAsOpaquePtr());
-}
-
-CXQualType clang_ASTContext_getEnumType(CXASTContext Ctx, CXEnumDecl Decl) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getEnumType(reinterpret_cast<clang::EnumDecl *>(Decl))
-      .getAsOpaquePtr());
+CXQualType clang_ASTContext_getTypedefType(CXASTContext Ctx,
+                                           CXElaboratedTypeKeyword Keyword,
+                                           CXNestedNameSpecifier Qualifier,
+                                           CXTypedefNameDecl Decl, CXQualType Underlying) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getTypedefType(static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+                           clang::NestedNameSpecifier::getFromVoidPointer(Qualifier),
+                           reinterpret_cast<clang::TypedefNameDecl *>(Decl),
+                           clang::QualType::getFromOpaquePtr(Underlying))
+          .getAsOpaquePtr());
 }
 
 CXQualType clang_ASTContext_getUnresolvedUsingType(CXASTContext Ctx,
-                                                   CXUnresolvedUsingTypenameDecl Decl) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getUnresolvedUsingType(reinterpret_cast<clang::UnresolvedUsingTypenameDecl *>(Decl))
-      .getAsOpaquePtr());
-}
-
-CXQualType clang_ASTContext_getInjectedClassNameType(CXASTContext Ctx, CXCXXRecordDecl Decl,
-                                                     CXQualType TST) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getInjectedClassNameType(reinterpret_cast<clang::CXXRecordDecl *>(Decl),
-                                 clang::QualType::getFromOpaquePtr(TST))
-      .getAsOpaquePtr());
+                                                   CXElaboratedTypeKeyword Keyword,
+                                                   CXNestedNameSpecifier Qualifier,
+                                                   CXUnresolvedUsingTypenameDecl D) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getUnresolvedUsingType(
+              static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+              clang::NestedNameSpecifier::getFromVoidPointer(Qualifier),
+              reinterpret_cast<clang::UnresolvedUsingTypenameDecl *>(D))
+          .getAsOpaquePtr());
 }
 
 // getAttributedType
@@ -1065,14 +1061,16 @@ CXQualType clang_ASTContext_getSubstTemplateTypeParmType(CXASTContext Ctx,
                                                          CXQualType Replacement,
                                                          CXDecl AssociatedDecl,
                                                          unsigned Index, bool HasPackIndex,
-                                                         unsigned PackIndex) {
-  std::optional<unsigned> PI;
+                                                         unsigned PackIndex, bool Final) {
+  clang::UnsignedOrNone PI = std::nullopt;
   if (HasPackIndex)
     PI = PackIndex;
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getSubstTemplateTypeParmType(clang::QualType::getFromOpaquePtr(Replacement),
-                                     reinterpret_cast<clang::Decl *>(AssociatedDecl), Index, PI)
-      .getAsOpaquePtr());
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getSubstTemplateTypeParmType(clang::QualType::getFromOpaquePtr(Replacement),
+                                         reinterpret_cast<clang::Decl *>(AssociatedDecl),
+                                         Index, PI, Final)
+          .getAsOpaquePtr());
 }
 
 CXQualType clang_ASTContext_getSubstTemplateTypeParmPackType(CXASTContext Ctx,
@@ -1096,42 +1094,66 @@ CXQualType clang_ASTContext_getTemplateTypeParmType(CXASTContext Ctx, unsigned D
 }
 
 CXQualType clang_ASTContext_getTemplateSpecializationType(
-    CXASTContext Ctx, CXTemplateName T, const CXTemplateArgument *Args,
-    unsigned NumArgs, CXQualType Underlying) {
-  llvm::SmallVector<clang::TemplateArgument, 8> ArgVec;
-  ArgVec.reserve(NumArgs);
-  for (unsigned I = 0; I < NumArgs; ++I)
-    ArgVec.push_back(
-        *static_cast<clang::TemplateArgument *>(reinterpret_cast<void *>(Args[I])));
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getTemplateSpecializationType(
-          clang::TemplateName::getFromVoidPointer(reinterpret_cast<void *>(T)), ArgVec,
-          clang::QualType::getFromOpaquePtr(Underlying))
-      .getAsOpaquePtr());
+    CXASTContext Ctx, CXElaboratedTypeKeyword Keyword, CXTemplateName T,
+    const CXTemplateArgument *SpecifiedArgs, unsigned NumSpecifiedArgs,
+    const CXTemplateArgument *CanonicalArgs, unsigned NumCanonicalArgs,
+    CXQualType Underlying) {
+  llvm::SmallVector<clang::TemplateArgument, 8> Specified;
+  Specified.reserve(NumSpecifiedArgs);
+  for (unsigned I = 0; I < NumSpecifiedArgs; ++I)
+    Specified.push_back(*reinterpret_cast<clang::TemplateArgument *>(SpecifiedArgs[I]));
+  llvm::SmallVector<clang::TemplateArgument, 8> Canonical;
+  Canonical.reserve(NumCanonicalArgs);
+  for (unsigned I = 0; I < NumCanonicalArgs; ++I)
+    Canonical.push_back(*reinterpret_cast<clang::TemplateArgument *>(CanonicalArgs[I]));
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getTemplateSpecializationType(
+              static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+              clang::TemplateName::getFromVoidPointer(T),
+              llvm::ArrayRef<clang::TemplateArgument>(Specified), Canonical,
+              clang::QualType::getFromOpaquePtr(Underlying))
+          .getAsOpaquePtr());
 }
 
-
 CXQualType clang_ASTContext_getCanonicalTemplateSpecializationType(
-    CXASTContext Ctx, CXTemplateName T, const CXTemplateArgument *Args, unsigned NumArgs) {
-  llvm::SmallVector<clang::TemplateArgument, 8> ArgVec;
-  ArgVec.reserve(NumArgs);
-  for (unsigned I = 0; I < NumArgs; ++I)
-    ArgVec.push_back(*static_cast<clang::TemplateArgument *>(reinterpret_cast<void *>(Args[I])));
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getCanonicalTemplateSpecializationType(
-          clang::TemplateName::getFromVoidPointer(reinterpret_cast<void *>(T)), ArgVec)
-      .getAsOpaquePtr());
+    CXASTContext Ctx, CXElaboratedTypeKeyword Keyword, CXTemplateName T,
+    const CXTemplateArgument *CanonicalArgs, unsigned NumCanonicalArgs) {
+  llvm::SmallVector<clang::TemplateArgument, 8> Canonical;
+  Canonical.reserve(NumCanonicalArgs);
+  for (unsigned I = 0; I < NumCanonicalArgs; ++I)
+    Canonical.push_back(*reinterpret_cast<clang::TemplateArgument *>(CanonicalArgs[I]));
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getCanonicalTemplateSpecializationType(
+              static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+              clang::TemplateName::getFromVoidPointer(T), Canonical)
+          .getAsOpaquePtr());
 }
 // getTemplateSpecializationType (TemplateArgumentLoc overload)
 
 CXTypeSourceInfo clang_ASTContext_getTemplateSpecializationTypeInfo(
-    CXASTContext Ctx, CXTemplateName T, CXSourceLocation_ TLoc,
-    CXTemplateArgumentListInfo Args, CXQualType Canon) {
-  return reinterpret_cast<CXTypeSourceInfo>(reinterpret_cast<clang::ASTContext *>(Ctx)->getTemplateSpecializationTypeInfo(
-      clang::TemplateName::getFromVoidPointer(T),
-      clang::SourceLocation::getFromPtrEncoding(TLoc),
-      *reinterpret_cast<clang::TemplateArgumentListInfo *>(Args),
-      clang::QualType::getFromOpaquePtr(Canon)));
+    CXASTContext Ctx, CXElaboratedTypeKeyword Keyword,
+    CXSourceLocation_ ElaboratedKeywordLoc, CXNestedNameSpecifierLoc QualifierLoc,
+    CXSourceLocation_ TemplateKeywordLoc, CXTemplateName T, CXSourceLocation_ TLoc,
+    CXTemplateArgumentListInfo SpecifiedArgs, const CXTemplateArgument *CanonicalArgs,
+    unsigned NumCanonicalArgs, CXQualType Canon) {
+  clang::NestedNameSpecifierLoc Qualifier;
+  if (QualifierLoc)
+    Qualifier = *reinterpret_cast<clang::NestedNameSpecifierLoc *>(QualifierLoc);
+  llvm::SmallVector<clang::TemplateArgument, 8> Canonical;
+  Canonical.reserve(NumCanonicalArgs);
+  for (unsigned I = 0; I < NumCanonicalArgs; ++I)
+    Canonical.push_back(*reinterpret_cast<clang::TemplateArgument *>(CanonicalArgs[I]));
+  return reinterpret_cast<CXTypeSourceInfo>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)->getTemplateSpecializationTypeInfo(
+          static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+          clang::SourceLocation::getFromPtrEncoding(ElaboratedKeywordLoc), Qualifier,
+          clang::SourceLocation::getFromPtrEncoding(TemplateKeywordLoc),
+          clang::TemplateName::getFromVoidPointer(T),
+          clang::SourceLocation::getFromPtrEncoding(TLoc),
+          *reinterpret_cast<clang::TemplateArgumentListInfo *>(SpecifiedArgs), Canonical,
+          clang::QualType::getFromOpaquePtr(Canon)));
 }
 
 CXQualType clang_ASTContext_getParenType(CXASTContext Ctx, CXQualType NamedType) {
@@ -1148,25 +1170,12 @@ CXQualType clang_ASTContext_getMacroQualifiedType(CXASTContext Ctx, CXQualType U
       .getAsOpaquePtr());
 }
 
-CXQualType clang_ASTContext_getElaboratedType(CXASTContext Ctx,
-                                              CXElaboratedTypeKeyword Keyword,
-                                              CXNestedNameSpecifier NNS,
-                                              CXQualType NamedType,
-                                              CXTagDecl OwnedTagDecl) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getElaboratedType(static_cast<clang::ElaboratedTypeKeyword>(Keyword),
-                          reinterpret_cast<clang::NestedNameSpecifier *>(NNS),
-                          clang::QualType::getFromOpaquePtr(NamedType),
-                          reinterpret_cast<clang::TagDecl *>(OwnedTagDecl))
-      .getAsOpaquePtr());
-}
-
 CXQualType clang_ASTContext_getPackExpansionType(CXASTContext Ctx, CXQualType Pattern,
                                                  bool HasNumExpansions,
                                                  unsigned NumExpansions,
                                                  bool ExpectPackInType) {
-  std::optional<unsigned> Num =
-      HasNumExpansions ? std::optional<unsigned>(NumExpansions) : std::nullopt;
+  clang::UnsignedOrNone Num =
+      HasNumExpansions ? clang::UnsignedOrNone(NumExpansions) : std::nullopt;
   return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
       ->getPackExpansionType(clang::QualType::getFromOpaquePtr(Pattern), Num,
                              ExpectPackInType)
@@ -1178,29 +1187,13 @@ CXQualType clang_ASTContext_getPackExpansionType(CXASTContext Ctx, CXQualType Pa
 CXQualType clang_ASTContext_getDependentNameType(CXASTContext Ctx,
                                                  CXElaboratedTypeKeyword Keyword,
                                                  CXNestedNameSpecifier NNS,
-                                                 CXIdentifierInfo Name, CXQualType Canon) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getDependentNameType(static_cast<clang::ElaboratedTypeKeyword>(Keyword),
-                             reinterpret_cast<clang::NestedNameSpecifier *>(NNS),
-                             reinterpret_cast<clang::IdentifierInfo *>(Name),
-                             clang::QualType::getFromOpaquePtr(Canon))
-      .getAsOpaquePtr());
-}
-
-CXQualType clang_ASTContext_getDependentTemplateSpecializationType(
-    CXASTContext Ctx, CXElaboratedTypeKeyword Keyword, CXNestedNameSpecifier NNS,
-    CXIdentifierInfo Name, const CXTemplateArgument *Args, unsigned NumArgs) {
-  llvm::SmallVector<clang::TemplateArgument, 8> ArgVec;
-  ArgVec.reserve(NumArgs);
-  for (unsigned I = 0; I < NumArgs; ++I)
-    ArgVec.push_back(*static_cast<clang::TemplateArgument *>(reinterpret_cast<void *>(Args[I])));
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getDependentTemplateSpecializationType(
-          static_cast<clang::ElaboratedTypeKeyword>(Keyword),
-          reinterpret_cast<clang::NestedNameSpecifier *>(NNS),
-          reinterpret_cast<clang::IdentifierInfo *>(Name),
-          llvm::ArrayRef<clang::TemplateArgument>(ArgVec))
-      .getAsOpaquePtr());
+                                                 CXIdentifierInfo Name) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getDependentNameType(static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+                                 clang::NestedNameSpecifier::getFromVoidPointer(NNS),
+                                 reinterpret_cast<clang::IdentifierInfo *>(Name))
+          .getAsOpaquePtr());
 }
 
 CXTemplateArgument clang_ASTContext_getInjectedTemplateArg(CXASTContext Ctx,
@@ -1287,21 +1280,23 @@ CXQualType clang_ASTContext_getUnaryTransformType(CXASTContext Ctx, CXQualType B
       .getAsOpaquePtr());
 }
 
-CXQualType clang_ASTContext_getAutoType(CXASTContext Ctx, CXQualType DeducedType,
-                                        CXAutoTypeKeyword Keyword, bool IsDependent,
-                                        bool IsPack, CXConceptDecl TypeConstraintConcept,
+CXQualType clang_ASTContext_getAutoType(CXASTContext Ctx, CXDeducedKind DK,
+                                        CXQualType DeducedAsType, CXAutoTypeKeyword Keyword,
+                                        CXTemplateDecl TypeConstraintConcept,
                                         const CXTemplateArgument *TypeConstraintArgs,
-                                        unsigned NumArgs) {
-  llvm::SmallVector<clang::TemplateArgument, 8> ArgVec;
-  ArgVec.reserve(NumArgs);
-  for (unsigned I = 0; I < NumArgs; ++I)
-    ArgVec.push_back(
-        *static_cast<clang::TemplateArgument *>(reinterpret_cast<void *>(TypeConstraintArgs[I])));
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getAutoType(clang::QualType::getFromOpaquePtr(DeducedType),
-                    static_cast<clang::AutoTypeKeyword>(Keyword), IsDependent, IsPack,
-                    reinterpret_cast<clang::ConceptDecl *>(TypeConstraintConcept), ArgVec)
-      .getAsOpaquePtr());
+                                        unsigned NumTypeConstraintArgs) {
+  llvm::SmallVector<clang::TemplateArgument, 8> Args;
+  Args.reserve(NumTypeConstraintArgs);
+  for (unsigned I = 0; I < NumTypeConstraintArgs; ++I)
+    Args.push_back(*reinterpret_cast<clang::TemplateArgument *>(TypeConstraintArgs[I]));
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getAutoType(static_cast<clang::DeducedKind>(DK),
+                        clang::QualType::getFromOpaquePtr(DeducedAsType),
+                        static_cast<clang::AutoTypeKeyword>(Keyword),
+                        reinterpret_cast<clang::TemplateDecl *>(TypeConstraintConcept),
+                        Args)
+          .getAsOpaquePtr());
 }
 
 CXQualType clang_ASTContext_getAutoDeductType(CXASTContext Ctx) {
@@ -1318,21 +1313,35 @@ CXQualType clang_ASTContext_getUnconstrainedType(CXASTContext Ctx, CXQualType T)
       .getAsOpaquePtr());
 }
 
-CXQualType clang_ASTContext_getDeducedTemplateSpecializationType(CXASTContext Ctx,
-                                                                 CXTemplateName Template,
-                                                                 CXQualType DeducedType,
-                                                                 bool IsDependent) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getDeducedTemplateSpecializationType(
-          clang::TemplateName::getFromVoidPointer(Template),
-          clang::QualType::getFromOpaquePtr(DeducedType), IsDependent)
-      .getAsOpaquePtr());
+CXQualType clang_ASTContext_getDeducedTemplateSpecializationType(
+    CXASTContext Ctx, CXDeducedKind DK, CXQualType DeducedAsType,
+    CXElaboratedTypeKeyword Keyword, CXTemplateName Template) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getDeducedTemplateSpecializationType(
+              static_cast<clang::DeducedKind>(DK),
+              clang::QualType::getFromOpaquePtr(DeducedAsType),
+              static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+              clang::TemplateName::getFromVoidPointer(Template))
+          .getAsOpaquePtr());
 }
 
-CXQualType clang_ASTContext_getTagDeclType(CXASTContext Ctx, CXTagDecl Decl) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getTagDeclType(reinterpret_cast<clang::TagDecl *>(Decl))
-      .getAsOpaquePtr());
+CXQualType clang_ASTContext_getTagType(CXASTContext Ctx, CXElaboratedTypeKeyword Keyword,
+                                       CXNestedNameSpecifier Qualifier, CXTagDecl TD,
+                                       bool OwnsTag) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getTagType(static_cast<clang::ElaboratedTypeKeyword>(Keyword),
+                       clang::NestedNameSpecifier::getFromVoidPointer(Qualifier),
+                       reinterpret_cast<clang::TagDecl *>(TD), OwnsTag)
+          .getAsOpaquePtr());
+}
+
+CXQualType clang_ASTContext_getCanonicalTagType(CXASTContext Ctx, CXTagDecl TD) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getCanonicalTagType(reinterpret_cast<clang::TagDecl *>(TD))
+          .getAsOpaquePtr());
 }
 
 // getSizeType
@@ -1515,12 +1524,14 @@ CXIdentifierInfo clang_ASTContext_getBoolName(CXASTContext Ctx) {
   return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::ASTContext *>(Ctx)->getBoolName());
 }
 
-CXIdentifierInfo clang_ASTContext_getMakeIntegerSeqName(CXASTContext Ctx) {
-  return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::ASTContext *>(Ctx)->getMakeIntegerSeqName());
+CXIdentifierInfo clang_ASTContext_get__make_integer_seqName(CXASTContext Ctx) {
+  return reinterpret_cast<CXIdentifierInfo>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)->get__make_integer_seqName());
 }
 
-CXIdentifierInfo clang_ASTContext_getTypePackElementName(CXASTContext Ctx) {
-  return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::ASTContext *>(Ctx)->getTypePackElementName());
+CXIdentifierInfo clang_ASTContext_get__type_pack_elementName(CXASTContext Ctx) {
+  return reinterpret_cast<CXIdentifierInfo>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)->get__type_pack_elementName());
 }
 
 CXQualType clang_ASTContext_getObjCInstanceType(CXASTContext Ctx) {
@@ -1761,35 +1772,30 @@ CXTemplateName clang_ASTContext_getAssumedTemplateName(CXASTContext Ctx,
       .getAsVoidPointer());
 }
 
-// CXTemplateName clang_ASTContext_getQualifiedTemplateName(CXASTContext Ctx,
-//                                                          CXNestedNameSpecifier NNS,
-//                                                          bool TemplateKeyword,
-//                                                          CXTemplateDecl Template) {
-//   return static_cast<clang::ASTContext *>(Ctx)
-//       ->getQualifiedTemplateName(static_cast<clang::NestedNameSpecifier *>(NNS),
-//                                  TemplateKeyword,
-//                                  static_cast<clang::TemplateDecl *>(Template))
-//       .getAsVoidPointer();
-// }
-
 CXTemplateName clang_ASTContext_getQualifiedTemplateName(CXASTContext Ctx,
                                                          CXNestedNameSpecifier NNS,
                                                          bool TemplateKeyword,
                                                          CXTemplateName Template) {
-  return reinterpret_cast<CXTemplateName>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getQualifiedTemplateName(reinterpret_cast<clang::NestedNameSpecifier *>(NNS),
-                                 TemplateKeyword,
-                                 clang::TemplateName::getFromVoidPointer(Template))
-      .getAsVoidPointer());
+  return reinterpret_cast<CXTemplateName>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getQualifiedTemplateName(clang::NestedNameSpecifier::getFromVoidPointer(NNS),
+                                     TemplateKeyword,
+                                     clang::TemplateName::getFromVoidPointer(Template))
+          .getAsVoidPointer());
 }
 
 CXTemplateName clang_ASTContext_getDependentTemplateName(CXASTContext Ctx,
                                                          CXNestedNameSpecifier NNS,
-                                                         CXIdentifierInfo Name) {
-  return reinterpret_cast<CXTemplateName>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getDependentTemplateName(reinterpret_cast<clang::NestedNameSpecifier *>(NNS),
-                                 reinterpret_cast<clang::IdentifierInfo *>(Name))
-      .getAsVoidPointer());
+                                                         CXIdentifierInfo Name,
+                                                         bool HasTemplateKeyword) {
+  return reinterpret_cast<CXTemplateName>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getDependentTemplateName(clang::DependentTemplateStorage(
+              clang::NestedNameSpecifier::getFromVoidPointer(NNS),
+              clang::IdentifierOrOverloadedOperator(
+                  reinterpret_cast<clang::IdentifierInfo *>(Name)),
+              HasTemplateKeyword))
+          .getAsVoidPointer());
 }
 
 // CXTemplateName clang_ASTContext_getSubstTemplateTemplateParm(
@@ -1803,17 +1809,18 @@ CXTemplateName clang_ASTContext_getDependentTemplateName(CXASTContext Ctx,
 
 // getSubstTemplateTemplateParmPack
 
-CXTemplateName
-clang_ASTContext_getSubstTemplateTemplateParm(CXASTContext Ctx, CXTemplateName Replacement,
-                                              CXDecl AssociatedDecl, unsigned Index,
-                                              bool HasPackIndex, unsigned PackIndex) {
-  std::optional<unsigned> PI;
+CXTemplateName clang_ASTContext_getSubstTemplateTemplateParm(
+    CXASTContext Ctx, CXTemplateName Replacement, CXDecl AssociatedDecl, unsigned Index,
+    bool HasPackIndex, unsigned PackIndex, bool Final) {
+  clang::UnsignedOrNone PI = std::nullopt;
   if (HasPackIndex)
     PI = PackIndex;
-  return reinterpret_cast<CXTemplateName>(reinterpret_cast<clang::ASTContext *>(Ctx)
-      ->getSubstTemplateTemplateParm(clang::TemplateName::getFromVoidPointer(Replacement),
-                                     reinterpret_cast<clang::Decl *>(AssociatedDecl), Index, PI)
-      .getAsVoidPointer());
+  return reinterpret_cast<CXTemplateName>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)
+          ->getSubstTemplateTemplateParm(
+              clang::TemplateName::getFromVoidPointer(Replacement),
+              reinterpret_cast<clang::Decl *>(AssociatedDecl), Index, PI, Final)
+          .getAsVoidPointer());
 }
 
 CXTemplateName clang_ASTContext_getSubstTemplateTemplateParmPack(CXASTContext Ctx,
@@ -1851,20 +1858,6 @@ CXQualifiers_GC clang_ASTContext_getObjCGCAttrKind(CXASTContext Ctx, CXQualType 
 bool clang_ASTContext_areCompatibleVectorTypes(CXASTContext Ctx, CXQualType FirstVec,
                                                CXQualType SecondVec) {
   return reinterpret_cast<clang::ASTContext *>(Ctx)->areCompatibleVectorTypes(
-      clang::QualType::getFromOpaquePtr(FirstVec),
-      clang::QualType::getFromOpaquePtr(SecondVec));
-}
-
-bool clang_ASTContext_areCompatibleSveTypes(CXASTContext Ctx, CXQualType FirstVec,
-                                            CXQualType SecondVec) {
-  return reinterpret_cast<clang::ASTContext *>(Ctx)->areCompatibleSveTypes(
-      clang::QualType::getFromOpaquePtr(FirstVec),
-      clang::QualType::getFromOpaquePtr(SecondVec));
-}
-
-bool clang_ASTContext_areLaxCompatibleSveTypes(CXASTContext Ctx, CXQualType FirstVec,
-                                               CXQualType SecondVec) {
-  return reinterpret_cast<clang::ASTContext *>(Ctx)->areLaxCompatibleSveTypes(
       clang::QualType::getFromOpaquePtr(FirstVec),
       clang::QualType::getFromOpaquePtr(SecondVec));
 }
@@ -2215,21 +2208,12 @@ bool clang_ASTContext_hasCvrSimilarType(CXASTContext Ctx, CXQualType T1, CXQualT
       clang::QualType::getFromOpaquePtr(T1), clang::QualType::getFromOpaquePtr(T2));
 }
 
-CXNestedNameSpecifier
-clang_ASTContext_getCanonicalNestedNameSpecifier(CXASTContext Ctx,
-                                                 CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::ASTContext *>(Ctx)->getCanonicalNestedNameSpecifier(
-      reinterpret_cast<clang::NestedNameSpecifier *>(NNS)));
-}
-
-
 CXCallingConv_ clang_ASTContext_getDefaultCallingConvention(CXASTContext Ctx,
                                                             bool IsVariadic,
-                                                            bool IsCXXMethod,
-                                                            bool IsBuiltin) {
+                                                            bool IsCXXMethod) {
   return static_cast<CXCallingConv_>(
-      reinterpret_cast<clang::ASTContext *>(Ctx)->getDefaultCallingConvention(
-          IsVariadic, IsCXXMethod, IsBuiltin));
+      reinterpret_cast<clang::ASTContext *>(Ctx)->getDefaultCallingConvention(IsVariadic,
+                                                                              IsCXXMethod));
 }
 
 CXTemplateName clang_ASTContext_getCanonicalTemplateName(CXASTContext Ctx,
@@ -2989,9 +2973,10 @@ void clang_ASTContext_addTranslationUnitDecl(CXASTContext Ctx) {
   reinterpret_cast<clang::ASTContext *>(Ctx)->addTranslationUnitDecl();
 }
 
-CXRawComment clang_ASTContext_getRawCommentForDeclNoCache(CXASTContext Ctx, CXDecl D) {
-  return reinterpret_cast<CXRawComment>(reinterpret_cast<clang::ASTContext *>(Ctx)->getRawCommentForDeclNoCache(
-      reinterpret_cast<clang::Decl *>(D)));
+CXRawComment clang_ASTContext_getRawCommentNoCache(CXASTContext Ctx, CXDecl D) {
+  return reinterpret_cast<CXRawComment>(
+      reinterpret_cast<clang::ASTContext *>(Ctx)->getRawCommentNoCache(
+          reinterpret_cast<clang::Decl *>(D)));
 }
 
 CXBlockVarCopyInit clang_ASTContext_getBlockVarCopyInit(CXASTContext Ctx, CXVarDecl VD) {

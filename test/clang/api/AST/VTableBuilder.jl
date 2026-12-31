@@ -127,10 +127,6 @@ vtb_methods(rd) = Dict(CC.getNameAsString(m) => m for m in CC.getMethods(rd))
         # the virtual-base offset slot lives BEFORE the address point, so its offset is
         # negative
         @test CC.getVirtualBaseOffsetOffset(itanium, virt, base) < 0
-
-        # the two spellings of the component representation agree
-        @test CC.isPointerLayout(itanium) == (CC.getVTableComponentLayout(itanium) == CC.CXItaniumVTableContext_Pointer)
-        @test CC.isPointerLayout(itanium) != CC.isRelativeLayout(itanium)
     end
 
     dispose(I)

@@ -17,6 +17,7 @@ the Clang that matches the LLVM that Julia is built on:
 
 | ClangCompiler | Julia | LLVM |
 |:--------------|:------|:-----|
+| 0.3           | 1.14  | 23   |
 | 0.2           | 1.13  | 20   |
 | 0.1           | 1.12  | 18   |
 

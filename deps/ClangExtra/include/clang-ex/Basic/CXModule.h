@@ -101,9 +101,9 @@ CXModule_ clang_Module_getTopLevelModule(CXModule_ M);
 
 const char *clang_Module_getTopLevelModuleName(CXModule_ M);
 
-// heap-boxes the `clang::FileEntryRef` (call `clang_FileEntryRef_dispose` to release);
-// returns nullptr when the top-level module has no serialized AST file.
-CXFileEntryRef clang_Module_getASTFile(CXModule_ M);
+// The serialized AST file the top-level module was loaded from; empty when it has none.
+// Caller frees the string with clang_disposeString.
+CXString clang_Module_getASTFileName(CXModule_ M);
 // setASTFile
 // getUmbrellaDirAsWritten
 // getUmbrellaHeaderAsWritten

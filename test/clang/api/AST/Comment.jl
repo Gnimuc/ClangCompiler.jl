@@ -584,8 +584,8 @@ end
     # this promise has no `get_return_object_on_allocation_failure`
     @test CC.is_null_handle(CC.getReturnStmtOnAllocFailure(cbs))
     @test !CC.is_null_handle(CC.getReturnValueInit(cbs))
-    # `co_return;` yields nothing
-    @test CC.is_null_handle(CC.getReturnValue(cbs))
+    # the value the ramp function returns, which is the promise's return object
+    @test !CC.is_null_handle(CC.getReturnValue(cbs))
     @test Int(CC.getNumParamMoves(cbs)) == 1
     @test CC.resolve(CC.getParamMove(cbs, 0)) isa CC.DeclStmt
     @test_throws AssertionError CC.getParamMove(cbs, 1)
@@ -626,7 +626,7 @@ end
     f = DeclFinder(I)
     @test f(I, "rc_documented")
     fd = CC.FunctionDecl(get_decl(f))
-    rc = CC.getRawCommentForDeclNoCache(ctx, fd)
+    rc = CC.getRawCommentNoCache(ctx, fd)
     @test !CC.is_null_handle(rc)
 
     raw = CC.getRawText(rc, sm)

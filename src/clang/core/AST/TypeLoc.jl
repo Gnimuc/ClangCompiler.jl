@@ -122,9 +122,49 @@ struct TemplateSpecializationTypeLoc <: AbstractTemplateSpecializationTypeLoc
 end
 
 """
-    struct ElaboratedTypeLoc <: AbstractElaboratedTypeLoc
-Hold a pointer to a `clang::ElaboratedTypeLoc` object.
+    struct TagTypeLoc <: AbstractTagTypeLoc
+Hold a pointer to a `clang::TagTypeLoc` object.
 """
-struct ElaboratedTypeLoc <: AbstractElaboratedTypeLoc
-    ptr::CXElaboratedTypeLoc
+struct TagTypeLoc <: AbstractTagTypeLoc
+    ptr::CXTagTypeLoc
+end
+
+"""
+    struct TypedefTypeLoc <: AbstractTypedefTypeLoc
+Hold a pointer to a `clang::TypedefTypeLoc` object.
+"""
+struct TypedefTypeLoc <: AbstractTypedefTypeLoc
+    ptr::CXTypedefTypeLoc
+end
+
+"""
+    struct UsingTypeLoc <: AbstractUsingTypeLoc
+Hold a pointer to a `clang::UsingTypeLoc` object.
+"""
+struct UsingTypeLoc <: AbstractUsingTypeLoc
+    ptr::CXUsingTypeLoc
+end
+
+"""
+    struct UnresolvedUsingTypeLoc <: AbstractUnresolvedUsingTypeLoc
+Hold a pointer to a `clang::UnresolvedUsingTypeLoc` object.
+"""
+struct UnresolvedUsingTypeLoc <: AbstractUnresolvedUsingTypeLoc
+    ptr::CXUnresolvedUsingTypeLoc
+end
+
+"""
+    struct DependentNameTypeLoc <: AbstractDependentNameTypeLoc
+Hold a pointer to a `clang::DependentNameTypeLoc` object.
+"""
+struct DependentNameTypeLoc <: AbstractDependentNameTypeLoc
+    ptr::CXDependentNameTypeLoc
+end
+
+"""
+    struct DeducedTemplateSpecializationTypeLoc <: AbstractDeducedTemplateSpecializationTypeLoc
+Hold a pointer to a `clang::DeducedTemplateSpecializationTypeLoc` object.
+"""
+struct DeducedTemplateSpecializationTypeLoc <: AbstractDeducedTemplateSpecializationTypeLoc
+    ptr::CXDeducedTemplateSpecializationTypeLoc
 end

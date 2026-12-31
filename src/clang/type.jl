@@ -116,7 +116,7 @@ is_member_pointer_type(x::MemberPointerType) = true
 
 get_pointee_type(x::MemberPointerType) = getPointeeType(x)
 
-get_class(x::MemberPointerType) = getClass(x)  # TODO: convert result to a QualType?
+get_class(x::MemberPointerType) = getMostRecentCXXRecordDecl(x)
 
 # ArrayType
 is_array_type(x::AbstractType) = isArrayType(x)
@@ -207,17 +207,9 @@ function get_template_args(x::TemplateSpecializationType)
     return [getArg(x, i) for i = 0:(getNumArgs(x) - 1)]
 end
 
-# ElaboratedType
-is_elaborated_type(x::AbstractType) = isa_ElaboratedType(x)
-is_elaborated_type(x::ElaboratedType) = true
-
 # DependentNameType
 is_dependent_name_type(x::AbstractType) = isa_DependentNameType(x)
 is_dependent_name_type(x::DependentNameType) = true
-
-# DependentTemplateSpecializationType
-is_dependent_template_specilization_type(x::AbstractType) = isa_DependentTemplateSpecializationType(x)
-is_dependent_template_specilization_type(x::DependentTemplateSpecializationType) = true
 
 # sugar types
 is_atomic_type(x::AbstractType) = isa_AtomicType(x)

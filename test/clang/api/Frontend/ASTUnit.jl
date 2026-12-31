@@ -134,7 +134,7 @@ end
     @test CC.addFileLevelDecl(au, CC.getInt128Decl(ctx)) === nothing
 
     # Nothing was loaded from a precompiled header or a serialized module file.
-    @test CC.getPCHFile(au) === nothing
+    @test CC.getPCHFile(au) == ""
     @test CC.isModuleFile(au) == false
     @test CC.getTranslationUnitKind(au) isa CC.CXTranslationUnitKind
 

@@ -108,8 +108,8 @@ CXCFG clang_AnalysisDeclContext_getCFG(CXAnalysisDeclContext ADC) {
 }
 
 CXCFGStmtMap clang_AnalysisDeclContext_getCFGStmtMap(CXAnalysisDeclContext ADC) {
-  return reinterpret_cast<CXCFGStmtMap>(
-      reinterpret_cast<clang::AnalysisDeclContext *>(ADC)->getCFGStmtMap());
+  return reinterpret_cast<CXCFGStmtMap>(const_cast<clang::CFGStmtMap *>(
+      reinterpret_cast<clang::AnalysisDeclContext *>(ADC)->getCFGStmtMap()));
 }
 
 CXCFGReverseBlockReachabilityAnalysis
@@ -223,7 +223,8 @@ void clang_AnalysisDeclContextManager_clear(CXAnalysisDeclContextManager Mgr) {
 
 CXCFGBlock clang_CFGStmtMap_getBlock(CXCFGStmtMap M, CXStmt S) {
   return reinterpret_cast<CXCFGBlock>(
-      reinterpret_cast<clang::CFGStmtMap *>(M)->getBlock(reinterpret_cast<clang::Stmt *>(S)));
+      const_cast<clang::CFGBlock *>(reinterpret_cast<clang::CFGStmtMap *>(M)->getBlock(
+          reinterpret_cast<clang::Stmt *>(S))));
 }
 
 // ParentMap

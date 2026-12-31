@@ -14,7 +14,7 @@ CXDriver clang_ToolChain_getDriver(CXToolChain TC) {
 
 CXString clang_ToolChain_getTripleString(CXToolChain TC) {
   return extra::makeCXString(
-      reinterpret_cast<clang::driver::ToolChain *>(TC)->getTripleString());
+      reinterpret_cast<clang::driver::ToolChain *>(TC)->getTripleString().str());
 }
 
 CXString clang_ToolChain_getArchName(CXToolChain TC) {

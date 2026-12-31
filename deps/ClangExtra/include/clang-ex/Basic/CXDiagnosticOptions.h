@@ -8,19 +8,30 @@
 
 LLVM_CLANG_C_EXTERN_C_BEGIN
 
+// clang/Basic/DiagnosticOptions.h: enum class ShowColorsKind : unsigned
+typedef enum CXShowColorsKind : unsigned {
+  CXShowColorsKind_Auto,
+  CXShowColorsKind_On,
+  CXShowColorsKind_Off
+} CXShowColorsKind;
+
 // clang/Basic/DiagnosticOptions.h: enum OverloadsShown : unsigned
 typedef enum CXOverloadsShown : unsigned {
   CXOverloadsShown_Ovl_All = 0,
   CXOverloadsShown_Ovl_Best
 } CXOverloadsShown;
 
+// The options are not reference counted: a DiagnosticsEngine, a TextDiagnosticPrinter and
+// the serialized-diagnostics writer all keep a plain reference to the ones they are given,
+// so dispose of the options after every such borrower.
 CXDiagnosticOptions clang_DiagnosticOptions_create(void);
 
 void clang_DiagnosticOptions_dispose(CXDiagnosticOptions DO);
 
 void clang_DiagnosticOptions_PrintStats(CXDiagnosticOptions DO);
 
-void clang_DiagnosticOptions_setShowColors(CXDiagnosticOptions DO, bool ShowColors);
+void clang_DiagnosticOptions_setShowColors(CXDiagnosticOptions DO,
+                                           CXShowColorsKind ShowColors);
 
 void clang_DiagnosticOptions_setShowPresumedLoc(CXDiagnosticOptions DO,
                                                 bool ShowPresumedLoc);

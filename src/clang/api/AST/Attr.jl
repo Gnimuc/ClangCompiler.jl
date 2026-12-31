@@ -83,11 +83,6 @@ function getLabel(x::AsmLabelAttr)
     return get_string(clang_AsmLabelAttr_getLabel(x))
 end
 
-function getIsLiteralLabel(x::AsmLabelAttr)
-    @check_ptrs x
-    return clang_AsmLabelAttr_getIsLiteralLabel(x)
-end
-
 # AvailabilityAttr
 function getPlatform(x::AvailabilityAttr)
     @check_ptrs x
@@ -161,9 +156,13 @@ function getFunctionDecl(x::CleanupAttr)
 end
 
 # ConstructorAttr
+"""
+    getPriority(x::ConstructorAttr) -> Expr_
+Return the priority as written; a NULL handle for a bare `constructor` attribute.
+"""
 function getPriority(x::ConstructorAttr)
     @check_ptrs x
-    return clang_ConstructorAttr_getPriority(x)
+    return Expr_(clang_ConstructorAttr_getPriority(x))
 end
 
 # DeprecatedAttr
@@ -178,9 +177,13 @@ function getReplacement(x::DeprecatedAttr)
 end
 
 # DestructorAttr
+"""
+    getPriority(x::DestructorAttr) -> Expr_
+Return the priority as written; a NULL handle for a bare `destructor` attribute.
+"""
 function getPriority(x::DestructorAttr)
     @check_ptrs x
-    return clang_DestructorAttr_getPriority(x)
+    return Expr_(clang_DestructorAttr_getPriority(x))
 end
 
 # FormatAttr

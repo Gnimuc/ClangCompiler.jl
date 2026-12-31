@@ -77,6 +77,7 @@ void clang_Sema_PerformPendingInstantiations(CXSema S, bool LocalOnly) {
 #include "clang/AST/DeclCXX.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/DeclSpec.h"
+#include "clang/Sema/Designator.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Scope.h"
 
@@ -335,28 +336,35 @@ void clang_Sema_DeclareGlobalNewDelete(CXSema S) {
   reinterpret_cast<clang::Sema *>(S)->DeclareGlobalNewDelete();
 }
 
-CXFunctionDecl clang_Sema_FindUsualDeallocationFunction(CXSema S,
-                                                        CXSourceLocation_ StartLoc,
-                                                        bool CanProvideSize,
-                                                        bool Overaligned,
-                                                        CXDeclarationName Name) {
-  return reinterpret_cast<CXFunctionDecl>(reinterpret_cast<clang::Sema *>(S)->FindUsualDeallocationFunction(
-      clang::SourceLocation::getFromPtrEncoding(StartLoc), CanProvideSize, Overaligned,
-      clang::DeclarationName::getFromOpaquePtr(Name)));
+CXFunctionDecl
+clang_Sema_FindUsualDeallocationFunction(CXSema S, CXSourceLocation_ StartLoc,
+                                         bool CanProvideSize, bool Overaligned,
+                                         CXDeclarationName Name, bool Diagnose) {
+  return reinterpret_cast<CXFunctionDecl>(
+      reinterpret_cast<clang::Sema *>(S)->FindUsualDeallocationFunction(
+          clang::SourceLocation::getFromPtrEncoding(StartLoc),
+          clang::ImplicitDeallocationParameters(
+              clang::alignedAllocationModeFromBool(Overaligned),
+              clang::sizedDeallocationModeFromBool(CanProvideSize)),
+          clang::DeclarationName::getFromOpaquePtr(Name), Diagnose));
 }
 
-CXFunctionDecl clang_Sema_FindDeallocationFunctionForDestructor(CXSema S,
-                                                                CXSourceLocation_ StartLoc,
-                                                                CXCXXRecordDecl RD) {
-  return reinterpret_cast<CXFunctionDecl>(reinterpret_cast<clang::Sema *>(S)->FindDeallocationFunctionForDestructor(
-      clang::SourceLocation::getFromPtrEncoding(StartLoc),
-      reinterpret_cast<clang::CXXRecordDecl *>(RD)));
+CXFunctionDecl clang_Sema_FindDeallocationFunctionForDestructor(
+    CXSema S, CXSourceLocation_ StartLoc, CXCXXRecordDecl RD, bool Diagnose,
+    bool LookForGlobal, CXDeclarationName Name) {
+  return reinterpret_cast<CXFunctionDecl>(
+      reinterpret_cast<clang::Sema *>(S)->FindDeallocationFunctionForDestructor(
+          clang::SourceLocation::getFromPtrEncoding(StartLoc),
+          reinterpret_cast<clang::CXXRecordDecl *>(RD), Diagnose, LookForGlobal,
+          clang::DeclarationName::getFromOpaquePtr(Name)));
 }
 
 CXNamedDecl clang_Sema_FindFirstQualifierInScope(CXSema S, CXScope Sp,
                                                  CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<CXNamedDecl>(reinterpret_cast<clang::Sema *>(S)->FindFirstQualifierInScope(
-      reinterpret_cast<clang::Scope *>(Sp), reinterpret_cast<clang::NestedNameSpecifier *>(NNS)));
+  return reinterpret_cast<CXNamedDecl>(
+      reinterpret_cast<clang::Sema *>(S)->FindFirstQualifierInScope(
+          reinterpret_cast<clang::Scope *>(Sp),
+          clang::NestedNameSpecifier::getFromVoidPointer(NNS)));
 }
 
 bool clang_Sema_CheckDerivedToBaseConversion(CXSema S, CXQualType Derived, CXQualType Base,
@@ -592,15 +600,17 @@ CXQualType clang_Sema_BuildExtVectorType(CXSema S, CXQualType T, CXExpr ArraySiz
       .getAsOpaquePtr());
 }
 
-CXQualType clang_Sema_BuildMemberPointerType(CXSema S, CXQualType T, CXQualType Class,
-                                             CXSourceLocation_ Loc,
+CXQualType clang_Sema_BuildMemberPointerType(CXSema S, CXQualType T, CXCXXScopeSpec SS,
+                                             CXCXXRecordDecl Cls, CXSourceLocation_ Loc,
                                              CXDeclarationName Entity) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::Sema *>(S)
-      ->BuildMemberPointerType(clang::QualType::getFromOpaquePtr(T),
-                               clang::QualType::getFromOpaquePtr(Class),
-                               clang::SourceLocation::getFromPtrEncoding(Loc),
-                               clang::DeclarationName::getFromOpaquePtr(Entity))
-      .getAsOpaquePtr());
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::Sema *>(S)
+          ->BuildMemberPointerType(clang::QualType::getFromOpaquePtr(T),
+                                   *reinterpret_cast<clang::CXXScopeSpec *>(SS),
+                                   reinterpret_cast<clang::CXXRecordDecl *>(Cls),
+                                   clang::SourceLocation::getFromPtrEncoding(Loc),
+                                   clang::DeclarationName::getFromOpaquePtr(Entity))
+          .getAsOpaquePtr());
 }
 
 CXQualType clang_Sema_BuildBlockPointerType(CXSema S, CXQualType T, CXSourceLocation_ Loc,
@@ -794,14 +804,15 @@ CXExpr clang_Sema_CreateBuiltinBinOp(CXSema S, CXSourceLocation_ OpLoc,
 
 CXExpr clang_Sema_BuildInitList(CXSema S, CXSourceLocation_ LBraceLoc,
                                 const CXExpr *InitArgList, unsigned NumInits,
-                                CXSourceLocation_ RBraceLoc, bool *IsInvalid) {
+                                CXSourceLocation_ RBraceLoc, bool IsExplicit,
+                                bool *IsInvalid) {
   llvm::SmallVector<clang::Expr *, 8> Inits;
   Inits.reserve(NumInits);
   for (unsigned I = 0; I != NumInits; ++I)
     Inits.push_back(reinterpret_cast<clang::Expr *>(InitArgList[I]));
   clang::ExprResult R = reinterpret_cast<clang::Sema *>(S)->BuildInitList(
       clang::SourceLocation::getFromPtrEncoding(LBraceLoc), Inits,
-      clang::SourceLocation::getFromPtrEncoding(RBraceLoc));
+      clang::SourceLocation::getFromPtrEncoding(RBraceLoc), IsExplicit);
   *IsInvalid = R.isInvalid();
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
 }
@@ -1181,9 +1192,10 @@ CXQualType clang_Sema_BuildFunctionType(CXSema S, CXQualType T, CXQualType *Para
 CXExpr clang_Sema_BuildConvertedConstantExpression(CXSema S, CXExpr From, CXQualType T,
                                                    CXCCEKind CCE, CXNamedDecl Dest,
                                                    bool *IsInvalid) {
-  clang::ExprResult R = reinterpret_cast<clang::Sema *>(S)->BuildConvertedConstantExpression(
-      reinterpret_cast<clang::Expr *>(From), clang::QualType::getFromOpaquePtr(T),
-      static_cast<clang::Sema::CCEKind>(CCE), reinterpret_cast<clang::NamedDecl *>(Dest));
+  clang::ExprResult R =
+      reinterpret_cast<clang::Sema *>(S)->BuildConvertedConstantExpression(
+          reinterpret_cast<clang::Expr *>(From), clang::QualType::getFromOpaquePtr(T),
+          static_cast<clang::CCEKind>(CCE), reinterpret_cast<clang::NamedDecl *>(Dest));
   *IsInvalid = R.isInvalid();
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
 }
@@ -1212,22 +1224,23 @@ CXExpr clang_Sema_BuildBuiltinOffsetOf(
     const CXSourceLocation_ *LocStarts, const CXSourceLocation_ *LocEnds,
     const bool *IsBrackets, const CXIdentifierInfo *Idents, const CXExpr *Indices,
     unsigned NumComponents, CXSourceLocation_ RParenLoc, bool *IsInvalid) {
-  llvm::SmallVector<clang::Sema::OffsetOfComponent, 4> Components;
-  Components.reserve(NumComponents);
+  clang::Designation Desig;
   for (unsigned I = 0; I < NumComponents; ++I) {
-    clang::Sema::OffsetOfComponent C;
-    C.LocStart = clang::SourceLocation::getFromPtrEncoding(LocStarts[I]);
-    C.LocEnd = clang::SourceLocation::getFromPtrEncoding(LocEnds[I]);
-    C.isBrackets = IsBrackets[I];
-    if (C.isBrackets)
-      C.U.E = reinterpret_cast<clang::Expr *>(Indices[I]);
-    else
-      C.U.IdentInfo = reinterpret_cast<clang::IdentifierInfo *>(Idents[I]);
-    Components.push_back(C);
+    clang::SourceLocation Begin = clang::SourceLocation::getFromPtrEncoding(LocStarts[I]);
+    clang::SourceLocation End = clang::SourceLocation::getFromPtrEncoding(LocEnds[I]);
+    if (IsBrackets[I]) {
+      clang::Designator D = clang::Designator::CreateArrayDesignator(
+          reinterpret_cast<clang::Expr *>(Indices[I]), Begin);
+      D.setRBracketLoc(End);
+      Desig.AddDesignator(D);
+    } else {
+      Desig.AddDesignator(clang::Designator::CreateFieldDesignator(
+          reinterpret_cast<clang::IdentifierInfo *>(Idents[I]), Begin, End));
+    }
   }
   clang::ExprResult R = reinterpret_cast<clang::Sema *>(S)->BuildBuiltinOffsetOf(
       clang::SourceLocation::getFromPtrEncoding(BuiltinLoc),
-      reinterpret_cast<clang::TypeSourceInfo *>(TInfo), Components,
+      reinterpret_cast<clang::TypeSourceInfo *>(TInfo), Desig,
       clang::SourceLocation::getFromPtrEncoding(RParenLoc));
   *IsInvalid = R.isInvalid();
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
@@ -1478,10 +1491,6 @@ bool clang_InstantiatingTemplate_isInvalid(CXInstantiatingTemplate Inst) {
   return reinterpret_cast<clang::Sema::InstantiatingTemplate *>(Inst)->isInvalid();
 }
 
-bool clang_InstantiatingTemplate_isAlreadyInstantiating(CXInstantiatingTemplate Inst) {
-  return reinterpret_cast<clang::Sema::InstantiatingTemplate *>(Inst)->isAlreadyInstantiating();
-}
-
 CXTypeSourceInfo clang_Sema_SubstTypeSourceInfo(
     CXSema S, CXTypeSourceInfo T, CXMultiLevelTemplateArgumentList TemplateArgs,
     CXSourceLocation_ Loc, CXDeclarationName Entity, bool AllowDeducedTST) {
@@ -1602,11 +1611,13 @@ CXParmVarDecl clang_Sema_SubstParmVarDecl(CXSema S, CXParmVarDecl D,
                                           int IndexAdjustment, bool HasNumExpansions,
                                           unsigned NumExpansions, bool ExpectParameterPack,
                                           bool EvaluateConstraints) {
-  return reinterpret_cast<CXParmVarDecl>(reinterpret_cast<clang::Sema *>(S)->SubstParmVarDecl(
-      reinterpret_cast<clang::ParmVarDecl *>(D),
-      extra::unboxMultiLevelTemplateArgumentList(TemplateArgs), IndexAdjustment,
-      HasNumExpansions ? std::optional<unsigned>(NumExpansions) : std::nullopt,
-      ExpectParameterPack, EvaluateConstraints));
+  return reinterpret_cast<CXParmVarDecl>(
+      reinterpret_cast<clang::Sema *>(S)->SubstParmVarDecl(
+          reinterpret_cast<clang::ParmVarDecl *>(D),
+          extra::unboxMultiLevelTemplateArgumentList(TemplateArgs), IndexAdjustment,
+          HasNumExpansions ? clang::UnsignedOrNone(NumExpansions)
+                           : clang::UnsignedOrNone(std::nullopt),
+          ExpectParameterPack, EvaluateConstraints));
 }
 
 bool clang_Sema_SubstParmTypes(CXSema S, CXSourceLocation_ Loc, const CXParmVarDecl *Params,
@@ -1711,17 +1722,21 @@ bool clang_Sema_SubstBaseSpecifiers(CXSema S, CXCXXRecordDecl Instantiation,
       extra::unboxMultiLevelTemplateArgumentList(TemplateArgs));
 }
 
-CXTemplateName clang_Sema_SubstTemplateName(CXSema S, CXNestedNameSpecifierLoc QualifierLoc,
-                                            CXTemplateName Name, CXSourceLocation_ Loc,
+CXTemplateName clang_Sema_SubstTemplateName(CXSema S, CXSourceLocation_ TemplateKWLoc,
+                                            CXNestedNameSpecifierLoc QualifierLoc,
+                                            CXTemplateName Name, CXSourceLocation_ NameLoc,
                                             CXMultiLevelTemplateArgumentList TemplateArgs) {
-  clang::NestedNameSpecifierLoc Qualifier;
-  if (QualifierLoc)
-    Qualifier = *reinterpret_cast<clang::NestedNameSpecifierLoc *>(QualifierLoc);
-  return reinterpret_cast<CXTemplateName>(reinterpret_cast<clang::Sema *>(S)
-      ->SubstTemplateName(Qualifier, clang::TemplateName::getFromVoidPointer(Name),
-                          clang::SourceLocation::getFromPtrEncoding(Loc),
-                          extra::unboxMultiLevelTemplateArgumentList(TemplateArgs))
-      .getAsVoidPointer());
+  clang::NestedNameSpecifierLoc Unqualified;
+  clang::NestedNameSpecifierLoc &Qualifier =
+      QualifierLoc ? *reinterpret_cast<clang::NestedNameSpecifierLoc *>(QualifierLoc)
+                   : Unqualified;
+  return reinterpret_cast<CXTemplateName>(
+      reinterpret_cast<clang::Sema *>(S)
+          ->SubstTemplateName(clang::SourceLocation::getFromPtrEncoding(TemplateKWLoc),
+                              Qualifier, clang::TemplateName::getFromVoidPointer(Name),
+                              clang::SourceLocation::getFromPtrEncoding(NameLoc),
+                              extra::unboxMultiLevelTemplateArgumentList(TemplateArgs))
+          .getAsVoidPointer());
 }
 
 bool clang_Sema_InstantiateInClassInitializer(
@@ -2236,12 +2251,14 @@ CXFormatStringType clang_Sema_GetFormatStringType(CXFormatAttr Format) {
 }
 
 bool clang_Sema_GetFormatNSStringIdx(CXFormatAttr Format, unsigned *Idx) {
-  // LLVM 20 moved this onto SemaObjC. Reconstruct from the still-static
+  // Clang keeps this on SemaObjC. Reconstruct it from the still-static
   // GetFormatStringType / getFormatStringInfo helpers it calls.
   auto *FA = reinterpret_cast<clang::FormatAttr *>(Format);
   clang::Sema::FormatStringInfo FSI;
-  if ((clang::Sema::GetFormatStringType(FA) == clang::Sema::FST_NSString) &&
-      clang::Sema::getFormatStringInfo(FA, false, true, &FSI)) {
+  if ((clang::Sema::GetFormatStringType(FA) == clang::FormatStringType::NSString) &&
+      clang::Sema::getFormatStringInfo(FA->getFormatIdx(), FA->getFirstArg(),
+                                       /*HasImplicitThisParam=*/false, /*IsVariadic=*/true,
+                                       &FSI)) {
     *Idx = FSI.FormatIdx;
     return true;
   }
@@ -2264,7 +2281,7 @@ CXExpr clang_Sema_PerformImplicitObjectArgumentInitialization(
   clang::ExprResult R =
       reinterpret_cast<clang::Sema *>(S)->PerformImplicitObjectArgumentInitialization(
           reinterpret_cast<clang::Expr *>(From),
-          reinterpret_cast<clang::NestedNameSpecifier *>(Qualifier),
+          clang::NestedNameSpecifier::getFromVoidPointer(Qualifier),
           reinterpret_cast<clang::NamedDecl *>(FoundDecl),
           reinterpret_cast<clang::CXXMethodDecl *>(Method));
   *IsInvalid = R.isInvalid();
@@ -2292,8 +2309,9 @@ CXExpr clang_Sema_PerformObjectMemberConversion(CXSema S, CXExpr From,
                                                 bool *IsInvalid) {
   clang::ExprResult R = reinterpret_cast<clang::Sema *>(S)->PerformObjectMemberConversion(
       reinterpret_cast<clang::Expr *>(From),
-      reinterpret_cast<clang::NestedNameSpecifier *>(Qualifier),
-      reinterpret_cast<clang::NamedDecl *>(FoundDecl), reinterpret_cast<clang::NamedDecl *>(Member));
+      clang::NestedNameSpecifier::getFromVoidPointer(Qualifier),
+      reinterpret_cast<clang::NamedDecl *>(FoundDecl),
+      reinterpret_cast<clang::NamedDecl *>(Member));
   *IsInvalid = R.isInvalid();
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
 }
@@ -2497,7 +2515,7 @@ CXExpr clang_Sema_VerifyIntegerConstantExpression(CXSema S, CXExpr E,
                                                   bool *IsInvalid) {
   clang::ExprResult R = reinterpret_cast<clang::Sema *>(S)->VerifyIntegerConstantExpression(
       reinterpret_cast<clang::Expr *>(E), static_cast<llvm::APSInt *>(nullptr),
-      static_cast<clang::Sema::AllowFoldKind>(CanFold));
+      static_cast<clang::AllowFoldKind>(CanFold));
   *IsInvalid = R.isInvalid();
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
 }
@@ -2673,7 +2691,7 @@ CXAssignConvertType clang_Sema_CheckSingleAssignmentConstraints(
     CXSema S, CXQualType LHSType, CXExpr RHS, bool Diagnose, bool DiagnoseCFAudited,
     bool ConvertRHS, CXExpr *ConvertedRHS, bool *IsInvalid) {
   clang::ExprResult R(reinterpret_cast<clang::Expr *>(RHS));
-  clang::Sema::AssignConvertType Result =
+  clang::AssignConvertType Result =
       reinterpret_cast<clang::Sema *>(S)->CheckSingleAssignmentConstraints(
           clang::QualType::getFromOpaquePtr(LHSType), R, Diagnose, DiagnoseCFAudited,
           ConvertRHS);
@@ -2685,7 +2703,7 @@ CXAssignConvertType clang_Sema_CheckSingleAssignmentConstraints(
 CXAssignConvertType clang_Sema_CheckTransparentUnionArgumentConstraints(
     CXSema S, CXQualType ArgType, CXExpr RHS, CXExpr *ConvertedRHS, bool *IsInvalid) {
   clang::ExprResult R(reinterpret_cast<clang::Expr *>(RHS));
-  clang::Sema::AssignConvertType Result =
+  clang::AssignConvertType Result =
       reinterpret_cast<clang::Sema *>(S)->CheckTransparentUnionArgumentConstraints(
           clang::QualType::getFromOpaquePtr(ArgType), R);
   *IsInvalid = R.isInvalid();
@@ -2808,10 +2826,16 @@ bool clang_Sema_IsQualificationConversion(CXSema S, CXQualType FromType, CXQualT
   return Ok;
 }
 
-bool clang_Sema_IsFunctionConversion(CXSema S, CXQualType FromType, CXQualType ToType,
-                                     CXQualType *ResultTy) {
+bool clang_Sema_IsFunctionConversion(CXSema S, CXQualType FromType, CXQualType ToType) {
+  return reinterpret_cast<clang::Sema *>(S)->IsFunctionConversion(
+      clang::QualType::getFromOpaquePtr(FromType),
+      clang::QualType::getFromOpaquePtr(ToType));
+}
+
+bool clang_Sema_TryFunctionConversion(CXSema S, CXQualType FromType, CXQualType ToType,
+                                      CXQualType *ResultTy) {
   clang::QualType Result;
-  bool Ok = reinterpret_cast<clang::Sema *>(S)->IsFunctionConversion(
+  bool Ok = reinterpret_cast<clang::Sema *>(S)->TryFunctionConversion(
       clang::QualType::getFromOpaquePtr(FromType),
       clang::QualType::getFromOpaquePtr(ToType), Result);
   *ResultTy = reinterpret_cast<CXQualType>(Result.getAsOpaquePtr());
@@ -2967,9 +2991,10 @@ CXExpr clang_Sema_TemporaryMaterializationConversion(CXSema S, CXExpr E, bool *I
 CXExpr clang_Sema_DefaultVariadicArgumentPromotion(CXSema S, CXExpr E,
                                                    CXVariadicCallType CT,
                                                    CXFunctionDecl FDecl, bool *IsInvalid) {
-  clang::ExprResult R = reinterpret_cast<clang::Sema *>(S)->DefaultVariadicArgumentPromotion(
-      reinterpret_cast<clang::Expr *>(E), static_cast<clang::Sema::VariadicCallType>(CT),
-      reinterpret_cast<clang::FunctionDecl *>(FDecl));
+  clang::ExprResult R =
+      reinterpret_cast<clang::Sema *>(S)->DefaultVariadicArgumentPromotion(
+          reinterpret_cast<clang::Expr *>(E), static_cast<clang::VariadicCallType>(CT),
+          reinterpret_cast<clang::FunctionDecl *>(FDecl));
   *IsInvalid = R.isInvalid();
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
 }
@@ -2981,7 +3006,7 @@ CXQualType clang_Sema_UsualArithmeticConversions(CXSema S, CXExpr LHS, CXExpr RH
   clang::ExprResult R = reinterpret_cast<clang::Expr *>(RHS);
   clang::QualType T = reinterpret_cast<clang::Sema *>(S)->UsualArithmeticConversions(
       L, R, clang::SourceLocation::getFromPtrEncoding(Loc),
-      static_cast<clang::Sema::ArithConvKind>(ACK));
+      static_cast<clang::ArithConvKind>(ACK));
   *LHSOut = reinterpret_cast<CXExpr>(L.isInvalid() ? nullptr : L.get());
   *RHSOut = reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
   return reinterpret_cast<CXQualType>(T.getAsOpaquePtr());
@@ -3001,7 +3026,7 @@ bool clang_Sema_SpecialMemberIsTrivial(CXSema S, CXCXXMethodDecl MD, CXCXXSpecia
   return reinterpret_cast<clang::Sema *>(S)->SpecialMemberIsTrivial(
       reinterpret_cast<clang::CXXMethodDecl *>(MD),
       static_cast<clang::CXXSpecialMemberKind>(CSM),
-      static_cast<clang::Sema::TrivialABIHandling>(TAH), Diagnose);
+      static_cast<clang::TrivialABIHandling>(TAH), Diagnose);
 }
 
 namespace {
@@ -3350,8 +3375,7 @@ bool clang_Sema_GatherArgumentsForCall(CXSema S, CXSourceLocation_ CallLoc,
       clang::SourceLocation::getFromPtrEncoding(CallLoc),
       reinterpret_cast<clang::FunctionDecl *>(FDecl),
       reinterpret_cast<clang::FunctionProtoType *>(Proto), FirstParam, As, Gathered,
-      static_cast<clang::Sema::VariadicCallType>(CallType), AllowExplicit,
-      IsListInitialization);
+      static_cast<clang::VariadicCallType>(CallType), AllowExplicit, IsListInitialization);
   if (AllArgs)
     for (unsigned I = 0; I < AllArgsSize && I < Gathered.size(); ++I)
       AllArgs[I] = reinterpret_cast<CXExpr>(Gathered[I]);
@@ -3386,7 +3410,11 @@ bool clang_Sema_FindDeallocationFunction(CXSema S, CXSourceLocation_ StartLoc,
   bool Failed = reinterpret_cast<clang::Sema *>(S)->FindDeallocationFunction(
       clang::SourceLocation::getFromPtrEncoding(StartLoc),
       reinterpret_cast<clang::CXXRecordDecl *>(RD),
-      clang::DeclarationName::getFromOpaquePtr(Name), Op, Diagnose, WantSize, WantAligned);
+      clang::DeclarationName::getFromOpaquePtr(Name), Op,
+      clang::ImplicitDeallocationParameters(
+          clang::alignedAllocationModeFromBool(WantAligned),
+          clang::sizedDeallocationModeFromBool(WantSize)),
+      Diagnose);
   *Operator = reinterpret_cast<CXFunctionDecl>(Op);
   return Failed;
 }
@@ -3773,11 +3801,6 @@ unsigned clang_ExpressionEvaluationContextRecord_getNumCleanupObjects(
   return reinterpret_cast<EvalCtxRecord *>(Rec)->NumCleanupObjects;
 }
 
-unsigned clang_ExpressionEvaluationContextRecord_getNumTypos(
-    CXExpressionEvaluationContextRecord Rec) {
-  return reinterpret_cast<EvalCtxRecord *>(Rec)->NumTypos;
-}
-
 CXDecl clang_ExpressionEvaluationContextRecord_getManglingContextDecl(
     CXExpressionEvaluationContextRecord Rec) {
   return reinterpret_cast<CXDecl>(reinterpret_cast<EvalCtxRecord *>(Rec)->ManglingContextDecl);
@@ -3848,14 +3871,17 @@ bool clang_Sema_FindAllocationFunctions(
   llvm::SmallVector<clang::Expr *, 8> Args = makeExprArgs(PlaceArgs, NumPlaceArgs);
   clang::FunctionDecl *New = nullptr;
   clang::FunctionDecl *Delete = nullptr;
+  clang::ImplicitAllocationParameters IAP(
+      clang::alignedAllocationModeFromBool(*PassAlignment));
   bool Failed = reinterpret_cast<clang::Sema *>(S)->FindAllocationFunctions(
       clang::SourceLocation::getFromPtrEncoding(StartLoc),
       clang::SourceRange(clang::SourceLocation::getFromPtrEncoding(Range_begin),
                          clang::SourceLocation::getFromPtrEncoding(Range_end)),
-      static_cast<clang::Sema::AllocationFunctionScope>(NewScope),
-      static_cast<clang::Sema::AllocationFunctionScope>(DeleteScope),
-      clang::QualType::getFromOpaquePtr(AllocType), IsArray, *PassAlignment, Args, New,
-      Delete, Diagnose);
+      static_cast<clang::AllocationFunctionScope>(NewScope),
+      static_cast<clang::AllocationFunctionScope>(DeleteScope),
+      clang::QualType::getFromOpaquePtr(AllocType), IsArray, IAP, Args, New, Delete,
+      Diagnose);
+  *PassAlignment = clang::isAlignedAllocation(IAP.PassAlignment);
   *OperatorNew = reinterpret_cast<CXFunctionDecl>(New);
   *OperatorDelete = reinterpret_cast<CXFunctionDecl>(Delete);
   return Failed;
@@ -3944,12 +3970,13 @@ void clang_Sema_MergeVarDeclExceptionSpecs(CXSema S, CXVarDecl New, CXVarDecl Ol
 }
 
 CXQualType clang_Sema_CheckMultiplyDivideOperands(CXSema S, CXExpr *LHS, CXExpr *RHS,
-                                                  CXSourceLocation_ Loc, bool IsCompAssign,
-                                                  bool IsDivide) {
+                                                  CXSourceLocation_ Loc,
+                                                  CXBinaryOperatorKind Opc) {
   clang::ExprResult L = reinterpret_cast<clang::Expr *>(*LHS);
   clang::ExprResult R = reinterpret_cast<clang::Expr *>(*RHS);
   clang::QualType T = reinterpret_cast<clang::Sema *>(S)->CheckMultiplyDivideOperands(
-      L, R, clang::SourceLocation::getFromPtrEncoding(Loc), IsCompAssign, IsDivide);
+      L, R, clang::SourceLocation::getFromPtrEncoding(Loc),
+      static_cast<clang::BinaryOperatorKind>(Opc));
   *LHS = reinterpret_cast<CXExpr>(L.isInvalid() ? nullptr : L.get());
   *RHS = reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
   return reinterpret_cast<CXQualType>(T.getAsOpaquePtr());
@@ -3983,13 +4010,15 @@ CXQualType clang_Sema_CheckAdditionOperands(CXSema S, CXExpr *LHS, CXExpr *RHS,
 }
 
 CXQualType clang_Sema_CheckSubtractionOperands(CXSema S, CXExpr *LHS, CXExpr *RHS,
-                                               CXSourceLocation_ Loc, bool IsCompAssign,
+                                               CXSourceLocation_ Loc,
+                                               CXBinaryOperatorKind Opc, bool IsCompAssign,
                                                CXQualType *CompLHSTy) {
   clang::ExprResult L = reinterpret_cast<clang::Expr *>(*LHS);
   clang::ExprResult R = reinterpret_cast<clang::Expr *>(*RHS);
   clang::QualType Comp;
   clang::QualType T = reinterpret_cast<clang::Sema *>(S)->CheckSubtractionOperands(
-      L, R, clang::SourceLocation::getFromPtrEncoding(Loc), IsCompAssign ? &Comp : nullptr);
+      L, R, clang::SourceLocation::getFromPtrEncoding(Loc),
+      static_cast<clang::BinaryOperatorKind>(Opc), IsCompAssign ? &Comp : nullptr);
   *LHS = L.isInvalid() ? nullptr : reinterpret_cast<CXExpr>(L.get());
   *RHS = R.isInvalid() ? nullptr : reinterpret_cast<CXExpr>(R.get());
   if (IsCompAssign)
@@ -4056,7 +4085,8 @@ CXTemplateDeductionResult clang_Sema_DeduceTemplateArgumentsFromCallArgs(
       llvm::ArrayRef<clang::Expr *>(reinterpret_cast<clang::Expr **>(Args), NumArgs), Spec,
       *reinterpret_cast<clang::sema::TemplateDeductionInfo *>(Info), PartialOverloading,
       AggregateDeductionCandidate, /*PartialOrdering=*/false, clang::QualType(),
-      clang::Expr::Classification(), [](llvm::ArrayRef<clang::QualType>) { return false; });
+      clang::Expr::Classification(), /*ForOverloadSetAddressResolution=*/false,
+      [](llvm::ArrayRef<clang::QualType>, bool) { return false; });
   if (Specialization && R == clang::TemplateDeductionResult::Success)
     *Specialization = reinterpret_cast<CXFunctionDecl>(Spec);
   return static_cast<CXTemplateDeductionResult>(R);
@@ -4152,15 +4182,24 @@ CXExpr clang_Sema_CheckExtVectorCast(CXSema S, CXSourceLocation_ R_begin,
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
 }
 
-bool clang_Sema_CheckMemberPointerConversion(CXSema S, CXExpr From, CXQualType ToType,
-                                             CXCastKind *Kind, bool IgnoreBaseAccess) {
+CXMemberPointerConversionResult clang_Sema_CheckMemberPointerConversion(
+    CXSema S, CXQualType FromType, CXMemberPointerType ToPtrType, CXCastKind *Kind,
+    CXSourceLocation_ CheckLoc, CXSourceLocation_ OpRange_begin,
+    CXSourceLocation_ OpRange_end, bool IgnoreBaseAccess,
+    CXMemberPointerConversionDirection Direction) {
   clang::CastKind K = clang::CK_Dependent;
   clang::CXXCastPath BasePath;
-  bool Failed = reinterpret_cast<clang::Sema *>(S)->CheckMemberPointerConversion(
-      reinterpret_cast<clang::Expr *>(From), clang::QualType::getFromOpaquePtr(ToType), K,
-      BasePath, IgnoreBaseAccess);
+  clang::Sema::MemberPointerConversionResult R =
+      reinterpret_cast<clang::Sema *>(S)->CheckMemberPointerConversion(
+          clang::QualType::getFromOpaquePtr(FromType),
+          reinterpret_cast<clang::MemberPointerType *>(ToPtrType), K, BasePath,
+          clang::SourceLocation::getFromPtrEncoding(CheckLoc),
+          clang::SourceRange(clang::SourceLocation::getFromPtrEncoding(OpRange_begin),
+                             clang::SourceLocation::getFromPtrEncoding(OpRange_end)),
+          IgnoreBaseAccess,
+          static_cast<clang::Sema::MemberPointerConversionDirection>(Direction));
   *Kind = static_cast<CXCastKind>(K);
-  return Failed;
+  return static_cast<CXMemberPointerConversionResult>(R);
 }
 
 bool clang_Sema_CheckExplicitObjectOverride(CXSema S, CXCXXMethodDecl New,
@@ -4380,12 +4419,11 @@ CXSourceLocation_ clang_Sema_getTopMostPointOfInstantiation(CXSema S, CXNamedDec
 }
 
 bool clang_Sema_isSFINAEContext(CXSema S, CXTemplateDeductionInfo *Info) {
-  std::optional<clang::sema::TemplateDeductionInfo *> R =
-      reinterpret_cast<clang::Sema *>(S)->isSFINAEContext();
-  if (!R)
+  clang::Sema::SFINAETrap *Trap = reinterpret_cast<clang::Sema *>(S)->getSFINAEContext();
+  if (!Trap)
     return false;
   if (Info)
-    *Info = reinterpret_cast<CXTemplateDeductionInfo>(*R);
+    *Info = reinterpret_cast<CXTemplateDeductionInfo>(Trap->getDeductionInfo());
   return true;
 }
 
@@ -4495,13 +4533,14 @@ void clang_Sema_LoadExternalVTableUses(CXSema S) {
   reinterpret_cast<clang::Sema *>(S)->LoadExternalVTableUses();
 }
 
-CXString clang_Sema_EvaluateStaticAssertMessageAsString(CXSema S, CXExpr Message,
-                                                        CXASTContext Ctx,
-                                                        bool ErrorOnInvalidMessage,
-                                                        bool *Ok) {
+CXString clang_Sema_EvaluateAsString(CXSema S, CXExpr Message, CXASTContext Ctx,
+                                     CXStringEvaluationContext EvalContext,
+                                     bool ErrorOnInvalidMessage, bool *Ok) {
   std::string Str;
-  *Ok = reinterpret_cast<clang::Sema *>(S)->EvaluateStaticAssertMessageAsString(
-      reinterpret_cast<clang::Expr *>(Message), Str, *reinterpret_cast<clang::ASTContext *>(Ctx),
+  *Ok = reinterpret_cast<clang::Sema *>(S)->EvaluateAsString(
+      reinterpret_cast<clang::Expr *>(Message), Str,
+      *reinterpret_cast<clang::ASTContext *>(Ctx),
+      static_cast<clang::Sema::StringEvaluationContext>(EvalContext),
       ErrorOnInvalidMessage);
   return extra::makeCXString(Str);
 }
@@ -4749,11 +4788,14 @@ CXExpr clang_Sema_BuildCXXFoldExpr(CXSema S, CXUnresolvedLookupExpr Callee,
                                    unsigned NumExpansions, bool *IsInvalid) {
   clang::ExprResult R = reinterpret_cast<clang::Sema *>(S)->BuildCXXFoldExpr(
       reinterpret_cast<clang::UnresolvedLookupExpr *>(Callee),
-      clang::SourceLocation::getFromPtrEncoding(LParenLoc), reinterpret_cast<clang::Expr *>(LHS),
+      clang::SourceLocation::getFromPtrEncoding(LParenLoc),
+      reinterpret_cast<clang::Expr *>(LHS),
       static_cast<clang::BinaryOperatorKind>(Operator),
       clang::SourceLocation::getFromPtrEncoding(EllipsisLoc),
-      reinterpret_cast<clang::Expr *>(RHS), clang::SourceLocation::getFromPtrEncoding(RParenLoc),
-      HasNumExpansions ? std::optional<unsigned>(NumExpansions) : std::nullopt);
+      reinterpret_cast<clang::Expr *>(RHS),
+      clang::SourceLocation::getFromPtrEncoding(RParenLoc),
+      HasNumExpansions ? clang::UnsignedOrNone(NumExpansions)
+                       : clang::UnsignedOrNone(std::nullopt));
   *IsInvalid = R.isInvalid();
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
 }
@@ -4954,8 +4996,9 @@ void clang_Sema_PushNamespaceVisibilityAttr(CXSema S, CXVisibilityAttr Attr,
 }
 
 CXCXXRecordDecl clang_Sema_getCurrentInstantiationOf(CXSema S, CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<CXCXXRecordDecl>(reinterpret_cast<clang::Sema *>(S)->getCurrentInstantiationOf(
-      reinterpret_cast<clang::NestedNameSpecifier *>(NNS)));
+  return reinterpret_cast<CXCXXRecordDecl>(
+      reinterpret_cast<clang::Sema *>(S)->getCurrentInstantiationOf(
+          clang::NestedNameSpecifier::getFromVoidPointer(NNS)));
 }
 
 CXDefaultedComparisonKind clang_Sema_getDefaultedComparisonKind(CXSema S,
@@ -5037,7 +5080,7 @@ CXString clang_Sema_getTemplateArgumentBindingsText(CXSema S, CXTemplateParamete
 }
 
 bool clang_Sema_getFullyPackExpandedSize(CXSema S, CXTemplateArgument Arg, unsigned *Size) {
-  std::optional<unsigned> N = reinterpret_cast<clang::Sema *>(S)->getFullyPackExpandedSize(
+  clang::UnsignedOrNone N = reinterpret_cast<clang::Sema *>(S)->getFullyPackExpandedSize(
       *reinterpret_cast<clang::TemplateArgument *>(Arg));
   if (!N)
     return false;
@@ -5073,14 +5116,14 @@ CXTemplateArgumentLoc clang_Sema_getTemplateArgumentPackExpansionPattern(
     CXSema S, CXTemplateArgumentLoc OrigLoc, CXSourceLocation_ *Ellipsis,
     bool *HasNumExpansions, unsigned *NumExpansions) {
   clang::SourceLocation E;
-  std::optional<unsigned> N;
+  clang::UnsignedOrNone N = std::nullopt;
   clang::TemplateArgumentLoc R =
       reinterpret_cast<clang::Sema *>(S)->getTemplateArgumentPackExpansionPattern(
           *reinterpret_cast<clang::TemplateArgumentLoc *>(OrigLoc), E, N);
   if (Ellipsis)
     *Ellipsis = reinterpret_cast<CXSourceLocation_>(E.getPtrEncoding());
   if (HasNumExpansions)
-    *HasNumExpansions = N.has_value();
+    *HasNumExpansions = static_cast<bool>(N);
   if (NumExpansions && N)
     *NumExpansions = *N;
   return reinterpret_cast<CXTemplateArgumentLoc>(std::make_unique<clang::TemplateArgumentLoc>(R).release());
@@ -5119,12 +5162,14 @@ CXFunctionTemplateDecl clang_Sema_getMoreSpecializedTemplate(
       clang::QualType::getFromOpaquePtr(RawObj2Ty), Reversed));
 }
 
-bool clang_Sema_getFormatStringInfo(CXFormatAttr Format, bool IsCXXMember, bool IsVariadic,
-                                    unsigned *FormatIdx, unsigned *FirstDataArg,
+bool clang_Sema_getFormatStringInfo(CXFormatAttr Format, bool HasImplicitThisParam,
+                                    bool IsVariadic, unsigned *FormatIdx,
+                                    unsigned *FirstDataArg,
                                     CXFormatArgumentPassingKind *ArgPassingKind) {
-  clang::Sema::FormatStringInfo FSI;
-  bool R = clang::Sema::getFormatStringInfo(reinterpret_cast<clang::FormatAttr *>(Format),
-                                            IsCXXMember, IsVariadic, &FSI);
+  clang::Sema::FormatStringInfo FSI = {};
+  auto *FA = reinterpret_cast<clang::FormatAttr *>(Format);
+  bool R = clang::Sema::getFormatStringInfo(FA->getFormatIdx(), FA->getFirstArg(),
+                                            HasImplicitThisParam, IsVariadic, &FSI);
   if (FormatIdx)
     *FormatIdx = FSI.FormatIdx;
   if (FirstDataArg)
@@ -5247,15 +5292,19 @@ CXExpr clang_Sema_BuildCXXNew(CXSema S, CXSourceRange_ Range, bool UseGlobal,
   return reinterpret_cast<CXExpr>(R.isInvalid() ? nullptr : R.get());
 }
 
-CXQualType clang_Sema_CheckTemplateIdType(CXSema S, CXTemplateName Template,
+CXQualType clang_Sema_CheckTemplateIdType(CXSema S, CXElaboratedTypeKeyword Keyword,
+                                          CXTemplateName Template,
                                           CXSourceLocation_ TemplateLoc,
-                                          CXTemplateArgumentListInfo TemplateArgs) {
+                                          CXTemplateArgumentListInfo TemplateArgs,
+                                          CXScope Scp, bool ForNestedNameSpecifier) {
   return reinterpret_cast<CXQualType>(
       reinterpret_cast<clang::Sema *>(S)
           ->CheckTemplateIdType(
+              static_cast<clang::ElaboratedTypeKeyword>(Keyword),
               clang::TemplateName::getFromVoidPointer(Template),
               clang::SourceLocation::getFromPtrEncoding(TemplateLoc),
-              *reinterpret_cast<clang::TemplateArgumentListInfo *>(TemplateArgs))
+              *reinterpret_cast<clang::TemplateArgumentListInfo *>(TemplateArgs),
+              reinterpret_cast<clang::Scope *>(Scp), ForNestedNameSpecifier)
           .getAsOpaquePtr());
 }
 

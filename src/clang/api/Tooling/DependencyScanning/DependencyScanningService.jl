@@ -1,14 +1,14 @@
 # DependencyScanningService
 
 """
-    DependencyScanningService(mode::CXScanningMode, format::CXScanningOutputFormat,
-                              optimize_args::CXScanningOptimizations=CXScanningOptimizations_All,
+    DependencyScanningService(mode::CXScanningMode,
+                              optimize_args::CXScanningOptimizations=CXScanningOptimizations_Default,
                               eager_load_modules::Bool=false)
 Create the shared configuration and filesystem cache the scanning workers run against.
 
 `CXScanningMode_DependencyDirectivesScan` is the fast path clang-scan-deps uses: it lexes
 only the preprocessor directives needed to evaluate includes, instead of running the
-preprocessor over everything. `CXScanningOutputFormat_Make` produces what `-MD` writes.
+preprocessor over everything.
 
 `optimize_args` and `eager_load_modules` are Clang's defaulted parameters, and the defaults
 here are Clang's own.
@@ -18,8 +18,8 @@ holds a reference to it: dispose the tools first.
 
 This function allocates and one should call `dispose` to release the resources after using this object.
 """
-function DependencyScanningService(mode::CXScanningMode, format::CXScanningOutputFormat, optimize_args::CXScanningOptimizations=CXScanningOptimizations_All, eager_load_modules::Bool=false)
-    ptr = clang_DependencyScanningService_create(mode, format, optimize_args, eager_load_modules)
+function DependencyScanningService(mode::CXScanningMode, optimize_args::CXScanningOptimizations=CXScanningOptimizations_Default, eager_load_modules::Bool=false)
+    ptr = clang_DependencyScanningService_create(mode, optimize_args, eager_load_modules)
     @assert ptr != C_NULL "Failed to create DependencyScanningService"
     return DependencyScanningService(ptr)
 end
@@ -33,15 +33,6 @@ Return how the service discovers dependencies.
 function getMode(x::AbstractDependencyScanningService)
     @check_ptrs x
     return clang_DependencyScanningService_getMode(x)
-end
-
-"""
-    getFormat(x::AbstractDependencyScanningService) -> CXScanningOutputFormat
-Return the format the scan results are produced in.
-"""
-function getFormat(x::AbstractDependencyScanningService)
-    @check_ptrs x
-    return clang_DependencyScanningService_getFormat(x)
 end
 
 """

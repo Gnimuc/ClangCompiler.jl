@@ -14,9 +14,13 @@ function getMostRecentDecl(x::AbstractCXXRecordDecl)
     return CXXRecordDecl(clang_CXXRecordDecl_getMostRecentDecl(x))
 end
 
-function getMostRecentNonInjectedDecl(x::AbstractCXXRecordDecl)
+"""
+    isInjectedClassName(x::AbstractCXXRecordDecl) -> Bool
+Return whether `x` is the implicit declaration that lets a class name itself in its own scope.
+"""
+function isInjectedClassName(x::AbstractCXXRecordDecl)
     @check_ptrs x
-    return CXXRecordDecl(clang_CXXRecordDecl_getMostRecentNonInjectedDecl(x))
+    return clang_CXXRecordDecl_isInjectedClassName(x)
 end
 
 function getDefinition(x::AbstractCXXRecordDecl)
@@ -1086,9 +1090,9 @@ end
 # AccessSpecDecl factories
 
 # CXXRecordDecl factories
-function CXXRecordDecl(ctx::ASTContext, tk::CXTagTypeKind, dc::AnyDeclContext, start_loc::SourceLocation, id_loc::SourceLocation, id::IdentifierInfo, prev_decl::AbstractCXXRecordDecl=CXXRecordDecl(C_NULL), delay_type_creation::Bool=false)
+function CXXRecordDecl(ctx::ASTContext, tk::CXTagTypeKind, dc::AnyDeclContext, start_loc::SourceLocation, id_loc::SourceLocation, id::IdentifierInfo, prev_decl::AbstractCXXRecordDecl=CXXRecordDecl(C_NULL))
     @check_ptrs ctx dc
-    rd = clang_CXXRecordDecl_Create(ctx, tk, dc, start_loc, id_loc, id, prev_decl, delay_type_creation)
+    rd = clang_CXXRecordDecl_Create(ctx, tk, dc, start_loc, id_loc, id, prev_decl)
     return CXXRecordDecl(rd)
 end
 
@@ -1571,7 +1575,7 @@ end
 
 function getAliasedNamespace(x::AbstractNamespaceAliasDecl)
     @check_ptrs x
-    return NamedDecl(clang_NamespaceAliasDecl_getAliasedNamespace(x))
+    return NamespaceBaseDecl(clang_NamespaceAliasDecl_getAliasedNamespace(x))
 end
 
 # CXXMethodDecl (explicit/implicit object-parameter surface)
@@ -2614,9 +2618,9 @@ function UsingPackDecl(ctx::ASTContext, id::Integer, num_expansions::Integer)
 end
 
 # BindingDecl
-function BindingDecl(ctx::ASTContext, dc::AnyDeclContext, id_loc::SourceLocation, id::IdentifierInfo)
+function BindingDecl(ctx::ASTContext, dc::AnyDeclContext, id_loc::SourceLocation, id::IdentifierInfo, ty::QualType)
     @check_ptrs ctx dc id
-    return BindingDecl(clang_BindingDecl_Create(ctx, dc, id_loc, id))
+    return BindingDecl(clang_BindingDecl_Create(ctx, dc, id_loc, id, ty))
 end
 
 function BindingDecl(ctx::ASTContext, id::Integer)
@@ -2926,17 +2930,17 @@ end
 
 """
     DecompositionDecl(ctx::ASTContext, dc::AnyDeclContext, start_loc::SourceLocation,
-                      lsquare_loc::SourceLocation, ty::QualType, tinfo::TypeSourceInfo,
-                      sc::CXStorageClass,
+                      lsquare_loc::SourceLocation, rsquare_loc::SourceLocation, ty::QualType,
+                      tinfo::TypeSourceInfo, sc::CXStorageClass,
                       bindings::AbstractVector{<:AbstractBindingDecl}) -> DecompositionDecl
 Build the variable behind a structured binding (`clang::DecompositionDecl::Create`).
 `bindings` crosses as a (buffer, count) pair and clang copies it into the declaration's
 trailing-object array.
 """
-function DecompositionDecl(ctx::ASTContext, dc::AnyDeclContext, start_loc::SourceLocation, lsquare_loc::SourceLocation, ty::QualType, tinfo::TypeSourceInfo, sc::CXStorageClass, bindings::AbstractVector{<:AbstractBindingDecl})
+function DecompositionDecl(ctx::ASTContext, dc::AnyDeclContext, start_loc::SourceLocation, lsquare_loc::SourceLocation, rsquare_loc::SourceLocation, ty::QualType, tinfo::TypeSourceInfo, sc::CXStorageClass, bindings::AbstractVector{<:AbstractBindingDecl})
     @check_ptrs ctx dc tinfo
     buf = CXBindingDecl[Base.unsafe_convert(CXBindingDecl, b) for b in bindings]
-    dd = clang_DecompositionDecl_Create(ctx, dc, start_loc, lsquare_loc, ty, tinfo, sc, buf, length(buf))
+    dd = clang_DecompositionDecl_Create(ctx, dc, start_loc, lsquare_loc, rsquare_loc, ty, tinfo, sc, buf, length(buf))
     return DecompositionDecl(dd)
 end
 
@@ -3138,22 +3142,33 @@ function setTrivialForCallFlags(x::AbstractCXXRecordDecl, md::AbstractCXXMethodD
 end
 
 """
-    setLambdaNumbering(x::AbstractCXXRecordDecl, context_decl::AbstractDecl,
-                       index_in_context::Integer, mangling_number::Integer,
+    setLambdaNumbering(x::AbstractCXXRecordDecl, index_in_context::Integer, mangling_number::Integer,
                        device_mangling_number::Integer, has_known_internal_linkage::Bool)
-Set the mangling numbers and context declaration of a closure type
-(`clang::CXXRecordDecl::setLambdaNumbering`). The by-value `LambdaNumbering` aggregate is
-passed as its five fields, read back by `getLambdaContextDecl`, `getLambdaIndexInContext`,
-`getLambdaManglingNumber`, `getDeviceLambdaManglingNumber` and
-`hasKnownLambdaInternalLinkage`. `context_decl` may wrap `C_NULL`, and
-`device_mangling_number` is only recorded when it is non-zero.
+Set the mangling numbers of a closure type (`clang::CXXRecordDecl::setLambdaNumbering`). The
+by-value `LambdaNumbering` aggregate is passed as its four fields, read back by
+`getLambdaIndexInContext`, `getLambdaManglingNumber`, `getDeviceLambdaManglingNumber` and
+`hasKnownLambdaInternalLinkage`. `device_mangling_number` is only recorded when it is
+non-zero. The declaration the closure is numbered in is set by [`setLambdaContextDecl`](@ref).
 
 PARTIAL: clang asserts the class is a lambda closure type.
 """
-function setLambdaNumbering(x::AbstractCXXRecordDecl, context_decl::AbstractDecl, index_in_context::Integer, mangling_number::Integer, device_mangling_number::Integer, has_known_internal_linkage::Bool)
+function setLambdaNumbering(x::AbstractCXXRecordDecl, index_in_context::Integer, mangling_number::Integer, device_mangling_number::Integer, has_known_internal_linkage::Bool)
     @check_ptrs x
     @assert isLambda(x) "the class must be a lambda closure type"
-    return clang_CXXRecordDecl_setLambdaNumbering(x, context_decl, index_in_context, mangling_number, device_mangling_number, has_known_internal_linkage)
+    return clang_CXXRecordDecl_setLambdaNumbering(x, index_in_context, mangling_number, device_mangling_number, has_known_internal_linkage)
+end
+
+"""
+    setLambdaContextDecl(x::AbstractCXXRecordDecl, context_decl::AbstractDecl)
+Set the declaration that gives a closure type its mangling context, read back by
+`getLambdaContextDecl`. `context_decl` may wrap `C_NULL`.
+
+PARTIAL: clang asserts the class is a lambda closure type.
+"""
+function setLambdaContextDecl(x::AbstractCXXRecordDecl, context_decl::AbstractDecl)
+    @check_ptrs x
+    @assert isLambda(x) "the class must be a lambda closure type"
+    return clang_CXXRecordDecl_setLambdaContextDecl(x, context_decl)
 end
 
 """
@@ -3400,35 +3415,6 @@ function getCaptureFields(x::AbstractCXXRecordDecl)
 end
 
 """
-    getNumDependentNameLookupResults(x::AbstractCXXRecordDecl, name::DeclarationName) -> Integer
-Return how many declarations an imprecise lookup of `name` in the class `x` finds
-(`clang::CXXRecordDecl::lookupDependentName`, run with an accept-all filter). The class's own
-ordinary members win; only when it declares none of that name are the base classes searched.
-The lookup does not follow strict semantic rules and is meant for indexing, not for language
-semantics. Requires a complete definition.
-"""
-function getNumDependentNameLookupResults(x::AbstractCXXRecordDecl, name::DeclarationName)
-    @check_ptrs x
-    @assert hasDefinition(x) "CXXRecordDecl has no definition."
-    return clang_CXXRecordDecl_getNumDependentNameLookupResults(x, name)
-end
-
-"""
-    lookupDependentName(x::AbstractCXXRecordDecl, name::DeclarationName) -> Vector{NamedDecl}
-Collect the declarations an imprecise lookup of `name` in the class `x` finds, under the same
-precondition and with the same semantics as `getNumDependentNameLookupResults`. No entry is
-NULL.
-"""
-function lookupDependentName(x::AbstractCXXRecordDecl, name::DeclarationName)
-    @check_ptrs x
-    @assert hasDefinition(x) "CXXRecordDecl has no definition."
-    n = clang_CXXRecordDecl_getNumDependentNameLookupResults(x, name)
-    buf = Vector{CXNamedDecl}(undef, n)
-    n > 0 && clang_CXXRecordDecl_lookupDependentName(x, name, buf)
-    return [NamedDecl(p) for p in buf]
-end
-
-"""
     getMSInheritanceModel(x::AbstractCXXRecordDecl) -> CXMSInheritanceModel
 Return the Microsoft C++ ABI member-pointer inheritance model recorded on this class
 (`clang::CXXRecordDecl::getMSInheritanceModel`).
@@ -3617,10 +3603,10 @@ end
     NamespaceAliasDecl(ctx::ASTContext, dc::AnyDeclContext, namespace_loc::SourceLocation,
                        alias_loc::SourceLocation, alias::IdentifierInfo,
                        qualifier_loc::AbstractNestedNameSpecifierLoc,
-                       ident_loc::SourceLocation, ns::AbstractNamedDecl) -> NamespaceAliasDecl
+                       ident_loc::SourceLocation, ns::AbstractNamespaceBaseDecl) -> NamespaceAliasDecl
 Build a `namespace A = N;` alias introducing the identifier `alias` for the namespace `ns`.
 """
-function NamespaceAliasDecl(ctx::ASTContext, dc::AnyDeclContext, namespace_loc::SourceLocation, alias_loc::SourceLocation, alias::IdentifierInfo, qualifier_loc::AbstractNestedNameSpecifierLoc, ident_loc::SourceLocation, ns::AbstractNamedDecl)
+function NamespaceAliasDecl(ctx::ASTContext, dc::AnyDeclContext, namespace_loc::SourceLocation, alias_loc::SourceLocation, alias::IdentifierInfo, qualifier_loc::AbstractNestedNameSpecifierLoc, ident_loc::SourceLocation, ns::AbstractNamespaceBaseDecl)
     @check_ptrs ctx dc alias qualifier_loc ns
     nad = clang_NamespaceAliasDecl_Create(ctx, dc, namespace_loc, alias_loc, alias, qualifier_loc, ident_loc, ns)
     return NamespaceAliasDecl(nad)

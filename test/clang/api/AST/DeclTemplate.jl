@@ -608,16 +608,15 @@ end
     @test length(ps) == 2
     @test all(p -> p.ptr != C_NULL && CC.getName(p) == "PSX", ps)
     @test all(p -> p.ptr != C_NULL, ps)
-    @test !CC.is_null_handle(CC.getInjectedClassNameSpecialization(ctd))
+    ctx = CC.get_ast_context(I)
+    @test CC.get_name(CC.getCanonicalInjectedSpecializationType(ctd, ctx)) == "PSX<type-parameter-0-0>"
 
     p0 = ps[1]
     @test CC.getMostRecentDecl(p0).ptr == p0.ptr
     @test CC.getMostRecentDecl(p0).ptr != C_NULL
     @test !CC.is_null_handle(CC.getTemplateArgsAsWritten(p0))
-    tfd = CC.getTypeForDecl(p0)
-    @test !CC.is_null_handle(tfd)
-    @test CC.is_injected_class_name_type(tfd)
-    ist = CC.getInjectedSpecializationType(p0)
+    @test CC.is_injected_class_name_type(CC.getTypePtr(CC.getCanonicalTagType(ctx, p0)))
+    ist = CC.getCanonicalInjectedSpecializationType(p0, ctx)
     # round trip: the injected specialization type finds its own partial spec
     hit = CC.findPartialSpecialization(ctd, ist)
     @test hit.ptr == p0.ptr
@@ -748,10 +747,10 @@ end
     @test !CC.is_null_handle(tal)
 
     # ---------- BuiltinTemplateDecl kind ----------
-    mis = CC.getMakeIntegerSeqDecl(ctx)
+    mis = CC.get__make_integer_seqDecl(ctx)
     @test mis.ptr != C_NULL && CC.getName(mis) == "__make_integer_seq"
     @test CC.getBuiltinTemplateKind(mis) == CC.LibClangEx.CXBuiltinTemplateKind_BTK__make_integer_seq
-    tpe = CC.getTypePackElementDecl(ctx)
+    tpe = CC.get__type_pack_elementDecl(ctx)
     @test tpe.ptr != C_NULL && CC.getName(tpe) == "__type_pack_element"
     @test CC.getBuiltinTemplateKind(tpe) == CC.LibClangEx.CXBuiltinTemplateKind_BTK__type_pack_element
 
@@ -1225,7 +1224,7 @@ end
     @test CC.isValid(CC.getSourceRange(ttparm))
 
     # ---------- BuiltinTemplateDecl ----------
-    btd = CC.getMakeIntegerSeqDecl(ctx)
+    btd = CC.get__make_integer_seqDecl(ctx)
     @test btd.ptr != C_NULL && CC.getName(btd) == "__make_integer_seq"
     @test !CC.isValid(CC.getSourceRange(btd))
 
@@ -1451,7 +1450,6 @@ end
     kdep_patt = CC.CXXRecordDecl(CC.getTemplatedDecl(kdep))
     fld = first(CC.getFields(kdep_patt))
     fty = CC.resolve(CC.getTypePtr(CC.getType(fld)))
-    fty isa CC.ElaboratedType && (fty = CC.resolve(CC.getTypePtr(CC.getNamedType(fty))))
     @test fty.ptr != C_NULL
     earg = CC.getArg(fty, 0)
     @test CC.getKind(earg) == CC.LibClangEx.CXTemplateArgument_Expression
@@ -1692,11 +1690,10 @@ end
     @test !CC.isParameterPack(ttp2)
     @test !CC.hasTypeConstraint(ttp2)
     @test !CC.hasInitializedTypeConstraint(ttp2)
-    @test !CC.isExpandedParameterPack(ttp2)
+    @test CC.getNumExpansionParameters(ttp2) === nothing
 
     # the engaged arm of clang's std::optional<unsigned>: a pack of known expansion size
     ttp_pack = CC.TemplateTypeParmDecl(ctx, dc, loc, loc, 0, 3, nothing, true, true, false, 2)
-    @test CC.isExpandedParameterPack(ttp_pack)
     @test CC.getNumExpansionParameters(ttp_pack) == 2
 
     nttp2 = CC.NonTypeTemplateParmDecl(ctx, dc, loc, loc, 0, 1, CC.getIdentifier(nttp), CC.getType(nttp), false)

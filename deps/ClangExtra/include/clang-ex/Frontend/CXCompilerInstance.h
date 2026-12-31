@@ -10,7 +10,10 @@
 
 LLVM_CLANG_C_EXTERN_C_BEGIN
 
-CXCompilerInstance clang_CompilerInstance_create(void);
+// An instance is bound to its invocation for life. ADOPTION: a non-null CInv is freed with
+// the instance, so calling clang_CompilerInvocation_dispose on it afterwards is a double
+// free. A null CInv gives the instance a default-constructed invocation of its own.
+CXCompilerInstance clang_CompilerInstance_create(CXCompilerInvocation CInv);
 
 void clang_CompilerInstance_dispose(CXCompilerInstance CI);
 
@@ -24,6 +27,8 @@ void clang_CompilerInstance_setDiagnostics(CXCompilerInstance CI,
 
 CXDiagnosticConsumer clang_CompilerInstance_getDiagnosticClient(CXCompilerInstance CI);
 
+// Both this and clang_CompilerInstance_createFileManager need the instance's virtual file
+// system, and create the invocation's default one when it has none yet.
 void clang_CompilerInstance_createDiagnostics(CXCompilerInstance CI,
                                               CXDiagnosticConsumer DC,
                                               bool ShouldOwnClient);
@@ -48,15 +53,12 @@ CXSourceManager clang_CompilerInstance_getSourceManager(CXCompilerInstance CI);
 
 void clang_CompilerInstance_setSourceManager(CXCompilerInstance CI, CXSourceManager SM);
 
-void clang_CompilerInstance_createSourceManager(CXCompilerInstance CI,
-                                                CXFileManager FileMgr);
+// PRECONDITION: the instance has a DiagnosticsEngine and a FileManager; clang asserts both.
+void clang_CompilerInstance_createSourceManager(CXCompilerInstance CI);
 
 // Invocation
-bool clang_CompilerInstance_hasInvocation(CXCompilerInstance CI);
 
 CXCompilerInvocation clang_CompilerInstance_getInvocation(CXCompilerInstance CI);
-
-void clang_CompilerInstance_setInvocation(CXCompilerInstance CI, CXCompilerInvocation CInv);
 
 // Target
 bool clang_CompilerInstance_hasTarget(CXCompilerInstance CI);
@@ -166,10 +168,6 @@ bool clang_CompilerInstance_shouldBuildGlobalModuleIndex(CXCompilerInstance CI);
 void clang_CompilerInstance_setBuildGlobalModuleIndex(CXCompilerInstance CI, bool Build);
 
 bool clang_CompilerInstance_hadModuleLoaderFatalFailure(CXCompilerInstance CI);
-
-// PRECONDITION: requires an invocation (reads HeaderSearchOpts and the module
-// hash through it). Caller frees the string with clang_disposeString.
-CXString clang_CompilerInstance_getSpecificModuleCachePath(CXCompilerInstance CI);
 
 // Attach an external AST source that reads the precompiled header at Path to this
 // instance's AST context. Nothing is returned: on failure nothing is attached and the

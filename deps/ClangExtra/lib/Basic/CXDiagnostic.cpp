@@ -39,10 +39,6 @@ void clang_DiagnosticConsumer_clear(CXDiagnosticConsumer DC) {
   reinterpret_cast<clang::DiagnosticConsumer *>(DC)->clear();
 }
 
-void clang_DiagnosticConsumer_finish(CXDiagnosticConsumer DC) {
-  reinterpret_cast<clang::DiagnosticConsumer *>(DC)->finish();
-}
-
 bool clang_DiagnosticConsumer_IncludeInDiagnosticCounts(CXDiagnosticConsumer DC) {
   return reinterpret_cast<clang::DiagnosticConsumer *>(DC)->IncludeInDiagnosticCounts();
 }
@@ -426,8 +422,7 @@ CXDiagnosticsEngine clang_DiagnosticsEngine_create(CXDiagnosticIDs ID,
   auto DE = std::make_unique<clang::DiagnosticsEngine>(
       llvm::IntrusiveRefCntPtr<clang::DiagnosticIDs>(
           reinterpret_cast<clang::DiagnosticIDs *>(ID)),
-      llvm::IntrusiveRefCntPtr<clang::DiagnosticOptions>(
-          reinterpret_cast<clang::DiagnosticOptions *>(DO)),
+      *reinterpret_cast<clang::DiagnosticOptions *>(DO),
       reinterpret_cast<clang::DiagnosticConsumer *>(DC), ShouldOwnClient);
   // DiagnosticsEngine is a RefCountedBase, so hand it back already holding the caller's own
   // reference rather than at a count of zero. Consumers that borrow it do so through an
@@ -435,9 +430,9 @@ CXDiagnosticsEngine clang_DiagnosticsEngine_create(CXDiagnosticIDs ID,
   // Diagnostics member, every ASTUnit entry point keeps one for the life of the unit, and
   // CreateInvocationOptions holds one for the length of a createInvocation call -- and a
   // borrow that starts from zero goes 0 -> 1 -> 0 and deletes the engine when the consumer
-  // is destroyed, taking the ids, the options and the owned client with it and leaving the
-  // caller with a dangling handle. Starting at one turns every such borrow into 1 -> 2 -> 1,
-  // which is also why the call sites that borrow an engine no longer pin it themselves.
+  // is destroyed, taking the ids and the owned client with it and leaving the
+  // caller with a dangling handle. Starting at one turns every such borrow into 1 -> 2 ->
+  // 1, which is also why the call sites that borrow an engine no longer pin it themselves.
   DE->Retain();
   return reinterpret_cast<CXDiagnosticsEngine>(DE.release());
 }

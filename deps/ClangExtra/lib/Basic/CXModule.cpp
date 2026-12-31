@@ -170,11 +170,10 @@ const char *clang_Module_getTopLevelModuleName(CXModule_ M) {
   return reinterpret_cast<clang::Module *>(M)->getTopLevelModuleName().data();
 }
 
-CXFileEntryRef clang_Module_getASTFile(CXModule_ M) {
-  clang::OptionalFileEntryRef Ref = reinterpret_cast<clang::Module *>(M)->getASTFile();
-  if (!Ref)
-    return nullptr;
-  return reinterpret_cast<CXFileEntryRef>(std::make_unique<clang::FileEntryRef>(*Ref).release());
+CXString clang_Module_getASTFileName(CXModule_ M) {
+  const clang::ModuleFileName *Name =
+      reinterpret_cast<clang::Module *>(M)->getASTFileName();
+  return extra::makeCXString(Name ? Name->str().str() : std::string());
 }
 // setASTFile
 // getUmbrellaDirAsWritten
@@ -202,7 +201,9 @@ void clang_Module_markUnavailable(CXModule_ M, bool Unimportable) {
 }
 
 CXModule_ clang_Module_findSubmodule(CXModule_ M, const char *Name) {
-  return reinterpret_cast<CXModule_>(reinterpret_cast<clang::Module *>(M)->findSubmodule(llvm::StringRef(Name)));
+  clang::Module *Sub =
+      reinterpret_cast<clang::Module *>(M)->findSubmodule(llvm::StringRef(Name));
+  return reinterpret_cast<CXModule_>(Sub);
 }
 
 CXModule_ clang_Module_findOrInferSubmodule(CXModule_ M, const char *Name) {
@@ -232,7 +233,9 @@ unsigned clang_Module_getNumSubmodules(CXModule_ M) {
 }
 
 CXModule_ clang_Module_getSubmodule(CXModule_ M, unsigned Index) {
-  return reinterpret_cast<CXModule_>(*(reinterpret_cast<clang::Module *>(M)->submodules().begin() + Index));
+  clang::Module *Sub =
+      *(reinterpret_cast<clang::Module *>(M)->submodules().begin() + Index);
+  return reinterpret_cast<CXModule_>(Sub);
 }
 
 // getExportedModules

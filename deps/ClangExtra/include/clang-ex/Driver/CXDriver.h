@@ -58,7 +58,7 @@ void clang_Driver_setTitle(CXDriver D, const char *Value);
 
 CXString clang_Driver_getTargetTriple(CXDriver D);
 
-const char *clang_Driver_getClangProgramPath(CXDriver D);
+const char *clang_Driver_getDriverProgramPath(CXDriver D);
 
 // LLVM 20 dropped the separate InstalledDir override; this reads Driver::Dir.
 const char *clang_Driver_getInstalledDir(CXDriver D);
@@ -77,18 +77,6 @@ const char *clang_Driver_getDyldPrefix(CXDriver D);
 
 // Borrowed string literal ("a.out" or "a.exe"), never freed.
 const char *clang_Driver_getDefaultImageName(CXDriver D);
-
-// IsOffload selects the offload LTO mode instead of the host one; the C++ default
-// is false.
-//
-// PRECONDITION, on the IsOffload=true arm only: Driver::OffloadLTOMode has no
-// in-class initializer AND is the one member of its group absent from the sole
-// constructor's mem-init list, so nothing writes it until the private setLTOMode()
-// runs during BuildCompilation — reading it before that is undefined behaviour and
-// has been observed returning a value outside the enum. The host arm reads
-// Driver::LTOMode, which that mem-init list does cover (LTOK_None). The Julia
-// wrapper restates this.
-CXLTOKind clang_Driver_getLTOMode(CXDriver D, bool IsOffload);
 
 // Paths to the configuration files the driver loaded, as a count + index pair. The
 // list is empty until a command line has been processed; the returned pointers are
@@ -137,19 +125,12 @@ bool clang_Driver_hasHeaderMode(CXDriver D);
 // clang_Driver_hasHeaderMode, which reports only None vs not-None.
 CXModuleHeaderMode clang_Driver_getModuleHeaderMode(CXDriver D);
 
-// Reads the same Driver::LTOMode / OffloadLTOMode members as clang_Driver_getLTOMode, but
-// compares them instead of returning the raw enum, so the result is a valid bool even on
-// the IsOffload=true arm, whose member stays uninitialized until BuildCompilation runs.
-// IsOffload selects the offload mode instead of the host one (the C++ default is false).
-bool clang_Driver_isUsingLTO(CXDriver D, bool IsOffload);
-
 // BuildCompilation / BuildActions / the Compilation and ActionList accessors are
 // deliberately not wrapped.
 
 // BuildCompilation runs argument parsing, toolchain selection, action building and job
 // building. It is what assigns the Driver members that have no in-class initializer, so
-// clang_Driver_getLTOMode, clang_Driver_isUsingLTO, clang_Driver_isSaveTempsEnabled,
-// clang_Driver_hasHeaderMode and the config-file list are only well-defined on a Driver
+// clang_Driver_isSaveTempsEnabled, clang_Driver_hasHeaderMode and the config-file list are only well-defined on a Driver
 // a compilation has been built with.
 //
 // Args is a full argv: Args[0] is dereferenced to pick the driver mode, so NumArgs must
@@ -175,10 +156,6 @@ CXString clang_Driver_GetProgramPath(CXDriver D, const char *Name, CXToolChain T
 
 // HandleAutocompletions
 // HandleImmediateArgs
-
-size_t clang_Driver_GetResourcesPathLength(const char *BinaryPath);
-
-void clang_Driver_GetResourcesPath(const char *BinaryPath, char *ResourcesPath, size_t N);
 
 // GetTemporaryPath and GetTemporaryDirectory CREATE the file (respectively the
 // directory) on disk before returning its path; the caller owns it and nothing in the

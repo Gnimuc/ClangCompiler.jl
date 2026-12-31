@@ -26,14 +26,6 @@ typedef enum CXVTableComponent_Kind {
   CXVTableComponent_CK_UnusedFunctionPointer
 } CXVTableComponent_Kind;
 
-// clang/AST/VTableBuilder.h: enum clang::ItaniumVTableContext::VTableComponentLayout —
-// whether the emitted table holds pointers or 32-bit relative offsets (-fexperimental-
-// relative-c++-abi-vtables).
-typedef enum CXItaniumVTableContext_VTableComponentLayout {
-  CXItaniumVTableContext_Pointer,
-  CXItaniumVTableContext_Relative
-} CXItaniumVTableContext_VTableComponentLayout;
-
 // VTableComponent
 //
 // A borrowed view of one entry of a CXVTableLayout's component array, obtained from
@@ -163,13 +155,6 @@ clang_ItaniumVTableContext_getMethodVTableIndexForCtor(CXItaniumVTableContext VT
 int64_t clang_ItaniumVTableContext_getVirtualBaseOffsetOffset(CXItaniumVTableContext VTC,
                                                               CXCXXRecordDecl RD,
                                                               CXCXXRecordDecl VBase);
-
-CXItaniumVTableContext_VTableComponentLayout
-clang_ItaniumVTableContext_getVTableComponentLayout(CXItaniumVTableContext VTC);
-
-bool clang_ItaniumVTableContext_isPointerLayout(CXItaniumVTableContext VTC);
-
-bool clang_ItaniumVTableContext_isRelativeLayout(CXItaniumVTableContext VTC);
 
 // VPtrInfo
 // MicrosoftVTableContext

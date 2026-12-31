@@ -324,7 +324,7 @@ end
         CC.setRParenLoc(fsad, loc2)
         @test CC.getRParenLoc(fsad) == loc2
         CC.setAsmString(fsad, sl)
-        @test CC.getAsmString(fsad).ptr == sl.ptr
+        @test CC.getAsmStringExpr(fsad).ptr == sl.ptr
         @test !CC.is_null_handle(CC.FileScopeAsmDecl(ctx, 1))
 
         # AccessSpecDecl (fresh) setters
@@ -484,7 +484,8 @@ end
     @test sl !== nothing
     loc = CC.getLocation(vd)
     asmdecl = CC.FileScopeAsmDecl(ctx, dc, sl, loc, loc)
-    @test CC.getString(CC.getAsmString(asmdecl)) == "roundtrip_asm"   # was garbage before the fix
+    @test CC.getAsmString(asmdecl) == "roundtrip_asm"   # was garbage before the fix
+    @test CC.getAsmStringExpr(asmdecl).ptr == sl.ptr
     dispose(f)
     dispose(I)
 end
@@ -946,6 +947,8 @@ using ClangCompiler: get_tag
         @test_throws AssertionError CC.getTemplateParameterList(tplh, CC.getNumTemplateParameterLists(tplh))
 
         # ================= TypeDecl / TypedefDecl =================
+        # nothing is cached until somebody asks for the type
+        CC.getTypeDeclType(ctx, tnd)
         typ0 = CC.getTypeForDecl(tnd)
         CC.setTypeForDecl(tnd, typ0)
         @test CC.getTypeForDecl(tnd) == typ0
@@ -1085,11 +1088,8 @@ using ClangCompiler: get_tag
         pt7 = CC.resolve(CC.getTypePtr(CC.getType(flds7[2])))
         @test pt7 isa CC.PointerType
         inj = CC.resolve(CC.getTypePtr(CC.getPointeeType(pt7)))
-        if inj isa CC.ElaboratedType
-            inj = CC.resolve(CC.getTypePtr(CC.desugar(inj)))
-        end
         @test inj isa CC.InjectedClassNameType
-        tn = CC.getTemplateName(inj)
+        tn = CC.getTemplateName(inj, ctx)
         @test CC.getName(CC.getAsTemplateDecl(tn)) == "DK7S"
 
         # member template of an instantiated class template -> member specialization
@@ -1457,7 +1457,7 @@ end
 
     @test CC.hasFlexibleArrayMember(rd) == false
     @test CC.isAnonymousStructOrUnion(rd) == false
-    @test CC.isInjectedClassName(rd) == false
+    @test CC.isInjectedClassName(CC.CXXRecordDecl(rd)) == false
     @test CC.isLambda(rd) == false
     @test CC.isCapturedRecord(rd) == false
     @test CC.isOrContainsUnion(rd) == false
@@ -1497,7 +1497,6 @@ end
     @test CC.isCompleteDefinitionRequired(rd) == false
     @test CC.isDependentType(rd) == false
     @test CC.isEmbeddedInDeclarator(rd) == false
-    @test CC.mayHaveOutOfDateDef(rd) == false
 
     @test CC.getCanonicalDecl(rd).ptr == rd.ptr
     @test CC.getKindName(rd) == "struct"
@@ -1513,9 +1512,10 @@ end
     rec_named = CC.NamedDecl(getdecl("Point"))
     td_base = CC.TypeDecl(rec_named)
     @test td_base.ptr == rd.ptr
-    # the declaration's type leads back to the declaration
-    @test CC.getAsRecordDecl(CC.getTypeForDecl(td_base)).ptr == rd.ptr
-    @test CC.getAsRecordDecl(CC.getTypeForDecl(rec_named)).ptr == rd.ptr
+    # the declaration's type leads back to the declaration, and it is not cached on it
+    @test CC.getAsRecordDecl(CC.getTypePtr(CC.getTypeDeclType(ctx, td_base))).ptr == rd.ptr
+    @test_throws AssertionError CC.getTypeForDecl(td_base)
+    @test_throws AssertionError CC.getTypeForDecl(rec_named)
     @test !CC.is_null_handle(CC.getBeginLoc(td_base))
     # `getSourceRange` is virtual, so asked of the TypeDecl base it still answers for the
     # tag: `struct` to the closing brace, with the name between them.

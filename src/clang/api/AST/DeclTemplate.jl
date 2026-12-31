@@ -281,20 +281,16 @@ function defaultArgumentWasInherited(x::AbstractTemplateTypeParmDecl)
     return clang_TemplateTypeParmDecl_defaultArgumentWasInherited(x)
 end
 
-function isExpandedParameterPack(x::AbstractTemplateTypeParmDecl)
-    @check_ptrs x
-    return clang_TemplateTypeParmDecl_isExpandedParameterPack(x)
-end
-
 """
-    getNumExpansionParameters(x::AbstractTemplateTypeParmDecl) -> Integer
-Return the number of parameters in an expanded parameter pack. Only valid when
-`isExpandedParameterPack(x)` holds.
+    getNumExpansionParameters(x::AbstractTemplateTypeParmDecl) -> Union{Cuint,Nothing}
+Return the number of parameters in an expanded parameter pack, or `nothing` when `x` is not
+one.
 """
 function getNumExpansionParameters(x::AbstractTemplateTypeParmDecl)
     @check_ptrs x
-    @assert isExpandedParameterPack(x) "not an expanded parameter pack"
-    return clang_TemplateTypeParmDecl_getNumExpansionParameters(x)
+    has_value = Ref{Bool}(false)
+    n = clang_TemplateTypeParmDecl_getNumExpansionParameters(x, has_value)
+    return has_value[] ? n : nothing
 end
 
 function hasTypeConstraint(x::AbstractTemplateTypeParmDecl)
@@ -845,18 +841,13 @@ function getTemplateArgsAsWritten(x::AbstractClassTemplatePartialSpecializationD
 end
 
 """
-    getInjectedSpecializationType(x::AbstractClassTemplatePartialSpecializationDecl) -> QualType
-Return the injected specialization type of the partial specialization — the type
-`X<partial-args>`, not the declaration's own `InjectedClassNameType`. Only valid
-when the declaration's type-decl-type is set and is an `InjectedClassNameType`:
-the C++ body asserts the former and reaches the latter through an unchecked cast.
+    getCanonicalInjectedSpecializationType(x::AbstractClassTemplatePartialSpecializationDecl, ctx::ASTContext) -> QualType
+Return the canonical injected specialization type of the partial specialization — the type
+`X<partial-args>`, not the declaration's own `InjectedClassNameType`.
 """
-function getInjectedSpecializationType(x::AbstractClassTemplatePartialSpecializationDecl)
-    @check_ptrs x
-    ty = getTypeForDecl(x)
-    @assert !is_null_handle(ty) "the partial specialization has no type set"
-    @assert is_injected_class_name_type(ty) "type-decl-type must be an InjectedClassNameType"
-    return QualType(clang_ClassTemplatePartialSpecializationDecl_getInjectedSpecializationType(x))
+function getCanonicalInjectedSpecializationType(x::AbstractClassTemplatePartialSpecializationDecl, ctx::ASTContext)
+    @check_ptrs x ctx
+    return QualType(clang_ClassTemplatePartialSpecializationDecl_getCanonicalInjectedSpecializationType(x, ctx))
 end
 
 # ClassTemplateDecl
@@ -889,13 +880,13 @@ function findPartialSpecialization(x::AbstractClassTemplateDecl, ty::QualType)
 end
 
 """
-    getInjectedClassNameSpecialization(x::AbstractClassTemplateDecl) -> QualType
-Return the template specialization type of the injected-class-name of this class
+    getCanonicalInjectedSpecializationType(x::AbstractClassTemplateDecl, ctx::ASTContext) -> QualType
+Return the canonical template specialization type of the injected-class-name of this class
 template — `X<template-args>` formed from the template's own parameters.
 """
-function getInjectedClassNameSpecialization(x::AbstractClassTemplateDecl)
-    @check_ptrs x
-    return QualType(clang_ClassTemplateDecl_getInjectedClassNameSpecialization(x))
+function getCanonicalInjectedSpecializationType(x::AbstractClassTemplateDecl, ctx::ASTContext)
+    @check_ptrs x ctx
+    return QualType(clang_ClassTemplateDecl_getCanonicalInjectedSpecializationType(x, ctx))
 end
 
 # TypeAliasTemplateDecl
@@ -2173,13 +2164,14 @@ function hasInitializedTypeConstraint(x::AbstractTemplateTypeParmDecl)
 end
 
 """
-    getTypeConstraintConcept(x::AbstractTemplateTypeParmDecl) -> ConceptDecl
-The concept constraining this type parameter, reached through its `TypeConstraint`.
+    getTypeConstraintConcept(x::AbstractTemplateTypeParmDecl) -> TemplateDecl
+The concept constraining this type parameter, reached through its `TypeConstraint`: a
+`ConceptDecl`, or a `TemplateTemplateParmDecl` where a concept template parameter is named.
 """
 function getTypeConstraintConcept(x::AbstractTemplateTypeParmDecl)
     @check_ptrs x
     @assert hasInitializedTypeConstraint(x) "parameter has no initialized type-constraint"
-    return ConceptDecl(clang_TemplateTypeParmDecl_getTypeConstraintConcept(x))
+    return TemplateDecl(clang_TemplateTypeParmDecl_getTypeConstraintConcept(x))
 end
 
 """
@@ -2261,17 +2253,19 @@ end
     TemplateTemplateParmDecl(ctx::ASTContext, dc::AnyDeclContext, loc::SourceLocation, depth::Integer,
                              position::Integer, parameter_pack::Bool,
                              id::Union{Nothing,AbstractIdentifierInfo},
-                             params::TemplateParameterList) -> TemplateTemplateParmDecl
+                             params::TemplateParameterList,
+                             kind::CXTemplateNameKind=CXTemplateNameKind_TNK_Type_template) -> TemplateTemplateParmDecl
 Build a template template parameter (`template <typename> class P`) whose own parameter list is
-`params`. The node is *not* added to `dc`; `id` may be `nothing`. Same 20-bit depth / 12-bit
+`params`. `kind` says what it accepts: a class template by default, or a variable template or a
+concept in the C++26 forms. The node is *not* added to `dc`; `id` may be `nothing`. Same 20-bit depth / 12-bit
 position bounds as `NonTypeTemplateParmDecl`.
 """
-function TemplateTemplateParmDecl(ctx::ASTContext, dc::AnyDeclContext, loc::SourceLocation, depth::Integer, position::Integer, parameter_pack::Bool, id::Union{Nothing,AbstractIdentifierInfo}, params::TemplateParameterList)
+function TemplateTemplateParmDecl(ctx::ASTContext, dc::AnyDeclContext, loc::SourceLocation, depth::Integer, position::Integer, parameter_pack::Bool, id::Union{Nothing,AbstractIdentifierInfo}, params::TemplateParameterList, kind::CXTemplateNameKind=CXTemplateNameKind_TNK_Type_template)
     @check_ptrs ctx dc params
     @assert 0 <= depth <= 0xFFFFE "template parameter depth must fit clang's 20-bit field"
     @assert 0 <= position <= 0xFFE "template parameter position must fit clang's 12-bit field"
     id_ptr = id === nothing ? CXIdentifierInfo(C_NULL) : Base.unsafe_convert(CXIdentifierInfo, id)
-    ptr = clang_TemplateTemplateParmDecl_Create(ctx, dc, loc, depth, position, parameter_pack, id_ptr, params)
+    ptr = clang_TemplateTemplateParmDecl_Create(ctx, dc, loc, depth, position, parameter_pack, id_ptr, kind, params)
     return TemplateTemplateParmDecl(ptr)
 end
 

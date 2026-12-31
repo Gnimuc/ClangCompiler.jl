@@ -253,11 +253,10 @@ size_t clang_ASTUnit_cached_completion_size(CXASTUnit AU) {
 
 // visitLocalTopLevelDecls
 
-CXFileEntryRef clang_ASTUnit_getPCHFile(CXASTUnit AU) {
-  clang::OptionalFileEntryRef Ref = reinterpret_cast<clang::ASTUnit *>(AU)->getPCHFile();
-  if (!Ref)
-    return nullptr;
-  return reinterpret_cast<CXFileEntryRef>(std::make_unique<clang::FileEntryRef>(*Ref).release());
+CXString clang_ASTUnit_getPCHFile(CXASTUnit AU) {
+  std::optional<llvm::StringRef> File =
+      reinterpret_cast<clang::ASTUnit *>(AU)->getPCHFile();
+  return extra::makeCXString(File ? File->str() : std::string());
 }
 
 bool clang_ASTUnit_isModuleFile(CXASTUnit AU) {
@@ -298,17 +297,25 @@ CXTranslationUnitKind clang_ASTUnit_getTranslationUnitKind(CXASTUnit AU) {
 // getTranslationUnitKind
 // getInputKind
 
+// ASTUnit wants a shared_ptr to the options its engine already refers to. The engine's
+// caller owns those, so the unit gets a non-owning alias of the very same object.
+static std::shared_ptr<clang::DiagnosticOptions>
+borrowDiagOpts(clang::DiagnosticsEngine &DE) {
+  return std::shared_ptr<clang::DiagnosticOptions>(std::shared_ptr<void>(),
+                                                   &DE.getDiagnosticOptions());
+}
+
 CXASTUnit clang_ASTUnit_create(CXCompilerInvocation CI, CXDiagnosticsEngine Diags,
                                CXCaptureDiagsKind CaptureDiagnostics,
                                bool UserFilesAreVolatile) {
   // clang_DiagnosticsEngine_create hands the engine back already holding the caller's own
   // reference, so the unit's IntrusiveRefCntPtr rides on top of it and needs no pin here.
   auto *DE = reinterpret_cast<clang::DiagnosticsEngine *>(Diags);
-  auto AU = clang::ASTUnit::create(std::shared_ptr<clang::CompilerInvocation>(
-                                       reinterpret_cast<clang::CompilerInvocation *>(CI)),
-                                   llvm::IntrusiveRefCntPtr<clang::DiagnosticsEngine>(DE),
-                                   static_cast<clang::CaptureDiagsKind>(CaptureDiagnostics),
-                                   UserFilesAreVolatile);
+  auto AU = clang::ASTUnit::create(
+      std::shared_ptr<clang::CompilerInvocation>(
+          reinterpret_cast<clang::CompilerInvocation *>(CI)),
+      borrowDiagOpts(*DE), llvm::IntrusiveRefCntPtr<clang::DiagnosticsEngine>(DE),
+      static_cast<clang::CaptureDiagsKind>(CaptureDiagnostics), UserFilesAreVolatile);
   return reinterpret_cast<CXASTUnit>(AU.release());
 }
 
@@ -327,9 +334,9 @@ CXASTUnit clang_ASTUnit_LoadFromASTFile(const char *Filename, CXASTUnit_WhatToLo
   clang::FileSystemOptions FSOpts =
       FileSystemOpts ? *reinterpret_cast<clang::FileSystemOptions *>(FileSystemOpts)
                      : clang::FileSystemOptions();
-  auto HS = HSOpts ? std::make_shared<clang::HeaderSearchOptions>(
-                         *reinterpret_cast<clang::HeaderSearchOptions *>(HSOpts))
-                   : std::make_shared<clang::HeaderSearchOptions>();
+  clang::HeaderSearchOptions HS =
+      HSOpts ? *reinterpret_cast<clang::HeaderSearchOptions *>(HSOpts)
+             : clang::HeaderSearchOptions();
   // ASTReader stores this BY REFERENCE (Serialization/ASTReader.h: `const
   // PCHContainerReader &PCHContainerRdr;`) and the unit owns that reader for its whole
   // life, consulting it on every lazy deserialization -- so a function-local would dangle
@@ -338,6 +345,7 @@ CXASTUnit clang_ASTUnit_LoadFromASTFile(const char *Filename, CXASTUnit_WhatToLo
   static const clang::RawPCHContainerReader Reader;
   auto AU = clang::ASTUnit::LoadFromASTFile(
       std::string(Filename), Reader, static_cast<clang::ASTUnit::WhatToLoad>(ToLoad),
+      llvm::vfs::getRealFileSystem(), borrowDiagOpts(*DE),
       llvm::IntrusiveRefCntPtr<clang::DiagnosticsEngine>(DE), FSOpts, HS,
       /*LangOpts=*/nullptr, OnlyLocalDecls,
       static_cast<clang::CaptureDiagsKind>(CaptureDiagnostics), AllowASTWithCompilerErrors,
@@ -362,7 +370,7 @@ CXASTUnit clang_ASTUnit_LoadFromCompilerInvocation(
   auto AU = clang::ASTUnit::LoadFromCompilerInvocation(
       std::shared_ptr<clang::CompilerInvocation>(
           reinterpret_cast<clang::CompilerInvocation *>(CI)),
-      std::make_shared<clang::PCHContainerOperations>(),
+      std::make_shared<clang::PCHContainerOperations>(), borrowDiagOpts(*DE),
       llvm::IntrusiveRefCntPtr<clang::DiagnosticsEngine>(DE), FM, OnlyLocalDecls,
       static_cast<clang::CaptureDiagsKind>(CaptureDiagnostics),
       PrecompilePreambleAfterNParses, static_cast<clang::TranslationUnitKind>(TUKind),

@@ -129,12 +129,8 @@ end
     setDiagnosticOptions(x::AbstractToolInvocation, opts::AbstractDiagnosticOptions)
 Install `opts` for the driver's command-line parsing.
 
-The invocation stores the options as a bare pointer, so they have to outlive it. They stay
-the caller's: [`run`](@ref) lends them to a `TextDiagnosticPrinter` and a `DiagnosticsEngine`
-built on the stack, each holding an `IntrusiveRefCntPtr` for the length of that run, and
-because [`DiagnosticOptions`](@ref) hands back an object that already holds the caller's own
-reference (MARSHALLING.md §12) those borrows run 1 → 2 → 1. Dispose them when you are done,
-in either order relative to the invocation.
+The invocation stores the options as a bare pointer and they stay the caller's, so dispose
+them after the invocation.
 """
 function setDiagnosticOptions(x::AbstractToolInvocation, opts::AbstractDiagnosticOptions)
     @check_ptrs x opts

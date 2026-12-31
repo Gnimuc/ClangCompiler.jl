@@ -1,4 +1,6 @@
 #include "utils.h"
+
+#include <cstring>
 #include "llvm/ADT/STLExtras.h"
 
 namespace extra {

@@ -78,7 +78,7 @@ void clang_LookupResult_getResults(CXLookupResult LR, CXNamedDecl *Decls, size_t
 CXNamedDecl clang_LookupResult_getResult(CXLookupResult LR);
 
 typedef enum CXLookupResultKind {
-  CXLookupResultKind_NotFound = 0,
+  CXLookupResultKind_NotFound,
   CXLookupResultKind_NotFoundInCurrentInstantiation,
   CXLookupResultKind_Found,
   CXLookupResultKind_FoundOverloaded,
@@ -86,19 +86,19 @@ typedef enum CXLookupResultKind {
   CXLookupResultKind_Ambiguous
 } CXLookupResultKind;
 
-typedef enum CXAmbiguityKind {
-  CXAmbiguityKind_AmbiguousBaseSubobjectTypes = 0,
-  CXAmbiguityKind_AmbiguousBaseSubobjects,
-  CXAmbiguityKind_AmbiguousReference,
-  CXAmbiguityKind_AmbiguousReferenceToPlaceholderVariable,
-  CXAmbiguityKind_AmbiguousTagHiding
-} CXAmbiguityKind;
+typedef enum CXLookupAmbiguityKind {
+  CXLookupAmbiguityKind_AmbiguousBaseSubobjectTypes,
+  CXLookupAmbiguityKind_AmbiguousBaseSubobjects,
+  CXLookupAmbiguityKind_AmbiguousReference,
+  CXLookupAmbiguityKind_AmbiguousReferenceToPlaceholderVariable,
+  CXLookupAmbiguityKind_AmbiguousTagHiding
+} CXLookupAmbiguityKind;
 
 CXLookupResultKind clang_LookupResult_getResultKind(CXLookupResult LR);
 
 // Precondition: clang_LookupResult_isAmbiguous(LR) --
 // LookupResult::getAmbiguityKind asserts it.
-CXAmbiguityKind clang_LookupResult_getAmbiguityKind(CXLookupResult LR);
+CXLookupAmbiguityKind clang_LookupResult_getAmbiguityKind(CXLookupResult LR);
 
 // Precondition: clang_LookupResult_getResultKind(LR) == CXLookupResultKind_Found --
 // LookupResult::getFoundDecl asserts the result is unique before dereferencing begin().

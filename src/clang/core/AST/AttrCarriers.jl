@@ -108,11 +108,43 @@ struct BlockingAttr <: AbstractBlockingAttr
 end
 
 """
+    struct CFISaltAttr <: AbstractCFISaltAttr
+Hold a pointer to a `clang::CFISaltAttr` object.
+"""
+struct CFISaltAttr <: AbstractCFISaltAttr
+    ptr::CXCFISaltAttr
+end
+
+"""
+    struct CFIUncheckedCalleeAttr <: AbstractCFIUncheckedCalleeAttr
+Hold a pointer to a `clang::CFIUncheckedCalleeAttr` object.
+"""
+struct CFIUncheckedCalleeAttr <: AbstractCFIUncheckedCalleeAttr
+    ptr::CXCFIUncheckedCalleeAttr
+end
+
+"""
     struct CmseNSCallAttr <: AbstractCmseNSCallAttr
 Hold a pointer to a `clang::CmseNSCallAttr` object.
 """
 struct CmseNSCallAttr <: AbstractCmseNSCallAttr
     ptr::CXCmseNSCallAttr
+end
+
+"""
+    struct ExtVectorTypeAttr <: AbstractExtVectorTypeAttr
+Hold a pointer to a `clang::ExtVectorTypeAttr` object.
+"""
+struct ExtVectorTypeAttr <: AbstractExtVectorTypeAttr
+    ptr::CXExtVectorTypeAttr
+end
+
+"""
+    struct HLSLColumnMajorAttr <: AbstractHLSLColumnMajorAttr
+Hold a pointer to a `clang::HLSLColumnMajorAttr` object.
+"""
+struct HLSLColumnMajorAttr <: AbstractHLSLColumnMajorAttr
+    ptr::CXHLSLColumnMajorAttr
 end
 
 """
@@ -129,6 +161,22 @@ Hold a pointer to a `clang::HLSLGroupSharedAddressSpaceAttr` object.
 """
 struct HLSLGroupSharedAddressSpaceAttr <: AbstractHLSLGroupSharedAddressSpaceAttr
     ptr::CXHLSLGroupSharedAddressSpaceAttr
+end
+
+"""
+    struct HLSLIsArrayAttr <: AbstractHLSLIsArrayAttr
+Hold a pointer to a `clang::HLSLIsArrayAttr` object.
+"""
+struct HLSLIsArrayAttr <: AbstractHLSLIsArrayAttr
+    ptr::CXHLSLIsArrayAttr
+end
+
+"""
+    struct HLSLIsCounterAttr <: AbstractHLSLIsCounterAttr
+Hold a pointer to a `clang::HLSLIsCounterAttr` object.
+"""
+struct HLSLIsCounterAttr <: AbstractHLSLIsCounterAttr
+    ptr::CXHLSLIsCounterAttr
 end
 
 """
@@ -153,6 +201,22 @@ Hold a pointer to a `clang::HLSLResourceClassAttr` object.
 """
 struct HLSLResourceClassAttr <: AbstractHLSLResourceClassAttr
     ptr::CXHLSLResourceClassAttr
+end
+
+"""
+    struct HLSLResourceDimensionAttr <: AbstractHLSLResourceDimensionAttr
+Hold a pointer to a `clang::HLSLResourceDimensionAttr` object.
+"""
+struct HLSLResourceDimensionAttr <: AbstractHLSLResourceDimensionAttr
+    ptr::CXHLSLResourceDimensionAttr
+end
+
+"""
+    struct HLSLRowMajorAttr <: AbstractHLSLRowMajorAttr
+Hold a pointer to a `clang::HLSLRowMajorAttr` object.
+"""
+struct HLSLRowMajorAttr <: AbstractHLSLRowMajorAttr
+    ptr::CXHLSLRowMajorAttr
 end
 
 """
@@ -260,6 +324,22 @@ struct OpenCLPrivateAddressSpaceAttr <: AbstractOpenCLPrivateAddressSpaceAttr
 end
 
 """
+    struct OverflowBehaviorAttr <: AbstractOverflowBehaviorAttr
+Hold a pointer to a `clang::OverflowBehaviorAttr` object.
+"""
+struct OverflowBehaviorAttr <: AbstractOverflowBehaviorAttr
+    ptr::CXOverflowBehaviorAttr
+end
+
+"""
+    struct PointerAuthAttr <: AbstractPointerAuthAttr
+Hold a pointer to a `clang::PointerAuthAttr` object.
+"""
+struct PointerAuthAttr <: AbstractPointerAuthAttr
+    ptr::CXPointerAuthAttr
+end
+
+"""
     struct Ptr32Attr <: AbstractPtr32Attr
 Hold a pointer to a `clang::Ptr32Attr` object.
 """
@@ -321,6 +401,14 @@ Hold a pointer to a `clang::WebAssemblyFuncrefAttr` object.
 """
 struct WebAssemblyFuncrefAttr <: AbstractWebAssemblyFuncrefAttr
     ptr::CXWebAssemblyFuncrefAttr
+end
+
+"""
+    struct AtomicAttr <: AbstractAtomicAttr
+Hold a pointer to a `clang::AtomicAttr` object.
+"""
+struct AtomicAttr <: AbstractAtomicAttr
+    ptr::CXAtomicAttr
 end
 
 """
@@ -420,6 +508,14 @@ struct NoMergeAttr <: AbstractNoMergeAttr
 end
 
 """
+    struct NoOutlineAttr <: AbstractNoOutlineAttr
+Hold a pointer to a `clang::NoOutlineAttr` object.
+"""
+struct NoOutlineAttr <: AbstractNoOutlineAttr
+    ptr::CXNoOutlineAttr
+end
+
+"""
     struct SuppressAttr <: AbstractSuppressAttr
 Hold a pointer to a `clang::SuppressAttr` object.
 """
@@ -441,14 +537,6 @@ Hold a pointer to a `clang::AArch64VectorPcsAttr` object.
 """
 struct AArch64VectorPcsAttr <: AbstractAArch64VectorPcsAttr
     ptr::CXAArch64VectorPcsAttr
-end
-
-"""
-    struct AMDGPUKernelCallAttr <: AbstractAMDGPUKernelCallAttr
-Hold a pointer to a `clang::AMDGPUKernelCallAttr` object.
-"""
-struct AMDGPUKernelCallAttr <: AbstractAMDGPUKernelCallAttr
-    ptr::CXAMDGPUKernelCallAttr
 end
 
 """
@@ -548,6 +636,14 @@ struct NSReturnsRetainedAttr <: AbstractNSReturnsRetainedAttr
 end
 
 """
+    struct NoFieldProtectionAttr <: AbstractNoFieldProtectionAttr
+Hold a pointer to a `clang::NoFieldProtectionAttr` object.
+"""
+struct NoFieldProtectionAttr <: AbstractNoFieldProtectionAttr
+    ptr::CXNoFieldProtectionAttr
+end
+
+"""
     struct ObjCOwnershipAttr <: AbstractObjCOwnershipAttr
 Hold a pointer to a `clang::ObjCOwnershipAttr` object.
 """
@@ -572,6 +668,14 @@ struct PcsAttr <: AbstractPcsAttr
 end
 
 """
+    struct PointerFieldProtectionAttr <: AbstractPointerFieldProtectionAttr
+Hold a pointer to a `clang::PointerFieldProtectionAttr` object.
+"""
+struct PointerFieldProtectionAttr <: AbstractPointerFieldProtectionAttr
+    ptr::CXPointerFieldProtectionAttr
+end
+
+"""
     struct PreserveAllAttr <: AbstractPreserveAllAttr
 Hold a pointer to a `clang::PreserveAllAttr` object.
 """
@@ -593,6 +697,14 @@ Hold a pointer to a `clang::PreserveNoneAttr` object.
 """
 struct PreserveNoneAttr <: AbstractPreserveNoneAttr
     ptr::CXPreserveNoneAttr
+end
+
+"""
+    struct RISCVVLSCCAttr <: AbstractRISCVVLSCCAttr
+Hold a pointer to a `clang::RISCVVLSCCAttr` object.
+"""
+struct RISCVVLSCCAttr <: AbstractRISCVVLSCCAttr
+    ptr::CXRISCVVLSCCAttr
 end
 
 """
@@ -804,6 +916,22 @@ struct UseHandleAttr <: AbstractUseHandleAttr
 end
 
 """
+    struct HLSLAppliedSemanticAttr <: AbstractHLSLAppliedSemanticAttr
+Hold a pointer to a `clang::HLSLAppliedSemanticAttr` object.
+"""
+struct HLSLAppliedSemanticAttr <: AbstractHLSLAppliedSemanticAttr
+    ptr::CXHLSLAppliedSemanticAttr
+end
+
+"""
+    struct HLSLParsedSemanticAttr <: AbstractHLSLParsedSemanticAttr
+Hold a pointer to a `clang::HLSLParsedSemanticAttr` object.
+"""
+struct HLSLParsedSemanticAttr <: AbstractHLSLParsedSemanticAttr
+    ptr::CXHLSLParsedSemanticAttr
+end
+
+"""
     struct HLSLPackOffsetAttr <: AbstractHLSLPackOffsetAttr
 Hold a pointer to a `clang::HLSLPackOffsetAttr` object.
 """
@@ -812,35 +940,19 @@ struct HLSLPackOffsetAttr <: AbstractHLSLPackOffsetAttr
 end
 
 """
-    struct HLSLSV_DispatchThreadIDAttr <: AbstractHLSLSV_DispatchThreadIDAttr
-Hold a pointer to a `clang::HLSLSV_DispatchThreadIDAttr` object.
+    struct HLSLUnparsedSemanticAttr <: AbstractHLSLUnparsedSemanticAttr
+Hold a pointer to a `clang::HLSLUnparsedSemanticAttr` object.
 """
-struct HLSLSV_DispatchThreadIDAttr <: AbstractHLSLSV_DispatchThreadIDAttr
-    ptr::CXHLSLSV_DispatchThreadIDAttr
+struct HLSLUnparsedSemanticAttr <: AbstractHLSLUnparsedSemanticAttr
+    ptr::CXHLSLUnparsedSemanticAttr
 end
 
 """
-    struct HLSLSV_GroupIDAttr <: AbstractHLSLSV_GroupIDAttr
-Hold a pointer to a `clang::HLSLSV_GroupIDAttr` object.
+    struct HLSLVkLocationAttr <: AbstractHLSLVkLocationAttr
+Hold a pointer to a `clang::HLSLVkLocationAttr` object.
 """
-struct HLSLSV_GroupIDAttr <: AbstractHLSLSV_GroupIDAttr
-    ptr::CXHLSLSV_GroupIDAttr
-end
-
-"""
-    struct HLSLSV_GroupIndexAttr <: AbstractHLSLSV_GroupIndexAttr
-Hold a pointer to a `clang::HLSLSV_GroupIndexAttr` object.
-"""
-struct HLSLSV_GroupIndexAttr <: AbstractHLSLSV_GroupIndexAttr
-    ptr::CXHLSLSV_GroupIndexAttr
-end
-
-"""
-    struct HLSLSV_GroupThreadIDAttr <: AbstractHLSLSV_GroupThreadIDAttr
-Hold a pointer to a `clang::HLSLSV_GroupThreadIDAttr` object.
-"""
-struct HLSLSV_GroupThreadIDAttr <: AbstractHLSLSV_GroupThreadIDAttr
-    ptr::CXHLSLSV_GroupThreadIDAttr
+struct HLSLVkLocationAttr <: AbstractHLSLVkLocationAttr
+    ptr::CXHLSLVkLocationAttr
 end
 
 """
@@ -889,6 +1001,22 @@ Hold a pointer to a `clang::ARMInterruptAttr` object.
 """
 struct ARMInterruptAttr <: AbstractARMInterruptAttr
     ptr::CXARMInterruptAttr
+end
+
+"""
+    struct ARMInterruptSaveFPAttr <: AbstractARMInterruptSaveFPAttr
+Hold a pointer to a `clang::ARMInterruptSaveFPAttr` object.
+"""
+struct ARMInterruptSaveFPAttr <: AbstractARMInterruptSaveFPAttr
+    ptr::CXARMInterruptSaveFPAttr
+end
+
+"""
+    struct ARMSaveFPAttr <: AbstractARMSaveFPAttr
+Hold a pointer to a `clang::ARMSaveFPAttr` object.
+"""
+struct ARMSaveFPAttr <: AbstractARMSaveFPAttr
+    ptr::CXARMSaveFPAttr
 end
 
 """
@@ -1068,22 +1196,6 @@ struct AssertCapabilityAttr <: AbstractAssertCapabilityAttr
 end
 
 """
-    struct AssertExclusiveLockAttr <: AbstractAssertExclusiveLockAttr
-Hold a pointer to a `clang::AssertExclusiveLockAttr` object.
-"""
-struct AssertExclusiveLockAttr <: AbstractAssertExclusiveLockAttr
-    ptr::CXAssertExclusiveLockAttr
-end
-
-"""
-    struct AssertSharedLockAttr <: AbstractAssertSharedLockAttr
-Hold a pointer to a `clang::AssertSharedLockAttr` object.
-"""
-struct AssertSharedLockAttr <: AbstractAssertSharedLockAttr
-    ptr::CXAssertSharedLockAttr
-end
-
-"""
     struct AssumeAlignedAttr <: AbstractAssumeAlignedAttr
 Hold a pointer to a `clang::AssumeAlignedAttr` object.
 """
@@ -1228,6 +1340,14 @@ struct CPUSpecificAttr <: AbstractCPUSpecificAttr
 end
 
 """
+    struct CUDAClusterDimsAttr <: AbstractCUDAClusterDimsAttr
+Hold a pointer to a `clang::CUDAClusterDimsAttr` object.
+"""
+struct CUDAClusterDimsAttr <: AbstractCUDAClusterDimsAttr
+    ptr::CXCUDAClusterDimsAttr
+end
+
+"""
     struct CUDAConstantAttr <: AbstractCUDAConstantAttr
 Hold a pointer to a `clang::CUDAConstantAttr` object.
 """
@@ -1297,6 +1417,14 @@ Hold a pointer to a `clang::CUDALaunchBoundsAttr` object.
 """
 struct CUDALaunchBoundsAttr <: AbstractCUDALaunchBoundsAttr
     ptr::CXCUDALaunchBoundsAttr
+end
+
+"""
+    struct CUDANoClusterAttr <: AbstractCUDANoClusterAttr
+Hold a pointer to a `clang::CUDANoClusterAttr` object.
+"""
+struct CUDANoClusterAttr <: AbstractCUDANoClusterAttr
+    ptr::CXCUDANoClusterAttr
 end
 
 """
@@ -1524,6 +1652,14 @@ struct DLLExportAttr <: AbstractDLLExportAttr
 end
 
 """
+    struct DLLExportOnDeclAttr <: AbstractDLLExportOnDeclAttr
+Hold a pointer to a `clang::DLLExportOnDeclAttr` object.
+"""
+struct DLLExportOnDeclAttr <: AbstractDLLExportOnDeclAttr
+    ptr::CXDLLExportOnDeclAttr
+end
+
+"""
     struct DLLExportStaticLocalAttr <: AbstractDLLExportStaticLocalAttr
 Hold a pointer to a `clang::DLLExportStaticLocalAttr` object.
 """
@@ -1561,6 +1697,14 @@ Hold a pointer to a `clang::DestructorAttr` object.
 """
 struct DestructorAttr <: AbstractDestructorAttr
     ptr::CXDestructorAttr
+end
+
+"""
+    struct DeviceKernelAttr <: AbstractDeviceKernelAttr
+Hold a pointer to a `clang::DeviceKernelAttr` object.
+"""
+struct DeviceKernelAttr <: AbstractDeviceKernelAttr
+    ptr::CXDeviceKernelAttr
 end
 
 """
@@ -1652,14 +1796,6 @@ struct ExcludeFromExplicitInstantiationAttr <: AbstractExcludeFromExplicitInstan
 end
 
 """
-    struct ExclusiveTrylockFunctionAttr <: AbstractExclusiveTrylockFunctionAttr
-Hold a pointer to a `clang::ExclusiveTrylockFunctionAttr` object.
-"""
-struct ExclusiveTrylockFunctionAttr <: AbstractExclusiveTrylockFunctionAttr
-    ptr::CXExclusiveTrylockFunctionAttr
-end
-
-"""
     struct ExplicitInitAttr <: AbstractExplicitInitAttr
 Hold a pointer to a `clang::ExplicitInitAttr` object.
 """
@@ -1716,11 +1852,27 @@ struct FormatArgAttr <: AbstractFormatArgAttr
 end
 
 """
+    struct FormatMatchesAttr <: AbstractFormatMatchesAttr
+Hold a pointer to a `clang::FormatMatchesAttr` object.
+"""
+struct FormatMatchesAttr <: AbstractFormatMatchesAttr
+    ptr::CXFormatMatchesAttr
+end
+
+"""
     struct FunctionReturnThunksAttr <: AbstractFunctionReturnThunksAttr
 Hold a pointer to a `clang::FunctionReturnThunksAttr` object.
 """
 struct FunctionReturnThunksAttr <: AbstractFunctionReturnThunksAttr
     ptr::CXFunctionReturnThunksAttr
+end
+
+"""
+    struct GCCStructAttr <: AbstractGCCStructAttr
+Hold a pointer to a `clang::GCCStructAttr` object.
+"""
+struct GCCStructAttr <: AbstractGCCStructAttr
+    ptr::CXGCCStructAttr
 end
 
 """
@@ -1756,19 +1908,19 @@ struct HIPManagedAttr <: AbstractHIPManagedAttr
 end
 
 """
+    struct HLSLAssociatedResourceDeclAttr <: AbstractHLSLAssociatedResourceDeclAttr
+Hold a pointer to a `clang::HLSLAssociatedResourceDeclAttr` object.
+"""
+struct HLSLAssociatedResourceDeclAttr <: AbstractHLSLAssociatedResourceDeclAttr
+    ptr::CXHLSLAssociatedResourceDeclAttr
+end
+
+"""
     struct HLSLNumThreadsAttr <: AbstractHLSLNumThreadsAttr
 Hold a pointer to a `clang::HLSLNumThreadsAttr` object.
 """
 struct HLSLNumThreadsAttr <: AbstractHLSLNumThreadsAttr
     ptr::CXHLSLNumThreadsAttr
-end
-
-"""
-    struct HLSLResourceAttr <: AbstractHLSLResourceAttr
-Hold a pointer to a `clang::HLSLResourceAttr` object.
-"""
-struct HLSLResourceAttr <: AbstractHLSLResourceAttr
-    ptr::CXHLSLResourceAttr
 end
 
 """
@@ -1785,6 +1937,46 @@ Hold a pointer to a `clang::HLSLShaderAttr` object.
 """
 struct HLSLShaderAttr <: AbstractHLSLShaderAttr
     ptr::CXHLSLShaderAttr
+end
+
+"""
+    struct HLSLVkBindingAttr <: AbstractHLSLVkBindingAttr
+Hold a pointer to a `clang::HLSLVkBindingAttr` object.
+"""
+struct HLSLVkBindingAttr <: AbstractHLSLVkBindingAttr
+    ptr::CXHLSLVkBindingAttr
+end
+
+"""
+    struct HLSLVkConstantIdAttr <: AbstractHLSLVkConstantIdAttr
+Hold a pointer to a `clang::HLSLVkConstantIdAttr` object.
+"""
+struct HLSLVkConstantIdAttr <: AbstractHLSLVkConstantIdAttr
+    ptr::CXHLSLVkConstantIdAttr
+end
+
+"""
+    struct HLSLVkExtBuiltinInputAttr <: AbstractHLSLVkExtBuiltinInputAttr
+Hold a pointer to a `clang::HLSLVkExtBuiltinInputAttr` object.
+"""
+struct HLSLVkExtBuiltinInputAttr <: AbstractHLSLVkExtBuiltinInputAttr
+    ptr::CXHLSLVkExtBuiltinInputAttr
+end
+
+"""
+    struct HLSLVkExtBuiltinOutputAttr <: AbstractHLSLVkExtBuiltinOutputAttr
+Hold a pointer to a `clang::HLSLVkExtBuiltinOutputAttr` object.
+"""
+struct HLSLVkExtBuiltinOutputAttr <: AbstractHLSLVkExtBuiltinOutputAttr
+    ptr::CXHLSLVkExtBuiltinOutputAttr
+end
+
+"""
+    struct HLSLVkPushConstantAttr <: AbstractHLSLVkPushConstantAttr
+Hold a pointer to a `clang::HLSLVkPushConstantAttr` object.
+"""
+struct HLSLVkPushConstantAttr <: AbstractHLSLVkPushConstantAttr
+    ptr::CXHLSLVkPushConstantAttr
 end
 
 """
@@ -1833,6 +2025,14 @@ Hold a pointer to a `clang::IBOutletCollectionAttr` object.
 """
 struct IBOutletCollectionAttr <: AbstractIBOutletCollectionAttr
     ptr::CXIBOutletCollectionAttr
+end
+
+"""
+    struct InferredNoReturnAttr <: AbstractInferredNoReturnAttr
+Hold a pointer to a `clang::InferredNoReturnAttr` object.
+"""
+struct InferredNoReturnAttr <: AbstractInferredNoReturnAttr
+    ptr::CXInferredNoReturnAttr
 end
 
 """
@@ -1964,6 +2164,14 @@ struct MSVtorDispAttr <: AbstractMSVtorDispAttr
 end
 
 """
+    struct MallocSpanAttr <: AbstractMallocSpanAttr
+Hold a pointer to a `clang::MallocSpanAttr` object.
+"""
+struct MallocSpanAttr <: AbstractMallocSpanAttr
+    ptr::CXMallocSpanAttr
+end
+
+"""
     struct MaxFieldAlignmentAttr <: AbstractMaxFieldAlignmentAttr
 Hold a pointer to a `clang::MaxFieldAlignmentAttr` object.
 """
@@ -2044,6 +2252,14 @@ struct MipsShortCallAttr <: AbstractMipsShortCallAttr
 end
 
 """
+    struct ModularFormatAttr <: AbstractModularFormatAttr
+Hold a pointer to a `clang::ModularFormatAttr` object.
+"""
+struct ModularFormatAttr <: AbstractModularFormatAttr
+    ptr::CXModularFormatAttr
+end
+
+"""
     struct NSConsumesSelfAttr <: AbstractNSConsumesSelfAttr
 Hold a pointer to a `clang::NSConsumesSelfAttr` object.
 """
@@ -2073,14 +2289,6 @@ Hold a pointer to a `clang::NSReturnsNotRetainedAttr` object.
 """
 struct NSReturnsNotRetainedAttr <: AbstractNSReturnsNotRetainedAttr
     ptr::CXNSReturnsNotRetainedAttr
-end
-
-"""
-    struct NVPTXKernelAttr <: AbstractNVPTXKernelAttr
-Hold a pointer to a `clang::NVPTXKernelAttr` object.
-"""
-struct NVPTXKernelAttr <: AbstractNVPTXKernelAttr
-    ptr::CXNVPTXKernelAttr
 end
 
 """
@@ -2268,6 +2476,14 @@ struct NoUwtableAttr <: AbstractNoUwtableAttr
 end
 
 """
+    struct NonStringAttr <: AbstractNonStringAttr
+Hold a pointer to a `clang::NonStringAttr` object.
+"""
+struct NonStringAttr <: AbstractNonStringAttr
+    ptr::CXNonStringAttr
+end
+
+"""
     struct NotTailCalledAttr <: AbstractNotTailCalledAttr
 Hold a pointer to a `clang::NotTailCalledAttr` object.
 """
@@ -2313,6 +2529,22 @@ Hold a pointer to a `clang::OMPDeclareVariantAttr` object.
 """
 struct OMPDeclareVariantAttr <: AbstractOMPDeclareVariantAttr
     ptr::CXOMPDeclareVariantAttr
+end
+
+"""
+    struct OMPGroupPrivateDeclAttr <: AbstractOMPGroupPrivateDeclAttr
+Hold a pointer to a `clang::OMPGroupPrivateDeclAttr` object.
+"""
+struct OMPGroupPrivateDeclAttr <: AbstractOMPGroupPrivateDeclAttr
+    ptr::CXOMPGroupPrivateDeclAttr
+end
+
+"""
+    struct OMPTargetIndirectCallAttr <: AbstractOMPTargetIndirectCallAttr
+Hold a pointer to a `clang::OMPTargetIndirectCallAttr` object.
+"""
+struct OMPTargetIndirectCallAttr <: AbstractOMPTargetIndirectCallAttr
+    ptr::CXOMPTargetIndirectCallAttr
 end
 
 """
@@ -2484,19 +2716,27 @@ struct ObjCSubclassingRestrictedAttr <: AbstractObjCSubclassingRestrictedAttr
 end
 
 """
+    struct OpenACCRoutineAnnotAttr <: AbstractOpenACCRoutineAnnotAttr
+Hold a pointer to a `clang::OpenACCRoutineAnnotAttr` object.
+"""
+struct OpenACCRoutineAnnotAttr <: AbstractOpenACCRoutineAnnotAttr
+    ptr::CXOpenACCRoutineAnnotAttr
+end
+
+"""
+    struct OpenACCRoutineDeclAttr <: AbstractOpenACCRoutineDeclAttr
+Hold a pointer to a `clang::OpenACCRoutineDeclAttr` object.
+"""
+struct OpenACCRoutineDeclAttr <: AbstractOpenACCRoutineDeclAttr
+    ptr::CXOpenACCRoutineDeclAttr
+end
+
+"""
     struct OpenCLIntelReqdSubGroupSizeAttr <: AbstractOpenCLIntelReqdSubGroupSizeAttr
 Hold a pointer to a `clang::OpenCLIntelReqdSubGroupSizeAttr` object.
 """
 struct OpenCLIntelReqdSubGroupSizeAttr <: AbstractOpenCLIntelReqdSubGroupSizeAttr
     ptr::CXOpenCLIntelReqdSubGroupSizeAttr
-end
-
-"""
-    struct OpenCLKernelAttr <: AbstractOpenCLKernelAttr
-Hold a pointer to a `clang::OpenCLKernelAttr` object.
-"""
-struct OpenCLKernelAttr <: AbstractOpenCLKernelAttr
-    ptr::CXOpenCLKernelAttr
 end
 
 """
@@ -2553,6 +2793,14 @@ Hold a pointer to a `clang::PatchableFunctionEntryAttr` object.
 """
 struct PatchableFunctionEntryAttr <: AbstractPatchableFunctionEntryAttr
     ptr::CXPatchableFunctionEntryAttr
+end
+
+"""
+    struct PersonalityAttr <: AbstractPersonalityAttr
+Hold a pointer to a `clang::PersonalityAttr` object.
+"""
+struct PersonalityAttr <: AbstractPersonalityAttr
+    ptr::CXPersonalityAttr
 end
 
 """
@@ -2668,6 +2916,14 @@ struct ReadOnlyPlacementAttr <: AbstractReadOnlyPlacementAttr
 end
 
 """
+    struct ReentrantCapabilityAttr <: AbstractReentrantCapabilityAttr
+Hold a pointer to a `clang::ReentrantCapabilityAttr` object.
+"""
+struct ReentrantCapabilityAttr <: AbstractReentrantCapabilityAttr
+    ptr::CXReentrantCapabilityAttr
+end
+
+"""
     struct ReinitializesAttr <: AbstractReinitializesAttr
 Hold a pointer to a `clang::ReinitializesAttr` object.
 """
@@ -2740,6 +2996,14 @@ struct ReturnsTwiceAttr <: AbstractReturnsTwiceAttr
 end
 
 """
+    struct SYCLExternalAttr <: AbstractSYCLExternalAttr
+Hold a pointer to a `clang::SYCLExternalAttr` object.
+"""
+struct SYCLExternalAttr <: AbstractSYCLExternalAttr
+    ptr::CXSYCLExternalAttr
+end
+
+"""
     struct SYCLKernelAttr <: AbstractSYCLKernelAttr
 Hold a pointer to a `clang::SYCLKernelAttr` object.
 """
@@ -2804,19 +3068,19 @@ struct SetTypestateAttr <: AbstractSetTypestateAttr
 end
 
 """
-    struct SharedTrylockFunctionAttr <: AbstractSharedTrylockFunctionAttr
-Hold a pointer to a `clang::SharedTrylockFunctionAttr` object.
-"""
-struct SharedTrylockFunctionAttr <: AbstractSharedTrylockFunctionAttr
-    ptr::CXSharedTrylockFunctionAttr
-end
-
-"""
     struct SpeculativeLoadHardeningAttr <: AbstractSpeculativeLoadHardeningAttr
 Hold a pointer to a `clang::SpeculativeLoadHardeningAttr` object.
 """
 struct SpeculativeLoadHardeningAttr <: AbstractSpeculativeLoadHardeningAttr
     ptr::CXSpeculativeLoadHardeningAttr
+end
+
+"""
+    struct StackProtectorIgnoreAttr <: AbstractStackProtectorIgnoreAttr
+Hold a pointer to a `clang::StackProtectorIgnoreAttr` object.
+"""
+struct StackProtectorIgnoreAttr <: AbstractStackProtectorIgnoreAttr
+    ptr::CXStackProtectorIgnoreAttr
 end
 
 """
@@ -3412,11 +3676,35 @@ struct OverloadableAttr <: AbstractOverloadableAttr
 end
 
 """
+    struct RootSignatureAttr <: AbstractRootSignatureAttr
+Hold a pointer to a `clang::RootSignatureAttr` object.
+"""
+struct RootSignatureAttr <: AbstractRootSignatureAttr
+    ptr::CXRootSignatureAttr
+end
+
+"""
+    struct SwiftNullabilityAttr <: AbstractSwiftNullabilityAttr
+Hold a pointer to a `clang::SwiftNullabilityAttr` object.
+"""
+struct SwiftNullabilityAttr <: AbstractSwiftNullabilityAttr
+    ptr::CXSwiftNullabilityAttr
+end
+
+"""
     struct SwiftObjCMembersAttr <: AbstractSwiftObjCMembersAttr
 Hold a pointer to a `clang::SwiftObjCMembersAttr` object.
 """
 struct SwiftObjCMembersAttr <: AbstractSwiftObjCMembersAttr
     ptr::CXSwiftObjCMembersAttr
+end
+
+"""
+    struct SwiftTypeAttr <: AbstractSwiftTypeAttr
+Hold a pointer to a `clang::SwiftTypeAttr` object.
+"""
+struct SwiftTypeAttr <: AbstractSwiftTypeAttr
+    ptr::CXSwiftTypeAttr
 end
 
 """

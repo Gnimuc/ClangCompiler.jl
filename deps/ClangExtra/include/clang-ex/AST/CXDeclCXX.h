@@ -67,8 +67,6 @@ CXCXXRecordDecl clang_CXXRecordDecl_getPreviousDecl(CXCXXRecordDecl CXXRD);
 
 CXCXXRecordDecl clang_CXXRecordDecl_getMostRecentDecl(CXCXXRecordDecl CXXRD);
 
-CXCXXRecordDecl clang_CXXRecordDecl_getMostRecentNonInjectedDecl(CXCXXRecordDecl CXXRD);
-
 CXCXXRecordDecl clang_CXXRecordDecl_getDefinition(CXCXXRecordDecl CXXRD);
 
 bool clang_CXXRecordDecl_hasDefinition(CXCXXRecordDecl CXXRD);
@@ -76,8 +74,7 @@ bool clang_CXXRecordDecl_hasDefinition(CXCXXRecordDecl CXXRD);
 CXCXXRecordDecl clang_CXXRecordDecl_Create(CXASTContext C, CXTagTypeKind TK,
                                            CXDeclContext DC, CXSourceLocation_ StartLoc,
                                            CXSourceLocation_ IdLoc, CXIdentifierInfo Id,
-                                           CXCXXRecordDecl PrevDecl,
-                                           bool DelayTypeCreation);
+                                           CXCXXRecordDecl PrevDecl);
 
 // CXXRecordDecl::LambdaDependencyKind
 typedef enum CXLambdaDependencyKind {
@@ -359,6 +356,9 @@ unsigned clang_CXXRecordDecl_getLambdaIndexInContext(CXCXXRecordDecl CXXRD);
 // Null when the lambda's normal declaration context is specific enough.
 CXDecl clang_CXXRecordDecl_getLambdaContextDecl(CXCXXRecordDecl CXXRD);
 
+// Whether this is the implicit declaration that lets a class name itself in its own scope.
+bool clang_CXXRecordDecl_isInjectedClassName(CXCXXRecordDecl CXXRD);
+
 CXTypeSourceInfo clang_CXXRecordDecl_getLambdaTypeInfo(CXCXXRecordDecl CXXRD);
 
 // PARTIAL: asserts isLambda(). TS is stored, not adopted; NULL clears the written
@@ -485,18 +485,6 @@ void clang_CXXRecordDecl_getIndirectPrimaryBases(CXCXXRecordDecl CXXRD,
 // receiver needs a complete definition. No ambiguity check is performed.
 bool clang_CXXRecordDecl_hasMemberName(CXCXXRecordDecl CXXRD, CXDeclarationName N);
 
-// lookupDependentName: two-call protocol (the C++ result is a std::vector). Both calls
-// re-run the same lookup with an accept-all filter, so they agree; the count is exact and
-// no slot is null. clang calls the lookup imprecise -- it does not follow strict semantic
-// rules and is meant for indexing, not for language semantics. PARTIAL: when the class
-// declares no ordinary member of that name the lookup walks the base classes, which reads
-// the definition data, so clang_CXXRecordDecl_hasDefinition must hold.
-unsigned clang_CXXRecordDecl_getNumDependentNameLookupResults(CXCXXRecordDecl CXXRD,
-                                                              CXDeclarationName Name);
-
-void clang_CXXRecordDecl_lookupDependentName(CXCXXRecordDecl CXXRD, CXDeclarationName Name,
-                                             CXNamedDecl *Buf);
-
 // Static; PARTIAL: asserts DeclAccess != AS_none.
 CXAccessSpecifier clang_CXXRecordDecl_MergeAccess(CXAccessSpecifier PathAccess,
                                                   CXAccessSpecifier DeclAccess);
@@ -552,14 +540,16 @@ void clang_CXXRecordDecl_finishedDefaultedOrDeletedMember(CXCXXRecordDecl CXXRD,
 // constructor or a destructor contributes; any other method leaves the flags unchanged.
 void clang_CXXRecordDecl_setTrivialForCallFlags(CXCXXRecordDecl CXXRD, CXCXXMethodDecl MD);
 
-// The five fields of the by-value clang::CXXRecordDecl::LambdaNumbering (MARSHALLING.md
-// section 7). PARTIAL: asserts isLambda(). ContextDecl may be NULL, and
-// DeviceManglingNumber is only recorded in the ASTContext when it is non-zero.
-void clang_CXXRecordDecl_setLambdaNumbering(CXCXXRecordDecl CXXRD, CXDecl ContextDecl,
-                                            unsigned IndexInContext,
+// The four fields of the by-value clang::CXXRecordDecl::LambdaNumbering (MARSHALLING.md
+// section 7). PARTIAL: asserts isLambda(). DeviceManglingNumber is only recorded in the
+// ASTContext when it is non-zero.
+void clang_CXXRecordDecl_setLambdaNumbering(CXCXXRecordDecl CXXRD, unsigned IndexInContext,
                                             unsigned ManglingNumber,
                                             unsigned DeviceManglingNumber,
                                             bool HasKnownInternalLinkage);
+
+// PARTIAL: asserts isLambda(). ContextDecl may be NULL.
+void clang_CXXRecordDecl_setLambdaContextDecl(CXCXXRecordDecl CXXRD, CXDecl ContextDecl);
 
 // PARTIAL: asserts isLambda().
 void clang_CXXRecordDecl_setLambdaIsGeneric(CXCXXRecordDecl CXXRD, bool IsGeneric);
@@ -1030,7 +1020,7 @@ CXSourceLocation_ clang_NamespaceAliasDecl_getNamespaceLoc(CXNamespaceAliasDecl 
 
 CXSourceLocation_ clang_NamespaceAliasDecl_getTargetNameLoc(CXNamespaceAliasDecl NAD);
 
-CXNamedDecl clang_NamespaceAliasDecl_getAliasedNamespace(CXNamespaceAliasDecl NAD);
+CXNamespaceBaseDecl clang_NamespaceAliasDecl_getAliasedNamespace(CXNamespaceAliasDecl NAD);
 
 CXSourceRange_ clang_NamespaceAliasDecl_getSourceRange(CXNamespaceAliasDecl NAD);
 
@@ -1363,7 +1353,8 @@ void clang_BindingDecl_setBinding(CXBindingDecl BD, CXQualType DeclaredType,
 void clang_BindingDecl_setDecomposedDecl(CXBindingDecl BD, CXValueDecl Decomposed);
 
 CXBindingDecl clang_BindingDecl_Create(CXASTContext C, CXDeclContext DC,
-                                       CXSourceLocation_ IdLoc, CXIdentifierInfo Id);
+                                       CXSourceLocation_ IdLoc, CXIdentifierInfo Id,
+                                       CXQualType T);
 
 CXBindingDecl clang_BindingDecl_CreateDeserialized(CXASTContext C, uint64_t ID);
 
@@ -1377,8 +1368,8 @@ CXBindingDecl clang_DecompositionDecl_getBinding(CXDecompositionDecl DD, unsigne
 // declaration's trailing-object array.
 CXDecompositionDecl
 clang_DecompositionDecl_Create(CXASTContext C, CXDeclContext DC, CXSourceLocation_ StartLoc,
-                               CXSourceLocation_ LSquareLoc, CXQualType T,
-                               CXTypeSourceInfo TInfo, CXStorageClass S,
+                               CXSourceLocation_ LSquareLoc, CXSourceLocation_ RSquareLoc,
+                               CXQualType T, CXTypeSourceInfo TInfo, CXStorageClass S,
                                CXBindingDecl *Bindings, unsigned NumBindings);
 
 CXDecompositionDecl clang_DecompositionDecl_CreateDeserialized(CXASTContext C, uint64_t ID,
@@ -1504,7 +1495,7 @@ CXNamespaceAliasDecl clang_NamespaceAliasDecl_Create(CXASTContext C, CXDeclConte
                                                      CXIdentifierInfo Alias,
                                                      CXNestedNameSpecifierLoc QualifierLoc,
                                                      CXSourceLocation_ IdentLoc,
-                                                     CXNamedDecl Namespace);
+                                                     CXNamespaceBaseDecl Namespace);
 
 // UsingDecl (cont.)
 // NameInfo is read, not adopted; release the box with clang_DeclarationNameInfo_dispose.

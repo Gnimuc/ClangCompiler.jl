@@ -306,18 +306,3 @@ function is_virtual_base_of(rd::AbstractCXXRecordDecl, vbase::AbstractCXXRecordD
     end
     return false
 end
-
-function getVTableComponentLayout(x::AbstractItaniumVTableContext)
-    @check_ptrs x
-    return clang_ItaniumVTableContext_getVTableComponentLayout(x)
-end
-
-function isPointerLayout(x::AbstractItaniumVTableContext)
-    @check_ptrs x
-    return clang_ItaniumVTableContext_isPointerLayout(x)
-end
-
-function isRelativeLayout(x::AbstractItaniumVTableContext)
-    @check_ptrs x
-    return clang_ItaniumVTableContext_isRelativeLayout(x)
-end

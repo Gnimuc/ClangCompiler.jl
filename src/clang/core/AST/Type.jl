@@ -183,6 +183,22 @@ struct SubstTemplateTypeParmType <: AbstractSubstTemplateTypeParmType
 end
 
 """
+    struct SubstPackType <: AbstractSubstPackType
+Hold a pointer to a `clang::SubstPackType` object.
+"""
+struct SubstPackType <: AbstractSubstPackType
+    ptr::CXSubstPackType
+end
+
+"""
+    struct SubstBuiltinTemplatePackType <: AbstractSubstBuiltinTemplatePackType
+Hold a pointer to a `clang::SubstBuiltinTemplatePackType` object.
+"""
+struct SubstBuiltinTemplatePackType <: AbstractSubstBuiltinTemplatePackType
+    ptr::CXSubstBuiltinTemplatePackType
+end
+
+"""
     struct SubstTemplateTypeParmPackType <: AbstractSubstTemplateTypeParmPackType
 Hold a pointer to a `clang::SubstTemplateTypeParmPackType` object.
 """
@@ -207,27 +223,11 @@ struct TypeWithKeyword <: AbstractTypeWithKeyword
 end
 
 """
-    struct ElaboratedType <: AbstractElaboratedType
-Hold a pointer to a `clang::ElaboratedType` object.
-"""
-struct ElaboratedType <: AbstractElaboratedType
-    ptr::CXElaboratedType
-end
-
-"""
     struct DependentNameType <: AbstractDependentNameType
 Hold a pointer to a `clang::DependentNameType` object.
 """
 struct DependentNameType <: AbstractDependentNameType
     ptr::CXDependentNameType
-end
-
-"""
-    struct DependentTemplateSpecializationType <: AbstractDependentTemplateSpecializationType
-Hold a pointer to a `clang::DependentTemplateSpecializationType` object.
-"""
-struct DependentTemplateSpecializationType <: AbstractDependentTemplateSpecializationType
-    ptr::CXDependentTemplateSpecializationType
 end
 
 """
@@ -759,6 +759,30 @@ Hold a pointer to a `clang::HLSLAttributedResourceType` object.
 """
 struct HLSLAttributedResourceType <: AbstractHLSLAttributedResourceType
     ptr::CXHLSLAttributedResourceType
+end
+
+"""
+    struct HLSLInlineSpirvType <: AbstractHLSLInlineSpirvType
+Hold a pointer to a `clang::HLSLInlineSpirvType` object.
+"""
+struct HLSLInlineSpirvType <: AbstractHLSLInlineSpirvType
+    ptr::CXHLSLInlineSpirvType
+end
+
+"""
+    struct OverflowBehaviorType <: AbstractOverflowBehaviorType
+Hold a pointer to a `clang::OverflowBehaviorType` object.
+"""
+struct OverflowBehaviorType <: AbstractOverflowBehaviorType
+    ptr::CXOverflowBehaviorType
+end
+
+"""
+    struct PredefinedSugarType <: AbstractPredefinedSugarType
+Hold a pointer to a `clang::PredefinedSugarType` object.
+"""
+struct PredefinedSugarType <: AbstractPredefinedSugarType
+    ptr::CXPredefinedSugarType
 end
 
 """

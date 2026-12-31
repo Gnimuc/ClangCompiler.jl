@@ -93,7 +93,6 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     qtof(name) = CC.getType(rvar(name))
     tpof(name) = CC.getTypePtr(qtof(name))
     rty(name) = CC.resolve(tpof(name))
-    unwrap(t) = t isa CC.ElaboratedType ? CC.resolve(CC.getTypePtr(CC.getNamedType(t))) : t
 
     # -- clty_to_jlty: AbstractType fallback + BuiltinType (via resolve(AbstractBuiltinType)) --
     # The default builtin mapping returns the carrier itself, but test/types.jl
@@ -109,12 +108,12 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
 
     # -- sugar/identity carriers --
     elab = rty("tmv_rec")
-    @test elab isa CC.ElaboratedType
+    @test elab isa CC.RecordType
     @test CC.clty_to_jlty(elab) == elab                           # @42 identity mapping
-    tdty = unwrap(rty("tmv_td"))
+    tdty = rty("tmv_td")
     @test tdty isa CC.TypedefType
     @test CC.clty_to_jlty(tdty) == tdty                           # @43
-    usty = unwrap(rty("tmv_using"))
+    usty = rty("tmv_using")
     @test usty isa CC.UsingType
     @test CC.clty_to_jlty(usty) == usty                           # @44
     pty = rty("tmv_ptr")
@@ -125,13 +124,13 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     # `==` on type carriers is node identity whatever class either side carries, so a base
     # carrier handed back unresolved still compares equal. The class the resolve step picked
     # is clang's classof answer and is asserted on its own, here and in the families below.
-    rrt = unwrap(rty("tmv_rec"))
+    rrt = rty("tmv_rec")
     @test rrt isa CC.RecordType
     r_tag = CC.clty_to_jlty(CC.TagType(rrt))                      # @48 -> resolve@135 -> @49
     @test typeof(r_tag) === CC.RecordType
     @test r_tag == rrt
     @test CC.clty_to_jlty(rrt) == rrt                             # @49
-    ety = unwrap(rty("tmv_ev"))
+    ety = rty("tmv_ev")
     @test ety isa CC.EnumType
     @test CC.clty_to_jlty(ety) == ety                             # @50
     r_etag = CC.resolve(CC.TagType(ety))                          # resolve@135 (enum branch)
@@ -218,7 +217,7 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     @test CC.clty_to_jlty(ttpt) == ttpt                           # @70
 
     # TemplateSpecializationType + SubstTemplateTypeParmType (instantiated field of TmvTempl<int>)
-    tst = unwrap(rty("tmv_si"))
+    tst = rty("tmv_si")
     @test tst isa CC.TemplateSpecializationType
     @test CC.clty_to_jlty(tst) == tst                             # @73
     srt = CC.resolve(CC.getTypePtr(CC.desugar(tst)))
@@ -235,17 +234,17 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     @test dnty isa CC.DependentNameType
     @test CC.clty_to_jlty(dnty) == dnty                           # @74
 
-    # DependentTemplateSpecializationType (template pattern TmvS4 field w)
+    # a specialization of a dependent name (template pattern TmvS4 field w)
     f(I, "TmvS4")
     p4 = CC.getTemplatedDecl(CC.resolve(get_decl(f)))
     dtst = CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(p4)))))
-    @test dtst isa CC.DependentTemplateSpecializationType
+    @test dtst isa CC.TemplateSpecializationType
     @test CC.clty_to_jlty(dtst) == dtst                           # @75
 
     # SubstTemplateTypeParmPackType: instantiating TmvHold<int,double> substitutes Ts
     # into the pack expansion TmvList<Ts, Us>... of the member template tmv_mf while
     # Us stays open; the pattern's first template argument is the substituted pack.
-    tsth = unwrap(rty("tmv_hold"))
+    tsth = rty("tmv_hold")
     @test tsth isa CC.TemplateSpecializationType
     hrt = CC.resolve(CC.getTypePtr(CC.desugar(tsth)))
     @test hrt isa CC.RecordType
@@ -260,7 +259,7 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     tsi = CC.getTypeSourceInfo(parm)
     tl = CC.getTypeLoc(tsi)          # PackExpansionTypeLoc
     ptl = CC.getNextTypeLoc(tl)      # the expansion pattern: TmvList<Ts, Us>
-    pat_t = unwrap(CC.resolve(CC.getTypePtr(CC.getType(ptl))))
+    pat_t = CC.resolve(CC.getTypePtr(CC.getType(ptl)))
     @test pat_t isa CC.TemplateSpecializationType
     spp = CC.resolve(CC.getTypePtr(CC.getAsType(CC.getArg(pat_t, 0))))
     @test spp isa CC.SubstTemplateTypeParmPackType

@@ -88,11 +88,11 @@ end
     @test fty isa CC.FunctionProtoType
     @test CC.resolve(CC.getTypePtr(CC.getReturnType(fty))) isa CC.BuiltinType
 
-    # typedef sugar desugars; elaborated record/enum sugar unwraps to a concrete leaf
+    # typedef sugar desugars; a record or enum is its own node, elaborated or not
     @test !CC.is_null_handle(CC.desugar(CC.resolve(tp("mi"))))
-    @test CC.resolve(tp("rc")) isa CC.ElaboratedType
+    @test CC.resolve(tp("rc")) isa CC.RecordType
     @test CC.is_record_type(tp("rc"))
-    @test CC.resolve(CC.getTypePtr(CC.getNamedType(CC.resolve(tp("ev"))))) isa CC.EnumType
+    @test CC.resolve(tp("ev")) isa CC.EnumType
 
     CC.dispose(f)
     CC.dispose(I)
@@ -131,7 +131,6 @@ end
     qtof(name) = CC.getType(rvar(name))
     tpof(name) = CC.getTypePtr(qtof(name))
     rty(name) = CC.resolve(tpof(name))
-    unwrap(t) = t isa CC.ElaboratedType ? CC.resolve(CC.getTypePtr(CC.getNamedType(t))) : t
     canon(name) = CC.getTypePtr(CC.getCanonicalTypeInternal(tpof(name)))
     function patfield(name)
         @assert f(I, name) "lookup failed: $name"
@@ -197,16 +196,16 @@ end
     @test caty isa CC.ConstantArrayType
     @test CC.getNumAddressingBits(caty, ctx) == 5
 
-    # DependentTemplateSpecializationType: T::template TT<int> carries one argument
-    dtst = unwrap(patfield("S4"))
-    @test dtst isa CC.DependentTemplateSpecializationType
+    # T::template TT<int>, a specialization of a dependent name, carries one argument
+    dtst = patfield("S4")
+    @test dtst isa CC.TemplateSpecializationType
     @test Int(CC.getTemplateArguments(dtst).Length) == 1
 
     # TemplateArgument: non-type argument carries a type for NT<3>, none for TP<int>
-    ntt = unwrap(rty("ntv"))
+    ntt = rty("ntv")
     @test ntt isa CC.TemplateSpecializationType
     @test CC.getNonTypeTemplateArgumentType(CC.getArg(ntt, 0)).ptr != C_NULL
-    tst = unwrap(rty("tpv"))
+    tst = rty("tpv")
     @test CC.getNonTypeTemplateArgumentType(CC.getArg(tst, 0)).ptr == C_NULL
 
     # TagDecl template parameter lists: one `template<>` header on the explicit
@@ -243,8 +242,7 @@ end
     f = DeclFinder(I)
     @test f(I, "stempl_obj")
     vd = CC.VarDecl(get_decl(f))
-    ety = CC.resolve(CC.getTypePtr(CC.getType(vd)))
-    tst = CC.resolve(CC.getTypePtr(CC.getNamedType(ety)))
+    tst = CC.resolve(CC.getTypePtr(CC.getType(vd)))
     @test tst isa CC.TemplateSpecializationType
     @test CC.getNumArgs(tst) == 2
     @test CC.getKind(CC.getArg(tst, 0)) == CC.LibClangEx.CXTemplateArgument_Type
@@ -314,7 +312,6 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     """)
 
     f = DeclFinder(I)
-    unwrap(t) = t isa CC.ElaboratedType ? CC.resolve(CC.getTypePtr(CC.getNamedType(t))) : t
     vdecl(name) = (f(I, name); CC.VarDecl(get_decl(f)))
     vqt(name) = CC.getType(vdecl(name))
     patt_of(name) = (f(I, name); CC.getTemplatedDecl(CC.resolve(get_decl(f))))
@@ -370,7 +367,7 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     @test zip_at isa CC.TypeAliasTemplateDecl
     zip_ad = CC.resolve(CC.getTemplatedDecl(zip_at))
     @test zip_ad isa CC.TypeAliasDecl
-    host_tst = unwrap(CC.resolve(CC.getTypePtr(CC.getUnderlyingType(zip_ad))))
+    host_tst = CC.resolve(CC.getTypePtr(CC.getUnderlyingType(zip_ad)))
     @test host_tst isa CC.TemplateSpecializationType
     pk_arg = CC.getArg(host_tst, 0)
     @test CC.getKind(pk_arg) == CC.LibClangEx.CXTemplateArgument_Type
@@ -378,7 +375,7 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     pk_tl = CC.getTypeLoc(CC.getTrivialTypeSourceInfo(ctx, packexp_qt, CC.getLocation(zip_ad)))
     pk_inner_tl = CC.getNextTypeLoc(pk_tl)
     @test !CC.isNull(pk_inner_tl)
-    pair_tst = unwrap(CC.resolve(CC.getTypePtr(CC.getType(pk_inner_tl))))
+    pair_tst = CC.resolve(CC.getTypePtr(CC.getType(pk_inner_tl)))
     dispose(pk_inner_tl)
     dispose(pk_tl)
     @test pair_tst isa CC.TemplateSpecializationType
@@ -394,16 +391,16 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     @test CC.getNumArgs(pk) == 2
     @test CC.getName(CC.getReplacedParameter(pk)) == "Ts"
 
-    # ---------------- DependentTemplateSpecializationType (pattern TapiS4 field v) ----------------
-    dtst = unwrap(CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(patt_of("TapiS4")))))))
-    @test dtst isa CC.DependentTemplateSpecializationType
+    # ---------------- a specialization of a dependent name (pattern TapiS4 field v) ----------------
+    dtst = CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(patt_of("TapiS4"))))))
+    @test dtst isa CC.TemplateSpecializationType
     @test !CC.isSugared(dtst)
-    @test CC.getTypePtr(CC.desugar(dtst)) == dtst
-    @test CC.getName(CC.getIdentifier(dtst)) == "Inner"
-    @test !CC.is_null_handle(CC.getQualifier(dtst))
+    dtn = CC.getAsDependentTemplateName(CC.getTemplateName(dtst))
+    @test CC.getName(CC.getIdentifier(dtn)) == "Inner"
+    @test CC.getName(CC.getQualifier(dtn)) == "T::"
 
     # ---------------- UnresolvedUsingType (pattern TapiS5 field m) ----------------
-    uut = unwrap(CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(patt_of("TapiS5")))))))
+    uut = CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(patt_of("TapiS5"))))))
     @test uut isa CC.UnresolvedUsingType
     @test !CC.isSugared(uut)
     @test CC.getTypePtr(CC.desugar(uut)) == uut
@@ -411,11 +408,11 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
 
     # ---------------- DeducedTemplateSpecializationType + DeducedType (CTAD variable) ----------------
     ctad_vd = vdecl("tapi_ctad")
-    dts = unwrap(CC.resolve(CC.getTypePtr(CC.getType(ctad_vd))))
+    dts = CC.resolve(CC.getTypePtr(CC.getType(ctad_vd)))
     if !(dts isa CC.DeducedTemplateSpecializationType)
         # the deduced sugar lives on the as-written type in the TypeSourceInfo
         ctl = CC.getTypeLoc(CC.getTypeSourceInfo(ctad_vd))
-        dts = unwrap(CC.resolve(CC.getTypePtr(CC.getType(ctl))))
+        dts = CC.resolve(CC.getTypePtr(CC.getType(ctl)))
         dispose(ctl)
     end
     @test dts isa CC.DeducedTemplateSpecializationType
@@ -451,10 +448,10 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     @test !CC.is_null_handle(CC.getSizeExpr(devt))
 
     # ---------------- MacroQualifiedType (built via ASTContext with a borrowed IdentifierInfo) ----------------
-    mqt = CC.resolve(CC.getTypePtr(CC.getMacroQualifiedType(ctx, int_qt, CC.getIdentifier(dtst))))
+    mqt = CC.resolve(CC.getTypePtr(CC.getMacroQualifiedType(ctx, int_qt, CC.getIdentifier(dtn))))
     @test mqt isa CC.MacroQualifiedType
     @test CC.isSugared(mqt)
-    @test CC.getName(CC.getMacroIdentifier(mqt)) == CC.getName(CC.getIdentifier(dtst))
+    @test CC.getName(CC.getMacroIdentifier(mqt)) == CC.getName(CC.getIdentifier(dtn))
     @test !CC.isNull(CC.getModifiedType(mqt))
     @test CC.getAsString(CC.getUnderlyingType(mqt)) == "int"
     @test CC.getAsString(CC.desugar(mqt)) == "int"
@@ -467,7 +464,7 @@ using ClangCompiler: DeclFinder, get_decl, get_tag
     @test CC.getAsString(CC.desugar(pty)) == "int"
 
     # ---------------- TemplateArgument::getNumTemplateExpansions (TT-pack expansion arg) ----------------
-    ttst = unwrap(CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(patt_of("TapiTTUser")))))))
+    ttst = CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(patt_of("TapiTTUser"))))))
     @test ttst isa CC.TemplateSpecializationType
     ta = CC.getArg(ttst, 0)
     @test CC.getKind(ta) == CC.LibClangEx.CXTemplateArgument_TemplateExpansion
@@ -552,6 +549,7 @@ end
 
 @testset "Coverage | Type" begin
     I = create_interpreter(String[])
+    ctx = CC.get_ast_context(I)
     CC.parse(I, """
     const int ci = 0;
     volatile int vi = 0;
@@ -596,7 +594,6 @@ end
     qtof(name) = CC.getType(rvar(name))
     tpof(name) = CC.getTypePtr(qtof(name))
     rty(name) = CC.resolve(tpof(name))
-    unwrap(t) = t isa CC.ElaboratedType ? CC.resolve(CC.getTypePtr(CC.getNamedType(t))) : t
     fpt_of(name) = (f(I, name); CC.resolve(CC.resolve(CC.getTypePtr(CC.getType(CC.FunctionDecl(get_decl(f)))))))
 
     # ---------------- QualType ----------------
@@ -652,8 +649,8 @@ end
                      CC.isIncompleteArrayType, CC.isVariableArrayType, CC.isDependentSizedArrayType,
                      CC.isFunctionNoProtoType, CC.isFunctionProtoType, CC.isRecordType, CC.isTemplateTypeParmType,
                      CC.isa_TypedefType, CC.isa_TagType, CC.isa_EnumType, CC.isa_SubstTemplateTypeParmType,
-                     CC.isa_SubstTemplateTypeParmPackType, CC.isa_TemplateSpecializationType, CC.isa_ElaboratedType,
-                     CC.isa_DependentNameType, CC.isa_DependentTemplateSpecializationType, CC.isa_UsingType,
+                     CC.isa_SubstTemplateTypeParmPackType, CC.isa_TemplateSpecializationType,
+                     CC.isa_DependentNameType, CC.isa_UsingType,
                      CC.isa_AtomicType, CC.isa_AdjustedType, CC.isa_DecayedType, CC.isa_InjectedClassNameType,
                      CC.isa_MacroQualifiedType, CC.isa_UnaryTransformType, CC.isa_ParenType,
                      CC.isa_DependentAddressSpaceType, CC.isa_DependentSizedExtVectorType, CC.isa_DecltypeType,
@@ -675,7 +672,7 @@ end
     @test CC.getUnqualifiedDesugaredType(ty).ptr == ty.ptr
     @test (CC.dump(ty); true)
     # getAs* accessors return their target carrier (possibly NULL-backed) — call on a record type
-    recty = unwrap(rty("rc"))
+    recty = rty("rc")
     @test CC.getName(CC.getAsCXXRecordDecl(recty)) == "Rec"
     @test CC.is_null_handle(CC.getAsComplexIntegerType(ty))
     @test CC.getName(CC.getAsRecordDecl(recty)) == "Rec"
@@ -734,7 +731,8 @@ end
     mpt = rty("mp")
     @test mpt isa CC.MemberPointerType
     @test CC.getAsString(CC.getPointeeType(mpt)) == "int"
-    @test CC.getTypeClassName(CC.getClass(mpt)) == "Elaborated"
+    @test CC.getKind(CC.getQualifier(mpt)) == CC.CXNestedNameSpecifierKind_Type
+    @test CC.getTypeClassName(CC.getAsType(CC.getQualifier(mpt))) == "Record"
     @test !CC.isSugared(mpt)
     @test CC.getTypePtr(CC.desugar(mpt)) == mpt
     @test CC.getName(CC.getMostRecentCXXRecordDecl(mpt)) == "Rec"
@@ -857,50 +855,44 @@ end
     @test CC.getAsString(CC.desugar(utty)) == CC.getAsString(CC.getUnderlyingType(utty))
 
     # ---------------- UsingType ----------------
-    usty = unwrap(rty("uv"))
+    usty = rty("uv")
     @test usty isa CC.UsingType
-    @test CC.getFoundDecl(usty) isa CC.UsingShadowDecl
-    @test CC.getAsString(CC.getUnderlyingType(usty)) == "N::Tn"
+    @test CC.getName(CC.getTargetDecl(CC.getDecl(usty))) == "Tn"
     @test CC.isSugared(usty)
     @test CC.getAsString(CC.desugar(usty)) == "N::Tn"
 
     # ---------------- TypedefType ----------------
-    tdty = unwrap(rty("mi"))
+    tdty = rty("mi")
     @test tdty isa CC.TypedefType
     @test CC.getDecl(tdty) isa CC.TypedefNameDecl
     @test CC.getName(CC.getDecl(tdty)) == "myint"
     @test CC.isSugared(tdty)
     @test CC.getAsString(CC.desugar(tdty)) == "int"
-
-    # ---------------- ElaboratedType (sugar wrapper around record/enum/typedef) ----------------
-    elab = rty("rc")
-    @test elab isa CC.ElaboratedType
-    @test CC.isSugared(elab)
-    @test CC.getAsString(CC.getNamedType(elab)) == "struct Rec"
-    @test CC.getAsString(CC.desugar(elab)) == "struct Rec"
-    @test CC.is_null_handle(CC.getOwnedTagDecl(elab))
-    @test CC.is_null_handle(CC.getQualifier(elab))
+    @test CC.getKind(CC.getQualifier(tdty)) == CC.CXNestedNameSpecifierKind_Null
 
     # ---------------- RecordType + TagType ----------------
-    rrt = unwrap(rty("rc"))
+    rrt = rty("rc")
+    @test !CC.isTagOwned(rrt)
+    @test CC.getKind(CC.getQualifier(rrt)) == CC.CXNestedNameSpecifierKind_Null
     @test rrt isa CC.RecordType
     @test CC.getName(CC.getDecl(rrt)) == "Rec"
     @test !CC.isSugared(rrt)
-    @test CC.getTypePtr(CC.desugar(rrt)) == rrt
+    # not sugar, though the canonical node is another one: this one records how it was written
+    @test CC.desugar(rrt).ptr == CC.getCanonicalTagType(ctx, CC.getDecl(rrt)).ptr
     @test CC.hasConstFields(rrt)
     @test CC.getName(CC.getDecl(CC.TagType(rrt))) == "Rec"
 
     # ---------------- EnumType ----------------
-    ety = unwrap(rty("ev"))
+    ety = rty("ev")
     @test ety isa CC.EnumType
     @test CC.getName(CC.getDecl(ety)) == "E"
     @test CC.isIntegerType(CC.getTypePtr(CC.getIntegerType(ety)))
     @test CC.getName(ety) == "E"
     @test !CC.isSugared(ety)
-    @test CC.getTypePtr(CC.desugar(ety)) == ety
+    @test CC.desugar(ety).ptr == CC.getCanonicalTagType(ctx, CC.getDecl(ety)).ptr
 
     # ---------------- TemplateSpecializationType ----------------
-    tst = unwrap(rty("si"))
+    tst = rty("si")
     @test tst isa CC.TemplateSpecializationType
     @test !(CC.isCurrentInstantiation(tst))
     @test !(CC.isTypeAlias(tst))
@@ -911,7 +903,7 @@ end
     @test CC.isSugared(tst)
     @test CC.getAsString(CC.desugar(tst)) == "struct STempl<int>"
     # an alias-template specialization exercises getAliasedType
-    tsta = unwrap(rty("at2"))
+    tsta = rty("at2")
     @test tsta isa CC.TemplateSpecializationType
     @test CC.isTypeAlias(tsta)
     @test CC.getAsString(CC.getAliasedType(tsta)) == "STempl<int>"
@@ -925,7 +917,7 @@ end
         ft = CC.resolve(CC.getTypePtr(CC.getType(fld)))
         ft isa CC.TemplateTypeParmType && (ttpt = ft)
         if ft isa CC.PointerType
-            pn = unwrap(CC.resolve(CC.getTypePtr(CC.getPointeeType(ft))))
+            pn = CC.resolve(CC.getTypePtr(CC.getPointeeType(ft)))
             pn isa CC.InjectedClassNameType && (injt = pn)
         end
     end
@@ -954,11 +946,12 @@ end
     # InjectedClassNameType
     @test injt isa CC.InjectedClassNameType
     @test !CC.isSugared(injt)
-    @test CC.getTypePtr(CC.desugar(injt)) == injt
+    @test CC.desugar(injt).ptr == CC.getCanonicalTagType(ctx, CC.getDecl(injt)).ptr
     @test CC.getName(CC.getDecl(injt)) == "STempl"
-    @test !CC.is_null_handle(CC.getInjectedSpecializationType(injt))
-    @test !CC.is_null_handle(CC.getInjectedTST(injt))
-    @test !CC.is_null_handle(CC.getTemplateName(injt))
+    injd = CC.getDescribedClassTemplate(CC.getDecl(injt))
+    cist = CC.getCanonicalInjectedSpecializationType(injd, ctx)
+    @test CC.resolve(CC.getTypePtr(cist)) isa CC.TemplateSpecializationType
+    @test !CC.is_null_handle(CC.getTemplateName(injt, ctx))
 
     # DependentSizedArrayType (template pattern S2 field a)
     f(I, "S2")
@@ -1050,7 +1043,6 @@ end
     @test CC.isTrivialType(nonpod, ctx) == false
     @test CC.isTriviallyCopyableType(pod, ctx) == true
     @test CC.isTriviallyCopyConstructibleType(pod, ctx)
-    @test CC.isTriviallyRelocatableType(pod, ctx)
     @test CC.isConstant(cqual, ctx)
 
     # destruction kind: none for a POD, a C++ destructor for the non-POD
@@ -1124,7 +1116,6 @@ end
     f = DeclFinder(I)
     rvar(name) = (f(I, name); CC.resolve(get_decl(f)))
     rty(name) = CC.resolve(CC.getTypePtr(CC.getType(rvar(name))))
-    unwrap(t) = t isa CC.ElaboratedType ? CC.resolve(CC.getTypePtr(CC.getNamedType(t))) : t
 
     # ConstantArrayType::getSize -> caller-owned LLVMGenericValueRef (MARSHALLING.md §1)
     aty = rty("tsub_arr")
@@ -1137,10 +1128,10 @@ end
     # The narrowed twin reads the same extent with no LLVM-C round trip and no disposal.
     @test CC.getZExtSize(aty) == 7
 
-    # TagType::isBeingDefined — false for a complete record
-    rec = unwrap(rty("tsub_rec"))
+    # a complete record is not being defined
+    rec = rty("tsub_rec")
     @test rec isa CC.RecordType
-    @test CC.isBeingDefined(rec) == false
+    @test CC.isBeingDefined(CC.getDecl(rec)) == false
 
     # FunctionProtoType: unqualified free function, no consumed parameters.
     # The out-of-range index exercises the restated clang assert (Invariant 3).
@@ -1152,7 +1143,7 @@ end
     @test_throws AssertionError CC.isParamConsumed(fpt, 2)
 
     # VectorType through the typedef's underlying type
-    vsug = unwrap(rty("tsub_vec"))
+    vsug = rty("tsub_vec")
     vt = vsug isa CC.TypedefType ? CC.resolve(CC.getTypePtr(CC.desugar(vsug))) : vsug
     @test vt isa CC.VectorType
     @test CC.getNumElements(vt) == 4
@@ -1193,16 +1184,14 @@ end
         end
     end
     @test vaty isa CC.VariableArrayType
-    @test !CC.is_null_handle(CC.getBeginLoc(CC.getBracketsRange(vaty)))
-    @test !CC.is_null_handle(CC.getRBracketLoc(vaty))
+    @test CC.getSizeModifier(vaty) == CC.CXArraySizeModifier_Normal
 
-    # DependentSizedArrayType::getBracketsRange (template pattern field)
+    # DependentSizedArrayType (template pattern field)
     f(I, "TsubS2")
     p2 = CC.getTemplatedDecl(CC.resolve(get_decl(f)))
     dsaty = CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(p2)))))
     @test dsaty isa CC.DependentSizedArrayType
-    @test !CC.is_null_handle(CC.getBeginLoc(CC.getBracketsRange(dsaty)))
-    @test !CC.is_null_handle(CC.getRBracketLoc(dsaty))
+    @test !CC.is_null_handle(CC.getSizeExpr(dsaty))
 
     # PackExpansionType: the parameter type `Ts... zs` of the member function
     f(I, "TsubHold")
@@ -1407,7 +1396,6 @@ end
     f = DeclFinder(I)
     rvar(name) = (f(I, name); CC.resolve(get_decl(f)))
     rty(name) = CC.resolve(CC.getTypePtr(CC.getType(rvar(name))))
-    unwrap(t) = t isa CC.ElaboratedType ? CC.resolve(CC.getTypePtr(CC.getNamedType(t))) : t
 
     # BuiltinType: signed int classifies as integer, signed, non-float
     bi = rty("tc_i")
@@ -1432,7 +1420,7 @@ end
     @test CC.isSignedInteger(bu) == false
 
     # VectorType::getVectorKind via the vector_size typedef's underlying type
-    vsug = unwrap(rty("tc_vec"))
+    vsug = rty("tc_vec")
     vt = vsug isa CC.TypedefType ? CC.resolve(CC.getTypePtr(CC.desugar(vsug))) : vsug
     @test vt isa CC.VectorType
     @test CC.getVectorKind(vt) == CC.LibClangEx.CXVectorKind_Generic
@@ -1453,14 +1441,18 @@ end
     @test CC.isCallingConv(nn) == false
 
     # TypedefType::typeMatchesDecl — a plain typedef's type matches its decl
-    td = unwrap(rty("tc_td"))
+    td = rty("tc_td")
     @test td isa CC.TypedefType
     @test CC.typeMatchesDecl(td) == true
 
-    # UsingType::typeMatchesDecl
-    us = unwrap(rty("tc_using"))
+    # UsingType: the type it desugars to is the one its shadow declaration targets
+    us = rty("tc_using")
     @test us isa CC.UsingType
-    @test CC.typeMatchesDecl(us)
+    @test CC.getName(CC.getDecl(us)) == "tc_tn"
+    @test CC.getAsString(CC.desugar(us)) == "tc_ns::tc_tn"
+    # rebuilding it from its own parts finds the same uniqued node
+    again = CC.getUsingType(ctx, CC.getKeyword(us), CC.getQualifier(us), CC.getDecl(us))
+    @test CC.getTypePtr(again).ptr == us.ptr
 
     # AutoType::getKeyword across the three keyword spellings
     for (nm, kw) in
@@ -1491,15 +1483,14 @@ end
     f = DeclFinder(I)
     rvar(name) = (f(I, name); CC.resolve(get_decl(f)))
     rty(name) = CC.resolve(CC.getTypePtr(CC.getType(rvar(name))))
-    unwrap(t) = t isa CC.ElaboratedType ? CC.resolve(CC.getTypePtr(CC.getNamedType(t))) : t
 
-    # TypeWithKeyword::getKeyword (an ElaboratedType is a TypeWithKeyword)
+    # TypeWithKeyword::getKeyword (a RecordType is a TypeWithKeyword)
     ety = rty("td_rec")
-    @test ety isa CC.ElaboratedType
+    @test ety isa CC.RecordType
     @test CC.getKeyword(ety) == CC.LibClangEx.CXElaboratedTypeKeyword_None
 
     # Type::getLinkage / getVisibility -- shape only (host-decided enum value)
-    rec = unwrap(ety)
+    rec = ety
     @test rec isa CC.RecordType
     @test CC.getLinkage(rec) == CC.LibClangEx.CXLinkage_External
     @test CC.getVisibility(rec) == CC.LibClangEx.CXVisibility_DefaultVisibility
@@ -1515,7 +1506,7 @@ end
     @test CC.is_null_handle(CC.getEllipsisLoc(fpt))
     @test !(CC.hasExtParameterInfos(fpt))
 
-    # VariableArrayType::getLBracketLoc / getRBracketLoc (VLA in a function body)
+    # VariableArrayType::getSizeExpr (VLA in a function body)
     f(I, "td_vla")
     local vaty = nothing
     for n in CC.subtree(CC.resolve(CC.getBody(CC.FunctionDecl(get_decl(f)))))
@@ -1530,16 +1521,14 @@ end
         end
     end
     @test vaty isa CC.VariableArrayType
-    @test !CC.is_null_handle(CC.getLBracketLoc(vaty))
-    @test !CC.is_null_handle(CC.getRBracketLoc(vaty))
+    @test CC.getAsString(CC.getType(CC.getSizeExpr(vaty))) == "int"
 
-    # DependentSizedArrayType::getLBracketLoc / getRBracketLoc (template pattern field)
+    # DependentSizedArrayType::getSizeExpr (template pattern field)
     f(I, "TdArr")
     parr = CC.getTemplatedDecl(CC.resolve(get_decl(f)))
     dsaty = CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(parr)))))
     @test dsaty isa CC.DependentSizedArrayType
-    @test !CC.is_null_handle(CC.getLBracketLoc(dsaty))
-    @test !CC.is_null_handle(CC.getRBracketLoc(dsaty))
+    @test CC.resolve(CC.getSizeExpr(dsaty)) isa CC.DeclRefExpr
 
     # TemplateTypeParmType::getIdentifier (`T` field of the template pattern)
     f(I, "TdParm")
@@ -2005,16 +1994,11 @@ end
     mb = CC.getMaxSizeBits(ctx)
     @test mb > 0
 
-    # the matrix-type statics are pure functions with no receiver at all
-    cap = CC.getMaxElementsPerDimension()
-    @test cap == (1 << 20) - 1
-    @test CC.isDimensionValid(1) == true
-    @test CC.isDimensionValid(0) == false
-    @test CC.isDimensionValid(cap) == true
-    @test CC.isDimensionValid(Int(cap) + 1) == false
-    @test CC.isValidElementType(qt("ti_i")) == true
-    @test CC.isValidElementType(qt("ti_p")) == false
-    @test_throws AssertionError CC.isValidElementType(CC.QualType(C_NULL))
+    # which element types a matrix takes is a static, decided by the type and the language
+    lo = CC.getLangOpts(ctx)
+    @test CC.isValidElementType(qt("ti_i"), lo) == true
+    @test CC.isValidElementType(qt("ti_p"), lo) == false
+    @test_throws AssertionError CC.isValidElementType(CC.QualType(C_NULL), lo)
 
     # the AArch64 SME state fields are a pure bit decode: ZA at bits 2-4, ZT0 at bits 5-7
     none = CC.LibClangEx.CXArmStateValue_ARM_None
@@ -2494,12 +2478,10 @@ end
     @test CC.isUnsigned(ubi) == true
     @test CC.isSigned(ubi) == false
 
-    # `tn_calias` is a typedef for `const int`. Both canonical accessors keep the const:
-    # Type::getCanonicalTypeUnqualified is CanQualType::CreateUnsafe(getCanonicalTypeInternal()),
-    # so "Unqualified" names the CanQualType wrapper, NOT any qualifier stripping.
+    # `tn_calias` is a typedef for `const int`, and only one of the two accessors drops the const
     cvty = CC.getTypePtr(qtof("tn_cv"))
     @test CC.get_name(CC.getCanonicalTypeInternal(cvty)) == "const int"
-    @test CC.get_name(CC.getCanonicalTypeUnqualified(cvty)) == "const int"
+    @test CC.get_name(CC.getCanonicalTypeUnqualified(cvty)) == "int"
 
     # split reports only the qualifiers written at this level: `const int` splits into the
     # builtin plus a const set, while the typedef hides its const below the sugar.
@@ -2682,8 +2664,7 @@ end
     ty0, q0 = CC.split(vqt("trq_ci"))
     @test CC.hasConst(q0) == false
 
-    # Each written typedef name contributes an ElaboratedType as well as a TypedefType, so
-    # the number of steps to the leaf is a property of how the sugar nests, not something to
+    # The number of steps to the leaf is a property of how the sugar nests, not something to
     # hard-code. Walk to the fixed point and check the invariants that do hold: qualifiers
     # only accumulate, and the leaf is exactly what the one-shot full desugar reports.
     ty, q = ty0, q0

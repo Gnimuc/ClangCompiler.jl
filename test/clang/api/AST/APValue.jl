@@ -92,7 +92,6 @@ end
     varof(name) = (@test f(I, name); CC.VarDecl(get_decl(f)))
     tst_of(vd) = begin
         t = CC.resolve(CC.getTypePtr(CC.getType(vd)))
-        t isa CC.ElaboratedType && (t = CC.resolve(CC.getTypePtr(CC.getNamedType(t))))
         return t
     end
 
@@ -466,7 +465,6 @@ end
     rfwd_patt = CC.CXXRecordDecl(CC.getTemplatedDecl(rfwd))
     fld = first(CC.getFields(rfwd_patt))
     fty = CC.resolve(CC.getTypePtr(CC.getType(fld)))
-    fty isa CC.ElaboratedType && (fty = CC.resolve(CC.getTypePtr(CC.getNamedType(fty))))
     @test fty isa CC.TemplateSpecializationType
     parg = CC.getArg(fty, 0)
     @test CC.isPackExpansion(parg)

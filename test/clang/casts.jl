@@ -128,8 +128,7 @@ using Test
 
     @testset "type casts are exact where clang's predicates desugar" begin
         # `Type::isRecordType()` looks through sugar; `dyn_cast<RecordType>` does not. Both
-        # are wrapped, under the names that say which is which — and a variable declared
-        # `Widget` is written with an ElaboratedType over the record either way.
+        # are wrapped, under the names that say which is which.
         sugar = CC.getTypePtr(CC.getType(CC.VarDecl(find_decl(I, "cst::g_alias"))))
         canon = CC.getTypePtr(CC.getCanonicalType(ctx, CC.getType(CC.VarDecl(find_decl(I, "cst::g_alias")))))
         @test CC.isRecordType(sugar)                  # clang's predicate: true through sugar

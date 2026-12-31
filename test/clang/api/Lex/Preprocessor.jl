@@ -158,7 +158,7 @@ end
     @test !(CC.isRecordingPreamble(pp))
     @test !(CC.hasRecordedPreamble(pp))
     @test !(CC.isPPInSafeBufferOptOutRegion(pp))
-    @test CC.isInImportingCXXNamedModules(pp) == false
+    @test_throws AssertionError CC.isImportingCXXNamedModules(pp)  # no C++20 modules here to import
     @test CC.mightHavePendingAnnotationTokens(pp)
 
     # pragma-location accessors are invalid outside their pragma regions

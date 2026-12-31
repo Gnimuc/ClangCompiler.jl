@@ -8,12 +8,11 @@ const CC = ClangCompiler
     args = CC.get_default_args()
     push!(args, "-std=c++11")
 
-    instance = CC.CompilerInstance()
+    invok = CC.create_invocation(src, args)
+    instance = CC.CompilerInstance(invok)  # adopts invok -- no dispose
     CC.createDiagnostics(instance)
     diag = CC.getDiagnostics(instance)
 
-    invok = CC.createFromCommandLine(src, args, diag)
-    CC.setInvocation(instance, invok)  # adopts invok — no dispose
     CC.setTargetAndLangOpts(instance)
 
     # the stats dumps go to stderr; run them for coverage, drop the noise

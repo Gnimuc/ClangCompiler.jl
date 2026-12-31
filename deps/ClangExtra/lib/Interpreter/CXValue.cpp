@@ -80,11 +80,13 @@ void clang_Value_dump(CXValue V) { reinterpret_cast<clang::Value *>(V)->dump(); 
 void clang_Value_clear(CXValue V) { reinterpret_cast<clang::Value *>(V)->clear(); }
 
 CXASTContext clang_Value_getASTContext(CXValue V) {
-  return reinterpret_cast<CXASTContext>(&reinterpret_cast<clang::Value *>(V)->getASTContext());
+  return reinterpret_cast<CXASTContext>(const_cast<clang::ASTContext *>(
+      &reinterpret_cast<clang::Value *>(V)->getASTContext()));
 }
 
 CXInterpreter clang_Value_getInterpreter(CXValue V) {
-  return reinterpret_cast<CXInterpreter>(&reinterpret_cast<clang::Value *>(V)->getInterpreter());
+  return reinterpret_cast<CXInterpreter>(const_cast<clang::Interpreter *>(
+      &reinterpret_cast<clang::Value *>(V)->getInterpreter()));
 }
 
 void *clang_Value_getType(CXValue V) {

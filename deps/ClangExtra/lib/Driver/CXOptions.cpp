@@ -1,7 +1,8 @@
 #include "clang-ex/Driver/CXOptions.h"
 #include "utils.h"
 
-#include "clang/Driver/Options.h"
+#include "clang/Options/OptionUtils.h"
+#include "clang/Options/Options.h"
 #include "llvm/Option/OptTable.h"
 #include "llvm/Option/Option.h"
 #include "llvm/Support/raw_ostream.h"
@@ -16,9 +17,13 @@ static llvm::opt::Option *unwrapOpt(CXOption O) {
   return reinterpret_cast<llvm::opt::Option *>(O);
 }
 
-CXOptTable clang_driver_getDriverOptTable(void) {
+CXOptTable clang_getDriverOptTable(void) {
   return reinterpret_cast<CXOptTable>(
-      const_cast<llvm::opt::OptTable *>(&clang::driver::getDriverOptTable()));
+      const_cast<llvm::opt::OptTable *>(&clang::getDriverOptTable()));
+}
+
+CXString clang_GetResourcesPath(const char *BinaryPath) {
+  return extra::makeCXString(clang::GetResourcesPath(llvm::StringRef(BinaryPath)));
 }
 
 unsigned clang_OptTable_getNumOptions(CXOptTable T) {

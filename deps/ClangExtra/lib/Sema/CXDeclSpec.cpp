@@ -15,7 +15,8 @@ void clang_CXXScopeSpec_clear(CXCXXScopeSpec SS) {
 }
 
 CXNestedNameSpecifier clang_CXXScopeSpec_getScopeRep(CXCXXScopeSpec SS) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::CXXScopeSpec *>(SS)->getScopeRep());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::CXXScopeSpec *>(SS)->getScopeRep().getAsVoidPointer());
 }
 
 CXSourceLocation_ clang_CXXScopeSpec_getBeginLoc(CXCXXScopeSpec SS) {

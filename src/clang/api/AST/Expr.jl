@@ -2563,7 +2563,7 @@ end
 
 # ShuffleVectorExpr
 """
-    getShuffleMaskIdx(x::AbstractShuffleVectorExpr, ctx::ASTContext, n) -> LLVMGenericValueRef
+    getShuffleMaskIdx(x::AbstractShuffleVectorExpr, n) -> LLVMGenericValueRef
 Return mask entry `n` of the shuffle `x` as a caller-owned `LLVMGenericValueRef` (an
 `APSInt` in `GV->IntVal`; wrap it with `LLVM.adopt(LLVM.GenericValue(ref))` and release
 that with `LLVM.dispose`).
@@ -2571,10 +2571,10 @@ that with `LLVM.dispose`).
 The mask starts after the two vector operands, so `n` must be below
 `getNumSubExprs(x) - 2`; upstream asserts that bound.
 """
-function getShuffleMaskIdx(x::AbstractShuffleVectorExpr, ctx::ASTContext, n::Integer)
-    @check_ptrs x ctx
+function getShuffleMaskIdx(x::AbstractShuffleVectorExpr, n::Integer)
+    @check_ptrs x
     @assert 0 <= n < getNumSubExprs(x) - 2 "shuffle mask index $n out of range"
-    return clang_ShuffleVectorExpr_getShuffleMaskIdx(x, ctx, n)
+    return clang_ShuffleVectorExpr_getShuffleMaskIdx(x, n)
 end
 
 # ExtVectorElementExpr
@@ -3101,11 +3101,6 @@ The dependence bits are not recomputed.
 function setSubExpr(x::AbstractVAArgExpr, val::AbstractExpr)
     @check_ptrs x val
     return clang_VAArgExpr_setSubExpr(x, val)
-end
-
-function setIsMicrosoftABI(x::AbstractVAArgExpr, isms::Bool)
-    @check_ptrs x
-    return clang_VAArgExpr_setIsMicrosoftABI(x, isms)
 end
 
 """

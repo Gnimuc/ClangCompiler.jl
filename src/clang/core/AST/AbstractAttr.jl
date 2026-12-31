@@ -55,3 +55,9 @@ abstract type AbstractParameterABIAttr <: AbstractInheritableParamAttr end
 Supertype for HLSL-annotation-attribute carriers, mirroring `clang::HLSLAnnotationAttr`.
 """
 abstract type AbstractHLSLAnnotationAttr <: AbstractInheritableAttr end
+
+"""
+    abstract type AbstractHLSLSemanticBaseAttr <: AbstractHLSLAnnotationAttr
+Supertype for HLSL semantic carriers, mirroring `clang::HLSLSemanticBaseAttr`.
+"""
+abstract type AbstractHLSLSemanticBaseAttr <: AbstractHLSLAnnotationAttr end

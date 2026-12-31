@@ -183,14 +183,12 @@ using ClangCompiler: get_tag
             src = joinpath(dir, "vi_act_main.cpp")
             write(src, "extern \"C\" int vi_act_fn(int x) { return x * 3; }\n")
             llvm_ctx = CC.LLVM.Context()
-            instance = CC.CompilerInstance()
-            CC.setShowColors(instance, false)
-            CC.createDiagnostics(instance)
-            diag = CC.getDiagnostics(instance)
             args = CC.get_default_args()
             push!(args, "-fno-use-cxa-atexit")
-            invok = CC.create_compiler_invocation_from_cmd(src, args, diag)
-            CC.setInvocation(instance, invok)  # adopts invok — no dispose
+            invok = CC.create_invocation(src, args)
+            instance = CC.CompilerInstance(invok)  # adopts invok -- no dispose
+            CC.setShowColors(instance, false)
+            CC.createDiagnostics(instance)
             act = CC.LLVMOnlyAction(llvm_ctx)
             @test CC.ExecuteAction(instance, act) == true
             m = CC.takeModule(act)

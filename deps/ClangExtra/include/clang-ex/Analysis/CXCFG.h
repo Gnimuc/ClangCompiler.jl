@@ -16,11 +16,12 @@ LLVM_CLANG_C_EXTERN_C_BEGIN
 // CXEnumSync.cpp proves value-for-value equality.
 typedef enum CXCFGElementKind {
   CXCFGElementKind_Initializer,
+  CXCFGElementKind_NewAllocator,
+  CXCFGElementKind_LoopExit,
+  CXCFGElementKind_FullExprCleanup,
   CXCFGElementKind_ScopeBegin,
   CXCFGElementKind_ScopeEnd,
-  CXCFGElementKind_NewAllocator,
   CXCFGElementKind_LifetimeEnds,
-  CXCFGElementKind_LoopExit,
   CXCFGElementKind_Statement,
   CXCFGElementKind_Constructor,
   CXCFGElementKind_CXXRecordTypedCall,

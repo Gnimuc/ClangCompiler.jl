@@ -147,16 +147,6 @@ end
 
 # Scope (statement-kind and error-state predicates)
 """
-    isConditionVarScope(x::AbstractScope) -> Bool
-Return whether this scope holds the condition variable of an `if`/`switch`/`while`/`for`
-statement.
-"""
-function isConditionVarScope(x::AbstractScope)
-    @check_ptrs x
-    return clang_Scope_isConditionVarScope(x)
-end
-
-"""
     hasUnrecoverableErrorOccurred(x::AbstractScope) -> Bool
 Return whether an unrecoverable error has been diagnosed inside this scope. This can be
 false even when the scope holds invalid declarations, because clang suppresses the errors
@@ -490,17 +480,6 @@ function setFlags(x::AbstractScope, flags::Integer)
 end
 
 """
-    setIsConditionVarScope(x::AbstractScope, in_condition_var_scope::Bool)
-Set whether this is the scope of a condition variable, in which `continue` is disallowed even
-though the scope is a continue scope. [`isConditionVarScope`](@ref) reads it back.
-"""
-function setIsConditionVarScope(x::AbstractScope, in_condition_var_scope::Bool)
-    @check_ptrs x
-    clang_Scope_setIsConditionVarScope(x, in_condition_var_scope)
-    return nothing
-end
-
-"""
     getNextFunctionPrototypeIndex(x::AbstractScope) -> Integer
 Return the number of parameters declared in this function prototype so far, and increment it
 for the next call.
@@ -609,20 +588,4 @@ function Init(x::AbstractScope, parent::Union{AbstractScope,Nothing}, flags::Int
     p = parent === nothing ? CXScope(C_NULL) : Base.unsafe_convert(CXScope, parent)
     clang_Scope_Init(x, p, UInt32(flags))
     return nothing
-end
-
-"""
-    AddFlags(x::AbstractScope, flags::Integer)
-OR `flags` into `x`'s flags and update its break/continue parent links to match.
-
-This preserves what is already set, where [`setFlags`](@ref) overwrites. `flags` may only be
-`CXScopeFlags_BreakScope` and/or `CXScopeFlags_ContinueScope`, and neither may already be set —
-clang asserts both, and both are read back here through [`getFlags`](@ref).
-"""
-function AddFlags(x::AbstractScope, flags::Integer)
-    @check_ptrs x
-    allowed = UInt32(CXScopeFlags_BreakScope) | UInt32(CXScopeFlags_ContinueScope)
-    @assert (UInt32(flags) & ~allowed) == 0 "only the break and continue flags may be added"
-    @assert (UInt32(getFlags(x)) & UInt32(flags)) == 0 "the flags to add must not already be set"
-    return clang_Scope_AddFlags(x, flags)
 end

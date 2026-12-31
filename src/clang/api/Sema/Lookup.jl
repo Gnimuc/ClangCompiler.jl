@@ -100,7 +100,7 @@ function getResultKind(x::AbstractLookupResult)
 end
 
 """
-    getAmbiguityKind(x::AbstractLookupResult) -> CXAmbiguityKind
+    getAmbiguityKind(x::AbstractLookupResult) -> CXLookupAmbiguityKind
 Precondition: the lookup is ambiguous -- `clang::LookupResult::getAmbiguityKind` asserts it.
 """
 function getAmbiguityKind(x::AbstractLookupResult)

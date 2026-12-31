@@ -1,4 +1,16 @@
+using Clang: Clang
 using Clang.Generators
+
+# libclang 22 stopped reporting `CXType_Elaborated`: `struct S` written with its keyword now has
+# the kind of the type itself. Clang.jl 0.19 keys on the old kind to tell a typedef of a tag type
+# from any other, and without it reads every opaque handle here as a typedef of an unknown name.
+# In C a record or enum type that is reached directly, rather than through a typedef, can only
+# have been written with its tag, so its kind answers the same question. Drop these two once
+# Clang.jl does.
+let tag_kinds = (Clang.CXType_Record, Clang.CXType_Enum)
+    Clang.is_elaborated(ty::Clang.CXType) = Clang.kind(ty) == Clang.CXType_Elaborated || Clang.kind(ty) in tag_kinds
+    Clang.getNamedType(ty::Clang.CXType) = Clang.kind(ty) in tag_kinds ? ty : Clang.clang_Type_getNamedType(ty)
+end
 
 @add_def time_t
 @add_def LLVMModuleRef
@@ -19,7 +31,7 @@ import BinaryBuilderBase: PkgSpec, Prefix, temp_prefix, setup_dependencies, clea
 const libdir = joinpath(@__DIR__, "..", "lib")
 
 cd(@__DIR__) do
-    for (llvm_version, julia_version) in ((v"20.1.8", v"1.13"),)
+    for (llvm_version, julia_version) in ((v"23.1.4", v"1.14"),)
         @info "Generating..." llvm_version julia_version
         # Pinned: an unversioned spec installs the newest LLVM_full_jll there is, and
         # `llvm_version` would then name the output directory and nothing else. The version

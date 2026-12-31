@@ -22,6 +22,7 @@ typedef enum CXSymbolKind {
   CXSymbolKind_Namespace,
   CXSymbolKind_NamespaceAlias,
   CXSymbolKind_Macro,
+  CXSymbolKind_IncludeDirective,
   CXSymbolKind_Enum,
   CXSymbolKind_Struct,
   CXSymbolKind_Class,
@@ -47,7 +48,7 @@ typedef enum CXSymbolKind {
   CXSymbolKind_TemplateTypeParm,
   CXSymbolKind_TemplateTemplateParm,
   CXSymbolKind_NonTypeTemplateParm,
-  CXSymbolKind_Concept,
+  CXSymbolKind_Concept
 } CXSymbolKind;
 
 // clang/Index/IndexSymbol.h: enum class clang::index::SymbolLanguage : uint8_t
@@ -68,6 +69,8 @@ typedef enum CXSymbolSubKind {
   CXSymbolSubKind_UsingTypename,
   CXSymbolSubKind_UsingValue,
   CXSymbolSubKind_UsingEnum,
+  CXSymbolSubKind_UsingClass,
+  CXSymbolSubKind_UsingStruct
 } CXSymbolSubKind;
 
 // clang/Index/IndexSymbol.h: enum class clang::index::SymbolProperty : uint16_t. A BITSET

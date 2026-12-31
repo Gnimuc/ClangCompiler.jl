@@ -61,7 +61,8 @@ CXConstructionContext clang_CFGBlock_getElementConstructionContext(CXCFGBlock B,
 CXCXXCtorInitializer clang_CFGBlock_getElementInitializer(CXCFGBlock B, unsigned I) {
   clang::CFGElement E = (*reinterpret_cast<clang::CFGBlock *>(B))[I];
   if (std::optional<clang::CFGInitializer> CI = E.getAs<clang::CFGInitializer>())
-    return reinterpret_cast<CXCXXCtorInitializer>(CI->getInitializer());
+    return reinterpret_cast<CXCXXCtorInitializer>(
+        const_cast<clang::CXXCtorInitializer *>(CI->getInitializer()));
   return nullptr;
 }
 
@@ -336,7 +337,8 @@ CXExpr clang_CFGBlock_getLastCondition(CXCFGBlock B) {
 }
 
 CXStmt clang_CFGBlock_getTerminatorCondition(CXCFGBlock B, bool StripParens) {
-  return reinterpret_cast<CXStmt>(reinterpret_cast<clang::CFGBlock *>(B)->getTerminatorCondition(StripParens));
+  return reinterpret_cast<CXStmt>(const_cast<clang::Stmt *>(
+      reinterpret_cast<clang::CFGBlock *>(B)->getTerminatorCondition(StripParens)));
 }
 
 CXStmt clang_CFGBlock_getLoopTarget(CXCFGBlock B) {

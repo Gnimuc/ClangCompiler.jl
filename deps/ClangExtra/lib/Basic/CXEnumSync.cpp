@@ -18,6 +18,7 @@
 #include "clang-ex/Basic/CXSpecifiers.h"
 #include "clang-ex/Basic/CXVisibility.h"
 #include "clang-ex/AST/CXNestedNameSpecifier.h"
+#include "clang-ex/Basic/CXTemplateKinds.h"
 #include "clang-ex/AST/CXDeclCXX.h"
 #include "clang-ex/Basic/CXLambda.h"
 #include "clang-ex/Basic/CXExceptionSpecificationType.h"
@@ -104,6 +105,7 @@
 #include "clang/AST/Expr.h"
 #include "clang/AST/ExprCXX.h"
 #include "clang/AST/NestedNameSpecifier.h"
+#include "clang/Basic/TemplateKinds.h"
 #include "clang/AST/OperationKinds.h"
 #include "clang/AST/RawCommentList.h"
 #include "clang/AST/Stmt.h"
@@ -164,7 +166,7 @@
 #include "clang/Format/Format.h"
 #include "clang/Tooling/ArgumentsAdjusters.h"
 #include "clang/Tooling/JSONCompilationDatabase.h"
-#include "clang/Tooling/DependencyScanning/DependencyScanningService.h"
+#include "clang/DependencyScanning/DependencyScanningService.h"
 #include "clang/Tooling/Inclusions/HeaderIncludes.h"
 #include "clang/Tooling/Inclusions/IncludeStyle.h"
 #include "clang/Tooling/Inclusions/StandardLibrary.h"
@@ -183,7 +185,7 @@
 #include "clang/Basic/AttributeCommonInfo.h"
 #include "clang/Basic/CodeGenOptions.h"
 #include "clang/Basic/OperatorPrecedence.h"
-#include "clang/Driver/Options.h"
+#include "clang/Options/Options.h"
 #include "clang/Driver/Phases.h"
 #include "clang/Driver/ToolChain.h"
 #include "llvm/Frontend/Debug/Options.h"
@@ -355,7 +357,10 @@ ENUM_SYNC(CXCastKind_CK_ZeroToOCLOpaqueType, clang::CK_ZeroToOCLOpaqueType);
 ENUM_SYNC(CXCastKind_CK_AddressSpaceConversion, clang::CK_AddressSpaceConversion);
 ENUM_SYNC(CXCastKind_CK_IntToOCLSampler, clang::CK_IntToOCLSampler);
 ENUM_SYNC(CXCastKind_CK_HLSLVectorTruncation, clang::CK_HLSLVectorTruncation);
+ENUM_SYNC(CXCastKind_CK_HLSLMatrixTruncation, clang::CK_HLSLMatrixTruncation);
 ENUM_SYNC(CXCastKind_CK_HLSLArrayRValue, clang::CK_HLSLArrayRValue);
+ENUM_SYNC(CXCastKind_CK_HLSLElementwiseCast, clang::CK_HLSLElementwiseCast);
+ENUM_SYNC(CXCastKind_CK_HLSLAggregateSplatCast, clang::CK_HLSLAggregateSplatCast);
 
 // clang/AST/OperationKinds.def: enum BinaryOperatorKind
 ENUM_SYNC(CXBinaryOperatorKind_BO_PtrMemD, clang::BO_PtrMemD);
@@ -436,19 +441,19 @@ ENUM_SYNC(CXAPValueKind_ComplexInt, clang::APValue::ComplexInt);
 ENUM_SYNC(CXAPValueKind_ComplexFloat, clang::APValue::ComplexFloat);
 ENUM_SYNC(CXAPValueKind_LValue, clang::APValue::LValue);
 ENUM_SYNC(CXAPValueKind_Vector, clang::APValue::Vector);
+ENUM_SYNC(CXAPValueKind_Matrix, clang::APValue::Matrix);
 ENUM_SYNC(CXAPValueKind_Array, clang::APValue::Array);
 ENUM_SYNC(CXAPValueKind_Struct, clang::APValue::Struct);
 ENUM_SYNC(CXAPValueKind_Union, clang::APValue::Union);
 ENUM_SYNC(CXAPValueKind_MemberPointer, clang::APValue::MemberPointer);
 ENUM_SYNC(CXAPValueKind_AddrLabelDiff, clang::APValue::AddrLabelDiff);
 
-ENUM_SYNC(CXNestedNameSpecifierKind_Identifier, clang::NestedNameSpecifier::Identifier);
-ENUM_SYNC(CXNestedNameSpecifierKind_Namespace, clang::NestedNameSpecifier::Namespace);
-ENUM_SYNC(CXNestedNameSpecifierKind_NamespaceAlias, clang::NestedNameSpecifier::NamespaceAlias);
-ENUM_SYNC(CXNestedNameSpecifierKind_TypeSpec, clang::NestedNameSpecifier::TypeSpec);
-ENUM_SYNC(CXNestedNameSpecifierKind_TypeSpecWithTemplate, clang::NestedNameSpecifier::TypeSpecWithTemplate);
-ENUM_SYNC(CXNestedNameSpecifierKind_Global, clang::NestedNameSpecifier::Global);
-ENUM_SYNC(CXNestedNameSpecifierKind_Super, clang::NestedNameSpecifier::Super);
+ENUM_SYNC(CXNestedNameSpecifierKind_Null, clang::NestedNameSpecifier::Kind::Null);
+ENUM_SYNC(CXNestedNameSpecifierKind_Global, clang::NestedNameSpecifier::Kind::Global);
+ENUM_SYNC(CXNestedNameSpecifierKind_Type, clang::NestedNameSpecifier::Kind::Type);
+ENUM_SYNC(CXNestedNameSpecifierKind_Namespace, clang::NestedNameSpecifier::Kind::Namespace);
+ENUM_SYNC(CXNestedNameSpecifierKind_MicrosoftSuper,
+          clang::NestedNameSpecifier::Kind::MicrosoftSuper);
 
 // clang/AST/DeclBase.h: enum class DeductionCandidate : unsigned char
 ENUM_SYNC(CXDeductionCandidate_Normal, clang::DeductionCandidate::Normal);
@@ -481,17 +486,28 @@ ENUM_SYNC(CXCallingConv_CC_AAPCS, clang::CC_AAPCS);
 ENUM_SYNC(CXCallingConv_CC_AAPCS_VFP, clang::CC_AAPCS_VFP);
 ENUM_SYNC(CXCallingConv_CC_IntelOclBicc, clang::CC_IntelOclBicc);
 ENUM_SYNC(CXCallingConv_CC_SpirFunction, clang::CC_SpirFunction);
-ENUM_SYNC(CXCallingConv_CC_OpenCLKernel, clang::CC_OpenCLKernel);
+ENUM_SYNC(CXCallingConv_CC_DeviceKernel, clang::CC_DeviceKernel);
 ENUM_SYNC(CXCallingConv_CC_Swift, clang::CC_Swift);
 ENUM_SYNC(CXCallingConv_CC_SwiftAsync, clang::CC_SwiftAsync);
 ENUM_SYNC(CXCallingConv_CC_PreserveMost, clang::CC_PreserveMost);
 ENUM_SYNC(CXCallingConv_CC_PreserveAll, clang::CC_PreserveAll);
 ENUM_SYNC(CXCallingConv_CC_AArch64VectorCall, clang::CC_AArch64VectorCall);
 ENUM_SYNC(CXCallingConv_CC_AArch64SVEPCS, clang::CC_AArch64SVEPCS);
-ENUM_SYNC(CXCallingConv_CC_AMDGPUKernelCall, clang::CC_AMDGPUKernelCall);
 ENUM_SYNC(CXCallingConv_CC_M68kRTD, clang::CC_M68kRTD);
 ENUM_SYNC(CXCallingConv_CC_PreserveNone, clang::CC_PreserveNone);
 ENUM_SYNC(CXCallingConv_CC_RISCVVectorCall, clang::CC_RISCVVectorCall);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_32, clang::CC_RISCVVLSCall_32);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_64, clang::CC_RISCVVLSCall_64);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_128, clang::CC_RISCVVLSCall_128);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_256, clang::CC_RISCVVLSCall_256);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_512, clang::CC_RISCVVLSCall_512);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_1024, clang::CC_RISCVVLSCall_1024);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_2048, clang::CC_RISCVVLSCall_2048);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_4096, clang::CC_RISCVVLSCall_4096);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_8192, clang::CC_RISCVVLSCall_8192);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_16384, clang::CC_RISCVVLSCall_16384);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_32768, clang::CC_RISCVVLSCall_32768);
+ENUM_SYNC(CXCallingConv_CC_RISCVVLSCall_65536, clang::CC_RISCVVLSCall_65536);
 
 // clang/Basic/ExceptionSpecificationType.h: enum ExceptionSpecificationType (backfill: this mirror previously had NO sync table)
 ENUM_SYNC(CXExceptionSpecificationType_EST_None, clang::EST_None);
@@ -523,11 +539,14 @@ ENUM_SYNC(CXPredefinedIdentKind_PrettyFunction, clang::PredefinedIdentKind::Pret
 ENUM_SYNC(CXPredefinedIdentKind_PrettyFunctionNoVirtual, clang::PredefinedIdentKind::PrettyFunctionNoVirtual);
 ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_SizeOf, clang::UETT_SizeOf);
 ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_DataSizeOf, clang::UETT_DataSizeOf);
+ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_CountOf, clang::UETT_CountOf);
 ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_AlignOf, clang::UETT_AlignOf);
 ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_PreferredAlignOf, clang::UETT_PreferredAlignOf);
-ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_PtrAuthTypeDiscriminator, clang::UETT_PtrAuthTypeDiscriminator);
+ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_PtrAuthTypeDiscriminator,
+          clang::UETT_PtrAuthTypeDiscriminator);
 ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_VecStep, clang::UETT_VecStep);
-ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_OpenMPRequiredSimdAlign, clang::UETT_OpenMPRequiredSimdAlign);
+ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_OpenMPRequiredSimdAlign,
+          clang::UETT_OpenMPRequiredSimdAlign);
 ENUM_SYNC(CXUnaryExprOrTypeTrait_UETT_VectorElements, clang::UETT_VectorElements);
 
 // clang/AST/Attrs.inc: enum VisibilityAttr::VisibilityType (class-local)
@@ -634,6 +653,11 @@ ENUM_SYNC(CXLangAS_ptr32_uptr, clang::LangAS::ptr32_uptr);
 ENUM_SYNC(CXLangAS_ptr64, clang::LangAS::ptr64);
 ENUM_SYNC(CXLangAS_hlsl_groupshared, clang::LangAS::hlsl_groupshared);
 ENUM_SYNC(CXLangAS_hlsl_constant, clang::LangAS::hlsl_constant);
+ENUM_SYNC(CXLangAS_hlsl_private, clang::LangAS::hlsl_private);
+ENUM_SYNC(CXLangAS_hlsl_device, clang::LangAS::hlsl_device);
+ENUM_SYNC(CXLangAS_hlsl_input, clang::LangAS::hlsl_input);
+ENUM_SYNC(CXLangAS_hlsl_output, clang::LangAS::hlsl_output);
+ENUM_SYNC(CXLangAS_hlsl_push_constant, clang::LangAS::hlsl_push_constant);
 ENUM_SYNC(CXLangAS_wasm_funcref, clang::LangAS::wasm_funcref);
 ENUM_SYNC(CXLangAS_FirstTargetAddressSpace, clang::LangAS::FirstTargetAddressSpace);
 static_assert(sizeof(CXLangAS) == sizeof(clang::LangAS), "CXLangAS size");
@@ -665,7 +689,6 @@ ENUM_SYNC(CXTargetInfo_UnsignedLongLong, clang::TargetInfo::UnsignedLongLong);
 ENUM_SYNC(CXTargetInfo_CharPtrBuiltinVaList, clang::TargetInfo::CharPtrBuiltinVaList);
 ENUM_SYNC(CXTargetInfo_VoidPtrBuiltinVaList, clang::TargetInfo::VoidPtrBuiltinVaList);
 ENUM_SYNC(CXTargetInfo_AArch64ABIBuiltinVaList, clang::TargetInfo::AArch64ABIBuiltinVaList);
-ENUM_SYNC(CXTargetInfo_PNaClABIBuiltinVaList, clang::TargetInfo::PNaClABIBuiltinVaList);
 ENUM_SYNC(CXTargetInfo_PowerABIBuiltinVaList, clang::TargetInfo::PowerABIBuiltinVaList);
 ENUM_SYNC(CXTargetInfo_X86_64ABIBuiltinVaList, clang::TargetInfo::X86_64ABIBuiltinVaList);
 ENUM_SYNC(CXTargetInfo_AAPCSABIBuiltinVaList, clang::TargetInfo::AAPCSABIBuiltinVaList);
@@ -693,6 +716,9 @@ ENUM_SYNC(CXTokenFlags_StringifiedInMacro, clang::Token::StringifiedInMacro);
 ENUM_SYNC(CXTokenFlags_CommaAfterElided, clang::Token::CommaAfterElided);
 ENUM_SYNC(CXTokenFlags_IsEditorPlaceholder, clang::Token::IsEditorPlaceholder);
 ENUM_SYNC(CXTokenFlags_IsReinjected, clang::Token::IsReinjected);
+ENUM_SYNC(CXTokenFlags_HasSeenNoTrivialPPDirective,
+          clang::Token::HasSeenNoTrivialPPDirective);
+ENUM_SYNC(CXTokenFlags_PhysicalStartOfLine, clang::Token::PhysicalStartOfLine);
 static_assert(sizeof(CXTokenFlags) == sizeof(clang::Token::TokenFlags), "CXTokenFlags size");
 
 // clang/Basic/IdentifierTable.h: enum class ReservedIdentifierStatus
@@ -725,6 +751,9 @@ ENUM_SYNC(CXPPKeywordKind_pp_line, clang::tok::pp_line);
 ENUM_SYNC(CXPPKeywordKind_pp_error, clang::tok::pp_error);
 ENUM_SYNC(CXPPKeywordKind_pp_pragma, clang::tok::pp_pragma);
 ENUM_SYNC(CXPPKeywordKind_pp_embed, clang::tok::pp_embed);
+ENUM_SYNC(CXPPKeywordKind_pp_module, clang::tok::pp_module);
+ENUM_SYNC(CXPPKeywordKind_pp___preprocessed_module, clang::tok::pp___preprocessed_module);
+ENUM_SYNC(CXPPKeywordKind_pp___preprocessed_import, clang::tok::pp___preprocessed_import);
 ENUM_SYNC(CXPPKeywordKind_pp_import, clang::tok::pp_import);
 ENUM_SYNC(CXPPKeywordKind_pp_include_next, clang::tok::pp_include_next);
 ENUM_SYNC(CXPPKeywordKind_pp_warning, clang::tok::pp_warning);
@@ -771,11 +800,12 @@ static_assert(sizeof(CXOverloadsShown) == sizeof(clang::OverloadsShown), "CXOver
 
 // clang/Analysis/CFG.h: enum Kind (nested in clang::CFGElement)
 ENUM_SYNC(CXCFGElementKind_Initializer, clang::CFGElement::Initializer);
+ENUM_SYNC(CXCFGElementKind_NewAllocator, clang::CFGElement::NewAllocator);
+ENUM_SYNC(CXCFGElementKind_LoopExit, clang::CFGElement::LoopExit);
+ENUM_SYNC(CXCFGElementKind_FullExprCleanup, clang::CFGElement::FullExprCleanup);
 ENUM_SYNC(CXCFGElementKind_ScopeBegin, clang::CFGElement::ScopeBegin);
 ENUM_SYNC(CXCFGElementKind_ScopeEnd, clang::CFGElement::ScopeEnd);
-ENUM_SYNC(CXCFGElementKind_NewAllocator, clang::CFGElement::NewAllocator);
 ENUM_SYNC(CXCFGElementKind_LifetimeEnds, clang::CFGElement::LifetimeEnds);
-ENUM_SYNC(CXCFGElementKind_LoopExit, clang::CFGElement::LoopExit);
 ENUM_SYNC(CXCFGElementKind_Statement, clang::CFGElement::Statement);
 ENUM_SYNC(CXCFGElementKind_Constructor, clang::CFGElement::Constructor);
 ENUM_SYNC(CXCFGElementKind_CXXRecordTypedCall, clang::CFGElement::CXXRecordTypedCall);
@@ -843,8 +873,11 @@ ENUM_SYNC(CXDecl_IDNS_OMPReduction, clang::Decl::IDNS_OMPReduction);
 ENUM_SYNC(CXDecl_IDNS_OMPMapper, clang::Decl::IDNS_OMPMapper);
 ENUM_SYNC(CXDecl_Unowned, clang::Decl::ModuleOwnershipKind::Unowned);
 ENUM_SYNC(CXDecl_Visible, clang::Decl::ModuleOwnershipKind::Visible);
-ENUM_SYNC(CXDecl_VisibleWhenImported, clang::Decl::ModuleOwnershipKind::VisibleWhenImported);
-ENUM_SYNC(CXDecl_ReachableWhenImported, clang::Decl::ModuleOwnershipKind::ReachableWhenImported);
+ENUM_SYNC(CXDecl_VisibleWhenImported,
+          clang::Decl::ModuleOwnershipKind::VisibleWhenImported);
+ENUM_SYNC(CXDecl_VisiblePromoted, clang::Decl::ModuleOwnershipKind::VisiblePromoted);
+ENUM_SYNC(CXDecl_ReachableWhenImported,
+          clang::Decl::ModuleOwnershipKind::ReachableWhenImported);
 ENUM_SYNC(CXDecl_ModulePrivate, clang::Decl::ModuleOwnershipKind::ModulePrivate);
 ENUM_SYNC(CXDecl_FOK_None, clang::Decl::FOK_None);
 ENUM_SYNC(CXDecl_FOK_Declared, clang::Decl::FOK_Declared);
@@ -935,21 +968,27 @@ ENUM_SYNC(CXRedeclarationKind_NotForRedeclaration, RedeclarationKind::NotForRede
 ENUM_SYNC(CXRedeclarationKind_ForVisibleRedeclaration, RedeclarationKind::ForVisibleRedeclaration);
 ENUM_SYNC(CXRedeclarationKind_ForExternalRedeclaration, RedeclarationKind::ForExternalRedeclaration);
 
+// clang/Sema/Lookup.h: enum class LookupResultKind
+ENUM_SYNC(CXLookupResultKind_NotFound, clang::LookupResultKind::NotFound);
+ENUM_SYNC(CXLookupResultKind_NotFoundInCurrentInstantiation,
+          clang::LookupResultKind::NotFoundInCurrentInstantiation);
+ENUM_SYNC(CXLookupResultKind_Found, clang::LookupResultKind::Found);
+ENUM_SYNC(CXLookupResultKind_FoundOverloaded, clang::LookupResultKind::FoundOverloaded);
+ENUM_SYNC(CXLookupResultKind_FoundUnresolvedValue,
+          clang::LookupResultKind::FoundUnresolvedValue);
+ENUM_SYNC(CXLookupResultKind_Ambiguous, clang::LookupResultKind::Ambiguous);
 
-// clang/Sema/Lookup.h: enum LookupResult::LookupResultKind
-ENUM_SYNC(CXLookupResultKind_NotFound, clang::LookupResult::NotFound);
-ENUM_SYNC(CXLookupResultKind_NotFoundInCurrentInstantiation, clang::LookupResult::NotFoundInCurrentInstantiation);
-ENUM_SYNC(CXLookupResultKind_Found, clang::LookupResult::Found);
-ENUM_SYNC(CXLookupResultKind_FoundOverloaded, clang::LookupResult::FoundOverloaded);
-ENUM_SYNC(CXLookupResultKind_FoundUnresolvedValue, clang::LookupResult::FoundUnresolvedValue);
-ENUM_SYNC(CXLookupResultKind_Ambiguous, clang::LookupResult::Ambiguous);
-
-// clang/Sema/Lookup.h: enum LookupResult::AmbiguityKind
-ENUM_SYNC(CXAmbiguityKind_AmbiguousBaseSubobjectTypes, clang::LookupResult::AmbiguousBaseSubobjectTypes);
-ENUM_SYNC(CXAmbiguityKind_AmbiguousBaseSubobjects, clang::LookupResult::AmbiguousBaseSubobjects);
-ENUM_SYNC(CXAmbiguityKind_AmbiguousReference, clang::LookupResult::AmbiguousReference);
-ENUM_SYNC(CXAmbiguityKind_AmbiguousReferenceToPlaceholderVariable, clang::LookupResult::AmbiguousReferenceToPlaceholderVariable);
-ENUM_SYNC(CXAmbiguityKind_AmbiguousTagHiding, clang::LookupResult::AmbiguousTagHiding);
+// clang/Sema/Lookup.h: enum class LookupAmbiguityKind
+ENUM_SYNC(CXLookupAmbiguityKind_AmbiguousBaseSubobjectTypes,
+          clang::LookupAmbiguityKind::AmbiguousBaseSubobjectTypes);
+ENUM_SYNC(CXLookupAmbiguityKind_AmbiguousBaseSubobjects,
+          clang::LookupAmbiguityKind::AmbiguousBaseSubobjects);
+ENUM_SYNC(CXLookupAmbiguityKind_AmbiguousReference,
+          clang::LookupAmbiguityKind::AmbiguousReference);
+ENUM_SYNC(CXLookupAmbiguityKind_AmbiguousReferenceToPlaceholderVariable,
+          clang::LookupAmbiguityKind::AmbiguousReferenceToPlaceholderVariable);
+ENUM_SYNC(CXLookupAmbiguityKind_AmbiguousTagHiding,
+          clang::LookupAmbiguityKind::AmbiguousTagHiding);
 
 ENUM_SYNC(CXUserDefinedLiteral_LOK_Raw, clang::UserDefinedLiteral::LOK_Raw);
 ENUM_SYNC(CXUserDefinedLiteral_LOK_Template, clang::UserDefinedLiteral::LOK_Template);
@@ -1051,6 +1090,7 @@ ENUM_SYNC(CXPrimitiveCopyKind_PCK_Trivial, clang::QualType::PCK_Trivial);
 ENUM_SYNC(CXPrimitiveCopyKind_PCK_VolatileTrivial, clang::QualType::PCK_VolatileTrivial);
 ENUM_SYNC(CXPrimitiveCopyKind_PCK_ARCStrong, clang::QualType::PCK_ARCStrong);
 ENUM_SYNC(CXPrimitiveCopyKind_PCK_ARCWeak, clang::QualType::PCK_ARCWeak);
+ENUM_SYNC(CXPrimitiveCopyKind_PCK_PtrAuth, clang::QualType::PCK_PtrAuth);
 ENUM_SYNC(CXPrimitiveCopyKind_PCK_Struct, clang::QualType::PCK_Struct);
 
 // clang/AST/Type.h: enum RefQualifierKind
@@ -1098,6 +1138,7 @@ ENUM_SYNC(CXExpr_MLV_Valid, clang::Expr::MLV_Valid);
 ENUM_SYNC(CXExpr_MLV_NotObjectType, clang::Expr::MLV_NotObjectType);
 ENUM_SYNC(CXExpr_MLV_IncompleteVoidType, clang::Expr::MLV_IncompleteVoidType);
 ENUM_SYNC(CXExpr_MLV_DuplicateVectorComponents, clang::Expr::MLV_DuplicateVectorComponents);
+ENUM_SYNC(CXExpr_MLV_DuplicateMatrixComponents, clang::Expr::MLV_DuplicateMatrixComponents);
 ENUM_SYNC(CXExpr_MLV_InvalidExpression, clang::Expr::MLV_InvalidExpression);
 ENUM_SYNC(CXExpr_MLV_LValueCast, clang::Expr::MLV_LValueCast);
 ENUM_SYNC(CXExpr_MLV_IncompleteType, clang::Expr::MLV_IncompleteType);
@@ -1124,9 +1165,11 @@ ENUM_SYNC(CXVariableCaptureKind_VCK_ByCopy, clang::CapturedStmt::VCK_ByCopy);
 ENUM_SYNC(CXVariableCaptureKind_VCK_VLAType, clang::CapturedStmt::VCK_VLAType);
 
 // clang/Basic/Builtins.h: enum BuiltinTemplateKind : int
+ENUM_SYNC(CXBuiltinTemplateKind_BTK__builtin_common_type, clang::BTK__builtin_common_type);
+ENUM_SYNC(CXBuiltinTemplateKind_BTK__builtin_dedup_pack, clang::BTK__builtin_dedup_pack);
+ENUM_SYNC(CXBuiltinTemplateKind_BTK__hlsl_spirv_type, clang::BTK__hlsl_spirv_type);
 ENUM_SYNC(CXBuiltinTemplateKind_BTK__make_integer_seq, clang::BTK__make_integer_seq);
 ENUM_SYNC(CXBuiltinTemplateKind_BTK__type_pack_element, clang::BTK__type_pack_element);
-ENUM_SYNC(CXBuiltinTemplateKind_BTK__builtin_common_type, clang::BTK__builtin_common_type);
 
 // clang/Basic/Specifiers.h: enum class IfStatementKind : unsigned
 ENUM_SYNC(CXIfStatementKind_Ordinary, clang::IfStatementKind::Ordinary);
@@ -1136,7 +1179,6 @@ ENUM_SYNC(CXIfStatementKind_ConstevalNonNegated,
 ENUM_SYNC(CXIfStatementKind_ConstevalNegated, clang::IfStatementKind::ConstevalNegated);
 
 // clang/Basic/LangOptions.h: enum clang::LangOptions::FPEvalMethodKind
-ENUM_SYNC(CXFPEvalMethodKind_FEM_Indeterminable, clang::LangOptions::FEM_Indeterminable);
 ENUM_SYNC(CXFPEvalMethodKind_FEM_Source, clang::LangOptions::FEM_Source);
 ENUM_SYNC(CXFPEvalMethodKind_FEM_Double, clang::LangOptions::FEM_Double);
 ENUM_SYNC(CXFPEvalMethodKind_FEM_Extended, clang::LangOptions::FEM_Extended);
@@ -1254,6 +1296,8 @@ ENUM_SYNC(CXClassification_CL_AddressableVoid,
           clang::Expr::Classification::CL_AddressableVoid);
 ENUM_SYNC(CXClassification_CL_DuplicateVectorComponents,
           clang::Expr::Classification::CL_DuplicateVectorComponents);
+ENUM_SYNC(CXClassification_CL_DuplicateMatrixComponents,
+          clang::Expr::Classification::CL_DuplicateMatrixComponents);
 ENUM_SYNC(CXClassification_CL_MemberFunction,
           clang::Expr::Classification::CL_MemberFunction);
 ENUM_SYNC(CXClassification_CL_SubObjCPropertySetting,
@@ -1289,6 +1333,7 @@ ENUM_SYNC(CXExpr_LV_Valid, clang::Expr::LV_Valid);
 ENUM_SYNC(CXExpr_LV_NotObjectType, clang::Expr::LV_NotObjectType);
 ENUM_SYNC(CXExpr_LV_IncompleteVoidType, clang::Expr::LV_IncompleteVoidType);
 ENUM_SYNC(CXExpr_LV_DuplicateVectorComponents, clang::Expr::LV_DuplicateVectorComponents);
+ENUM_SYNC(CXExpr_LV_DuplicateMatrixComponents, clang::Expr::LV_DuplicateMatrixComponents);
 ENUM_SYNC(CXExpr_LV_InvalidExpression, clang::Expr::LV_InvalidExpression);
 ENUM_SYNC(CXExpr_LV_InvalidMessageExpression, clang::Expr::LV_InvalidMessageExpression);
 ENUM_SYNC(CXExpr_LV_MemberFunction, clang::Expr::LV_MemberFunction);
@@ -1316,6 +1361,7 @@ ENUM_SYNC(CXDeclInfo_VariableKind, clang::comments::DeclInfo::VariableKind);
 ENUM_SYNC(CXDeclInfo_NamespaceKind, clang::comments::DeclInfo::NamespaceKind);
 ENUM_SYNC(CXDeclInfo_TypedefKind, clang::comments::DeclInfo::TypedefKind);
 ENUM_SYNC(CXDeclInfo_EnumKind, clang::comments::DeclInfo::EnumKind);
+ENUM_SYNC(CXDeclInfo_ConceptKind, clang::comments::DeclInfo::ConceptKind);
 
 // clang/AST/Comment.h: enum TemplateDeclKind (nested in clang::comments::DeclInfo)
 ENUM_SYNC(CXDeclInfo_NotTemplate, clang::comments::DeclInfo::NotTemplate);
@@ -1350,7 +1396,8 @@ ENUM_SYNC(CXTypeTrait_UTT_HasNothrowCopy, clang::UTT_HasNothrowCopy);
 ENUM_SYNC(CXTypeTrait_UTT_HasNothrowConstructor, clang::UTT_HasNothrowConstructor);
 ENUM_SYNC(CXTypeTrait_UTT_HasTrivialAssign, clang::UTT_HasTrivialAssign);
 ENUM_SYNC(CXTypeTrait_UTT_HasTrivialCopy, clang::UTT_HasTrivialCopy);
-ENUM_SYNC(CXTypeTrait_UTT_HasTrivialDefaultConstructor, clang::UTT_HasTrivialDefaultConstructor);
+ENUM_SYNC(CXTypeTrait_UTT_HasTrivialDefaultConstructor,
+          clang::UTT_HasTrivialDefaultConstructor);
 ENUM_SYNC(CXTypeTrait_UTT_HasTrivialDestructor, clang::UTT_HasTrivialDestructor);
 ENUM_SYNC(CXTypeTrait_UTT_HasVirtualDestructor, clang::UTT_HasVirtualDestructor);
 ENUM_SYNC(CXTypeTrait_UTT_IsAbstract, clang::UTT_IsAbstract);
@@ -1366,15 +1413,18 @@ ENUM_SYNC(CXTypeTrait_UTT_IsStandardLayout, clang::UTT_IsStandardLayout);
 ENUM_SYNC(CXTypeTrait_UTT_IsTrivial, clang::UTT_IsTrivial);
 ENUM_SYNC(CXTypeTrait_UTT_IsTriviallyCopyable, clang::UTT_IsTriviallyCopyable);
 ENUM_SYNC(CXTypeTrait_UTT_IsUnion, clang::UTT_IsUnion);
-ENUM_SYNC(CXTypeTrait_UTT_HasUniqueObjectRepresentations, clang::UTT_HasUniqueObjectRepresentations);
-ENUM_SYNC(CXTypeTrait_UTT_IsTriviallyRelocatable, clang::UTT_IsTriviallyRelocatable);
-ENUM_SYNC(CXTypeTrait_UTT_IsTriviallyEqualityComparable, clang::UTT_IsTriviallyEqualityComparable);
+ENUM_SYNC(CXTypeTrait_UTT_HasUniqueObjectRepresentations,
+          clang::UTT_HasUniqueObjectRepresentations);
+ENUM_SYNC(CXTypeTrait_UTT_IsTriviallyEqualityComparable,
+          clang::UTT_IsTriviallyEqualityComparable);
 ENUM_SYNC(CXTypeTrait_UTT_IsBoundedArray, clang::UTT_IsBoundedArray);
 ENUM_SYNC(CXTypeTrait_UTT_IsUnboundedArray, clang::UTT_IsUnboundedArray);
 ENUM_SYNC(CXTypeTrait_UTT_IsScopedEnum, clang::UTT_IsScopedEnum);
-ENUM_SYNC(CXTypeTrait_UTT_IsReferenceable, clang::UTT_IsReferenceable);
 ENUM_SYNC(CXTypeTrait_UTT_CanPassInRegs, clang::UTT_CanPassInRegs);
+ENUM_SYNC(CXTypeTrait_UTT_IsCppTriviallyRelocatable, clang::UTT_IsCppTriviallyRelocatable);
+ENUM_SYNC(CXTypeTrait_UTT_IsTriviallyRelocatable, clang::UTT_IsTriviallyRelocatable);
 ENUM_SYNC(CXTypeTrait_UTT_IsBitwiseCloneable, clang::UTT_IsBitwiseCloneable);
+ENUM_SYNC(CXTypeTrait_UTT_StructuredBindingSize, clang::UTT_StructuredBindingSize);
 ENUM_SYNC(CXTypeTrait_UTT_IsArithmetic, clang::UTT_IsArithmetic);
 ENUM_SYNC(CXTypeTrait_UTT_IsFloatingPoint, clang::UTT_IsFloatingPoint);
 ENUM_SYNC(CXTypeTrait_UTT_IsIntegral, clang::UTT_IsIntegral);
@@ -1398,7 +1448,10 @@ ENUM_SYNC(CXTypeTrait_UTT_IsVolatile, clang::UTT_IsVolatile);
 ENUM_SYNC(CXTypeTrait_UTT_IsSigned, clang::UTT_IsSigned);
 ENUM_SYNC(CXTypeTrait_UTT_IsUnsigned, clang::UTT_IsUnsigned);
 ENUM_SYNC(CXTypeTrait_UTT_IsIntangibleType, clang::UTT_IsIntangibleType);
-ENUM_SYNC(CXTypeTrait_UTT_IsTypedResourceElementCompatible, clang::UTT_IsTypedResourceElementCompatible);
+ENUM_SYNC(CXTypeTrait_UTT_IsTypedResourceElementCompatible,
+          clang::UTT_IsTypedResourceElementCompatible);
+ENUM_SYNC(CXTypeTrait_UTT_IsConstantBufferElementCompatible,
+          clang::UTT_IsConstantBufferElementCompatible);
 ENUM_SYNC(CXTypeTrait_BTT_TypeCompatible, clang::BTT_TypeCompatible);
 ENUM_SYNC(CXTypeTrait_BTT_IsNothrowAssignable, clang::BTT_IsNothrowAssignable);
 ENUM_SYNC(CXTypeTrait_BTT_IsAssignable, clang::BTT_IsAssignable);
@@ -1407,15 +1460,27 @@ ENUM_SYNC(CXTypeTrait_BTT_IsBaseOf, clang::BTT_IsBaseOf);
 ENUM_SYNC(CXTypeTrait_BTT_IsConvertibleTo, clang::BTT_IsConvertibleTo);
 ENUM_SYNC(CXTypeTrait_BTT_IsTriviallyAssignable, clang::BTT_IsTriviallyAssignable);
 ENUM_SYNC(CXTypeTrait_BTT_IsLayoutCompatible, clang::BTT_IsLayoutCompatible);
-ENUM_SYNC(CXTypeTrait_BTT_IsPointerInterconvertibleBaseOf, clang::BTT_IsPointerInterconvertibleBaseOf);
+ENUM_SYNC(CXTypeTrait_BTT_IsPointerInterconvertibleBaseOf,
+          clang::BTT_IsPointerInterconvertibleBaseOf);
 ENUM_SYNC(CXTypeTrait_BTT_ReferenceBindsToTemporary, clang::BTT_ReferenceBindsToTemporary);
-ENUM_SYNC(CXTypeTrait_BTT_ReferenceConstructsFromTemporary, clang::BTT_ReferenceConstructsFromTemporary);
-ENUM_SYNC(CXTypeTrait_BTT_ReferenceConvertsFromTemporary, clang::BTT_ReferenceConvertsFromTemporary);
+ENUM_SYNC(CXTypeTrait_BTT_ReferenceConstructsFromTemporary,
+          clang::BTT_ReferenceConstructsFromTemporary);
+ENUM_SYNC(CXTypeTrait_BTT_ReferenceConvertsFromTemporary,
+          clang::BTT_ReferenceConvertsFromTemporary);
+ENUM_SYNC(CXTypeTrait_BTT_LtSynthesizesFromSpaceship,
+          clang::BTT_LtSynthesizesFromSpaceship);
+ENUM_SYNC(CXTypeTrait_BTT_LeSynthesizesFromSpaceship,
+          clang::BTT_LeSynthesizesFromSpaceship);
+ENUM_SYNC(CXTypeTrait_BTT_GtSynthesizesFromSpaceship,
+          clang::BTT_GtSynthesizesFromSpaceship);
+ENUM_SYNC(CXTypeTrait_BTT_GeSynthesizesFromSpaceship,
+          clang::BTT_GeSynthesizesFromSpaceship);
 ENUM_SYNC(CXTypeTrait_BTT_IsDeducible, clang::BTT_IsDeducible);
 ENUM_SYNC(CXTypeTrait_BTT_IsSame, clang::BTT_IsSame);
 ENUM_SYNC(CXTypeTrait_BTT_IsConvertible, clang::BTT_IsConvertible);
 ENUM_SYNC(CXTypeTrait_BTT_IsNothrowConvertible, clang::BTT_IsNothrowConvertible);
-ENUM_SYNC(CXTypeTrait_BTT_IsScalarizedLayoutCompatible, clang::BTT_IsScalarizedLayoutCompatible);
+ENUM_SYNC(CXTypeTrait_BTT_IsScalarizedLayoutCompatible,
+          clang::BTT_IsScalarizedLayoutCompatible);
 ENUM_SYNC(CXTypeTrait_TT_IsConstructible, clang::TT_IsConstructible);
 ENUM_SYNC(CXTypeTrait_TT_IsNothrowConstructible, clang::TT_IsNothrowConstructible);
 ENUM_SYNC(CXTypeTrait_TT_IsTriviallyConstructible, clang::TT_IsTriviallyConstructible);
@@ -1523,6 +1588,7 @@ ENUM_SYNC(CXMSVCMajorVersion_MSVC2015, clang::LangOptions::MSVC2015);
 ENUM_SYNC(CXMSVCMajorVersion_MSVC2017, clang::LangOptions::MSVC2017);
 ENUM_SYNC(CXMSVCMajorVersion_MSVC2017_5, clang::LangOptions::MSVC2017_5);
 ENUM_SYNC(CXMSVCMajorVersion_MSVC2017_7, clang::LangOptions::MSVC2017_7);
+ENUM_SYNC(CXMSVCMajorVersion_MSVC2017_8, clang::LangOptions::MSVC2017_8);
 ENUM_SYNC(CXMSVCMajorVersion_MSVC2019, clang::LangOptions::MSVC2019);
 ENUM_SYNC(CXMSVCMajorVersion_MSVC2019_5, clang::LangOptions::MSVC2019_5);
 ENUM_SYNC(CXMSVCMajorVersion_MSVC2019_8, clang::LangOptions::MSVC2019_8);
@@ -1578,6 +1644,8 @@ ENUM_SYNC(CXDiagnosticsEngine_ak_nestednamespec,
 ENUM_SYNC(CXDiagnosticsEngine_ak_declcontext, clang::DiagnosticsEngine::ak_declcontext);
 ENUM_SYNC(CXDiagnosticsEngine_ak_qualtype_pair, clang::DiagnosticsEngine::ak_qualtype_pair);
 ENUM_SYNC(CXDiagnosticsEngine_ak_attr, clang::DiagnosticsEngine::ak_attr);
+ENUM_SYNC(CXDiagnosticsEngine_ak_expr, clang::DiagnosticsEngine::ak_expr);
+ENUM_SYNC(CXDiagnosticsEngine_ak_attr_info, clang::DiagnosticsEngine::ak_attr_info);
 
 // clang/Basic/IdentifierTable.h: enum ObjCMethodFamily
 ENUM_SYNC(CXObjCMethodFamily_OMF_None, clang::OMF_None);
@@ -1660,6 +1728,8 @@ ENUM_SYNC(CXOverloadCandidateSet_CSK_InitByConstructor,
           clang::OverloadCandidateSet::CSK_InitByConstructor);
 ENUM_SYNC(CXOverloadCandidateSet_CSK_AddressOfOverloadSet,
           clang::OverloadCandidateSet::CSK_AddressOfOverloadSet);
+ENUM_SYNC(CXOverloadCandidateSet_CSK_CodeCompletion,
+          clang::OverloadCandidateSet::CSK_CodeCompletion);
 
 // clang/Sema/Template.h: enum class TemplateSubstitutionKind : char
 ENUM_SYNC(CXTemplateSubstitutionKind_Specialization,
@@ -1670,39 +1740,51 @@ ENUM_SYNC(CXTemplateSubstitutionKind_Rewrite, clang::TemplateSubstitutionKind::R
 ENUM_SYNC(CXCheckConstexprKind_Diagnose, clang::Sema::CheckConstexprKind::Diagnose);
 ENUM_SYNC(CXCheckConstexprKind_CheckValid, clang::Sema::CheckConstexprKind::CheckValid);
 
-// clang/Sema/Sema.h: enum Sema::AssignConvertType
-ENUM_SYNC(CXAssignConvertType_Compatible, clang::Sema::Compatible);
-ENUM_SYNC(CXAssignConvertType_PointerToInt, clang::Sema::PointerToInt);
-ENUM_SYNC(CXAssignConvertType_IntToPointer, clang::Sema::IntToPointer);
-ENUM_SYNC(CXAssignConvertType_FunctionVoidPointer, clang::Sema::FunctionVoidPointer);
-ENUM_SYNC(CXAssignConvertType_IncompatiblePointer, clang::Sema::IncompatiblePointer);
+// clang/Sema/Sema.h: enum class AssignConvertType
+ENUM_SYNC(CXAssignConvertType_Compatible, clang::AssignConvertType::Compatible);
+ENUM_SYNC(CXAssignConvertType_CompatibleVoidPtrToNonVoidPtr,
+          clang::AssignConvertType::CompatibleVoidPtrToNonVoidPtr);
+ENUM_SYNC(CXAssignConvertType_PointerToInt, clang::AssignConvertType::PointerToInt);
+ENUM_SYNC(CXAssignConvertType_IntToPointer, clang::AssignConvertType::IntToPointer);
+ENUM_SYNC(CXAssignConvertType_FunctionVoidPointer,
+          clang::AssignConvertType::FunctionVoidPointer);
+ENUM_SYNC(CXAssignConvertType_IncompatiblePointer,
+          clang::AssignConvertType::IncompatiblePointer);
 ENUM_SYNC(CXAssignConvertType_IncompatibleFunctionPointer,
-          clang::Sema::IncompatibleFunctionPointer);
+          clang::AssignConvertType::IncompatibleFunctionPointer);
 ENUM_SYNC(CXAssignConvertType_IncompatibleFunctionPointerStrict,
-          clang::Sema::IncompatibleFunctionPointerStrict);
+          clang::AssignConvertType::IncompatibleFunctionPointerStrict);
 ENUM_SYNC(CXAssignConvertType_IncompatiblePointerSign,
-          clang::Sema::IncompatiblePointerSign);
+          clang::AssignConvertType::IncompatiblePointerSign);
 ENUM_SYNC(CXAssignConvertType_CompatiblePointerDiscardsQualifiers,
-          clang::Sema::CompatiblePointerDiscardsQualifiers);
+          clang::AssignConvertType::CompatiblePointerDiscardsQualifiers);
 ENUM_SYNC(CXAssignConvertType_IncompatiblePointerDiscardsQualifiers,
-          clang::Sema::IncompatiblePointerDiscardsQualifiers);
+          clang::AssignConvertType::IncompatiblePointerDiscardsQualifiers);
+ENUM_SYNC(CXAssignConvertType_IncompatiblePointerDiscardsOverflowBehavior,
+          clang::AssignConvertType::IncompatiblePointerDiscardsOverflowBehavior);
 ENUM_SYNC(CXAssignConvertType_IncompatibleNestedPointerAddressSpaceMismatch,
-          clang::Sema::IncompatibleNestedPointerAddressSpaceMismatch);
+          clang::AssignConvertType::IncompatibleNestedPointerAddressSpaceMismatch);
 ENUM_SYNC(CXAssignConvertType_IncompatibleNestedPointerQualifiers,
-          clang::Sema::IncompatibleNestedPointerQualifiers);
-ENUM_SYNC(CXAssignConvertType_IncompatibleVectors, clang::Sema::IncompatibleVectors);
-ENUM_SYNC(CXAssignConvertType_IntToBlockPointer, clang::Sema::IntToBlockPointer);
+          clang::AssignConvertType::IncompatibleNestedPointerQualifiers);
+ENUM_SYNC(CXAssignConvertType_IncompatibleVectors,
+          clang::AssignConvertType::IncompatibleVectors);
+ENUM_SYNC(CXAssignConvertType_IntToBlockPointer,
+          clang::AssignConvertType::IntToBlockPointer);
 ENUM_SYNC(CXAssignConvertType_IncompatibleBlockPointer,
-          clang::Sema::IncompatibleBlockPointer);
+          clang::AssignConvertType::IncompatibleBlockPointer);
 ENUM_SYNC(CXAssignConvertType_IncompatibleObjCQualifiedId,
-          clang::Sema::IncompatibleObjCQualifiedId);
+          clang::AssignConvertType::IncompatibleObjCQualifiedId);
 ENUM_SYNC(CXAssignConvertType_IncompatibleObjCWeakRef,
-          clang::Sema::IncompatibleObjCWeakRef);
-ENUM_SYNC(CXAssignConvertType_Incompatible, clang::Sema::Incompatible);
+          clang::AssignConvertType::IncompatibleObjCWeakRef);
+ENUM_SYNC(CXAssignConvertType_IncompatibleOBTKinds,
+          clang::AssignConvertType::IncompatibleOBTKinds);
+ENUM_SYNC(CXAssignConvertType_CompatibleOBTDiscards,
+          clang::AssignConvertType::CompatibleOBTDiscards);
+ENUM_SYNC(CXAssignConvertType_Incompatible, clang::AssignConvertType::Incompatible);
 
-// clang/Sema/Sema.h: enum Sema::AllowFoldKind
-ENUM_SYNC(CXAllowFoldKind_NoFold, clang::Sema::NoFold);
-ENUM_SYNC(CXAllowFoldKind_AllowFold, clang::Sema::AllowFold);
+// clang/Sema/Sema.h: enum class AllowFoldKind
+ENUM_SYNC(CXAllowFoldKind_No, clang::AllowFoldKind::No);
+ENUM_SYNC(CXAllowFoldKind_Allow, clang::AllowFoldKind::Allow);
 
 // clang/Sema/Sema.h: enum class AssignmentAction
 ENUM_SYNC(CXAssignmentAction_AA_Assigning, clang::AssignmentAction::Assigning);
@@ -1766,25 +1848,24 @@ ENUM_SYNC(CXImplicitConversionRank_ICR_HLSL_Dimension_Reduction_Promotion,
 ENUM_SYNC(CXImplicitConversionRank_ICR_HLSL_Dimension_Reduction_Conversion,
           clang::ICR_HLSL_Dimension_Reduction_Conversion);
 
-// clang/Sema/Sema.h: enum Sema::VarArgKind
-ENUM_SYNC(CXVarArgKind_VAK_Valid, clang::Sema::VAK_Valid);
-ENUM_SYNC(CXVarArgKind_VAK_ValidInCXX11, clang::Sema::VAK_ValidInCXX11);
-ENUM_SYNC(CXVarArgKind_VAK_Undefined, clang::Sema::VAK_Undefined);
-ENUM_SYNC(CXVarArgKind_VAK_MSVCUndefined, clang::Sema::VAK_MSVCUndefined);
-ENUM_SYNC(CXVarArgKind_VAK_Invalid, clang::Sema::VAK_Invalid);
+// clang/Sema/Sema.h: enum class VarArgKind
+ENUM_SYNC(CXVarArgKind_Valid, clang::VarArgKind::Valid);
+ENUM_SYNC(CXVarArgKind_ValidInCXX11, clang::VarArgKind::ValidInCXX11);
+ENUM_SYNC(CXVarArgKind_Undefined, clang::VarArgKind::Undefined);
+ENUM_SYNC(CXVarArgKind_MSVCUndefined, clang::VarArgKind::MSVCUndefined);
+ENUM_SYNC(CXVarArgKind_Invalid, clang::VarArgKind::Invalid);
 
-// clang/Sema/Sema.h: enum Sema::CCEKind
-ENUM_SYNC(CXCCEKind_CCEK_CaseValue, clang::Sema::CCEK_CaseValue);
-ENUM_SYNC(CXCCEKind_CCEK_Enumerator, clang::Sema::CCEK_Enumerator);
-ENUM_SYNC(CXCCEKind_CCEK_TemplateArg, clang::Sema::CCEK_TemplateArg);
-ENUM_SYNC(CXCCEKind_CCEK_InjectedTTP, clang::Sema::CCEK_InjectedTTP);
-ENUM_SYNC(CXCCEKind_CCEK_ArrayBound, clang::Sema::CCEK_ArrayBound);
-ENUM_SYNC(CXCCEKind_CCEK_ExplicitBool, clang::Sema::CCEK_ExplicitBool);
-ENUM_SYNC(CXCCEKind_CCEK_Noexcept, clang::Sema::CCEK_Noexcept);
-ENUM_SYNC(CXCCEKind_CCEK_StaticAssertMessageSize,
-          clang::Sema::CCEK_StaticAssertMessageSize);
-ENUM_SYNC(CXCCEKind_CCEK_StaticAssertMessageData,
-          clang::Sema::CCEK_StaticAssertMessageData);
+// clang/Sema/Sema.h: enum class CCEKind
+ENUM_SYNC(CXCCEKind_CaseValue, clang::CCEKind::CaseValue);
+ENUM_SYNC(CXCCEKind_Enumerator, clang::CCEKind::Enumerator);
+ENUM_SYNC(CXCCEKind_TemplateArg, clang::CCEKind::TemplateArg);
+ENUM_SYNC(CXCCEKind_TempArgStrict, clang::CCEKind::TempArgStrict);
+ENUM_SYNC(CXCCEKind_ArrayBound, clang::CCEKind::ArrayBound);
+ENUM_SYNC(CXCCEKind_ExplicitBool, clang::CCEKind::ExplicitBool);
+ENUM_SYNC(CXCCEKind_Noexcept, clang::CCEKind::Noexcept);
+ENUM_SYNC(CXCCEKind_StaticAssertMessageSize, clang::CCEKind::StaticAssertMessageSize);
+ENUM_SYNC(CXCCEKind_StaticAssertMessageData, clang::CCEKind::StaticAssertMessageData);
+ENUM_SYNC(CXCCEKind_PackIndex, clang::CCEKind::PackIndex);
 
 ENUM_SYNC(CXAllowedExplicit_None, clang::Sema::AllowedExplicit::None);
 ENUM_SYNC(CXAllowedExplicit_Conversions, clang::Sema::AllowedExplicit::Conversions);
@@ -1803,8 +1884,6 @@ ENUM_SYNC(CXTemplateParameterListEqualKind_TPL_TemplateMatch,
           clang::Sema::TPL_TemplateMatch);
 ENUM_SYNC(CXTemplateParameterListEqualKind_TPL_TemplateTemplateParmMatch,
           clang::Sema::TPL_TemplateTemplateParmMatch);
-ENUM_SYNC(CXTemplateParameterListEqualKind_TPL_TemplateTemplateArgumentMatch,
-          clang::Sema::TPL_TemplateTemplateArgumentMatch);
 ENUM_SYNC(CXTemplateParameterListEqualKind_TPL_TemplateParamsEquivalent,
           clang::Sema::TPL_TemplateParamsEquivalent);
 
@@ -1851,18 +1930,17 @@ ENUM_SYNC(CXConditionKind_Boolean, clang::Sema::ConditionKind::Boolean);
 ENUM_SYNC(CXConditionKind_ConstexprIf, clang::Sema::ConditionKind::ConstexprIf);
 ENUM_SYNC(CXConditionKind_Switch, clang::Sema::ConditionKind::Switch);
 
-// clang/Sema/Sema.h: enum Sema::FormatStringType
-ENUM_SYNC(CXFormatStringType_FST_Scanf, clang::Sema::FST_Scanf);
-ENUM_SYNC(CXFormatStringType_FST_Printf, clang::Sema::FST_Printf);
-ENUM_SYNC(CXFormatStringType_FST_NSString, clang::Sema::FST_NSString);
-ENUM_SYNC(CXFormatStringType_FST_Strftime, clang::Sema::FST_Strftime);
-ENUM_SYNC(CXFormatStringType_FST_Strfmon, clang::Sema::FST_Strfmon);
-ENUM_SYNC(CXFormatStringType_FST_Kprintf, clang::Sema::FST_Kprintf);
-ENUM_SYNC(CXFormatStringType_FST_FreeBSDKPrintf, clang::Sema::FST_FreeBSDKPrintf);
-ENUM_SYNC(CXFormatStringType_FST_OSTrace, clang::Sema::FST_OSTrace);
-ENUM_SYNC(CXFormatStringType_FST_OSLog, clang::Sema::FST_OSLog);
-ENUM_SYNC(CXFormatStringType_FST_Syslog, clang::Sema::FST_Syslog);
-ENUM_SYNC(CXFormatStringType_FST_Unknown, clang::Sema::FST_Unknown);
+// clang/Sema/Sema.h: enum class FormatStringType
+ENUM_SYNC(CXFormatStringType_Scanf, clang::FormatStringType::Scanf);
+ENUM_SYNC(CXFormatStringType_Printf, clang::FormatStringType::Printf);
+ENUM_SYNC(CXFormatStringType_NSString, clang::FormatStringType::NSString);
+ENUM_SYNC(CXFormatStringType_Strftime, clang::FormatStringType::Strftime);
+ENUM_SYNC(CXFormatStringType_Strfmon, clang::FormatStringType::Strfmon);
+ENUM_SYNC(CXFormatStringType_Kprintf, clang::FormatStringType::Kprintf);
+ENUM_SYNC(CXFormatStringType_FreeBSDKPrintf, clang::FormatStringType::FreeBSDKPrintf);
+ENUM_SYNC(CXFormatStringType_OSTrace, clang::FormatStringType::OSTrace);
+ENUM_SYNC(CXFormatStringType_OSLog, clang::FormatStringType::OSLog);
+ENUM_SYNC(CXFormatStringType_Unknown, clang::FormatStringType::Unknown);
 
 // clang/Sema/Overload.h: enum OverloadCandidateRewriteKind
 ENUM_SYNC(CXOverloadCandidateRewriteKind_CRK_None, clang::CRK_None);
@@ -1880,23 +1958,25 @@ ENUM_SYNC(CXFunctionEmissionStatus_TemplateDiscarded,
           clang::Sema::FunctionEmissionStatus::TemplateDiscarded);
 ENUM_SYNC(CXFunctionEmissionStatus_Unknown, clang::Sema::FunctionEmissionStatus::Unknown);
 
-// clang/Sema/Sema.h: enum Sema::VariadicCallType
-ENUM_SYNC(CXVariadicCallType_VariadicFunction, clang::Sema::VariadicFunction);
-ENUM_SYNC(CXVariadicCallType_VariadicBlock, clang::Sema::VariadicBlock);
-ENUM_SYNC(CXVariadicCallType_VariadicMethod, clang::Sema::VariadicMethod);
-ENUM_SYNC(CXVariadicCallType_VariadicConstructor, clang::Sema::VariadicConstructor);
-ENUM_SYNC(CXVariadicCallType_VariadicDoesNotApply, clang::Sema::VariadicDoesNotApply);
+// clang/Sema/Sema.h: enum class VariadicCallType
+ENUM_SYNC(CXVariadicCallType_Function, clang::VariadicCallType::Function);
+ENUM_SYNC(CXVariadicCallType_Block, clang::VariadicCallType::Block);
+ENUM_SYNC(CXVariadicCallType_Method, clang::VariadicCallType::Method);
+ENUM_SYNC(CXVariadicCallType_Constructor, clang::VariadicCallType::Constructor);
+ENUM_SYNC(CXVariadicCallType_DoesNotApply, clang::VariadicCallType::DoesNotApply);
 
-// clang/Sema/Sema.h: enum Sema::ArithConvKind
-ENUM_SYNC(CXArithConvKind_ACK_Arithmetic, clang::Sema::ACK_Arithmetic);
-ENUM_SYNC(CXArithConvKind_ACK_BitwiseOp, clang::Sema::ACK_BitwiseOp);
-ENUM_SYNC(CXArithConvKind_ACK_Comparison, clang::Sema::ACK_Comparison);
-ENUM_SYNC(CXArithConvKind_ACK_Conditional, clang::Sema::ACK_Conditional);
-ENUM_SYNC(CXArithConvKind_ACK_CompAssign, clang::Sema::ACK_CompAssign);
+// clang/Sema/Sema.h: enum class ArithConvKind
+ENUM_SYNC(CXArithConvKind_Arithmetic, clang::ArithConvKind::Arithmetic);
+ENUM_SYNC(CXArithConvKind_BitwiseOp, clang::ArithConvKind::BitwiseOp);
+ENUM_SYNC(CXArithConvKind_Comparison, clang::ArithConvKind::Comparison);
+ENUM_SYNC(CXArithConvKind_Conditional, clang::ArithConvKind::Conditional);
+ENUM_SYNC(CXArithConvKind_CompAssign, clang::ArithConvKind::CompAssign);
 
-// clang/Sema/Sema.h: enum Sema::TrivialABIHandling
-ENUM_SYNC(CXTrivialABIHandling_TAH_IgnoreTrivialABI, clang::Sema::TAH_IgnoreTrivialABI);
-ENUM_SYNC(CXTrivialABIHandling_TAH_ConsiderTrivialABI, clang::Sema::TAH_ConsiderTrivialABI);
+// clang/Sema/Sema.h: enum class TrivialABIHandling
+ENUM_SYNC(CXTrivialABIHandling_IgnoreTrivialABI,
+          clang::TrivialABIHandling::IgnoreTrivialABI);
+ENUM_SYNC(CXTrivialABIHandling_ConsiderTrivialABI,
+          clang::TrivialABIHandling::ConsiderTrivialABI);
 
 // clang/Sema/Overload.h: enum NarrowingKind
 ENUM_SYNC(CXNarrowingKind_NK_Not_Narrowing, clang::NK_Not_Narrowing);
@@ -1905,10 +1985,10 @@ ENUM_SYNC(CXNarrowingKind_NK_Constant_Narrowing, clang::NK_Constant_Narrowing);
 ENUM_SYNC(CXNarrowingKind_NK_Variable_Narrowing, clang::NK_Variable_Narrowing);
 ENUM_SYNC(CXNarrowingKind_NK_Dependent_Narrowing, clang::NK_Dependent_Narrowing);
 
-// clang/Sema/Sema.h: enum Sema::AllocationFunctionScope
-ENUM_SYNC(CXAllocationFunctionScope_AFS_Global, clang::Sema::AFS_Global);
-ENUM_SYNC(CXAllocationFunctionScope_AFS_Class, clang::Sema::AFS_Class);
-ENUM_SYNC(CXAllocationFunctionScope_AFS_Both, clang::Sema::AFS_Both);
+// clang/Sema/Sema.h: enum class AllocationFunctionScope
+ENUM_SYNC(CXAllocationFunctionScope_Global, clang::AllocationFunctionScope::Global);
+ENUM_SYNC(CXAllocationFunctionScope_Class, clang::AllocationFunctionScope::Class);
+ENUM_SYNC(CXAllocationFunctionScope_Both, clang::AllocationFunctionScope::Both);
 
 // clang/Sema/Sema.h: enum class Sema::FnBodyKind
 ENUM_SYNC(CXFnBodyKind_Other, clang::Sema::FnBodyKind::Other);
@@ -1940,6 +2020,8 @@ ENUM_SYNC(CXExpressionKind_EK_TemplateArgument,
           clang::Sema::ExpressionEvaluationContextRecord::EK_TemplateArgument);
 ENUM_SYNC(CXExpressionKind_EK_AttrArgument,
           clang::Sema::ExpressionEvaluationContextRecord::EK_AttrArgument);
+ENUM_SYNC(CXExpressionKind_EK_VariableInit,
+          clang::Sema::ExpressionEvaluationContextRecord::EK_VariableInit);
 ENUM_SYNC(CXExpressionKind_EK_Other,
           clang::Sema::ExpressionEvaluationContextRecord::EK_Other);
 
@@ -1996,17 +2078,17 @@ ENUM_SYNC(CXTemplateNameKindForDiagnostics_Concept,
 ENUM_SYNC(CXTemplateNameKindForDiagnostics_DependentTemplate,
           clang::Sema::TemplateNameKindForDiagnostics::DependentTemplate);
 
-// clang/Sema/Sema.h: enum Sema::NonTagKind
-ENUM_SYNC(CXNonTagKind_NTK_NonStruct, clang::Sema::NTK_NonStruct);
-ENUM_SYNC(CXNonTagKind_NTK_NonClass, clang::Sema::NTK_NonClass);
-ENUM_SYNC(CXNonTagKind_NTK_NonUnion, clang::Sema::NTK_NonUnion);
-ENUM_SYNC(CXNonTagKind_NTK_NonEnum, clang::Sema::NTK_NonEnum);
-ENUM_SYNC(CXNonTagKind_NTK_Typedef, clang::Sema::NTK_Typedef);
-ENUM_SYNC(CXNonTagKind_NTK_TypeAlias, clang::Sema::NTK_TypeAlias);
-ENUM_SYNC(CXNonTagKind_NTK_Template, clang::Sema::NTK_Template);
-ENUM_SYNC(CXNonTagKind_NTK_TypeAliasTemplate, clang::Sema::NTK_TypeAliasTemplate);
-ENUM_SYNC(CXNonTagKind_NTK_TemplateTemplateArgument,
-          clang::Sema::NTK_TemplateTemplateArgument);
+// clang/Sema/Sema.h: enum class NonTagKind
+ENUM_SYNC(CXNonTagKind_NonStruct, clang::NonTagKind::NonStruct);
+ENUM_SYNC(CXNonTagKind_NonClass, clang::NonTagKind::NonClass);
+ENUM_SYNC(CXNonTagKind_NonUnion, clang::NonTagKind::NonUnion);
+ENUM_SYNC(CXNonTagKind_NonEnum, clang::NonTagKind::NonEnum);
+ENUM_SYNC(CXNonTagKind_Typedef, clang::NonTagKind::Typedef);
+ENUM_SYNC(CXNonTagKind_TypeAlias, clang::NonTagKind::TypeAlias);
+ENUM_SYNC(CXNonTagKind_Template, clang::NonTagKind::Template);
+ENUM_SYNC(CXNonTagKind_TypeAliasTemplate, clang::NonTagKind::TypeAliasTemplate);
+ENUM_SYNC(CXNonTagKind_TemplateTemplateArgument,
+          clang::NonTagKind::TemplateTemplateArgument);
 
 // clang/Sema/Sema.h: enum Sema::AccessResult
 ENUM_SYNC(CXAccessResult_AR_accessible, clang::Sema::AR_accessible);
@@ -2046,7 +2128,7 @@ ENUM_SYNC(CXScopeFlags_SEHFilterScope, clang::Scope::SEHFilterScope);
 ENUM_SYNC(CXScopeFlags_CompoundStmtScope, clang::Scope::CompoundStmtScope);
 ENUM_SYNC(CXScopeFlags_ClassInheritanceScope, clang::Scope::ClassInheritanceScope);
 ENUM_SYNC(CXScopeFlags_CatchScope, clang::Scope::CatchScope);
-ENUM_SYNC(CXScopeFlags_ConditionVarScope, clang::Scope::ConditionVarScope);
+ENUM_SYNC(CXScopeFlags_ExpansionStmtScope, clang::Scope::ExpansionStmtScope);
 ENUM_SYNC(CXScopeFlags_OpenMPOrderClauseScope, clang::Scope::OpenMPOrderClauseScope);
 ENUM_SYNC(CXScopeFlags_LambdaScope, clang::Scope::LambdaScope);
 
@@ -2057,6 +2139,7 @@ ENUM_SYNC(CXTPOC_TPOC_Other, clang::TPOC_Other);
 ENUM_SYNC(CXFormatArgumentPassingKind_FAPK_Fixed, clang::Sema::FAPK_Fixed);
 ENUM_SYNC(CXFormatArgumentPassingKind_FAPK_Variadic, clang::Sema::FAPK_Variadic);
 ENUM_SYNC(CXFormatArgumentPassingKind_FAPK_VAList, clang::Sema::FAPK_VAList);
+ENUM_SYNC(CXFormatArgumentPassingKind_FAPK_Elsewhere, clang::Sema::FAPK_Elsewhere);
 
 // clang/Driver/Driver.h: enum clang::driver::ModuleHeaderMode
 ENUM_SYNC(CXModuleHeaderMode_HeaderMode_None, clang::driver::HeaderMode_None);
@@ -2131,9 +2214,9 @@ ENUM_SYNC(CXObjCIvarDecl_Protected, clang::ObjCIvarDecl::Protected);
 ENUM_SYNC(CXObjCIvarDecl_Public, clang::ObjCIvarDecl::Public);
 ENUM_SYNC(CXObjCIvarDecl_Package, clang::ObjCIvarDecl::Package);
 
-// clang/Sema/Sema.h: enum Sema::CorrectTypoKind
-ENUM_SYNC(CXCorrectTypoKind_CTK_NonError, clang::Sema::CTK_NonError);
-ENUM_SYNC(CXCorrectTypoKind_CTK_ErrorRecovery, clang::Sema::CTK_ErrorRecovery);
+// clang/Sema/Sema.h: enum class CorrectTypoKind
+ENUM_SYNC(CXCorrectTypoKind_NonError, clang::CorrectTypoKind::NonError);
+ENUM_SYNC(CXCorrectTypoKind_ErrorRecovery, clang::CorrectTypoKind::ErrorRecovery);
 
 // clang/AST/ASTDumperUtils.h: enum clang::ASTDumpOutputFormat
 ENUM_SYNC(CXASTDumpOutputFormat_ADOF_Default, clang::ADOF_Default);
@@ -2145,12 +2228,15 @@ ENUM_SYNC(CXCXXCtorType_Ctor_Base, clang::Ctor_Base);
 ENUM_SYNC(CXCXXCtorType_Ctor_Comdat, clang::Ctor_Comdat);
 ENUM_SYNC(CXCXXCtorType_Ctor_CopyingClosure, clang::Ctor_CopyingClosure);
 ENUM_SYNC(CXCXXCtorType_Ctor_DefaultClosure, clang::Ctor_DefaultClosure);
+ENUM_SYNC(CXCXXCtorType_Ctor_Unified, clang::Ctor_Unified);
 
 // clang/Basic/ABI.h: enum clang::CXXDtorType
 ENUM_SYNC(CXCXXDtorType_Dtor_Deleting, clang::Dtor_Deleting);
 ENUM_SYNC(CXCXXDtorType_Dtor_Complete, clang::Dtor_Complete);
 ENUM_SYNC(CXCXXDtorType_Dtor_Base, clang::Dtor_Base);
 ENUM_SYNC(CXCXXDtorType_Dtor_Comdat, clang::Dtor_Comdat);
+ENUM_SYNC(CXCXXDtorType_Dtor_Unified, clang::Dtor_Unified);
+ENUM_SYNC(CXCXXDtorType_Dtor_VectorDeleting, clang::Dtor_VectorDeleting);
 
 // clang/Analysis/Analyses/UninitializedValues.h: enum Kind (nested in clang::UninitUse)
 ENUM_SYNC(CXUninitUseKind_Maybe, clang::UninitUse::Maybe);
@@ -2171,6 +2257,7 @@ ENUM_SYNC(CXABIArgInfo_IndirectAliased, clang::CodeGen::ABIArgInfo::IndirectAlia
 ENUM_SYNC(CXABIArgInfo_Ignore, clang::CodeGen::ABIArgInfo::Ignore);
 ENUM_SYNC(CXABIArgInfo_Expand, clang::CodeGen::ABIArgInfo::Expand);
 ENUM_SYNC(CXABIArgInfo_CoerceAndExpand, clang::CodeGen::ABIArgInfo::CoerceAndExpand);
+ENUM_SYNC(CXABIArgInfo_TargetSpecific, clang::CodeGen::ABIArgInfo::TargetSpecific);
 ENUM_SYNC(CXABIArgInfo_InAlloca, clang::CodeGen::ABIArgInfo::InAlloca);
 // clang/CodeGen/BackendUtil.h: enum clang::BackendAction
 ENUM_SYNC(CXBackendAction_Backend_EmitAssembly, clang::Backend_EmitAssembly);
@@ -2226,34 +2313,28 @@ ENUM_SYNC(CXIncludeBlocksStyle_IBS_Regroup, clang::tooling::IncludeStyle::IBS_Re
 // clang/Tooling/Inclusions/HeaderIncludes.h: enum class IncludeDirective
 ENUM_SYNC(CXIncludeDirective_Include, clang::tooling::IncludeDirective::Include);
 ENUM_SYNC(CXIncludeDirective_Import, clang::tooling::IncludeDirective::Import);
-// clang/Tooling/DependencyScanning/DependencyScanningService.h:
+// clang/DependencyScanning/DependencyScanningService.h:
 // enum class dependencies::ScanningMode
 ENUM_SYNC(CXScanningMode_CanonicalPreprocessing,
-          clang::tooling::dependencies::ScanningMode::CanonicalPreprocessing);
+          clang::dependencies::ScanningMode::CanonicalPreprocessing);
 ENUM_SYNC(CXScanningMode_DependencyDirectivesScan,
-          clang::tooling::dependencies::ScanningMode::DependencyDirectivesScan);
-// ... enum class dependencies::ScanningOutputFormat
-ENUM_SYNC(CXScanningOutputFormat_Make,
-          clang::tooling::dependencies::ScanningOutputFormat::Make);
-ENUM_SYNC(CXScanningOutputFormat_Full,
-          clang::tooling::dependencies::ScanningOutputFormat::Full);
-ENUM_SYNC(CXScanningOutputFormat_P1689,
-          clang::tooling::dependencies::ScanningOutputFormat::P1689);
-// ... enum class dependencies::ScanningOptimizations, a bitmask enum. `Default` aliases
-// `All` and LLVM_MARK_AS_BITMASK_ENUM adds an alias of `Macros`; neither is
-// mirrored, so neither is synced.
-ENUM_SYNC(CXScanningOptimizations_None,
-          clang::tooling::dependencies::ScanningOptimizations::None);
+          clang::dependencies::ScanningMode::DependencyDirectivesScan);
+// ... enum class dependencies::ScanningOptimizations, a bitmask enum.
+// LLVM_MARK_AS_BITMASK_ENUM adds an alias of `IgnoreCWD`, which is not mirrored, so it is
+// not synced.
+ENUM_SYNC(CXScanningOptimizations_None, clang::dependencies::ScanningOptimizations::None);
 ENUM_SYNC(CXScanningOptimizations_HeaderSearch,
-          clang::tooling::dependencies::ScanningOptimizations::HeaderSearch);
+          clang::dependencies::ScanningOptimizations::HeaderSearch);
 ENUM_SYNC(CXScanningOptimizations_SystemWarnings,
-          clang::tooling::dependencies::ScanningOptimizations::SystemWarnings);
-ENUM_SYNC(CXScanningOptimizations_VFS,
-          clang::tooling::dependencies::ScanningOptimizations::VFS);
+          clang::dependencies::ScanningOptimizations::SystemWarnings);
+ENUM_SYNC(CXScanningOptimizations_VFS, clang::dependencies::ScanningOptimizations::VFS);
 ENUM_SYNC(CXScanningOptimizations_Macros,
-          clang::tooling::dependencies::ScanningOptimizations::Macros);
-ENUM_SYNC(CXScanningOptimizations_All,
-          clang::tooling::dependencies::ScanningOptimizations::All);
+          clang::dependencies::ScanningOptimizations::Macros);
+ENUM_SYNC(CXScanningOptimizations_IgnoreCWD,
+          clang::dependencies::ScanningOptimizations::IgnoreCWD);
+ENUM_SYNC(CXScanningOptimizations_Default,
+          clang::dependencies::ScanningOptimizations::Default);
+ENUM_SYNC(CXScanningOptimizations_All, clang::dependencies::ScanningOptimizations::All);
 // clang/AST/ASTImportError.h: enum clang::ASTImportError::ErrorKind
 ENUM_SYNC(CXASTImportError_NameConflict, clang::ASTImportError::NameConflict);
 ENUM_SYNC(CXASTImportError_UnsupportedConstruct,
@@ -2281,9 +2362,6 @@ ENUM_SYNC(CXVTableComponent_CK_DeletingDtorPointer,
           clang::VTableComponent::CK_DeletingDtorPointer);
 ENUM_SYNC(CXVTableComponent_CK_UnusedFunctionPointer,
           clang::VTableComponent::CK_UnusedFunctionPointer);
-// clang/AST/VTableBuilder.h: enum clang::ItaniumVTableContext::VTableComponentLayout
-ENUM_SYNC(CXItaniumVTableContext_Pointer, clang::ItaniumVTableContext::Pointer);
-ENUM_SYNC(CXItaniumVTableContext_Relative, clang::ItaniumVTableContext::Relative);
 // clang/AST/ExprConcepts.h: enum clang::concepts::Requirement::RequirementKind
 ENUM_SYNC(CXRequirement_RK_Type, clang::concepts::Requirement::RK_Type);
 ENUM_SYNC(CXRequirement_RK_Simple, clang::concepts::Requirement::RK_Simple);
@@ -2400,7 +2478,6 @@ ENUM_SYNC(CXActionKind_RewriteObjC, clang::frontend::RewriteObjC);
 ENUM_SYNC(CXActionKind_RewriteTest, clang::frontend::RewriteTest);
 ENUM_SYNC(CXActionKind_RunAnalysis, clang::frontend::RunAnalysis);
 ENUM_SYNC(CXActionKind_TemplightDump, clang::frontend::TemplightDump);
-ENUM_SYNC(CXActionKind_MigrateSource, clang::frontend::MigrateSource);
 ENUM_SYNC(CXActionKind_RunPreprocessorOnly, clang::frontend::RunPreprocessorOnly);
 ENUM_SYNC(CXActionKind_PrintDependencyDirectivesSourceMinimizerOutput,
           clang::frontend::PrintDependencyDirectivesSourceMinimizerOutput);
@@ -2460,11 +2537,14 @@ ENUM_SYNC(CXLangStandardKind_lang_cxx23, clang::LangStandard::lang_cxx23);
 ENUM_SYNC(CXLangStandardKind_lang_gnucxx23, clang::LangStandard::lang_gnucxx23);
 ENUM_SYNC(CXLangStandardKind_lang_cxx26, clang::LangStandard::lang_cxx26);
 ENUM_SYNC(CXLangStandardKind_lang_gnucxx26, clang::LangStandard::lang_gnucxx26);
+ENUM_SYNC(CXLangStandardKind_lang_cxx29, clang::LangStandard::lang_cxx29);
+ENUM_SYNC(CXLangStandardKind_lang_gnucxx29, clang::LangStandard::lang_gnucxx29);
 ENUM_SYNC(CXLangStandardKind_lang_opencl10, clang::LangStandard::lang_opencl10);
 ENUM_SYNC(CXLangStandardKind_lang_opencl11, clang::LangStandard::lang_opencl11);
 ENUM_SYNC(CXLangStandardKind_lang_opencl12, clang::LangStandard::lang_opencl12);
 ENUM_SYNC(CXLangStandardKind_lang_opencl20, clang::LangStandard::lang_opencl20);
 ENUM_SYNC(CXLangStandardKind_lang_opencl30, clang::LangStandard::lang_opencl30);
+ENUM_SYNC(CXLangStandardKind_lang_opencl31, clang::LangStandard::lang_opencl31);
 ENUM_SYNC(CXLangStandardKind_lang_openclcpp10, clang::LangStandard::lang_openclcpp10);
 ENUM_SYNC(CXLangStandardKind_lang_openclcpp2021, clang::LangStandard::lang_openclcpp2021);
 ENUM_SYNC(CXLangStandardKind_lang_hlsl, clang::LangStandard::lang_hlsl);
@@ -2558,14 +2638,14 @@ ENUM_SYNC(CXOptionClass_CommaJoinedClass, llvm::opt::Option::CommaJoinedClass);
 ENUM_SYNC(CXOptionClass_MultiArgClass, llvm::opt::Option::MultiArgClass);
 ENUM_SYNC(CXOptionClass_JoinedOrSeparateClass, llvm::opt::Option::JoinedOrSeparateClass);
 ENUM_SYNC(CXOptionClass_JoinedAndSeparateClass, llvm::opt::Option::JoinedAndSeparateClass);
-// clang/Driver/Options.h: enum clang::driver::options::ClangVisibility
-ENUM_SYNC(CXClangVisibility_ClangOption, clang::driver::options::ClangOption);
-ENUM_SYNC(CXClangVisibility_CLOption, clang::driver::options::CLOption);
-ENUM_SYNC(CXClangVisibility_CC1Option, clang::driver::options::CC1Option);
-ENUM_SYNC(CXClangVisibility_CC1AsOption, clang::driver::options::CC1AsOption);
-ENUM_SYNC(CXClangVisibility_FlangOption, clang::driver::options::FlangOption);
-ENUM_SYNC(CXClangVisibility_FC1Option, clang::driver::options::FC1Option);
-ENUM_SYNC(CXClangVisibility_DXCOption, clang::driver::options::DXCOption);
+// clang/Options/Options.h: enum clang::options::ClangVisibility
+ENUM_SYNC(CXClangVisibility_ClangOption, clang::options::ClangOption);
+ENUM_SYNC(CXClangVisibility_CLOption, clang::options::CLOption);
+ENUM_SYNC(CXClangVisibility_CC1Option, clang::options::CC1Option);
+ENUM_SYNC(CXClangVisibility_CC1AsOption, clang::options::CC1AsOption);
+ENUM_SYNC(CXClangVisibility_FlangOption, clang::options::FlangOption);
+ENUM_SYNC(CXClangVisibility_FC1Option, clang::options::FC1Option);
+ENUM_SYNC(CXClangVisibility_DXCOption, clang::options::DXCOption);
 // clang/StaticAnalyzer/Core/AnalyzerOptions.h: enum clang::AnalysisConstraints
 ENUM_SYNC(CXAnalysisConstraints_RangeConstraintsModel, clang::RangeConstraintsModel);
 ENUM_SYNC(CXAnalysisConstraints_Z3ConstraintsModel, clang::Z3ConstraintsModel);
@@ -2586,6 +2666,7 @@ ENUM_SYNC(CXSymbolKind_Module, clang::index::SymbolKind::Module);
 ENUM_SYNC(CXSymbolKind_Namespace, clang::index::SymbolKind::Namespace);
 ENUM_SYNC(CXSymbolKind_NamespaceAlias, clang::index::SymbolKind::NamespaceAlias);
 ENUM_SYNC(CXSymbolKind_Macro, clang::index::SymbolKind::Macro);
+ENUM_SYNC(CXSymbolKind_IncludeDirective, clang::index::SymbolKind::IncludeDirective);
 ENUM_SYNC(CXSymbolKind_Enum, clang::index::SymbolKind::Enum);
 ENUM_SYNC(CXSymbolKind_Struct, clang::index::SymbolKind::Struct);
 ENUM_SYNC(CXSymbolKind_Class, clang::index::SymbolKind::Class);
@@ -2605,15 +2686,13 @@ ENUM_SYNC(CXSymbolKind_ClassProperty, clang::index::SymbolKind::ClassProperty);
 ENUM_SYNC(CXSymbolKind_StaticProperty, clang::index::SymbolKind::StaticProperty);
 ENUM_SYNC(CXSymbolKind_Constructor, clang::index::SymbolKind::Constructor);
 ENUM_SYNC(CXSymbolKind_Destructor, clang::index::SymbolKind::Destructor);
-ENUM_SYNC(CXSymbolKind_ConversionFunction,
-          clang::index::SymbolKind::ConversionFunction);
+ENUM_SYNC(CXSymbolKind_ConversionFunction, clang::index::SymbolKind::ConversionFunction);
 ENUM_SYNC(CXSymbolKind_Parameter, clang::index::SymbolKind::Parameter);
 ENUM_SYNC(CXSymbolKind_Using, clang::index::SymbolKind::Using);
 ENUM_SYNC(CXSymbolKind_TemplateTypeParm, clang::index::SymbolKind::TemplateTypeParm);
 ENUM_SYNC(CXSymbolKind_TemplateTemplateParm,
           clang::index::SymbolKind::TemplateTemplateParm);
-ENUM_SYNC(CXSymbolKind_NonTypeTemplateParm,
-          clang::index::SymbolKind::NonTypeTemplateParm);
+ENUM_SYNC(CXSymbolKind_NonTypeTemplateParm, clang::index::SymbolKind::NonTypeTemplateParm);
 ENUM_SYNC(CXSymbolKind_Concept, clang::index::SymbolKind::Concept);
 // clang/Index/IndexSymbol.h: enum class clang::index::SymbolLanguage : uint8_t
 ENUM_SYNC(CXSymbolLanguage_C, clang::index::SymbolLanguage::C);
@@ -2631,6 +2710,8 @@ ENUM_SYNC(CXSymbolSubKind_AccessorSetter, clang::index::SymbolSubKind::AccessorS
 ENUM_SYNC(CXSymbolSubKind_UsingTypename, clang::index::SymbolSubKind::UsingTypename);
 ENUM_SYNC(CXSymbolSubKind_UsingValue, clang::index::SymbolSubKind::UsingValue);
 ENUM_SYNC(CXSymbolSubKind_UsingEnum, clang::index::SymbolSubKind::UsingEnum);
+ENUM_SYNC(CXSymbolSubKind_UsingClass, clang::index::SymbolSubKind::UsingClass);
+ENUM_SYNC(CXSymbolSubKind_UsingStruct, clang::index::SymbolSubKind::UsingStruct);
 // clang/Index/IndexSymbol.h: enum class clang::index::SymbolProperty : uint16_t
 ENUM_SYNC(CXSymbolProperty_Generic, clang::index::SymbolProperty::Generic);
 ENUM_SYNC(CXSymbolProperty_TemplatePartialSpecialization,
@@ -2678,6 +2759,54 @@ ENUM_SYNC(CXSystemSymbolFilterKind_DeclarationsOnly,
 ENUM_SYNC(CXSystemSymbolFilterKind_All,
           clang::index::IndexingOptions::SystemSymbolFilterKind::All);
 
+// clang/AST/TypeBase.h: enum class clang::DeducedKind
+ENUM_SYNC(CXDeducedKind_Undeduced, clang::DeducedKind::Undeduced);
+ENUM_SYNC(CXDeducedKind_Deduced, clang::DeducedKind::Deduced);
+ENUM_SYNC(CXDeducedKind_DeducedAsDependent, clang::DeducedKind::DeducedAsDependent);
+ENUM_SYNC(CXDeducedKind_DeducedAsPack, clang::DeducedKind::DeducedAsPack);
+// clang/Basic/TemplateKinds.h: enum clang::TemplateNameKind
+ENUM_SYNC(CXTemplateNameKind_TNK_Non_template, clang::TNK_Non_template);
+ENUM_SYNC(CXTemplateNameKind_TNK_Function_template, clang::TNK_Function_template);
+ENUM_SYNC(CXTemplateNameKind_TNK_Type_template, clang::TNK_Type_template);
+ENUM_SYNC(CXTemplateNameKind_TNK_Var_template, clang::TNK_Var_template);
+ENUM_SYNC(CXTemplateNameKind_TNK_Dependent_template_name,
+          clang::TNK_Dependent_template_name);
+ENUM_SYNC(CXTemplateNameKind_TNK_Undeclared_template, clang::TNK_Undeclared_template);
+ENUM_SYNC(CXTemplateNameKind_TNK_Concept_template, clang::TNK_Concept_template);
+// clang/Sema/Sema.h: enum class clang::Sema::MemberPointerConversionResult
+ENUM_SYNC(CXMemberPointerConversionResult_Success,
+          clang::Sema::MemberPointerConversionResult::Success);
+ENUM_SYNC(CXMemberPointerConversionResult_DifferentPointee,
+          clang::Sema::MemberPointerConversionResult::DifferentPointee);
+ENUM_SYNC(CXMemberPointerConversionResult_NotDerived,
+          clang::Sema::MemberPointerConversionResult::NotDerived);
+ENUM_SYNC(CXMemberPointerConversionResult_Ambiguous,
+          clang::Sema::MemberPointerConversionResult::Ambiguous);
+ENUM_SYNC(CXMemberPointerConversionResult_Virtual,
+          clang::Sema::MemberPointerConversionResult::Virtual);
+ENUM_SYNC(CXMemberPointerConversionResult_Inaccessible,
+          clang::Sema::MemberPointerConversionResult::Inaccessible);
+// clang/Sema/Sema.h: enum class clang::Sema::MemberPointerConversionDirection
+ENUM_SYNC(CXMemberPointerConversionDirection_Downcast,
+          clang::Sema::MemberPointerConversionDirection::Downcast);
+ENUM_SYNC(CXMemberPointerConversionDirection_Upcast,
+          clang::Sema::MemberPointerConversionDirection::Upcast);
+// clang/Sema/Sema.h: enum class clang::Sema::StringEvaluationContext
+ENUM_SYNC(CXStringEvaluationContext_StaticAssert,
+          clang::Sema::StringEvaluationContext::StaticAssert);
+ENUM_SYNC(CXStringEvaluationContext_Asm, clang::Sema::StringEvaluationContext::Asm);
+// clang/Basic/DiagnosticOptions.h: enum class clang::ShowColorsKind
+ENUM_SYNC(CXShowColorsKind_Auto, clang::ShowColorsKind::Auto);
+ENUM_SYNC(CXShowColorsKind_On, clang::ShowColorsKind::On);
+ENUM_SYNC(CXShowColorsKind_Off, clang::ShowColorsKind::Off);
+// clang/Basic/TargetInfo.h: enum class clang::TargetInfo::ArmStreamingKind
+ENUM_SYNC(CXTargetInfo_ArmStreamingKind_NotStreaming,
+          clang::TargetInfo::ArmStreamingKind::NotStreaming);
+ENUM_SYNC(CXTargetInfo_ArmStreamingKind_StreamingCompatible,
+          clang::TargetInfo::ArmStreamingKind::StreamingCompatible);
+ENUM_SYNC(CXTargetInfo_ArmStreamingKind_Streaming,
+          clang::TargetInfo::ArmStreamingKind::Streaming);
+
 #undef ENUM_SYNC
 
 // ENUM_SYNC proves that each enumerator a mirror lists has upstream's value. It cannot see an
@@ -2691,6 +2820,25 @@ ENUM_SYNC(CXSystemSymbolFilterKind_All,
 #pragma GCC diagnostic error "-Wswitch"
 #endif
 namespace {
+[[maybe_unused]] void mirror_is_exhaustive(const clang::DeducedKind V) {
+  switch (V) {
+  case clang::DeducedKind::Undeduced:
+  case clang::DeducedKind::Deduced:
+  case clang::DeducedKind::DeducedAsDependent:
+  case clang::DeducedKind::DeducedAsPack:
+    break;
+  }
+}
+[[maybe_unused]] void mirror_is_exhaustive(const clang::NestedNameSpecifier::Kind V) {
+  switch (V) {
+  case clang::NestedNameSpecifier::Kind::Null:
+  case clang::NestedNameSpecifier::Kind::Global:
+  case clang::NestedNameSpecifier::Kind::Type:
+  case clang::NestedNameSpecifier::Kind::Namespace:
+  case clang::NestedNameSpecifier::Kind::MicrosoftSuper:
+    break;
+  }
+}
 [[maybe_unused]] void mirror_is_exhaustive(const clang::CallingConv V) {
   switch (V) {
   case clang::CC_C:
@@ -2706,17 +2854,28 @@ namespace {
   case clang::CC_AAPCS_VFP:
   case clang::CC_IntelOclBicc:
   case clang::CC_SpirFunction:
-  case clang::CC_OpenCLKernel:
+  case clang::CC_DeviceKernel:
   case clang::CC_Swift:
   case clang::CC_SwiftAsync:
   case clang::CC_PreserveMost:
   case clang::CC_PreserveAll:
   case clang::CC_AArch64VectorCall:
   case clang::CC_AArch64SVEPCS:
-  case clang::CC_AMDGPUKernelCall:
   case clang::CC_M68kRTD:
   case clang::CC_PreserveNone:
   case clang::CC_RISCVVectorCall:
+  case clang::CC_RISCVVLSCall_32:
+  case clang::CC_RISCVVLSCall_64:
+  case clang::CC_RISCVVLSCall_128:
+  case clang::CC_RISCVVLSCall_256:
+  case clang::CC_RISCVVLSCall_512:
+  case clang::CC_RISCVVLSCall_1024:
+  case clang::CC_RISCVVLSCall_2048:
+  case clang::CC_RISCVVLSCall_4096:
+  case clang::CC_RISCVVLSCall_8192:
+  case clang::CC_RISCVVLSCall_16384:
+  case clang::CC_RISCVVLSCall_32768:
+  case clang::CC_RISCVVLSCall_65536:
     break;
   }
 }
@@ -2761,6 +2920,8 @@ namespace {
 [[maybe_unused]] void mirror_is_exhaustive(const clang::BuiltinTemplateKind V) {
   switch (V) {
   case clang::BTK__make_integer_seq:
+  case clang::BTK__builtin_dedup_pack:
+  case clang::BTK__hlsl_spirv_type:
   case clang::BTK__type_pack_element:
   case clang::BTK__builtin_common_type:
     break;
@@ -2789,7 +2950,6 @@ namespace {
   case clang::TargetInfo::CharPtrBuiltinVaList:
   case clang::TargetInfo::VoidPtrBuiltinVaList:
   case clang::TargetInfo::AArch64ABIBuiltinVaList:
-  case clang::TargetInfo::PNaClABIBuiltinVaList:
   case clang::TargetInfo::PowerABIBuiltinVaList:
   case clang::TargetInfo::X86_64ABIBuiltinVaList:
   case clang::TargetInfo::AAPCSABIBuiltinVaList:
@@ -2808,6 +2968,7 @@ namespace {
   case clang::LangOptions::MSVC2017:
   case clang::LangOptions::MSVC2017_5:
   case clang::LangOptions::MSVC2017_7:
+  case clang::LangOptions::MSVC2017_8:
   case clang::LangOptions::MSVC2019:
   case clang::LangOptions::MSVC2019_5:
   case clang::LangOptions::MSVC2019_8:
@@ -2818,6 +2979,7 @@ namespace {
 }
 [[maybe_unused]] void mirror_is_exhaustive(const clang::OverloadCandidateSet::CandidateSetKind V) {
   switch (V) {
+  case clang::OverloadCandidateSet::CSK_CodeCompletion:
   case clang::OverloadCandidateSet::CSK_Normal:
   case clang::OverloadCandidateSet::CSK_Operator:
   case clang::OverloadCandidateSet::CSK_InitByUserDefinedConversion:
@@ -2894,7 +3056,10 @@ namespace {
   case clang::CK_AddressSpaceConversion:
   case clang::CK_IntToOCLSampler:
   case clang::CK_HLSLVectorTruncation:
+  case clang::CK_HLSLMatrixTruncation:
   case clang::CK_HLSLArrayRValue:
+  case clang::CK_HLSLElementwiseCast:
+  case clang::CK_HLSLAggregateSplatCast:
     break;
   }
 }

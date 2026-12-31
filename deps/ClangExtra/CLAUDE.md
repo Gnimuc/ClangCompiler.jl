@@ -7,7 +7,7 @@ monolithic `LLVM` + `clang-cpp` shared libs). Format C++ with clang-format (LLVM
 ColumnLimit 92 — narrower than the Julia code's 120), but always pass
 `--sort-includes=false`: reordering the includes in a CX header changes the order the
 binding generator walks declarations, and one moved `#include` rewrites ~8,000 lines of
-`lib/20/LibClangEx.jl` for no semantic gain.
+`lib/23/LibClangEx.jl` for no semantic gain.
 
 ## The governing axiom
 
@@ -362,35 +362,39 @@ new code by:
 - Most wrappers deliberately have zero checks (the Clang methods can't fail); don't add
   ad-hoc validation. Null/precondition checking is the Julia layer's job (`@check_ptrs`,
   `@assert hasX`).
-- One known anti-pattern not to copy: `clang_Interpreter_getExecutionEngine` dereferences
-  an `Expected` without checking.
 
 ## upstream/ — private-header hacks
 
-`upstream/` holds verbatim copies of Clang headers edited ONLY to change member access
-so wrappers can reach private members. There are four: the data members
-`Interpreter::IncrParser` and `IncrementalParser::P`, reached by inserting
-`public:`/`private:` around them, and the member functions `Interpreter::getCodeGen` and
-`Interpreter::CompileDtorCall`, whose declarations sit above `private:` instead of below
-it. It is not the only route to a
-private member: `CXCompilerInstance.cpp` reads `CompilerInstance::FrontendTimer` through an
-explicit instantiation, whose template arguments are exempt from access checking. That form
-copies no header and alters no class, so it carries none of the ODR/layout risk below —
-prefer it when a single member is all a wrapper needs, and reserve `upstream/` for cases
-that need a whole private class. It's on the include path as
-`CLANG_SRC`, so `#include "Interpreter/Interpreter.h"` gets the hacked copy while
-`#include "clang/Interpreter/Interpreter.h"` gets the real one — CXInterpreter.cpp uses
-the hacked copies, CXValue.cpp the real header; this ODR tightrope is safe only because
-the class layout stays byte-identical. Rules: never reorder/add/remove a data member or a
-virtual function; the only edits are access specifiers, moving a non-virtual member
-function's declaration across one, and deleting declarations. `IncrementalParser.h` comes
-from `clang/lib/Interpreter/` in the llvm-project **source tree** (it is not installed in
-any artifact). On an LLVM bump both files must be re-copied from that release and re-hacked,
-and the shims in `CXInterpreter.cpp` re-pointed, because these internals move every
-release: what `getCodeGen` hangs off and what `getExecutionEngine` returns have both
-changed between majors. Diff the hacked copy against the release's own header afterwards —
-the data members and virtuals must come out identical and in the same order. These headers
-are never installed.
+`upstream/` holds copies of Clang headers edited ONLY to change member access, so wrappers can
+reach private members. There are four files:
+
+| file | from | edited so that these are reachable |
+| --- | --- | --- |
+| `Interpreter.h` | `clang/include/clang/Interpreter/` | `Interpreter::Act`, `Interpreter::IncrParser`, `Interpreter::CompileDtorCall` |
+| `IncrementalParser.h` | `clang/lib/Interpreter/` | `IncrementalParser::P` |
+| `OrcIncrementalExecutor.h` | `clang/lib/Interpreter/` | `OrcIncrementalExecutor::Jit` |
+| `IncrementalAction.h` | `clang/lib/Interpreter/` | nothing: it is here because no artifact installs it |
+
+It is not the only route to a private member: `CXCompilerInstance.cpp` reads
+`CompilerInstance::FrontendTimer` through an explicit instantiation, whose template arguments
+are exempt from access checking. That form copies no header and alters no class, so it carries
+none of the ODR/layout risk below — prefer it when a single member is all a wrapper needs, and
+reserve `upstream/` for cases that need a whole private class.
+
+The directory is on the include path as `CLANG_SRC`, so `#include "Interpreter/Interpreter.h"`
+gets the hacked copy while `#include "clang/Interpreter/Interpreter.h"` gets the real one —
+CXInterpreter.cpp uses the hacked copies, CXValue.cpp the real header; this ODR tightrope is
+safe only because the class layout stays byte-identical. Rules: never reorder/add/remove a data
+member or a virtual function; the only edits are access specifiers, moving a non-virtual member
+function's declaration across one, and deleting declarations.
+
+On an LLVM bump every file must be re-copied from that release and re-hacked, and the shims in
+`CXInterpreter.cpp` re-pointed, because these internals move every release: what `getCodeGen`
+hangs off and what `getExecutionEngine` returns have both changed between majors. **A clean
+compile does not show that this was done** — a stale copy compiles against its own stale layout
+and reads the wrong offsets at run time. Diff the hacked copy against the release's own header
+afterwards: the data members and virtuals must come out identical and in the same order. These
+headers are never installed.
 
 ## After any change here
 
@@ -405,7 +409,7 @@ are never installed.
    types have both; the Orc refs get by on prologue-only); a new helper macro (X-macro
    tables etc.) must go in `output_ignorelist` in gen/option.toml or it becomes a junk
    binding.
-3. Commit the header, .cpp, CMakeLists, and regenerated `lib/20/LibClangEx.jl` together —
+3. Commit the header, .cpp, CMakeLists, and regenerated `lib/23/LibClangEx.jl` together —
    deterministic symbol mode keeps the lib diff minimal. The `bindings` CI job reruns the
    generator and fails on anything it changes or adds under `lib/` or `src/` (it emits the
    node-family carriers, wrappers, kind maps and converts there), and the test suite enforces

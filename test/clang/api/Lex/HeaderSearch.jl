@@ -45,8 +45,8 @@ end
     @test CC.getHeaderSearchOpts(hs).ptr == CC.getHeaderSearchOpts(ci).ptr
     @test CC.getFileMgr(hs).ptr == CC.getFileManager(ci).ptr
     @test CC.HasIncludeAliasMap(hs) == false
-    @test CC.getModuleHash(hs) == ""
-    @test CC.getModuleCachePath(hs) == ""
+    @test CC.getSpecificModuleCachePath(hs) == ""
+    @test CC.getNormalizedModuleCachePath(hs) == ""
 
     n = Int(CC.search_dir_size(hs))
     @test n > 0
@@ -77,24 +77,21 @@ end
 
     ci = CC.get_instance(I)
     @test CC.getDiags(hs).ptr == CC.getDiagnostics(ci).ptr
-    @test CC.header_file_size(hs) >= 0
     @test CC.getTotalMemory(hs) > 0
 
     @test CC.getUniqueFrameworkName(hs, "ClangCompilerFakeFramework") == "ClangCompilerFakeFramework"
     # Uniquing is idempotent.
     @test CC.getUniqueFrameworkName(hs, "ClangCompilerFakeFramework") == "ClangCompilerFakeFramework"
 
-    old_hash = CC.getModuleHash(hs)
-    CC.setModuleHash(hs, "clangcompiler-test-hash")
-    @test CC.getModuleHash(hs) == "clangcompiler-test-hash"
-    CC.setModuleHash(hs, old_hash)
-    @test CC.getModuleHash(hs) == old_hash
-
-    old_cache = CC.getModuleCachePath(hs)
-    CC.setModuleCachePath(hs, "/tmp/clangcompiler-test-module-cache")
-    @test CC.getModuleCachePath(hs) == "/tmp/clangcompiler-test-module-cache"
-    CC.setModuleCachePath(hs, old_cache)
-    @test CC.getModuleCachePath(hs) == old_cache
+    # The cache paths are derived, not set: one from the options, and one that appends the
+    # context hash to it.
+    cache = mktempdir()
+    CC.setModuleCachePath(CC.getHeaderSearchOpts(hs), cache)
+    CC.initializeModuleCachePath(hs, "clangcompiler-test-hash")
+    @test CC.getContextHash(hs) == "clangcompiler-test-hash"
+    @test basename(CC.getNormalizedModuleCachePath(hs)) == basename(cache)
+    @test CC.getSpecificModuleCachePath(hs) ==
+          joinpath(CC.getNormalizedModuleCachePath(hs), "clangcompiler-test-hash")
 
     CC.AddIncludeAlias(hs, "<clangcompiler-alias.h>", "clangcompiler-target.h")
     @test CC.HasIncludeAliasMap(hs)
@@ -137,7 +134,7 @@ end
         # equal contents -- not the same pointer. That is the point: a view would dangle
         # the moment the search reallocated its record vector.
         hfi2 = CC.getFileInfo(hs, fer)
-        hfi3 = CC.getExistingFileInfo(hs, fer; want_external=false)
+        hfi3 = CC.getExistingFileInfo(hs, fer)
         @test hfi2.ptr != hfi.ptr
         @test hfi3.ptr != hfi.ptr
         for other in (hfi2, hfi3)
@@ -186,7 +183,6 @@ end
 
         # Module-map bookkeeping. Implicit module maps are off by default.
         dir = CC.getDir(fe)
-        @test CC.setDirectoryHasModuleMap(hs, dir) === nothing
         @test CC.hasModuleMap(hs, path, dir, false) == false
 
         # No prebuilt module paths are configured, so both forms come back empty.
@@ -211,9 +207,8 @@ end
 
         # ClearFileInfo drops every record, so it runs last: the interpreter's
         # multiple-include state does not survive it.
-        @test CC.header_file_size(hs) > 0
+        @test CC.getExistingFileInfo(hs, fer).ptr != C_NULL
         CC.ClearFileInfo(hs)
-        @test CC.header_file_size(hs) == 0
         @test CC.getExistingFileInfo(hs, fer).ptr == C_NULL
     finally
         dispose(fer)
@@ -359,7 +354,7 @@ end
 
         # External is false, and that is precisely why want_external=false still reports the
         # record: clang filters on that bit and on no other.
-        no_external = CC.getExistingFileInfo(hs, fer; want_external=false)
+        no_external = CC.getExistingFileInfo(hs, fer)
         @test CC.getExternal(no_external) == false
         dispose(no_external)
     finally
@@ -400,7 +395,7 @@ end
 
         # false means SUCCESS -- clang's polarity is inverted, and this is the whole reason
         # the rest of this testset can assert anything.
-        @test CC.loadModuleMapFile(hs, mapref, false) == false
+        @test CC.parseAndLoadModuleMapFile(hs, mapref, false) == false
 
         # Borrowed from the search's module map: never disposed anywhere in this testset.
         mod = CC.lookupModule(hs, "CCProbe")

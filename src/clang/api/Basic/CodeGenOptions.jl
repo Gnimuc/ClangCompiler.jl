@@ -216,3 +216,39 @@ function setMainFileName(x::AbstractCodeGenOptions, name::AbstractString)
     @check_ptrs x
     return clang_CodeGenOptions_setMainFileName(x, name)
 end
+
+"""
+    hasSjLjExceptions(x::AbstractCodeGenOptions) -> Bool
+Whether code generation uses setjmp/longjmp exception handling.
+"""
+function hasSjLjExceptions(x::AbstractCodeGenOptions)
+    @check_ptrs x
+    return clang_CodeGenOptions_hasSjLjExceptions(x)
+end
+
+"""
+    hasSEHExceptions(x::AbstractCodeGenOptions) -> Bool
+Whether code generation uses structured (SEH) exception handling.
+"""
+function hasSEHExceptions(x::AbstractCodeGenOptions)
+    @check_ptrs x
+    return clang_CodeGenOptions_hasSEHExceptions(x)
+end
+
+"""
+    hasDWARFExceptions(x::AbstractCodeGenOptions) -> Bool
+Whether code generation uses DWARF exception handling.
+"""
+function hasDWARFExceptions(x::AbstractCodeGenOptions)
+    @check_ptrs x
+    return clang_CodeGenOptions_hasDWARFExceptions(x)
+end
+
+"""
+    hasWasmExceptions(x::AbstractCodeGenOptions) -> Bool
+Whether code generation uses WebAssembly exception handling.
+"""
+function hasWasmExceptions(x::AbstractCodeGenOptions)
+    @check_ptrs x
+    return clang_CodeGenOptions_hasWasmExceptions(x)
+end

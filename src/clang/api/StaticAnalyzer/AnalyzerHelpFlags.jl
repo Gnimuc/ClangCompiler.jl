@@ -19,7 +19,6 @@ built from this instance's plugin list.
 function printCheckerHelp(ci::CompilerInstance)
     @check_ptrs ci
     @assert hasDiagnostics(ci) "CompilerInstance has no diagnostics engine."
-    @assert hasInvocation(ci) "CompilerInstance has no invocation."
     return get_string(clang_ento_printCheckerHelp(ci))
 end
 
@@ -30,7 +29,6 @@ Return the subset of checkers `ci`'s `AnalyzerOptions` actually enable, one per 
 function printEnabledCheckerList(ci::CompilerInstance)
     @check_ptrs ci
     @assert hasDiagnostics(ci) "CompilerInstance has no diagnostics engine."
-    @assert hasInvocation(ci) "CompilerInstance has no invocation."
     return get_string(clang_ento_printEnabledCheckerList(ci))
 end
 
@@ -41,7 +39,6 @@ Return the per-checker `-analyzer-config` options of the checkers enabled for `c
 function printCheckerConfigList(ci::CompilerInstance)
     @check_ptrs ci
     @assert hasDiagnostics(ci) "CompilerInstance has no diagnostics engine."
-    @assert hasInvocation(ci) "CompilerInstance has no invocation."
     return get_string(clang_ento_printCheckerConfigList(ci))
 end
 

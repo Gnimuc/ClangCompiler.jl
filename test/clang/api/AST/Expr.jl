@@ -419,7 +419,7 @@ end
     dre = first_of(CC.DeclRefExpr)
     @test dre !== nothing
     @test CC.getDecl(dre) isa CC.ValueDecl
-    @test CC.getFoundDecl(dre) isa CC.NamedDecl
+    @test CC.getFoundDecl(dre).ptr == CC.getDecl(dre).ptr
     @test !(CC.hasQualifier(dre))
     @test !CC.is_null_handle(CC.getLocation(dre))
     @test !CC.is_null_handle(CC.getNameInfo(dre))
@@ -619,7 +619,7 @@ end
     mes = filter(n -> n isa CC.MemberExpr, nodes)
     @test !isempty(mes)
     me = first(mes)
-    @test CC.getFoundDecl(me) isa CC.NamedDecl
+    @test CC.getFoundDecl(me).ptr == CC.getMemberDecl(me).ptr
     @test CC.getFoundDeclAccess(me) isa LX.CXAccessSpecifier
     @test CC.isNonOdrUse(me) isa LX.CXNonOdrUseReason
     @test CC.performsVirtualDispatch(me, lang_opts)
@@ -1419,12 +1419,12 @@ end
     sve = pick(CC.ShuffleVectorExpr)
     @test sve isa CC.ShuffleVectorExpr
     @test CC.getNumSubExprs(sve) == 6
-    mask0 = CC.getShuffleMaskIdx(sve, ctx, 0)
+    mask0 = CC.getShuffleMaskIdx(sve, 0)
     @test mask0 != C_NULL
     mask0_gv = CC.LLVM.adopt(CC.LLVM.GenericValue(mask0))
     @test convert(UInt64, mask0_gv) == 3
     CC.LLVM.dispose(mask0_gv)
-    @test_throws AssertionError CC.getShuffleMaskIdx(sve, ctx, 4)
+    @test_throws AssertionError CC.getShuffleMaskIdx(sve, 4)
 
     # ---- ExtVectorElementExpr: the encoded accessor --------------------------
     eve = pick(CC.ExtVectorElementExpr)
@@ -1831,10 +1831,6 @@ end
     @test CC.getSubExpr(va).ptr == vsub.ptr
 
     ms = CC.isMicrosoftABI(va)
-    CC.setIsMicrosoftABI(va, !ms)
-    @test CC.isMicrosoftABI(va) == !ms
-    CC.setIsMicrosoftABI(va, ms)
-    @test CC.isMicrosoftABI(va) == ms
 
     vti = CC.getWrittenTypeInfo(va)
     CC.setWrittenTypeInfo(va, vti)

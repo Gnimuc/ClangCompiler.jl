@@ -2,14 +2,9 @@
 """
     GetResourcesPath(binary_path::AbstractString) -> String
 Compute the path to the Clang resource directory for the given compiler binary path. The
-underlying two-call protocol copies exactly N bytes with no NUL terminator.
+result is pure path arithmetic: nothing on disk is checked.
 """
-function GetResourcesPath(binary_path::AbstractString)
-    n = clang_Driver_GetResourcesPathLength(binary_path)
-    path = Vector{Cuchar}(undef, n)
-    n > 0 && clang_Driver_GetResourcesPath(binary_path, path, n)
-    return String(path)
-end
+GetResourcesPath(binary_path::AbstractString) = get_string(clang_GetResourcesPath(binary_path))
 
 """
     Driver(clang_executable::AbstractString, target_triple::AbstractString, diags::AbstractDiagnosticsEngine) -> Driver
@@ -43,9 +38,13 @@ function getTargetTriple(x::AbstractDriver)
     return get_string(clang_Driver_getTargetTriple(x))
 end
 
-function getClangProgramPath(x::AbstractDriver)
+"""
+    getDriverProgramPath(x::AbstractDriver) -> String
+Return the path to the driver executable this driver was created with.
+"""
+function getDriverProgramPath(x::AbstractDriver)
     @check_ptrs x
-    return unsafe_string(clang_Driver_getClangProgramPath(x))
+    return unsafe_string(clang_Driver_getDriverProgramPath(x))
 end
 
 function getInstalledDir(x::AbstractDriver)
@@ -183,28 +182,6 @@ target triple.
 function getDefaultImageName(x::AbstractDriver)
     @check_ptrs x
     return unsafe_string(clang_Driver_getDefaultImageName(x))
-end
-
-"""
-    getLTOMode(x::AbstractDriver, is_offload::Bool=false) -> CXLTOKind
-Return the specific kind of LTO being performed. Pass `is_offload=true` for the offload
-LTO mode instead of the host one.
-
-!!! warning
-    With `is_offload=true` the driver must already have processed arguments.
-    `Driver::OffloadLTOMode` is the one member of its group that the driver's only
-    constructor does not initialize, so `setLTOMode` during [`BuildCompilation`](@ref) is
-    the first thing to write it and reading it before that is uninitialized memory — it
-    has been seen returning a value outside `CXLTOKind` altogether. This wrapper cannot
-    check the precondition: there is no observable "arguments processed" flag on the
-    driver.
-
-The host mode is not affected: `Driver::LTOMode` is set to `LTOK_None` by that constructor,
-so `is_offload=false` reads an initialized member on any driver.
-"""
-function getLTOMode(x::AbstractDriver, is_offload::Bool=false)
-    @check_ptrs x
-    return clang_Driver_getLTOMode(x, is_offload)
 end
 
 """
@@ -382,24 +359,6 @@ function getModuleHeaderMode(x::AbstractDriver)
 end
 
 """
-    isUsingLTO(x::AbstractDriver, is_offload::Bool=false) -> Bool
-Return whether the driver performs any kind of LTO. `is_offload` asks about the offload
-LTO mode instead of the host one.
-
-!!! note
-    This reads the same `Driver::LTOMode` / `OffloadLTOMode` members as
-    [`getLTOMode`](@ref), but it compares them instead of handing the raw enum out, so the
-    result is a valid `Bool` even on the `is_offload=true` arm, whose member stays
-    uninitialized until [`BuildCompilation`](@ref) runs. That arm is still only meaningful
-    afterwards, and — as for `getLTOMode` — there is no observable \"arguments processed\"
-    flag to assert on.
-"""
-function isUsingLTO(x::AbstractDriver, is_offload::Bool=false)
-    @check_ptrs x
-    return clang_Driver_isUsingLTO(x, is_offload)
-end
-
-"""
     GetTemporaryPath(x::AbstractDriver, prefix::AbstractString, suffix::AbstractString) -> String
 Return the path of a temporary file carrying the given prefix and suffix, or `""` when
 one could not be created (the failure is reported through the driver's
@@ -472,8 +431,7 @@ Construct a `clang::driver::Compilation` for the command line `args`.
 `args` is a full argv: `args[1]` is the program name the driver inspects to choose its
 mode, so it must not be empty. Building a compilation runs argument parsing, toolchain
 selection, action building and job building, which is what assigns the `Driver` members
-that have no in-class initializer -- [`getLTOMode`](@ref), [`isUsingLTO`](@ref),
-[`isSaveTempsEnabled`](@ref), [`hasHeaderMode`](@ref) and [`getConfigFiles`](@ref) only
+that have no in-class initializer -- [`isSaveTempsEnabled`](@ref), [`hasHeaderMode`](@ref) and [`getConfigFiles`](@ref) only
 become meaningful on a driver a compilation has been built with.
 
 This function allocates and one should call `dispose` to release the resources after using

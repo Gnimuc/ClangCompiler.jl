@@ -51,7 +51,12 @@ const JULIA_INCLUDE = normpath(joinpath(Sys.BINDIR, "..", "include", "julia"))
 @printf("   julia.h  : %s\n", joinpath(JULIA_INCLUDE, "julia.h"))
 @printf("   runtime  : the process you are reading this in (Julia %s)\n", VERSION)
 
-I = CC.create_interpreter(["-I", JULIA_INCLUDE])
+#
+# From Julia 1.14 on, julia.h read as C++ includes <shared_mutex>, a C++14 header that the
+# default libstdc++ (GCC 4.8.5's, the oldest shard) does not have, so ask for a newer one.
+# Apple silicon has no shard that old: its first is GCC 11.
+const GCC_VERSION = Sys.isapple() && Sys.ARCH === :aarch64 ? v"11.0.0-iains" : v"7.1.0"
+I = CC.create_interpreter(["-I", JULIA_INCLUDE]; version=GCC_VERSION)
 
 # The banner's first bullet is checkable, so check it instead of asserting it: a `true` from
 # `jl_is_initialized`, asked from inside JIT'd code, is the runtime confirming that the one

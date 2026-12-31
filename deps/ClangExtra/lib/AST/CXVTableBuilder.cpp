@@ -168,19 +168,5 @@ int64_t clang_ItaniumVTableContext_getVirtualBaseOffsetOffset(CXItaniumVTableCon
       .getQuantity();
 }
 
-CXItaniumVTableContext_VTableComponentLayout
-clang_ItaniumVTableContext_getVTableComponentLayout(CXItaniumVTableContext VTC) {
-  return static_cast<CXItaniumVTableContext_VTableComponentLayout>(
-      itanium(VTC)->getVTableComponentLayout());
-}
-
-bool clang_ItaniumVTableContext_isPointerLayout(CXItaniumVTableContext VTC) {
-  return itanium(VTC)->isPointerLayout();
-}
-
-bool clang_ItaniumVTableContext_isRelativeLayout(CXItaniumVTableContext VTC) {
-  return itanium(VTC)->isRelativeLayout();
-}
-
 // VPtrInfo
 // MicrosoftVTableContext

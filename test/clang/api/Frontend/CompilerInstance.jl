@@ -30,7 +30,6 @@ using Test
     @test CC.getFileManager(ci).ptr != C_NULL
     @test CC.hasSourceManager(ci) == true
     @test CC.getSourceManager(ci).ptr != C_NULL
-    @test CC.hasInvocation(ci) == true
     @test CC.getInvocation(ci).ptr != C_NULL
     @test CC.hasTarget(ci) == true
     @test CC.getTarget(ci).ptr != C_NULL
@@ -346,7 +345,7 @@ end
     # `isa` could not tell a correct wrapper from one handing back some other file manager.
     H = CC.LibClangEx.CXFileManager
     @test Base.unsafe_convert(H, fm) == Base.unsafe_convert(H, CC.getFileManager(ci))
-    CC.createSourceManager(ci, CC.getFileManager(ci))
+    CC.createSourceManager(ci)
     sm = CC.getSourceManager(ci)
 
     path = joinpath(mktempdir(), "ismff_probe.cpp")
@@ -386,11 +385,11 @@ end
     # the AST context: no consumer and no Sema, so the translation unit stays empty until a
     # PCH fills it.
     function pch_instance(src)
-        ci = CC.CompilerInstance()
+        invok = CC.create_invocation(src, args)
+        ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
         CC.setShowColors(ci, false)
         CC.createDiagnostics(ci)
         diag = CC.getDiagnostics(ci)
-        CC.setInvocation(ci, CC.createFromCommandLine(src, args, diag))  # adopted, no dispose
         CC.setTargetAndLangOpts(ci)
         CC.createFileManager(ci)
         CC.createSourceManager(ci)
@@ -450,13 +449,12 @@ end
 end
 
 @testset "CompilerInstance | PCH loading preconditions" begin
-    # The three members the C++ body reaches unchecked -- invocation, preprocessor, AST
-    # context -- are restated as assertions, so a caller who skipped a pipeline step gets an
+    # The members the C++ body reaches unchecked -- the preprocessor and the AST context --
+    # are restated as assertions, so a caller who skipped a pipeline step gets an
     # AssertionError instead of clang's abort.
     ci = CC.CompilerInstance()
-    # CompilerInstance's constructor default-constructs an invocation, so that gate is
-    # already satisfied on a bare instance and the preprocessor is the first one that bites.
-    @test CC.hasInvocation(ci)
+    # An instance always has an invocation, so the preprocessor is the first gate that bites.
+    @test CC.getInvocation(ci).ptr != C_NULL
     @test !CC.hasPreprocessor(ci)
     @test !CC.hasASTContext(ci)
     @test_throws AssertionError CC.createPCHExternalASTSource(ci, "no_such.pch")

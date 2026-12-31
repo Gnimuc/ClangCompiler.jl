@@ -234,12 +234,12 @@ void clang_IdentifierInfo_setOutOfDate(CXIdentifierInfo II, bool OOD) {
   reinterpret_cast<clang::IdentifierInfo *>(II)->setOutOfDate(OOD);
 }
 
-bool clang_IdentifierInfo_isModulesImport(CXIdentifierInfo II) {
-  return reinterpret_cast<clang::IdentifierInfo *>(II)->isModulesImport();
+bool clang_IdentifierInfo_isImportKeyword(CXIdentifierInfo II) {
+  return reinterpret_cast<clang::IdentifierInfo *>(II)->isImportKeyword();
 }
 
-void clang_IdentifierInfo_setModulesImport(CXIdentifierInfo II, bool I) {
-  reinterpret_cast<clang::IdentifierInfo *>(II)->setModulesImport(I);
+void clang_IdentifierInfo_setKeywordImport(CXIdentifierInfo II, bool I) {
+  reinterpret_cast<clang::IdentifierInfo *>(II)->setKeywordImport(I);
 }
 
 bool clang_IdentifierInfo_isMangledOpenMPVariantName(CXIdentifierInfo II) {
@@ -336,14 +336,6 @@ CXObjCStringFormatFamily clang_Selector_getStringFormatFamily(CXSelector Sel) {
 CXObjCInstanceTypeFamily clang_Selector_getInstTypeMethodFamily(CXSelector Sel) {
   return static_cast<CXObjCInstanceTypeFamily>(
       clang::Selector::getInstTypeMethodFamily(toSelector(Sel)));
-}
-
-CXSelector clang_Selector_getEmptyMarker(void) {
-  return reinterpret_cast<CXSelector>(clang::Selector::getEmptyMarker().getAsOpaquePtr());
-}
-
-CXSelector clang_Selector_getTombstoneMarker(void) {
-  return reinterpret_cast<CXSelector>(clang::Selector::getTombstoneMarker().getAsOpaquePtr());
 }
 
 CXSelector clang_SelectorTable_getSelector(CXSelectorTable SelTab, unsigned NumArgs,

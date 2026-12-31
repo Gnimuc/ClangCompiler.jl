@@ -72,6 +72,7 @@ typedef enum CXDecl_ModuleOwnershipKind : unsigned char {
   CXDecl_Unowned,
   CXDecl_Visible,
   CXDecl_VisibleWhenImported,
+  CXDecl_VisiblePromoted,
   CXDecl_ReachableWhenImported,
   CXDecl_ModulePrivate
 } CXDecl_ModuleOwnershipKind;

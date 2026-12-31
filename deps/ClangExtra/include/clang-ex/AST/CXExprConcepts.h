@@ -60,7 +60,9 @@ bool clang_ConceptSpecializationExpr_isSatisfied(CXConceptSpecializationExpr E);
 // clang/AST/ASTConcept.h. A BORROWED AST-arena object: it is created with the ASTContext's
 // allocator and outlives nothing in particular, so it has no dispose.
 
-CXConceptDecl clang_ConceptReference_getNamedConcept(CXConceptReference CR);
+// A ConceptDecl, or a TemplateTemplateParmDecl where a concept
+// template parameter is named.
+CXTemplateDecl clang_ConceptReference_getNamedConcept(CXConceptReference CR);
 
 // The declaration name lookup actually found, which differs from the named concept when the
 // concept was reached through a using-declaration.

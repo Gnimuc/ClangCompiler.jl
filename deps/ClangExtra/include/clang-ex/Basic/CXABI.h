@@ -13,7 +13,8 @@ typedef enum CXCXXCtorType {
   CXCXXCtorType_Ctor_Base,
   CXCXXCtorType_Ctor_Comdat,
   CXCXXCtorType_Ctor_CopyingClosure,
-  CXCXXCtorType_Ctor_DefaultClosure
+  CXCXXCtorType_Ctor_DefaultClosure,
+  CXCXXCtorType_Ctor_Unified
 } CXCXXCtorType;
 
 // clang/Basic/ABI.h: enum clang::CXXDtorType.
@@ -21,7 +22,9 @@ typedef enum CXCXXDtorType {
   CXCXXDtorType_Dtor_Deleting,
   CXCXXDtorType_Dtor_Complete,
   CXCXXDtorType_Dtor_Base,
-  CXCXXDtorType_Dtor_Comdat
+  CXCXXDtorType_Dtor_Comdat,
+  CXCXXDtorType_Dtor_Unified,
+  CXCXXDtorType_Dtor_VectorDeleting
 } CXCXXDtorType;
 
 LLVM_CLANG_C_EXTERN_C_END

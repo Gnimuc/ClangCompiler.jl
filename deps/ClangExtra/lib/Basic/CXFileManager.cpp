@@ -42,12 +42,6 @@ void clang_FileManager_PrintStats(CXFileManager FM) {
 }
 
 // DirectoryEntry
-CXDirectoryEntry clang_FileManager_getDirectory(CXFileManager FM, const char *DirName,
-                                                bool CacheFailure) {
-  return reinterpret_cast<CXDirectoryEntry>(const_cast<clang::DirectoryEntry *>(
-      *reinterpret_cast<clang::FileManager *>(FM)->getDirectory(llvm::StringRef(DirName),
-                                                           CacheFailure)));
-}
 
 // FileEntryRef
 CXFileEntryRef clang_FileManager_getFileRef(CXFileManager FM, const char *Filename,

@@ -43,7 +43,7 @@ using Test
     pattern = CC.getTemplatedDecl(CC.ClassTemplateDecl(get_decl(f)))
     # the two halves of the precondition, so the test says which one is doing the work
     @test CC.getDefinition(pattern).ptr != C_NULL
-    @test CC.isDependentType(CC.getTypeForDecl(pattern)) == true
+    @test CC.isDependentType(pattern) == true
     @test_throws AssertionError CC.getASTRecordLayout(ctx, pattern)
     @test_throws AssertionError CC.field_offsets(ctx, pattern)
 
@@ -54,7 +54,7 @@ using Test
     # enclosing scope's lookup table.
     CC.parse(I, "Pat<double> pat_inst;")
     inst = CC.getAsCXXRecordDecl(CC.getTypePtr(CC.getType(CC.find_decl(I, "pat_inst"))))
-    @test CC.isDependentType(CC.getTypeForDecl(inst)) == false
+    @test CC.isDependentType(inst) == false
     @test CC.field_offsets(ctx, inst) == [0, 64]
 
     @test f(I, "D")

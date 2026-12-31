@@ -170,8 +170,8 @@ end
     @test occursin("sm_batch_fn", data)
     @test startswith(CC.getCharacterData(sm, loc), "sm_batch_fn")
     @test !isempty(CC.getBufferName(sm, loc))
-    # the increment is a memory buffer, so there is no on-disk filename
-    @test CC.getFilename(sm, loc) == ""
+    # the increment is a memory buffer, and its filename is the name the buffer was given
+    @test startswith(CC.getFilename(sm, loc), "input_line_")
 
     # line/column decomposition
     line = CC.getSpellingLineNumber(sm, loc)
@@ -375,7 +375,7 @@ end
     # writes the bit afterwards
     @test CC.isNamedModuleInterfaceHasInit(root)
     @test !(CC.isForBuilding(root, langopts))
-    @test CC.getASTFile(root) === nothing
+    @test CC.getASTFileName(root) == ""
     @test CC.addTopHeaderFilename(root, "smb-top.h") === nothing
 
     # inference is off for a hand-built module, so an unknown name yields a NULL carrier
@@ -567,14 +567,23 @@ end
     @test fe !== nothing
     @test fe.ptr == CC.getFileEntryForID(sm, mainid).ptr
     @test CC.getSize(fe) == 0
-    # a parsed increment is a bare memory buffer, and that has none
+    # and so is a parsed increment, which is another file
     f = DeclFinder(I)
     @test f(I, "smd_content_cache")
     inc_id = CC.getFileID(sm, CC.getLocation(get_decl(f)))
     inc_entry, _ = CC.getSLocEntry(sm, inc_id)
     @test CC.isFile(inc_entry)
-    @test CC.getFileEntryForSLocEntry(sm, inc_entry) === nothing
+    inc_fe = CC.getFileEntryForSLocEntry(sm, inc_entry)
+    @test inc_fe !== nothing
+    @test inc_fe.ptr != fe.ptr
     CC.dispose(inc_id)
+    # a bare memory buffer has none
+    raw_buf = CC.LLVM.MemoryBuffer(Vector{UInt8}(codeunits("int smd_raw;\n")), "smd-raw", true)
+    raw_id = CC.FileID(sm, raw_buf)      # the source manager takes ownership of the buffer
+    raw_entry, _ = CC.getSLocEntry(sm, raw_id)
+    @test CC.isFile(raw_entry)
+    @test CC.getFileEntryForSLocEntry(sm, raw_entry) === nothing
+    CC.dispose(raw_id)
     dispose(f)
 
     # ---- SrcMgr::FileInfo -> SrcMgr::ContentCache ----
@@ -835,7 +844,7 @@ end
 
     # ---- DiagnosticsEngine / DiagnosticBuilder / Diagnostic ----
     # A throwaway engine, so nothing here reaches the interpreter's own DiagnosticsEngine.
-    engine = CC.DiagnosticsEngine(CC.DiagnosticIDs(), CC.DiagnosticOptions(), CC.IgnoringDiagConsumer(), true)  # engine adopts all three
+    engine = CC.DiagnosticsEngine(CC.DiagnosticIDs(), CC.DiagnosticOptions(), CC.IgnoringDiagConsumer(), true)
     @test_throws AssertionError CC.dump(engine)   # the state map is rendered through the SM
     CC.setSourceManager(engine, sm)
     @test CC.dump(engine) === nothing             # writes the state map to stderr
@@ -924,9 +933,11 @@ end
     @test import_loc isa CC.FullSourceLoc
     @test module_name == ""
 
-    # the location sits in a parsed increment, a bare memory buffer with no file behind it;
-    # the file on disk under the replay block below shows the other side
-    @test CC.getFileEntryRef(fsl) === nothing
+    # the location sits in a parsed increment, a virtual file named after its number
+    inc_ref = CC.getFileEntryRef(fsl)
+    @test inc_ref !== nothing
+    @test startswith(CC.getName(inc_ref), "input_line_")
+    dispose(inc_ref)
 
     # the file entry reached through the pair is the one the manager gives for the same ID
     fid = CC.getFileID(fsl)
@@ -969,7 +980,7 @@ end
 
     # ---- SourceManager: address-space usage notes, through a throwaway engine ----
     # A throwaway engine, so nothing here reaches the interpreter's own DiagnosticsEngine.
-    engine = CC.DiagnosticsEngine(CC.DiagnosticIDs(), CC.DiagnosticOptions(), CC.IgnoringDiagConsumer(), true)  # engine adopts all three
+    engine = CC.DiagnosticsEngine(CC.DiagnosticIDs(), CC.DiagnosticOptions(), CC.IgnoringDiagConsumer(), true)
     CC.setSourceManager(engine, sm)
     @test CC.noteSLocAddressSpaceUsage(sm, engine) === nothing
     @test CC.noteSLocAddressSpaceUsage(sm, engine; max_notes=nothing) === nothing

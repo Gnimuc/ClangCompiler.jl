@@ -62,10 +62,6 @@ mutable struct CXUnaryExprOrTypeTraitExprImpl <: AbstractCXImpl end
 
 const CXUnaryExprOrTypeTraitExpr = Ptr{CXUnaryExprOrTypeTraitExprImpl}
 
-mutable struct CXTypoExprImpl <: AbstractCXImpl end
-
-const CXTypoExpr = Ptr{CXTypoExprImpl}
-
 mutable struct CXTypeTraitExprImpl <: AbstractCXImpl end
 
 const CXTypeTraitExpr = Ptr{CXTypeTraitExprImpl}
@@ -162,10 +158,6 @@ mutable struct CXObjCSubscriptRefExprImpl <: AbstractCXImpl end
 
 const CXObjCSubscriptRefExpr = Ptr{CXObjCSubscriptRefExprImpl}
 
-mutable struct CXObjCStringLiteralImpl <: AbstractCXImpl end
-
-const CXObjCStringLiteral = Ptr{CXObjCStringLiteralImpl}
-
 mutable struct CXObjCSelectorExprImpl <: AbstractCXImpl end
 
 const CXObjCSelectorExpr = Ptr{CXObjCSelectorExprImpl}
@@ -177,6 +169,26 @@ const CXObjCProtocolExpr = Ptr{CXObjCProtocolExprImpl}
 mutable struct CXObjCPropertyRefExprImpl <: AbstractCXImpl end
 
 const CXObjCPropertyRefExpr = Ptr{CXObjCPropertyRefExprImpl}
+
+mutable struct CXObjCObjectLiteralImpl <: AbstractCXImpl end
+
+const CXObjCObjectLiteral = Ptr{CXObjCObjectLiteralImpl}
+
+mutable struct CXObjCStringLiteralImpl <: AbstractCXImpl end
+
+const CXObjCStringLiteral = Ptr{CXObjCStringLiteralImpl}
+
+mutable struct CXObjCDictionaryLiteralImpl <: AbstractCXImpl end
+
+const CXObjCDictionaryLiteral = Ptr{CXObjCDictionaryLiteralImpl}
+
+mutable struct CXObjCBoxedExprImpl <: AbstractCXImpl end
+
+const CXObjCBoxedExpr = Ptr{CXObjCBoxedExprImpl}
+
+mutable struct CXObjCArrayLiteralImpl <: AbstractCXImpl end
+
+const CXObjCArrayLiteral = Ptr{CXObjCArrayLiteralImpl}
 
 mutable struct CXObjCMessageExprImpl <: AbstractCXImpl end
 
@@ -198,14 +210,6 @@ mutable struct CXObjCEncodeExprImpl <: AbstractCXImpl end
 
 const CXObjCEncodeExpr = Ptr{CXObjCEncodeExprImpl}
 
-mutable struct CXObjCDictionaryLiteralImpl <: AbstractCXImpl end
-
-const CXObjCDictionaryLiteral = Ptr{CXObjCDictionaryLiteralImpl}
-
-mutable struct CXObjCBoxedExprImpl <: AbstractCXImpl end
-
-const CXObjCBoxedExpr = Ptr{CXObjCBoxedExprImpl}
-
 mutable struct CXObjCBoolLiteralExprImpl <: AbstractCXImpl end
 
 const CXObjCBoolLiteralExpr = Ptr{CXObjCBoolLiteralExprImpl}
@@ -213,10 +217,6 @@ const CXObjCBoolLiteralExpr = Ptr{CXObjCBoolLiteralExprImpl}
 mutable struct CXObjCAvailabilityCheckExprImpl <: AbstractCXImpl end
 
 const CXObjCAvailabilityCheckExpr = Ptr{CXObjCAvailabilityCheckExprImpl}
-
-mutable struct CXObjCArrayLiteralImpl <: AbstractCXImpl end
-
-const CXObjCArrayLiteral = Ptr{CXObjCArrayLiteralImpl}
 
 mutable struct CXOMPIteratorExprImpl <: AbstractCXImpl end
 
@@ -237,6 +237,14 @@ const CXMemberExpr = Ptr{CXMemberExprImpl}
 mutable struct CXMatrixSubscriptExprImpl <: AbstractCXImpl end
 
 const CXMatrixSubscriptExpr = Ptr{CXMatrixSubscriptExprImpl}
+
+mutable struct CXMatrixSingleSubscriptExprImpl <: AbstractCXImpl end
+
+const CXMatrixSingleSubscriptExpr = Ptr{CXMatrixSingleSubscriptExprImpl}
+
+mutable struct CXMatrixElementExprImpl <: AbstractCXImpl end
+
+const CXMatrixElementExpr = Ptr{CXMatrixElementExprImpl}
 
 mutable struct CXMaterializeTemporaryExprImpl <: AbstractCXImpl end
 
@@ -474,6 +482,10 @@ mutable struct CXCXXRewrittenBinaryOperatorImpl <: AbstractCXImpl end
 
 const CXCXXRewrittenBinaryOperator = Ptr{CXCXXRewrittenBinaryOperatorImpl}
 
+mutable struct CXCXXReflectExprImpl <: AbstractCXImpl end
+
+const CXCXXReflectExpr = Ptr{CXCXXReflectExprImpl}
+
 mutable struct CXCXXPseudoDestructorExprImpl <: AbstractCXImpl end
 
 const CXCXXPseudoDestructorExpr = Ptr{CXCXXPseudoDestructorExprImpl}
@@ -501,6 +513,10 @@ const CXCXXInheritedCtorInitExpr = Ptr{CXCXXInheritedCtorInitExprImpl}
 mutable struct CXCXXFoldExprImpl <: AbstractCXImpl end
 
 const CXCXXFoldExpr = Ptr{CXCXXFoldExprImpl}
+
+mutable struct CXCXXExpansionSelectExprImpl <: AbstractCXImpl end
+
+const CXCXXExpansionSelectExpr = Ptr{CXCXXExpansionSelectExprImpl}
 
 mutable struct CXCXXDependentScopeMemberExprImpl <: AbstractCXImpl end
 
@@ -594,6 +610,10 @@ mutable struct CXAttributedStmtImpl <: AbstractCXImpl end
 
 const CXAttributedStmt = Ptr{CXAttributedStmtImpl}
 
+mutable struct CXUnresolvedSYCLKernelCallStmtImpl <: AbstractCXImpl end
+
+const CXUnresolvedSYCLKernelCallStmt = Ptr{CXUnresolvedSYCLKernelCallStmtImpl}
+
 mutable struct CXSwitchStmtImpl <: AbstractCXImpl end
 
 const CXSwitchStmt = Ptr{CXSwitchStmtImpl}
@@ -666,6 +686,10 @@ mutable struct CXOpenACCEnterDataConstructImpl <: AbstractCXImpl end
 
 const CXOpenACCEnterDataConstruct = Ptr{CXOpenACCEnterDataConstructImpl}
 
+mutable struct CXOpenACCCacheConstructImpl <: AbstractCXImpl end
+
+const CXOpenACCCacheConstruct = Ptr{CXOpenACCCacheConstructImpl}
+
 mutable struct CXOpenACCAssociatedStmtConstructImpl <: AbstractCXImpl end
 
 const CXOpenACCAssociatedStmtConstruct = Ptr{CXOpenACCAssociatedStmtConstructImpl}
@@ -689,6 +713,10 @@ const CXOpenACCComputeConstruct = Ptr{CXOpenACCComputeConstructImpl}
 mutable struct CXOpenACCCombinedConstructImpl <: AbstractCXImpl end
 
 const CXOpenACCCombinedConstruct = Ptr{CXOpenACCCombinedConstructImpl}
+
+mutable struct CXOpenACCAtomicConstructImpl <: AbstractCXImpl end
+
+const CXOpenACCAtomicConstruct = Ptr{CXOpenACCAtomicConstructImpl}
 
 mutable struct CXObjCForCollectionStmtImpl <: AbstractCXImpl end
 
@@ -830,26 +858,6 @@ mutable struct CXOMPLoopBasedDirectiveImpl <: AbstractCXImpl end
 
 const CXOMPLoopBasedDirective = Ptr{CXOMPLoopBasedDirectiveImpl}
 
-mutable struct CXOMPLoopTransformationDirectiveImpl <: AbstractCXImpl end
-
-const CXOMPLoopTransformationDirective = Ptr{CXOMPLoopTransformationDirectiveImpl}
-
-mutable struct CXOMPUnrollDirectiveImpl <: AbstractCXImpl end
-
-const CXOMPUnrollDirective = Ptr{CXOMPUnrollDirectiveImpl}
-
-mutable struct CXOMPTileDirectiveImpl <: AbstractCXImpl end
-
-const CXOMPTileDirective = Ptr{CXOMPTileDirectiveImpl}
-
-mutable struct CXOMPReverseDirectiveImpl <: AbstractCXImpl end
-
-const CXOMPReverseDirective = Ptr{CXOMPReverseDirectiveImpl}
-
-mutable struct CXOMPInterchangeDirectiveImpl <: AbstractCXImpl end
-
-const CXOMPInterchangeDirective = Ptr{CXOMPInterchangeDirectiveImpl}
-
 mutable struct CXOMPLoopDirectiveImpl <: AbstractCXImpl end
 
 const CXOMPLoopDirective = Ptr{CXOMPLoopDirectiveImpl}
@@ -990,6 +998,34 @@ mutable struct CXOMPDistributeDirectiveImpl <: AbstractCXImpl end
 
 const CXOMPDistributeDirective = Ptr{CXOMPDistributeDirectiveImpl}
 
+mutable struct CXOMPCanonicalLoopNestTransformationDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPCanonicalLoopNestTransformationDirective = Ptr{CXOMPCanonicalLoopNestTransformationDirectiveImpl}
+
+mutable struct CXOMPUnrollDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPUnrollDirective = Ptr{CXOMPUnrollDirectiveImpl}
+
+mutable struct CXOMPTileDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPTileDirective = Ptr{CXOMPTileDirectiveImpl}
+
+mutable struct CXOMPStripeDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPStripeDirective = Ptr{CXOMPStripeDirectiveImpl}
+
+mutable struct CXOMPSplitDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPSplitDirective = Ptr{CXOMPSplitDirectiveImpl}
+
+mutable struct CXOMPReverseDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPReverseDirective = Ptr{CXOMPReverseDirectiveImpl}
+
+mutable struct CXOMPInterchangeDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPInterchangeDirective = Ptr{CXOMPInterchangeDirectiveImpl}
+
 mutable struct CXOMPInteropDirectiveImpl <: AbstractCXImpl end
 
 const CXOMPInteropDirective = Ptr{CXOMPInteropDirectiveImpl}
@@ -1013,6 +1049,14 @@ const CXOMPDepobjDirective = Ptr{CXOMPDepobjDirectiveImpl}
 mutable struct CXOMPCriticalDirectiveImpl <: AbstractCXImpl end
 
 const CXOMPCriticalDirective = Ptr{CXOMPCriticalDirectiveImpl}
+
+mutable struct CXOMPCanonicalLoopSequenceTransformationDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPCanonicalLoopSequenceTransformationDirective = Ptr{CXOMPCanonicalLoopSequenceTransformationDirectiveImpl}
+
+mutable struct CXOMPFuseDirectiveImpl <: AbstractCXImpl end
+
+const CXOMPFuseDirective = Ptr{CXOMPFuseDirectiveImpl}
 
 mutable struct CXOMPCancellationPointDirectiveImpl <: AbstractCXImpl end
 
@@ -1046,6 +1090,18 @@ mutable struct CXMSDependentExistsStmtImpl <: AbstractCXImpl end
 
 const CXMSDependentExistsStmt = Ptr{CXMSDependentExistsStmtImpl}
 
+mutable struct CXLoopControlStmtImpl <: AbstractCXImpl end
+
+const CXLoopControlStmt = Ptr{CXLoopControlStmtImpl}
+
+mutable struct CXContinueStmtImpl <: AbstractCXImpl end
+
+const CXContinueStmt = Ptr{CXContinueStmtImpl}
+
+mutable struct CXBreakStmtImpl <: AbstractCXImpl end
+
+const CXBreakStmt = Ptr{CXBreakStmtImpl}
+
 mutable struct CXIndirectGotoStmtImpl <: AbstractCXImpl end
 
 const CXIndirectGotoStmt = Ptr{CXIndirectGotoStmtImpl}
@@ -1066,6 +1122,10 @@ mutable struct CXDoStmtImpl <: AbstractCXImpl end
 
 const CXDoStmt = Ptr{CXDoStmtImpl}
 
+mutable struct CXDeferStmtImpl <: AbstractCXImpl end
+
+const CXDeferStmt = Ptr{CXDeferStmtImpl}
+
 mutable struct CXDeclStmtImpl <: AbstractCXImpl end
 
 const CXDeclStmt = Ptr{CXDeclStmtImpl}
@@ -1077,10 +1137,6 @@ const CXCoroutineBodyStmt = Ptr{CXCoroutineBodyStmtImpl}
 mutable struct CXCoreturnStmtImpl <: AbstractCXImpl end
 
 const CXCoreturnStmt = Ptr{CXCoreturnStmtImpl}
-
-mutable struct CXContinueStmtImpl <: AbstractCXImpl end
-
-const CXContinueStmt = Ptr{CXContinueStmtImpl}
 
 mutable struct CXCompoundStmtImpl <: AbstractCXImpl end
 
@@ -1098,13 +1154,17 @@ mutable struct CXCXXForRangeStmtImpl <: AbstractCXImpl end
 
 const CXCXXForRangeStmt = Ptr{CXCXXForRangeStmtImpl}
 
+mutable struct CXCXXExpansionStmtPatternImpl <: AbstractCXImpl end
+
+const CXCXXExpansionStmtPattern = Ptr{CXCXXExpansionStmtPatternImpl}
+
+mutable struct CXCXXExpansionStmtInstantiationImpl <: AbstractCXImpl end
+
+const CXCXXExpansionStmtInstantiation = Ptr{CXCXXExpansionStmtInstantiationImpl}
+
 mutable struct CXCXXCatchStmtImpl <: AbstractCXImpl end
 
 const CXCXXCatchStmt = Ptr{CXCXXCatchStmtImpl}
-
-mutable struct CXBreakStmtImpl <: AbstractCXImpl end
-
-const CXBreakStmt = Ptr{CXBreakStmtImpl}
 
 mutable struct CXAsmStmtImpl <: AbstractCXImpl end
 
@@ -1150,6 +1210,10 @@ mutable struct CXCapturedDeclImpl <: AbstractCXImpl end
 
 const CXCapturedDecl = Ptr{CXCapturedDeclImpl}
 
+mutable struct CXCXXExpansionStmtDeclImpl <: AbstractCXImpl end
+
+const CXCXXExpansionStmtDecl = Ptr{CXCXXExpansionStmtDeclImpl}
+
 mutable struct CXBlockDeclImpl <: AbstractCXImpl end
 
 const CXBlockDecl = Ptr{CXBlockDeclImpl}
@@ -1166,6 +1230,14 @@ mutable struct CXPragmaCommentDeclImpl <: AbstractCXImpl end
 
 const CXPragmaCommentDecl = Ptr{CXPragmaCommentDeclImpl}
 
+mutable struct CXOpenACCRoutineDeclImpl <: AbstractCXImpl end
+
+const CXOpenACCRoutineDecl = Ptr{CXOpenACCRoutineDeclImpl}
+
+mutable struct CXOpenACCDeclareDeclImpl <: AbstractCXImpl end
+
+const CXOpenACCDeclareDecl = Ptr{CXOpenACCDeclareDeclImpl}
+
 mutable struct CXObjCPropertyImplDeclImpl <: AbstractCXImpl end
 
 const CXObjCPropertyImplDecl = Ptr{CXObjCPropertyImplDeclImpl}
@@ -1177,6 +1249,10 @@ const CXOMPThreadPrivateDecl = Ptr{CXOMPThreadPrivateDeclImpl}
 mutable struct CXOMPRequiresDeclImpl <: AbstractCXImpl end
 
 const CXOMPRequiresDecl = Ptr{CXOMPRequiresDeclImpl}
+
+mutable struct CXOMPGroupPrivateDeclImpl <: AbstractCXImpl end
+
+const CXOMPGroupPrivateDecl = Ptr{CXOMPGroupPrivateDeclImpl}
 
 mutable struct CXOMPAllocateDeclImpl <: AbstractCXImpl end
 
@@ -1217,10 +1293,6 @@ const CXObjCCategoryImplDecl = Ptr{CXObjCCategoryImplDeclImpl}
 mutable struct CXObjCCategoryDeclImpl <: AbstractCXImpl end
 
 const CXObjCCategoryDecl = Ptr{CXObjCCategoryDeclImpl}
-
-mutable struct CXNamespaceDeclImpl <: AbstractCXImpl end
-
-const CXNamespaceDecl = Ptr{CXNamespaceDeclImpl}
 
 mutable struct CXHLSLBufferDeclImpl <: AbstractCXImpl end
 
@@ -1458,6 +1530,14 @@ mutable struct CXObjCCompatibleAliasDeclImpl <: AbstractCXImpl end
 
 const CXObjCCompatibleAliasDecl = Ptr{CXObjCCompatibleAliasDeclImpl}
 
+mutable struct CXNamespaceBaseDeclImpl <: AbstractCXImpl end
+
+const CXNamespaceBaseDecl = Ptr{CXNamespaceBaseDeclImpl}
+
+mutable struct CXNamespaceDeclImpl <: AbstractCXImpl end
+
+const CXNamespaceDecl = Ptr{CXNamespaceDeclImpl}
+
 mutable struct CXNamespaceAliasDeclImpl <: AbstractCXImpl end
 
 const CXNamespaceAliasDecl = Ptr{CXNamespaceAliasDeclImpl}
@@ -1465,6 +1545,10 @@ const CXNamespaceAliasDecl = Ptr{CXNamespaceAliasDeclImpl}
 mutable struct CXLabelDeclImpl <: AbstractCXImpl end
 
 const CXLabelDecl = Ptr{CXLabelDeclImpl}
+
+mutable struct CXHLSLRootSignatureDeclImpl <: AbstractCXImpl end
+
+const CXHLSLRootSignatureDecl = Ptr{CXHLSLRootSignatureDeclImpl}
 
 mutable struct CXBaseUsingDeclImpl <: AbstractCXImpl end
 
@@ -1501,6 +1585,10 @@ const CXFriendDecl = Ptr{CXFriendDeclImpl}
 mutable struct CXFileScopeAsmDeclImpl <: AbstractCXImpl end
 
 const CXFileScopeAsmDecl = Ptr{CXFileScopeAsmDeclImpl}
+
+mutable struct CXExplicitInstantiationDeclImpl <: AbstractCXImpl end
+
+const CXExplicitInstantiationDecl = Ptr{CXExplicitInstantiationDeclImpl}
 
 mutable struct CXEmptyDeclImpl <: AbstractCXImpl end
 
@@ -1562,9 +1650,25 @@ mutable struct CXBlockingAttrImpl <: AbstractCXImpl end
 
 const CXBlockingAttr = Ptr{CXBlockingAttrImpl}
 
+mutable struct CXCFISaltAttrImpl <: AbstractCXImpl end
+
+const CXCFISaltAttr = Ptr{CXCFISaltAttrImpl}
+
+mutable struct CXCFIUncheckedCalleeAttrImpl <: AbstractCXImpl end
+
+const CXCFIUncheckedCalleeAttr = Ptr{CXCFIUncheckedCalleeAttrImpl}
+
 mutable struct CXCmseNSCallAttrImpl <: AbstractCXImpl end
 
 const CXCmseNSCallAttr = Ptr{CXCmseNSCallAttrImpl}
+
+mutable struct CXExtVectorTypeAttrImpl <: AbstractCXImpl end
+
+const CXExtVectorTypeAttr = Ptr{CXExtVectorTypeAttrImpl}
+
+mutable struct CXHLSLColumnMajorAttrImpl <: AbstractCXImpl end
+
+const CXHLSLColumnMajorAttr = Ptr{CXHLSLColumnMajorAttrImpl}
 
 mutable struct CXHLSLContainedTypeAttrImpl <: AbstractCXImpl end
 
@@ -1573,6 +1677,14 @@ const CXHLSLContainedTypeAttr = Ptr{CXHLSLContainedTypeAttrImpl}
 mutable struct CXHLSLGroupSharedAddressSpaceAttrImpl <: AbstractCXImpl end
 
 const CXHLSLGroupSharedAddressSpaceAttr = Ptr{CXHLSLGroupSharedAddressSpaceAttrImpl}
+
+mutable struct CXHLSLIsArrayAttrImpl <: AbstractCXImpl end
+
+const CXHLSLIsArrayAttr = Ptr{CXHLSLIsArrayAttrImpl}
+
+mutable struct CXHLSLIsCounterAttrImpl <: AbstractCXImpl end
+
+const CXHLSLIsCounterAttr = Ptr{CXHLSLIsCounterAttrImpl}
 
 mutable struct CXHLSLROVAttrImpl <: AbstractCXImpl end
 
@@ -1585,6 +1697,14 @@ const CXHLSLRawBufferAttr = Ptr{CXHLSLRawBufferAttrImpl}
 mutable struct CXHLSLResourceClassAttrImpl <: AbstractCXImpl end
 
 const CXHLSLResourceClassAttr = Ptr{CXHLSLResourceClassAttrImpl}
+
+mutable struct CXHLSLResourceDimensionAttrImpl <: AbstractCXImpl end
+
+const CXHLSLResourceDimensionAttr = Ptr{CXHLSLResourceDimensionAttrImpl}
+
+mutable struct CXHLSLRowMajorAttrImpl <: AbstractCXImpl end
+
+const CXHLSLRowMajorAttr = Ptr{CXHLSLRowMajorAttrImpl}
 
 mutable struct CXNoDerefAttrImpl <: AbstractCXImpl end
 
@@ -1638,6 +1758,14 @@ mutable struct CXOpenCLPrivateAddressSpaceAttrImpl <: AbstractCXImpl end
 
 const CXOpenCLPrivateAddressSpaceAttr = Ptr{CXOpenCLPrivateAddressSpaceAttrImpl}
 
+mutable struct CXOverflowBehaviorAttrImpl <: AbstractCXImpl end
+
+const CXOverflowBehaviorAttr = Ptr{CXOverflowBehaviorAttrImpl}
+
+mutable struct CXPointerAuthAttrImpl <: AbstractCXImpl end
+
+const CXPointerAuthAttr = Ptr{CXPointerAuthAttrImpl}
+
 mutable struct CXPtr32AttrImpl <: AbstractCXImpl end
 
 const CXPtr32Attr = Ptr{CXPtr32AttrImpl}
@@ -1669,6 +1797,10 @@ const CXUPtrAttr = Ptr{CXUPtrAttrImpl}
 mutable struct CXWebAssemblyFuncrefAttrImpl <: AbstractCXImpl end
 
 const CXWebAssemblyFuncrefAttr = Ptr{CXWebAssemblyFuncrefAttrImpl}
+
+mutable struct CXAtomicAttrImpl <: AbstractCXImpl end
+
+const CXAtomicAttr = Ptr{CXAtomicAttrImpl}
 
 mutable struct CXCXXAssumeAttrImpl <: AbstractCXImpl end
 
@@ -1718,6 +1850,10 @@ mutable struct CXNoMergeAttrImpl <: AbstractCXImpl end
 
 const CXNoMergeAttr = Ptr{CXNoMergeAttrImpl}
 
+mutable struct CXNoOutlineAttrImpl <: AbstractCXImpl end
+
+const CXNoOutlineAttr = Ptr{CXNoOutlineAttrImpl}
+
 mutable struct CXSuppressAttrImpl <: AbstractCXImpl end
 
 const CXSuppressAttr = Ptr{CXSuppressAttrImpl}
@@ -1729,10 +1865,6 @@ const CXAArch64SVEPcsAttr = Ptr{CXAArch64SVEPcsAttrImpl}
 mutable struct CXAArch64VectorPcsAttrImpl <: AbstractCXImpl end
 
 const CXAArch64VectorPcsAttr = Ptr{CXAArch64VectorPcsAttrImpl}
-
-mutable struct CXAMDGPUKernelCallAttrImpl <: AbstractCXImpl end
-
-const CXAMDGPUKernelCallAttr = Ptr{CXAMDGPUKernelCallAttrImpl}
 
 mutable struct CXAcquireHandleAttrImpl <: AbstractCXImpl end
 
@@ -1782,6 +1914,10 @@ mutable struct CXNSReturnsRetainedAttrImpl <: AbstractCXImpl end
 
 const CXNSReturnsRetainedAttr = Ptr{CXNSReturnsRetainedAttrImpl}
 
+mutable struct CXNoFieldProtectionAttrImpl <: AbstractCXImpl end
+
+const CXNoFieldProtectionAttr = Ptr{CXNoFieldProtectionAttrImpl}
+
 mutable struct CXObjCOwnershipAttrImpl <: AbstractCXImpl end
 
 const CXObjCOwnershipAttr = Ptr{CXObjCOwnershipAttrImpl}
@@ -1794,6 +1930,10 @@ mutable struct CXPcsAttrImpl <: AbstractCXImpl end
 
 const CXPcsAttr = Ptr{CXPcsAttrImpl}
 
+mutable struct CXPointerFieldProtectionAttrImpl <: AbstractCXImpl end
+
+const CXPointerFieldProtectionAttr = Ptr{CXPointerFieldProtectionAttrImpl}
+
 mutable struct CXPreserveAllAttrImpl <: AbstractCXImpl end
 
 const CXPreserveAllAttr = Ptr{CXPreserveAllAttrImpl}
@@ -1805,6 +1945,10 @@ const CXPreserveMostAttr = Ptr{CXPreserveMostAttrImpl}
 mutable struct CXPreserveNoneAttrImpl <: AbstractCXImpl end
 
 const CXPreserveNoneAttr = Ptr{CXPreserveNoneAttrImpl}
+
+mutable struct CXRISCVVLSCCAttrImpl <: AbstractCXImpl end
+
+const CXRISCVVLSCCAttr = Ptr{CXRISCVVLSCCAttrImpl}
 
 mutable struct CXRISCVVectorCCAttrImpl <: AbstractCXImpl end
 
@@ -1910,25 +2054,25 @@ mutable struct CXUseHandleAttrImpl <: AbstractCXImpl end
 
 const CXUseHandleAttr = Ptr{CXUseHandleAttrImpl}
 
+mutable struct CXHLSLAppliedSemanticAttrImpl <: AbstractCXImpl end
+
+const CXHLSLAppliedSemanticAttr = Ptr{CXHLSLAppliedSemanticAttrImpl}
+
+mutable struct CXHLSLParsedSemanticAttrImpl <: AbstractCXImpl end
+
+const CXHLSLParsedSemanticAttr = Ptr{CXHLSLParsedSemanticAttrImpl}
+
 mutable struct CXHLSLPackOffsetAttrImpl <: AbstractCXImpl end
 
 const CXHLSLPackOffsetAttr = Ptr{CXHLSLPackOffsetAttrImpl}
 
-mutable struct CXHLSLSV_DispatchThreadIDAttrImpl <: AbstractCXImpl end
+mutable struct CXHLSLUnparsedSemanticAttrImpl <: AbstractCXImpl end
 
-const CXHLSLSV_DispatchThreadIDAttr = Ptr{CXHLSLSV_DispatchThreadIDAttrImpl}
+const CXHLSLUnparsedSemanticAttr = Ptr{CXHLSLUnparsedSemanticAttrImpl}
 
-mutable struct CXHLSLSV_GroupIDAttrImpl <: AbstractCXImpl end
+mutable struct CXHLSLVkLocationAttrImpl <: AbstractCXImpl end
 
-const CXHLSLSV_GroupIDAttr = Ptr{CXHLSLSV_GroupIDAttrImpl}
-
-mutable struct CXHLSLSV_GroupIndexAttrImpl <: AbstractCXImpl end
-
-const CXHLSLSV_GroupIndexAttr = Ptr{CXHLSLSV_GroupIndexAttrImpl}
-
-mutable struct CXHLSLSV_GroupThreadIDAttrImpl <: AbstractCXImpl end
-
-const CXHLSLSV_GroupThreadIDAttr = Ptr{CXHLSLSV_GroupThreadIDAttrImpl}
+const CXHLSLVkLocationAttr = Ptr{CXHLSLVkLocationAttrImpl}
 
 mutable struct CXAMDGPUFlatWorkGroupSizeAttrImpl <: AbstractCXImpl end
 
@@ -1953,6 +2097,14 @@ const CXAMDGPUWavesPerEUAttr = Ptr{CXAMDGPUWavesPerEUAttrImpl}
 mutable struct CXARMInterruptAttrImpl <: AbstractCXImpl end
 
 const CXARMInterruptAttr = Ptr{CXARMInterruptAttrImpl}
+
+mutable struct CXARMInterruptSaveFPAttrImpl <: AbstractCXImpl end
+
+const CXARMInterruptSaveFPAttr = Ptr{CXARMInterruptSaveFPAttrImpl}
+
+mutable struct CXARMSaveFPAttrImpl <: AbstractCXImpl end
+
+const CXARMSaveFPAttr = Ptr{CXARMSaveFPAttrImpl}
 
 mutable struct CXAVRInterruptAttrImpl <: AbstractCXImpl end
 
@@ -2042,14 +2194,6 @@ mutable struct CXAssertCapabilityAttrImpl <: AbstractCXImpl end
 
 const CXAssertCapabilityAttr = Ptr{CXAssertCapabilityAttrImpl}
 
-mutable struct CXAssertExclusiveLockAttrImpl <: AbstractCXImpl end
-
-const CXAssertExclusiveLockAttr = Ptr{CXAssertExclusiveLockAttrImpl}
-
-mutable struct CXAssertSharedLockAttrImpl <: AbstractCXImpl end
-
-const CXAssertSharedLockAttr = Ptr{CXAssertSharedLockAttrImpl}
-
 mutable struct CXAssumeAlignedAttrImpl <: AbstractCXImpl end
 
 const CXAssumeAlignedAttr = Ptr{CXAssumeAlignedAttrImpl}
@@ -2122,6 +2266,10 @@ mutable struct CXCPUSpecificAttrImpl <: AbstractCXImpl end
 
 const CXCPUSpecificAttr = Ptr{CXCPUSpecificAttrImpl}
 
+mutable struct CXCUDAClusterDimsAttrImpl <: AbstractCXImpl end
+
+const CXCUDAClusterDimsAttr = Ptr{CXCUDAClusterDimsAttrImpl}
+
 mutable struct CXCUDAConstantAttrImpl <: AbstractCXImpl end
 
 const CXCUDAConstantAttr = Ptr{CXCUDAConstantAttrImpl}
@@ -2157,6 +2305,10 @@ const CXCUDAInvalidTargetAttr = Ptr{CXCUDAInvalidTargetAttrImpl}
 mutable struct CXCUDALaunchBoundsAttrImpl <: AbstractCXImpl end
 
 const CXCUDALaunchBoundsAttr = Ptr{CXCUDALaunchBoundsAttrImpl}
+
+mutable struct CXCUDANoClusterAttrImpl <: AbstractCXImpl end
+
+const CXCUDANoClusterAttr = Ptr{CXCUDANoClusterAttrImpl}
 
 mutable struct CXCUDASharedAttrImpl <: AbstractCXImpl end
 
@@ -2270,6 +2422,10 @@ mutable struct CXDLLExportAttrImpl <: AbstractCXImpl end
 
 const CXDLLExportAttr = Ptr{CXDLLExportAttrImpl}
 
+mutable struct CXDLLExportOnDeclAttrImpl <: AbstractCXImpl end
+
+const CXDLLExportOnDeclAttr = Ptr{CXDLLExportOnDeclAttrImpl}
+
 mutable struct CXDLLExportStaticLocalAttrImpl <: AbstractCXImpl end
 
 const CXDLLExportStaticLocalAttr = Ptr{CXDLLExportStaticLocalAttrImpl}
@@ -2289,6 +2445,10 @@ const CXDeprecatedAttr = Ptr{CXDeprecatedAttrImpl}
 mutable struct CXDestructorAttrImpl <: AbstractCXImpl end
 
 const CXDestructorAttr = Ptr{CXDestructorAttrImpl}
+
+mutable struct CXDeviceKernelAttrImpl <: AbstractCXImpl end
+
+const CXDeviceKernelAttr = Ptr{CXDeviceKernelAttrImpl}
 
 mutable struct CXDiagnoseAsBuiltinAttrImpl <: AbstractCXImpl end
 
@@ -2334,10 +2494,6 @@ mutable struct CXExcludeFromExplicitInstantiationAttrImpl <: AbstractCXImpl end
 
 const CXExcludeFromExplicitInstantiationAttr = Ptr{CXExcludeFromExplicitInstantiationAttrImpl}
 
-mutable struct CXExclusiveTrylockFunctionAttrImpl <: AbstractCXImpl end
-
-const CXExclusiveTrylockFunctionAttr = Ptr{CXExclusiveTrylockFunctionAttrImpl}
-
 mutable struct CXExplicitInitAttrImpl <: AbstractCXImpl end
 
 const CXExplicitInitAttr = Ptr{CXExplicitInitAttrImpl}
@@ -2366,9 +2522,17 @@ mutable struct CXFormatArgAttrImpl <: AbstractCXImpl end
 
 const CXFormatArgAttr = Ptr{CXFormatArgAttrImpl}
 
+mutable struct CXFormatMatchesAttrImpl <: AbstractCXImpl end
+
+const CXFormatMatchesAttr = Ptr{CXFormatMatchesAttrImpl}
+
 mutable struct CXFunctionReturnThunksAttrImpl <: AbstractCXImpl end
 
 const CXFunctionReturnThunksAttr = Ptr{CXFunctionReturnThunksAttrImpl}
+
+mutable struct CXGCCStructAttrImpl <: AbstractCXImpl end
+
+const CXGCCStructAttr = Ptr{CXGCCStructAttrImpl}
 
 mutable struct CXGNUInlineAttrImpl <: AbstractCXImpl end
 
@@ -2386,13 +2550,13 @@ mutable struct CXHIPManagedAttrImpl <: AbstractCXImpl end
 
 const CXHIPManagedAttr = Ptr{CXHIPManagedAttrImpl}
 
+mutable struct CXHLSLAssociatedResourceDeclAttrImpl <: AbstractCXImpl end
+
+const CXHLSLAssociatedResourceDeclAttr = Ptr{CXHLSLAssociatedResourceDeclAttrImpl}
+
 mutable struct CXHLSLNumThreadsAttrImpl <: AbstractCXImpl end
 
 const CXHLSLNumThreadsAttr = Ptr{CXHLSLNumThreadsAttrImpl}
-
-mutable struct CXHLSLResourceAttrImpl <: AbstractCXImpl end
-
-const CXHLSLResourceAttr = Ptr{CXHLSLResourceAttrImpl}
 
 mutable struct CXHLSLResourceBindingAttrImpl <: AbstractCXImpl end
 
@@ -2401,6 +2565,26 @@ const CXHLSLResourceBindingAttr = Ptr{CXHLSLResourceBindingAttrImpl}
 mutable struct CXHLSLShaderAttrImpl <: AbstractCXImpl end
 
 const CXHLSLShaderAttr = Ptr{CXHLSLShaderAttrImpl}
+
+mutable struct CXHLSLVkBindingAttrImpl <: AbstractCXImpl end
+
+const CXHLSLVkBindingAttr = Ptr{CXHLSLVkBindingAttrImpl}
+
+mutable struct CXHLSLVkConstantIdAttrImpl <: AbstractCXImpl end
+
+const CXHLSLVkConstantIdAttr = Ptr{CXHLSLVkConstantIdAttrImpl}
+
+mutable struct CXHLSLVkExtBuiltinInputAttrImpl <: AbstractCXImpl end
+
+const CXHLSLVkExtBuiltinInputAttr = Ptr{CXHLSLVkExtBuiltinInputAttrImpl}
+
+mutable struct CXHLSLVkExtBuiltinOutputAttrImpl <: AbstractCXImpl end
+
+const CXHLSLVkExtBuiltinOutputAttr = Ptr{CXHLSLVkExtBuiltinOutputAttrImpl}
+
+mutable struct CXHLSLVkPushConstantAttrImpl <: AbstractCXImpl end
+
+const CXHLSLVkPushConstantAttr = Ptr{CXHLSLVkPushConstantAttrImpl}
 
 mutable struct CXHLSLWaveSizeAttrImpl <: AbstractCXImpl end
 
@@ -2425,6 +2609,10 @@ const CXIBOutletAttr = Ptr{CXIBOutletAttrImpl}
 mutable struct CXIBOutletCollectionAttrImpl <: AbstractCXImpl end
 
 const CXIBOutletCollectionAttr = Ptr{CXIBOutletCollectionAttrImpl}
+
+mutable struct CXInferredNoReturnAttrImpl <: AbstractCXImpl end
+
+const CXInferredNoReturnAttr = Ptr{CXInferredNoReturnAttrImpl}
 
 mutable struct CXInitPriorityAttrImpl <: AbstractCXImpl end
 
@@ -2490,6 +2678,10 @@ mutable struct CXMSVtorDispAttrImpl <: AbstractCXImpl end
 
 const CXMSVtorDispAttr = Ptr{CXMSVtorDispAttrImpl}
 
+mutable struct CXMallocSpanAttrImpl <: AbstractCXImpl end
+
+const CXMallocSpanAttr = Ptr{CXMallocSpanAttrImpl}
+
 mutable struct CXMaxFieldAlignmentAttrImpl <: AbstractCXImpl end
 
 const CXMaxFieldAlignmentAttr = Ptr{CXMaxFieldAlignmentAttrImpl}
@@ -2530,6 +2722,10 @@ mutable struct CXMipsShortCallAttrImpl <: AbstractCXImpl end
 
 const CXMipsShortCallAttr = Ptr{CXMipsShortCallAttrImpl}
 
+mutable struct CXModularFormatAttrImpl <: AbstractCXImpl end
+
+const CXModularFormatAttr = Ptr{CXModularFormatAttrImpl}
+
 mutable struct CXNSConsumesSelfAttrImpl <: AbstractCXImpl end
 
 const CXNSConsumesSelfAttr = Ptr{CXNSConsumesSelfAttrImpl}
@@ -2545,10 +2741,6 @@ const CXNSReturnsAutoreleasedAttr = Ptr{CXNSReturnsAutoreleasedAttrImpl}
 mutable struct CXNSReturnsNotRetainedAttrImpl <: AbstractCXImpl end
 
 const CXNSReturnsNotRetainedAttr = Ptr{CXNSReturnsNotRetainedAttrImpl}
-
-mutable struct CXNVPTXKernelAttrImpl <: AbstractCXImpl end
-
-const CXNVPTXKernelAttr = Ptr{CXNVPTXKernelAttrImpl}
 
 mutable struct CXNakedAttrImpl <: AbstractCXImpl end
 
@@ -2642,6 +2834,10 @@ mutable struct CXNoUwtableAttrImpl <: AbstractCXImpl end
 
 const CXNoUwtableAttr = Ptr{CXNoUwtableAttrImpl}
 
+mutable struct CXNonStringAttrImpl <: AbstractCXImpl end
+
+const CXNonStringAttr = Ptr{CXNonStringAttrImpl}
+
 mutable struct CXNotTailCalledAttrImpl <: AbstractCXImpl end
 
 const CXNotTailCalledAttr = Ptr{CXNotTailCalledAttrImpl}
@@ -2665,6 +2861,14 @@ const CXOMPDeclareTargetDeclAttr = Ptr{CXOMPDeclareTargetDeclAttrImpl}
 mutable struct CXOMPDeclareVariantAttrImpl <: AbstractCXImpl end
 
 const CXOMPDeclareVariantAttr = Ptr{CXOMPDeclareVariantAttrImpl}
+
+mutable struct CXOMPGroupPrivateDeclAttrImpl <: AbstractCXImpl end
+
+const CXOMPGroupPrivateDeclAttr = Ptr{CXOMPGroupPrivateDeclAttrImpl}
+
+mutable struct CXOMPTargetIndirectCallAttrImpl <: AbstractCXImpl end
+
+const CXOMPTargetIndirectCallAttr = Ptr{CXOMPTargetIndirectCallAttrImpl}
 
 mutable struct CXOMPThreadPrivateDeclAttrImpl <: AbstractCXImpl end
 
@@ -2750,13 +2954,17 @@ mutable struct CXObjCSubclassingRestrictedAttrImpl <: AbstractCXImpl end
 
 const CXObjCSubclassingRestrictedAttr = Ptr{CXObjCSubclassingRestrictedAttrImpl}
 
+mutable struct CXOpenACCRoutineAnnotAttrImpl <: AbstractCXImpl end
+
+const CXOpenACCRoutineAnnotAttr = Ptr{CXOpenACCRoutineAnnotAttrImpl}
+
+mutable struct CXOpenACCRoutineDeclAttrImpl <: AbstractCXImpl end
+
+const CXOpenACCRoutineDeclAttr = Ptr{CXOpenACCRoutineDeclAttrImpl}
+
 mutable struct CXOpenCLIntelReqdSubGroupSizeAttrImpl <: AbstractCXImpl end
 
 const CXOpenCLIntelReqdSubGroupSizeAttr = Ptr{CXOpenCLIntelReqdSubGroupSizeAttrImpl}
-
-mutable struct CXOpenCLKernelAttrImpl <: AbstractCXImpl end
-
-const CXOpenCLKernelAttr = Ptr{CXOpenCLKernelAttrImpl}
 
 mutable struct CXOptimizeNoneAttrImpl <: AbstractCXImpl end
 
@@ -2785,6 +2993,10 @@ const CXParamTypestateAttr = Ptr{CXParamTypestateAttrImpl}
 mutable struct CXPatchableFunctionEntryAttrImpl <: AbstractCXImpl end
 
 const CXPatchableFunctionEntryAttr = Ptr{CXPatchableFunctionEntryAttrImpl}
+
+mutable struct CXPersonalityAttrImpl <: AbstractCXImpl end
+
+const CXPersonalityAttr = Ptr{CXPersonalityAttrImpl}
 
 mutable struct CXPointerAttrImpl <: AbstractCXImpl end
 
@@ -2842,6 +3054,10 @@ mutable struct CXReadOnlyPlacementAttrImpl <: AbstractCXImpl end
 
 const CXReadOnlyPlacementAttr = Ptr{CXReadOnlyPlacementAttrImpl}
 
+mutable struct CXReentrantCapabilityAttrImpl <: AbstractCXImpl end
+
+const CXReentrantCapabilityAttr = Ptr{CXReentrantCapabilityAttrImpl}
+
 mutable struct CXReinitializesAttrImpl <: AbstractCXImpl end
 
 const CXReinitializesAttr = Ptr{CXReinitializesAttrImpl}
@@ -2878,6 +3094,10 @@ mutable struct CXReturnsTwiceAttrImpl <: AbstractCXImpl end
 
 const CXReturnsTwiceAttr = Ptr{CXReturnsTwiceAttrImpl}
 
+mutable struct CXSYCLExternalAttrImpl <: AbstractCXImpl end
+
+const CXSYCLExternalAttr = Ptr{CXSYCLExternalAttrImpl}
+
 mutable struct CXSYCLKernelAttrImpl <: AbstractCXImpl end
 
 const CXSYCLKernelAttr = Ptr{CXSYCLKernelAttrImpl}
@@ -2910,13 +3130,13 @@ mutable struct CXSetTypestateAttrImpl <: AbstractCXImpl end
 
 const CXSetTypestateAttr = Ptr{CXSetTypestateAttrImpl}
 
-mutable struct CXSharedTrylockFunctionAttrImpl <: AbstractCXImpl end
-
-const CXSharedTrylockFunctionAttr = Ptr{CXSharedTrylockFunctionAttrImpl}
-
 mutable struct CXSpeculativeLoadHardeningAttrImpl <: AbstractCXImpl end
 
 const CXSpeculativeLoadHardeningAttr = Ptr{CXSpeculativeLoadHardeningAttrImpl}
+
+mutable struct CXStackProtectorIgnoreAttrImpl <: AbstractCXImpl end
+
+const CXStackProtectorIgnoreAttr = Ptr{CXStackProtectorIgnoreAttrImpl}
 
 mutable struct CXStandaloneDebugAttrImpl <: AbstractCXImpl end
 
@@ -3214,9 +3434,21 @@ mutable struct CXOverloadableAttrImpl <: AbstractCXImpl end
 
 const CXOverloadableAttr = Ptr{CXOverloadableAttrImpl}
 
+mutable struct CXRootSignatureAttrImpl <: AbstractCXImpl end
+
+const CXRootSignatureAttr = Ptr{CXRootSignatureAttrImpl}
+
+mutable struct CXSwiftNullabilityAttrImpl <: AbstractCXImpl end
+
+const CXSwiftNullabilityAttr = Ptr{CXSwiftNullabilityAttrImpl}
+
 mutable struct CXSwiftObjCMembersAttrImpl <: AbstractCXImpl end
 
 const CXSwiftObjCMembersAttr = Ptr{CXSwiftObjCMembersAttrImpl}
+
+mutable struct CXSwiftTypeAttrImpl <: AbstractCXImpl end
+
+const CXSwiftTypeAttr = Ptr{CXSwiftTypeAttrImpl}
 
 mutable struct CXSwiftVersionedAdditionAttrImpl <: AbstractCXImpl end
 
@@ -3330,17 +3562,9 @@ mutable struct CXDependentSizedExtVectorTypeImpl <: AbstractCXImpl end
 
 const CXDependentSizedExtVectorType = Ptr{CXDependentSizedExtVectorTypeImpl}
 
-mutable struct CXDependentTemplateSpecializationTypeImpl <: AbstractCXImpl end
-
-const CXDependentTemplateSpecializationType = Ptr{CXDependentTemplateSpecializationTypeImpl}
-
 mutable struct CXDependentVectorTypeImpl <: AbstractCXImpl end
 
 const CXDependentVectorType = Ptr{CXDependentVectorTypeImpl}
-
-mutable struct CXElaboratedTypeImpl <: AbstractCXImpl end
-
-const CXElaboratedType = Ptr{CXElaboratedTypeImpl}
 
 mutable struct CXFunctionTypeImpl <: AbstractCXImpl end
 
@@ -3358,9 +3582,9 @@ mutable struct CXHLSLAttributedResourceTypeImpl <: AbstractCXImpl end
 
 const CXHLSLAttributedResourceType = Ptr{CXHLSLAttributedResourceTypeImpl}
 
-mutable struct CXInjectedClassNameTypeImpl <: AbstractCXImpl end
+mutable struct CXHLSLInlineSpirvTypeImpl <: AbstractCXImpl end
 
-const CXInjectedClassNameType = Ptr{CXInjectedClassNameTypeImpl}
+const CXHLSLInlineSpirvType = Ptr{CXHLSLInlineSpirvTypeImpl}
 
 mutable struct CXMacroQualifiedTypeImpl <: AbstractCXImpl end
 
@@ -3398,6 +3622,10 @@ mutable struct CXObjCTypeParamTypeImpl <: AbstractCXImpl end
 
 const CXObjCTypeParamType = Ptr{CXObjCTypeParamTypeImpl}
 
+mutable struct CXOverflowBehaviorTypeImpl <: AbstractCXImpl end
+
+const CXOverflowBehaviorType = Ptr{CXOverflowBehaviorTypeImpl}
+
 mutable struct CXPackExpansionTypeImpl <: AbstractCXImpl end
 
 const CXPackExpansionType = Ptr{CXPackExpansionTypeImpl}
@@ -3418,6 +3646,10 @@ mutable struct CXPointerTypeImpl <: AbstractCXImpl end
 
 const CXPointerType = Ptr{CXPointerTypeImpl}
 
+mutable struct CXPredefinedSugarTypeImpl <: AbstractCXImpl end
+
+const CXPredefinedSugarType = Ptr{CXPredefinedSugarTypeImpl}
+
 mutable struct CXReferenceTypeImpl <: AbstractCXImpl end
 
 const CXReferenceType = Ptr{CXReferenceTypeImpl}
@@ -3429,6 +3661,14 @@ const CXLValueReferenceType = Ptr{CXLValueReferenceTypeImpl}
 mutable struct CXRValueReferenceTypeImpl <: AbstractCXImpl end
 
 const CXRValueReferenceType = Ptr{CXRValueReferenceTypeImpl}
+
+mutable struct CXSubstPackTypeImpl <: AbstractCXImpl end
+
+const CXSubstPackType = Ptr{CXSubstPackTypeImpl}
+
+mutable struct CXSubstBuiltinTemplatePackTypeImpl <: AbstractCXImpl end
+
+const CXSubstBuiltinTemplatePackType = Ptr{CXSubstBuiltinTemplatePackTypeImpl}
 
 mutable struct CXSubstTemplateTypeParmPackTypeImpl <: AbstractCXImpl end
 
@@ -3445,6 +3685,10 @@ const CXTagType = Ptr{CXTagTypeImpl}
 mutable struct CXEnumTypeImpl <: AbstractCXImpl end
 
 const CXEnumType = Ptr{CXEnumTypeImpl}
+
+mutable struct CXInjectedClassNameTypeImpl <: AbstractCXImpl end
+
+const CXInjectedClassNameType = Ptr{CXInjectedClassNameTypeImpl}
 
 mutable struct CXRecordTypeImpl <: AbstractCXImpl end
 
@@ -3578,17 +3822,9 @@ mutable struct CXDependentSizedExtVectorTypeLocImpl <: AbstractCXImpl end
 
 const CXDependentSizedExtVectorTypeLoc = Ptr{CXDependentSizedExtVectorTypeLocImpl}
 
-mutable struct CXDependentTemplateSpecializationTypeLocImpl <: AbstractCXImpl end
-
-const CXDependentTemplateSpecializationTypeLoc = Ptr{CXDependentTemplateSpecializationTypeLocImpl}
-
 mutable struct CXDependentVectorTypeLocImpl <: AbstractCXImpl end
 
 const CXDependentVectorTypeLoc = Ptr{CXDependentVectorTypeLocImpl}
-
-mutable struct CXElaboratedTypeLocImpl <: AbstractCXImpl end
-
-const CXElaboratedTypeLoc = Ptr{CXElaboratedTypeLocImpl}
 
 mutable struct CXFunctionNoProtoTypeLocImpl <: AbstractCXImpl end
 
@@ -3602,9 +3838,9 @@ mutable struct CXHLSLAttributedResourceTypeLocImpl <: AbstractCXImpl end
 
 const CXHLSLAttributedResourceTypeLoc = Ptr{CXHLSLAttributedResourceTypeLocImpl}
 
-mutable struct CXInjectedClassNameTypeLocImpl <: AbstractCXImpl end
+mutable struct CXHLSLInlineSpirvTypeLocImpl <: AbstractCXImpl end
 
-const CXInjectedClassNameTypeLoc = Ptr{CXInjectedClassNameTypeLocImpl}
+const CXHLSLInlineSpirvTypeLoc = Ptr{CXHLSLInlineSpirvTypeLocImpl}
 
 mutable struct CXMacroQualifiedTypeLocImpl <: AbstractCXImpl end
 
@@ -3638,6 +3874,10 @@ mutable struct CXObjCTypeParamTypeLocImpl <: AbstractCXImpl end
 
 const CXObjCTypeParamTypeLoc = Ptr{CXObjCTypeParamTypeLocImpl}
 
+mutable struct CXOverflowBehaviorTypeLocImpl <: AbstractCXImpl end
+
+const CXOverflowBehaviorTypeLoc = Ptr{CXOverflowBehaviorTypeLocImpl}
+
 mutable struct CXPackExpansionTypeLocImpl <: AbstractCXImpl end
 
 const CXPackExpansionTypeLoc = Ptr{CXPackExpansionTypeLocImpl}
@@ -3658,6 +3898,10 @@ mutable struct CXPointerTypeLocImpl <: AbstractCXImpl end
 
 const CXPointerTypeLoc = Ptr{CXPointerTypeLocImpl}
 
+mutable struct CXPredefinedSugarTypeLocImpl <: AbstractCXImpl end
+
+const CXPredefinedSugarTypeLoc = Ptr{CXPredefinedSugarTypeLocImpl}
+
 mutable struct CXLValueReferenceTypeLocImpl <: AbstractCXImpl end
 
 const CXLValueReferenceTypeLoc = Ptr{CXLValueReferenceTypeLocImpl}
@@ -3665,6 +3909,10 @@ const CXLValueReferenceTypeLoc = Ptr{CXLValueReferenceTypeLocImpl}
 mutable struct CXRValueReferenceTypeLocImpl <: AbstractCXImpl end
 
 const CXRValueReferenceTypeLoc = Ptr{CXRValueReferenceTypeLocImpl}
+
+mutable struct CXSubstBuiltinTemplatePackTypeLocImpl <: AbstractCXImpl end
+
+const CXSubstBuiltinTemplatePackTypeLoc = Ptr{CXSubstBuiltinTemplatePackTypeLocImpl}
 
 mutable struct CXSubstTemplateTypeParmPackTypeLocImpl <: AbstractCXImpl end
 
@@ -3677,6 +3925,10 @@ const CXSubstTemplateTypeParmTypeLoc = Ptr{CXSubstTemplateTypeParmTypeLocImpl}
 mutable struct CXEnumTypeLocImpl <: AbstractCXImpl end
 
 const CXEnumTypeLoc = Ptr{CXEnumTypeLocImpl}
+
+mutable struct CXInjectedClassNameTypeLocImpl <: AbstractCXImpl end
+
+const CXInjectedClassNameTypeLoc = Ptr{CXInjectedClassNameTypeLocImpl}
 
 mutable struct CXRecordTypeLocImpl <: AbstractCXImpl end
 
@@ -3737,6 +3989,10 @@ const CXFunctionTypeLoc = Ptr{CXFunctionTypeLocImpl}
 mutable struct CXArrayTypeLocImpl <: AbstractCXImpl end
 
 const CXArrayTypeLoc = Ptr{CXArrayTypeLocImpl}
+
+mutable struct CXTagTypeLocImpl <: AbstractCXImpl end
+
+const CXTagTypeLoc = Ptr{CXTagTypeLocImpl}
 
 struct CXArrayRef
     Data::Ptr{Cvoid}
@@ -4949,8 +5205,13 @@ end
     CXLangAS_ptr64 = 0x0000000000000012
     CXLangAS_hlsl_groupshared = 0x0000000000000013
     CXLangAS_hlsl_constant = 0x0000000000000014
-    CXLangAS_wasm_funcref = 0x0000000000000015
-    CXLangAS_FirstTargetAddressSpace = 0x0000000000000016
+    CXLangAS_hlsl_private = 0x0000000000000015
+    CXLangAS_hlsl_device = 0x0000000000000016
+    CXLangAS_hlsl_input = 0x0000000000000017
+    CXLangAS_hlsl_output = 0x0000000000000018
+    CXLangAS_hlsl_push_constant = 0x0000000000000019
+    CXLangAS_wasm_funcref = 0x000000000000001a
+    CXLangAS_FirstTargetAddressSpace = 0x000000000000001b
 end
 
 @enum CXExceptionSpecificationType::UInt32 begin
@@ -5068,17 +5329,28 @@ end
     CXCallingConv_CC_AAPCS_VFP = 10
     CXCallingConv_CC_IntelOclBicc = 11
     CXCallingConv_CC_SpirFunction = 12
-    CXCallingConv_CC_OpenCLKernel = 13
+    CXCallingConv_CC_DeviceKernel = 13
     CXCallingConv_CC_Swift = 14
     CXCallingConv_CC_SwiftAsync = 15
     CXCallingConv_CC_PreserveMost = 16
     CXCallingConv_CC_PreserveAll = 17
     CXCallingConv_CC_AArch64VectorCall = 18
     CXCallingConv_CC_AArch64SVEPCS = 19
-    CXCallingConv_CC_AMDGPUKernelCall = 20
-    CXCallingConv_CC_M68kRTD = 21
-    CXCallingConv_CC_PreserveNone = 22
-    CXCallingConv_CC_RISCVVectorCall = 23
+    CXCallingConv_CC_M68kRTD = 20
+    CXCallingConv_CC_PreserveNone = 21
+    CXCallingConv_CC_RISCVVectorCall = 22
+    CXCallingConv_CC_RISCVVLSCall_32 = 23
+    CXCallingConv_CC_RISCVVLSCall_64 = 24
+    CXCallingConv_CC_RISCVVLSCall_128 = 25
+    CXCallingConv_CC_RISCVVLSCall_256 = 26
+    CXCallingConv_CC_RISCVVLSCall_512 = 27
+    CXCallingConv_CC_RISCVVLSCall_1024 = 28
+    CXCallingConv_CC_RISCVVLSCall_2048 = 29
+    CXCallingConv_CC_RISCVVLSCall_4096 = 30
+    CXCallingConv_CC_RISCVVLSCall_8192 = 31
+    CXCallingConv_CC_RISCVVLSCall_16384 = 32
+    CXCallingConv_CC_RISCVVLSCall_32768 = 33
+    CXCallingConv_CC_RISCVVLSCall_65536 = 34
 end
 
 @enum CXIfStatementKind::UInt32 begin
@@ -5156,443 +5428,481 @@ end
     CXAttrKind_ArmStreamingCompatible = 10
     CXAttrKind_BTFTypeTag = 11
     CXAttrKind_Blocking = 12
-    CXAttrKind_CmseNSCall = 13
-    CXAttrKind_HLSLContainedType = 14
-    CXAttrKind_HLSLGroupSharedAddressSpace = 15
-    CXAttrKind_HLSLROV = 16
-    CXAttrKind_HLSLRawBuffer = 17
-    CXAttrKind_HLSLResourceClass = 18
-    CXAttrKind_NoDeref = 19
-    CXAttrKind_NonAllocating = 20
-    CXAttrKind_NonBlocking = 21
-    CXAttrKind_ObjCGC = 22
-    CXAttrKind_ObjCInertUnsafeUnretained = 23
-    CXAttrKind_ObjCKindOf = 24
-    CXAttrKind_OpenCLConstantAddressSpace = 25
-    CXAttrKind_OpenCLGenericAddressSpace = 26
-    CXAttrKind_OpenCLGlobalAddressSpace = 27
-    CXAttrKind_OpenCLGlobalDeviceAddressSpace = 28
-    CXAttrKind_OpenCLGlobalHostAddressSpace = 29
-    CXAttrKind_OpenCLLocalAddressSpace = 30
-    CXAttrKind_OpenCLPrivateAddressSpace = 31
-    CXAttrKind_Ptr32 = 32
-    CXAttrKind_Ptr64 = 33
-    CXAttrKind_SPtr = 34
-    CXAttrKind_TypeNonNull = 35
-    CXAttrKind_TypeNullUnspecified = 36
-    CXAttrKind_TypeNullableResult = 37
-    CXAttrKind_UPtr = 38
-    CXAttrKind_WebAssemblyFuncref = 39
-    CXAttrKind_CXXAssume = 40
-    CXAttrKind_CodeAlign = 41
-    CXAttrKind_FallThrough = 42
-    CXAttrKind_HLSLControlFlowHint = 43
-    CXAttrKind_HLSLLoopHint = 44
-    CXAttrKind_Likely = 45
-    CXAttrKind_MustTail = 46
-    CXAttrKind_OpenCLUnrollHint = 47
-    CXAttrKind_Unlikely = 48
-    CXAttrKind_AlwaysInline = 49
-    CXAttrKind_NoInline = 50
-    CXAttrKind_NoMerge = 51
-    CXAttrKind_Suppress = 52
-    CXAttrKind_AArch64SVEPcs = 53
-    CXAttrKind_AArch64VectorPcs = 54
-    CXAttrKind_AMDGPUKernelCall = 55
-    CXAttrKind_AcquireHandle = 56
-    CXAttrKind_AnyX86NoCfCheck = 57
-    CXAttrKind_CDecl = 58
-    CXAttrKind_CountedBy = 59
-    CXAttrKind_CountedByOrNull = 60
-    CXAttrKind_FastCall = 61
-    CXAttrKind_IntelOclBicc = 62
-    CXAttrKind_LifetimeBound = 63
-    CXAttrKind_LifetimeCaptureBy = 64
-    CXAttrKind_M68kRTD = 65
-    CXAttrKind_MSABI = 66
-    CXAttrKind_NSReturnsRetained = 67
-    CXAttrKind_ObjCOwnership = 68
-    CXAttrKind_Pascal = 69
-    CXAttrKind_Pcs = 70
-    CXAttrKind_PreserveAll = 71
-    CXAttrKind_PreserveMost = 72
-    CXAttrKind_PreserveNone = 73
-    CXAttrKind_RISCVVectorCC = 74
-    CXAttrKind_RegCall = 75
-    CXAttrKind_SizedBy = 76
-    CXAttrKind_SizedByOrNull = 77
-    CXAttrKind_StdCall = 78
-    CXAttrKind_SwiftAsyncCall = 79
-    CXAttrKind_SwiftAttr = 80
-    CXAttrKind_SwiftCall = 81
-    CXAttrKind_SysVABI = 82
-    CXAttrKind_ThisCall = 83
-    CXAttrKind_TypeNullable = 84
-    CXAttrKind_VectorCall = 85
-    CXAttrKind_Annotate = 86
-    CXAttrKind_HLSLParamModifier = 87
-    CXAttrKind_SwiftAsyncContext = 88
-    CXAttrKind_SwiftContext = 89
-    CXAttrKind_SwiftErrorResult = 90
-    CXAttrKind_SwiftIndirectResult = 91
-    CXAttrKind_CFConsumed = 92
-    CXAttrKind_CarriesDependency = 93
-    CXAttrKind_NSConsumed = 94
-    CXAttrKind_NonNull = 95
-    CXAttrKind_OSConsumed = 96
-    CXAttrKind_PassObjectSize = 97
-    CXAttrKind_ReleaseHandle = 98
-    CXAttrKind_UseHandle = 99
-    CXAttrKind_HLSLPackOffset = 100
-    CXAttrKind_HLSLSV_DispatchThreadID = 101
-    CXAttrKind_HLSLSV_GroupID = 102
-    CXAttrKind_HLSLSV_GroupIndex = 103
-    CXAttrKind_HLSLSV_GroupThreadID = 104
-    CXAttrKind_AMDGPUFlatWorkGroupSize = 105
-    CXAttrKind_AMDGPUMaxNumWorkGroups = 106
-    CXAttrKind_AMDGPUNumSGPR = 107
-    CXAttrKind_AMDGPUNumVGPR = 108
-    CXAttrKind_AMDGPUWavesPerEU = 109
-    CXAttrKind_ARMInterrupt = 110
-    CXAttrKind_AVRInterrupt = 111
-    CXAttrKind_AVRSignal = 112
-    CXAttrKind_AcquireCapability = 113
-    CXAttrKind_AcquiredAfter = 114
-    CXAttrKind_AcquiredBefore = 115
-    CXAttrKind_AlignMac68k = 116
-    CXAttrKind_AlignNatural = 117
-    CXAttrKind_Aligned = 118
-    CXAttrKind_AllocAlign = 119
-    CXAttrKind_AllocSize = 120
-    CXAttrKind_AlwaysDestroy = 121
-    CXAttrKind_AnalyzerNoReturn = 122
-    CXAttrKind_AnyX86Interrupt = 123
-    CXAttrKind_AnyX86NoCallerSavedRegisters = 124
-    CXAttrKind_ArcWeakrefUnavailable = 125
-    CXAttrKind_ArgumentWithTypeTag = 126
-    CXAttrKind_ArmBuiltinAlias = 127
-    CXAttrKind_ArmLocallyStreaming = 128
-    CXAttrKind_ArmNew = 129
-    CXAttrKind_Artificial = 130
-    CXAttrKind_AsmLabel = 131
-    CXAttrKind_AssertCapability = 132
-    CXAttrKind_AssertExclusiveLock = 133
-    CXAttrKind_AssertSharedLock = 134
-    CXAttrKind_AssumeAligned = 135
-    CXAttrKind_Availability = 136
-    CXAttrKind_AvailableOnlyInDefaultEvalMethod = 137
-    CXAttrKind_BPFFastCall = 138
-    CXAttrKind_BPFPreserveAccessIndex = 139
-    CXAttrKind_BPFPreserveStaticOffset = 140
-    CXAttrKind_BTFDeclTag = 141
-    CXAttrKind_Blocks = 142
-    CXAttrKind_Builtin = 143
-    CXAttrKind_C11NoReturn = 144
-    CXAttrKind_CFAuditedTransfer = 145
-    CXAttrKind_CFGuard = 146
-    CXAttrKind_CFICanonicalJumpTable = 147
-    CXAttrKind_CFReturnsNotRetained = 148
-    CXAttrKind_CFReturnsRetained = 149
-    CXAttrKind_CFUnknownTransfer = 150
-    CXAttrKind_CPUDispatch = 151
-    CXAttrKind_CPUSpecific = 152
-    CXAttrKind_CUDAConstant = 153
-    CXAttrKind_CUDADevice = 154
-    CXAttrKind_CUDADeviceBuiltinSurfaceType = 155
-    CXAttrKind_CUDADeviceBuiltinTextureType = 156
-    CXAttrKind_CUDAGlobal = 157
-    CXAttrKind_CUDAGridConstant = 158
-    CXAttrKind_CUDAHost = 159
-    CXAttrKind_CUDAInvalidTarget = 160
-    CXAttrKind_CUDALaunchBounds = 161
-    CXAttrKind_CUDAShared = 162
-    CXAttrKind_CXX11NoReturn = 163
-    CXAttrKind_CallableWhen = 164
-    CXAttrKind_Callback = 165
-    CXAttrKind_Capability = 166
-    CXAttrKind_CapturedRecord = 167
-    CXAttrKind_Cleanup = 168
-    CXAttrKind_ClspvLibclcBuiltin = 169
-    CXAttrKind_CmseNSEntry = 170
-    CXAttrKind_CodeModel = 171
-    CXAttrKind_CodeSeg = 172
-    CXAttrKind_Cold = 173
-    CXAttrKind_Common = 174
-    CXAttrKind_Const = 175
-    CXAttrKind_ConstInit = 176
-    CXAttrKind_Constructor = 177
-    CXAttrKind_Consumable = 178
-    CXAttrKind_ConsumableAutoCast = 179
-    CXAttrKind_ConsumableSetOnRead = 180
-    CXAttrKind_Convergent = 181
-    CXAttrKind_CoroAwaitElidable = 182
-    CXAttrKind_CoroAwaitElidableArgument = 183
-    CXAttrKind_CoroDisableLifetimeBound = 184
-    CXAttrKind_CoroLifetimeBound = 185
-    CXAttrKind_CoroOnlyDestroyWhenComplete = 186
-    CXAttrKind_CoroReturnType = 187
-    CXAttrKind_CoroWrapper = 188
-    CXAttrKind_DLLExport = 189
-    CXAttrKind_DLLExportStaticLocal = 190
-    CXAttrKind_DLLImport = 191
-    CXAttrKind_DLLImportStaticLocal = 192
-    CXAttrKind_Deprecated = 193
-    CXAttrKind_Destructor = 194
-    CXAttrKind_DiagnoseAsBuiltin = 195
-    CXAttrKind_DiagnoseIf = 196
-    CXAttrKind_DisableSanitizerInstrumentation = 197
-    CXAttrKind_DisableTailCalls = 198
-    CXAttrKind_EmptyBases = 199
-    CXAttrKind_EnableIf = 200
-    CXAttrKind_EnforceTCB = 201
-    CXAttrKind_EnforceTCBLeaf = 202
-    CXAttrKind_EnumExtensibility = 203
-    CXAttrKind_Error = 204
-    CXAttrKind_ExcludeFromExplicitInstantiation = 205
-    CXAttrKind_ExclusiveTrylockFunction = 206
-    CXAttrKind_ExplicitInit = 207
-    CXAttrKind_ExternalSourceSymbol = 208
-    CXAttrKind_Final = 209
-    CXAttrKind_FlagEnum = 210
-    CXAttrKind_Flatten = 211
-    CXAttrKind_Format = 212
-    CXAttrKind_FormatArg = 213
-    CXAttrKind_FunctionReturnThunks = 214
-    CXAttrKind_GNUInline = 215
-    CXAttrKind_GuardedBy = 216
-    CXAttrKind_GuardedVar = 217
-    CXAttrKind_HIPManaged = 218
-    CXAttrKind_HLSLNumThreads = 219
-    CXAttrKind_HLSLResource = 220
-    CXAttrKind_HLSLResourceBinding = 221
-    CXAttrKind_HLSLShader = 222
-    CXAttrKind_HLSLWaveSize = 223
-    CXAttrKind_Hot = 224
-    CXAttrKind_HybridPatchable = 225
-    CXAttrKind_IBAction = 226
-    CXAttrKind_IBOutlet = 227
-    CXAttrKind_IBOutletCollection = 228
-    CXAttrKind_InitPriority = 229
-    CXAttrKind_InternalLinkage = 230
-    CXAttrKind_LTOVisibilityPublic = 231
-    CXAttrKind_LayoutVersion = 232
-    CXAttrKind_Leaf = 233
-    CXAttrKind_LockReturned = 234
-    CXAttrKind_LocksExcluded = 235
-    CXAttrKind_M68kInterrupt = 236
-    CXAttrKind_MIGServerRoutine = 237
-    CXAttrKind_MSAllocator = 238
-    CXAttrKind_MSConstexpr = 239
-    CXAttrKind_MSInheritance = 240
-    CXAttrKind_MSNoVTable = 241
-    CXAttrKind_MSP430Interrupt = 242
-    CXAttrKind_MSStruct = 243
-    CXAttrKind_MSVtorDisp = 244
-    CXAttrKind_MaxFieldAlignment = 245
-    CXAttrKind_MayAlias = 246
-    CXAttrKind_MaybeUndef = 247
-    CXAttrKind_MicroMips = 248
-    CXAttrKind_MinSize = 249
-    CXAttrKind_MinVectorWidth = 250
-    CXAttrKind_Mips16 = 251
-    CXAttrKind_MipsInterrupt = 252
-    CXAttrKind_MipsLongCall = 253
-    CXAttrKind_MipsShortCall = 254
-    CXAttrKind_NSConsumesSelf = 255
-    CXAttrKind_NSErrorDomain = 256
-    CXAttrKind_NSReturnsAutoreleased = 257
-    CXAttrKind_NSReturnsNotRetained = 258
-    CXAttrKind_NVPTXKernel = 259
-    CXAttrKind_Naked = 260
-    CXAttrKind_NoAlias = 261
-    CXAttrKind_NoCommon = 262
-    CXAttrKind_NoConvergent = 263
-    CXAttrKind_NoDebug = 264
-    CXAttrKind_NoDestroy = 265
-    CXAttrKind_NoDuplicate = 266
-    CXAttrKind_NoInstrumentFunction = 267
-    CXAttrKind_NoMicroMips = 268
-    CXAttrKind_NoMips16 = 269
-    CXAttrKind_NoProfileFunction = 270
-    CXAttrKind_NoRandomizeLayout = 271
-    CXAttrKind_NoReturn = 272
-    CXAttrKind_NoSanitize = 273
-    CXAttrKind_NoSpecializations = 274
-    CXAttrKind_NoSpeculativeLoadHardening = 275
-    CXAttrKind_NoSplitStack = 276
-    CXAttrKind_NoStackProtector = 277
-    CXAttrKind_NoThreadSafetyAnalysis = 278
-    CXAttrKind_NoThrow = 279
-    CXAttrKind_NoTrivialAutoVarInit = 280
-    CXAttrKind_NoUniqueAddress = 281
-    CXAttrKind_NoUwtable = 282
-    CXAttrKind_NotTailCalled = 283
-    CXAttrKind_OMPAllocateDecl = 284
-    CXAttrKind_OMPAssume = 285
-    CXAttrKind_OMPCaptureNoInit = 286
-    CXAttrKind_OMPDeclareTargetDecl = 287
-    CXAttrKind_OMPDeclareVariant = 288
-    CXAttrKind_OMPThreadPrivateDecl = 289
-    CXAttrKind_OSConsumesThis = 290
-    CXAttrKind_OSReturnsNotRetained = 291
-    CXAttrKind_OSReturnsRetained = 292
-    CXAttrKind_OSReturnsRetainedOnNonZero = 293
-    CXAttrKind_OSReturnsRetainedOnZero = 294
-    CXAttrKind_ObjCBridge = 295
-    CXAttrKind_ObjCBridgeMutable = 296
-    CXAttrKind_ObjCBridgeRelated = 297
-    CXAttrKind_ObjCException = 298
-    CXAttrKind_ObjCExplicitProtocolImpl = 299
-    CXAttrKind_ObjCExternallyRetained = 300
-    CXAttrKind_ObjCIndependentClass = 301
-    CXAttrKind_ObjCMethodFamily = 302
-    CXAttrKind_ObjCNSObject = 303
-    CXAttrKind_ObjCPreciseLifetime = 304
-    CXAttrKind_ObjCRequiresPropertyDefs = 305
-    CXAttrKind_ObjCRequiresSuper = 306
-    CXAttrKind_ObjCReturnsInnerPointer = 307
-    CXAttrKind_ObjCRootClass = 308
-    CXAttrKind_ObjCSubclassingRestricted = 309
-    CXAttrKind_OpenCLIntelReqdSubGroupSize = 310
-    CXAttrKind_OpenCLKernel = 311
-    CXAttrKind_OptimizeNone = 312
-    CXAttrKind_Override = 313
-    CXAttrKind_Owner = 314
-    CXAttrKind_Ownership = 315
-    CXAttrKind_Packed = 316
-    CXAttrKind_ParamTypestate = 317
-    CXAttrKind_PatchableFunctionEntry = 318
-    CXAttrKind_Pointer = 319
-    CXAttrKind_PragmaClangBSSSection = 320
-    CXAttrKind_PragmaClangDataSection = 321
-    CXAttrKind_PragmaClangRelroSection = 322
-    CXAttrKind_PragmaClangRodataSection = 323
-    CXAttrKind_PragmaClangTextSection = 324
-    CXAttrKind_PreferredName = 325
-    CXAttrKind_PreferredType = 326
-    CXAttrKind_PtGuardedBy = 327
-    CXAttrKind_PtGuardedVar = 328
-    CXAttrKind_Pure = 329
-    CXAttrKind_RISCVInterrupt = 330
-    CXAttrKind_RandomizeLayout = 331
-    CXAttrKind_ReadOnlyPlacement = 332
-    CXAttrKind_Reinitializes = 333
-    CXAttrKind_ReleaseCapability = 334
-    CXAttrKind_ReqdWorkGroupSize = 335
-    CXAttrKind_RequiresCapability = 336
-    CXAttrKind_Restrict = 337
-    CXAttrKind_Retain = 338
-    CXAttrKind_ReturnTypestate = 339
-    CXAttrKind_ReturnsNonNull = 340
-    CXAttrKind_ReturnsTwice = 341
-    CXAttrKind_SYCLKernel = 342
-    CXAttrKind_SYCLKernelEntryPoint = 343
-    CXAttrKind_SYCLSpecialClass = 344
-    CXAttrKind_ScopedLockable = 345
-    CXAttrKind_Section = 346
-    CXAttrKind_SelectAny = 347
-    CXAttrKind_Sentinel = 348
-    CXAttrKind_SetTypestate = 349
-    CXAttrKind_SharedTrylockFunction = 350
-    CXAttrKind_SpeculativeLoadHardening = 351
-    CXAttrKind_StandaloneDebug = 352
-    CXAttrKind_StrictFP = 353
-    CXAttrKind_StrictGuardStackCheck = 354
-    CXAttrKind_SwiftAsync = 355
-    CXAttrKind_SwiftAsyncError = 356
-    CXAttrKind_SwiftAsyncName = 357
-    CXAttrKind_SwiftBridge = 358
-    CXAttrKind_SwiftBridgedTypedef = 359
-    CXAttrKind_SwiftError = 360
-    CXAttrKind_SwiftImportAsNonGeneric = 361
-    CXAttrKind_SwiftImportPropertyAsAccessors = 362
-    CXAttrKind_SwiftName = 363
-    CXAttrKind_SwiftNewType = 364
-    CXAttrKind_SwiftPrivate = 365
-    CXAttrKind_TLSModel = 366
-    CXAttrKind_Target = 367
-    CXAttrKind_TargetClones = 368
-    CXAttrKind_TargetVersion = 369
-    CXAttrKind_TestTypestate = 370
-    CXAttrKind_TransparentUnion = 371
-    CXAttrKind_TrivialABI = 372
-    CXAttrKind_TryAcquireCapability = 373
-    CXAttrKind_TypeTagForDatatype = 374
-    CXAttrKind_TypeVisibility = 375
-    CXAttrKind_Unavailable = 376
-    CXAttrKind_Uninitialized = 377
-    CXAttrKind_UnsafeBufferUsage = 378
-    CXAttrKind_Unused = 379
-    CXAttrKind_Used = 380
-    CXAttrKind_UsingIfExists = 381
-    CXAttrKind_Uuid = 382
-    CXAttrKind_VTablePointerAuthentication = 383
-    CXAttrKind_VecReturn = 384
-    CXAttrKind_VecTypeHint = 385
-    CXAttrKind_Visibility = 386
-    CXAttrKind_WarnUnused = 387
-    CXAttrKind_WarnUnusedResult = 388
-    CXAttrKind_Weak = 389
-    CXAttrKind_WeakImport = 390
-    CXAttrKind_WeakRef = 391
-    CXAttrKind_WebAssemblyExportName = 392
-    CXAttrKind_WebAssemblyImportModule = 393
-    CXAttrKind_WebAssemblyImportName = 394
-    CXAttrKind_WorkGroupSizeHint = 395
-    CXAttrKind_X86ForceAlignArgPointer = 396
-    CXAttrKind_XRayInstrument = 397
-    CXAttrKind_XRayLogArgs = 398
-    CXAttrKind_ZeroCallUsedRegs = 399
-    CXAttrKind_AbiTag = 400
-    CXAttrKind_Alias = 401
-    CXAttrKind_AlignValue = 402
-    CXAttrKind_BuiltinAlias = 403
-    CXAttrKind_CalledOnce = 404
-    CXAttrKind_IFunc = 405
-    CXAttrKind_InitSeg = 406
-    CXAttrKind_LoaderUninitialized = 407
-    CXAttrKind_LoopHint = 408
-    CXAttrKind_Mode = 409
-    CXAttrKind_NoBuiltin = 410
-    CXAttrKind_NoEscape = 411
-    CXAttrKind_OMPCaptureKind = 412
-    CXAttrKind_OMPDeclareSimdDecl = 413
-    CXAttrKind_OMPReferencedVar = 414
-    CXAttrKind_ObjCBoxable = 415
-    CXAttrKind_ObjCClassStub = 416
-    CXAttrKind_ObjCDesignatedInitializer = 417
-    CXAttrKind_ObjCDirect = 418
-    CXAttrKind_ObjCDirectMembers = 419
-    CXAttrKind_ObjCNonLazyClass = 420
-    CXAttrKind_ObjCNonRuntimeProtocol = 421
-    CXAttrKind_ObjCRuntimeName = 422
-    CXAttrKind_ObjCRuntimeVisible = 423
-    CXAttrKind_OpenCLAccess = 424
-    CXAttrKind_Overloadable = 425
-    CXAttrKind_SwiftObjCMembers = 426
-    CXAttrKind_SwiftVersionedAddition = 427
-    CXAttrKind_SwiftVersionedRemoval = 428
-    CXAttrKind_Thread = 429
+    CXAttrKind_CFISalt = 13
+    CXAttrKind_CFIUncheckedCallee = 14
+    CXAttrKind_CmseNSCall = 15
+    CXAttrKind_ExtVectorType = 16
+    CXAttrKind_HLSLColumnMajor = 17
+    CXAttrKind_HLSLContainedType = 18
+    CXAttrKind_HLSLGroupSharedAddressSpace = 19
+    CXAttrKind_HLSLIsArray = 20
+    CXAttrKind_HLSLIsCounter = 21
+    CXAttrKind_HLSLROV = 22
+    CXAttrKind_HLSLRawBuffer = 23
+    CXAttrKind_HLSLResourceClass = 24
+    CXAttrKind_HLSLResourceDimension = 25
+    CXAttrKind_HLSLRowMajor = 26
+    CXAttrKind_NoDeref = 27
+    CXAttrKind_NonAllocating = 28
+    CXAttrKind_NonBlocking = 29
+    CXAttrKind_ObjCGC = 30
+    CXAttrKind_ObjCInertUnsafeUnretained = 31
+    CXAttrKind_ObjCKindOf = 32
+    CXAttrKind_OpenCLConstantAddressSpace = 33
+    CXAttrKind_OpenCLGenericAddressSpace = 34
+    CXAttrKind_OpenCLGlobalAddressSpace = 35
+    CXAttrKind_OpenCLGlobalDeviceAddressSpace = 36
+    CXAttrKind_OpenCLGlobalHostAddressSpace = 37
+    CXAttrKind_OpenCLLocalAddressSpace = 38
+    CXAttrKind_OpenCLPrivateAddressSpace = 39
+    CXAttrKind_OverflowBehavior = 40
+    CXAttrKind_PointerAuth = 41
+    CXAttrKind_Ptr32 = 42
+    CXAttrKind_Ptr64 = 43
+    CXAttrKind_SPtr = 44
+    CXAttrKind_TypeNonNull = 45
+    CXAttrKind_TypeNullUnspecified = 46
+    CXAttrKind_TypeNullableResult = 47
+    CXAttrKind_UPtr = 48
+    CXAttrKind_WebAssemblyFuncref = 49
+    CXAttrKind_Atomic = 50
+    CXAttrKind_CXXAssume = 51
+    CXAttrKind_CodeAlign = 52
+    CXAttrKind_FallThrough = 53
+    CXAttrKind_HLSLControlFlowHint = 54
+    CXAttrKind_HLSLLoopHint = 55
+    CXAttrKind_Likely = 56
+    CXAttrKind_MustTail = 57
+    CXAttrKind_OpenCLUnrollHint = 58
+    CXAttrKind_Unlikely = 59
+    CXAttrKind_AlwaysInline = 60
+    CXAttrKind_NoInline = 61
+    CXAttrKind_NoMerge = 62
+    CXAttrKind_NoOutline = 63
+    CXAttrKind_Suppress = 64
+    CXAttrKind_AArch64SVEPcs = 65
+    CXAttrKind_AArch64VectorPcs = 66
+    CXAttrKind_AcquireHandle = 67
+    CXAttrKind_AnyX86NoCfCheck = 68
+    CXAttrKind_CDecl = 69
+    CXAttrKind_CountedBy = 70
+    CXAttrKind_CountedByOrNull = 71
+    CXAttrKind_FastCall = 72
+    CXAttrKind_IntelOclBicc = 73
+    CXAttrKind_LifetimeBound = 74
+    CXAttrKind_LifetimeCaptureBy = 75
+    CXAttrKind_M68kRTD = 76
+    CXAttrKind_MSABI = 77
+    CXAttrKind_NSReturnsRetained = 78
+    CXAttrKind_NoFieldProtection = 79
+    CXAttrKind_ObjCOwnership = 80
+    CXAttrKind_Pascal = 81
+    CXAttrKind_Pcs = 82
+    CXAttrKind_PointerFieldProtection = 83
+    CXAttrKind_PreserveAll = 84
+    CXAttrKind_PreserveMost = 85
+    CXAttrKind_PreserveNone = 86
+    CXAttrKind_RISCVVLSCC = 87
+    CXAttrKind_RISCVVectorCC = 88
+    CXAttrKind_RegCall = 89
+    CXAttrKind_SizedBy = 90
+    CXAttrKind_SizedByOrNull = 91
+    CXAttrKind_StdCall = 92
+    CXAttrKind_SwiftAsyncCall = 93
+    CXAttrKind_SwiftAttr = 94
+    CXAttrKind_SwiftCall = 95
+    CXAttrKind_SysVABI = 96
+    CXAttrKind_ThisCall = 97
+    CXAttrKind_TypeNullable = 98
+    CXAttrKind_VectorCall = 99
+    CXAttrKind_Annotate = 100
+    CXAttrKind_HLSLParamModifier = 101
+    CXAttrKind_SwiftAsyncContext = 102
+    CXAttrKind_SwiftContext = 103
+    CXAttrKind_SwiftErrorResult = 104
+    CXAttrKind_SwiftIndirectResult = 105
+    CXAttrKind_CFConsumed = 106
+    CXAttrKind_CarriesDependency = 107
+    CXAttrKind_NSConsumed = 108
+    CXAttrKind_NonNull = 109
+    CXAttrKind_OSConsumed = 110
+    CXAttrKind_PassObjectSize = 111
+    CXAttrKind_ReleaseHandle = 112
+    CXAttrKind_UseHandle = 113
+    CXAttrKind_HLSLAppliedSemantic = 114
+    CXAttrKind_HLSLParsedSemantic = 115
+    CXAttrKind_HLSLPackOffset = 116
+    CXAttrKind_HLSLUnparsedSemantic = 117
+    CXAttrKind_HLSLVkLocation = 118
+    CXAttrKind_AMDGPUFlatWorkGroupSize = 119
+    CXAttrKind_AMDGPUMaxNumWorkGroups = 120
+    CXAttrKind_AMDGPUNumSGPR = 121
+    CXAttrKind_AMDGPUNumVGPR = 122
+    CXAttrKind_AMDGPUWavesPerEU = 123
+    CXAttrKind_ARMInterrupt = 124
+    CXAttrKind_ARMInterruptSaveFP = 125
+    CXAttrKind_ARMSaveFP = 126
+    CXAttrKind_AVRInterrupt = 127
+    CXAttrKind_AVRSignal = 128
+    CXAttrKind_AcquireCapability = 129
+    CXAttrKind_AcquiredAfter = 130
+    CXAttrKind_AcquiredBefore = 131
+    CXAttrKind_AlignMac68k = 132
+    CXAttrKind_AlignNatural = 133
+    CXAttrKind_Aligned = 134
+    CXAttrKind_AllocAlign = 135
+    CXAttrKind_AllocSize = 136
+    CXAttrKind_AlwaysDestroy = 137
+    CXAttrKind_AnalyzerNoReturn = 138
+    CXAttrKind_AnyX86Interrupt = 139
+    CXAttrKind_AnyX86NoCallerSavedRegisters = 140
+    CXAttrKind_ArcWeakrefUnavailable = 141
+    CXAttrKind_ArgumentWithTypeTag = 142
+    CXAttrKind_ArmBuiltinAlias = 143
+    CXAttrKind_ArmLocallyStreaming = 144
+    CXAttrKind_ArmNew = 145
+    CXAttrKind_Artificial = 146
+    CXAttrKind_AsmLabel = 147
+    CXAttrKind_AssertCapability = 148
+    CXAttrKind_AssumeAligned = 149
+    CXAttrKind_Availability = 150
+    CXAttrKind_AvailableOnlyInDefaultEvalMethod = 151
+    CXAttrKind_BPFFastCall = 152
+    CXAttrKind_BPFPreserveAccessIndex = 153
+    CXAttrKind_BPFPreserveStaticOffset = 154
+    CXAttrKind_BTFDeclTag = 155
+    CXAttrKind_Blocks = 156
+    CXAttrKind_Builtin = 157
+    CXAttrKind_C11NoReturn = 158
+    CXAttrKind_CFAuditedTransfer = 159
+    CXAttrKind_CFGuard = 160
+    CXAttrKind_CFICanonicalJumpTable = 161
+    CXAttrKind_CFReturnsNotRetained = 162
+    CXAttrKind_CFReturnsRetained = 163
+    CXAttrKind_CFUnknownTransfer = 164
+    CXAttrKind_CPUDispatch = 165
+    CXAttrKind_CPUSpecific = 166
+    CXAttrKind_CUDAClusterDims = 167
+    CXAttrKind_CUDAConstant = 168
+    CXAttrKind_CUDADevice = 169
+    CXAttrKind_CUDADeviceBuiltinSurfaceType = 170
+    CXAttrKind_CUDADeviceBuiltinTextureType = 171
+    CXAttrKind_CUDAGlobal = 172
+    CXAttrKind_CUDAGridConstant = 173
+    CXAttrKind_CUDAHost = 174
+    CXAttrKind_CUDAInvalidTarget = 175
+    CXAttrKind_CUDALaunchBounds = 176
+    CXAttrKind_CUDANoCluster = 177
+    CXAttrKind_CUDAShared = 178
+    CXAttrKind_CXX11NoReturn = 179
+    CXAttrKind_CallableWhen = 180
+    CXAttrKind_Callback = 181
+    CXAttrKind_Capability = 182
+    CXAttrKind_CapturedRecord = 183
+    CXAttrKind_Cleanup = 184
+    CXAttrKind_ClspvLibclcBuiltin = 185
+    CXAttrKind_CmseNSEntry = 186
+    CXAttrKind_CodeModel = 187
+    CXAttrKind_CodeSeg = 188
+    CXAttrKind_Cold = 189
+    CXAttrKind_Common = 190
+    CXAttrKind_Const = 191
+    CXAttrKind_ConstInit = 192
+    CXAttrKind_Constructor = 193
+    CXAttrKind_Consumable = 194
+    CXAttrKind_ConsumableAutoCast = 195
+    CXAttrKind_ConsumableSetOnRead = 196
+    CXAttrKind_Convergent = 197
+    CXAttrKind_CoroAwaitElidable = 198
+    CXAttrKind_CoroAwaitElidableArgument = 199
+    CXAttrKind_CoroDisableLifetimeBound = 200
+    CXAttrKind_CoroLifetimeBound = 201
+    CXAttrKind_CoroOnlyDestroyWhenComplete = 202
+    CXAttrKind_CoroReturnType = 203
+    CXAttrKind_CoroWrapper = 204
+    CXAttrKind_DLLExport = 205
+    CXAttrKind_DLLExportOnDecl = 206
+    CXAttrKind_DLLExportStaticLocal = 207
+    CXAttrKind_DLLImport = 208
+    CXAttrKind_DLLImportStaticLocal = 209
+    CXAttrKind_Deprecated = 210
+    CXAttrKind_Destructor = 211
+    CXAttrKind_DeviceKernel = 212
+    CXAttrKind_DiagnoseAsBuiltin = 213
+    CXAttrKind_DiagnoseIf = 214
+    CXAttrKind_DisableSanitizerInstrumentation = 215
+    CXAttrKind_DisableTailCalls = 216
+    CXAttrKind_EmptyBases = 217
+    CXAttrKind_EnableIf = 218
+    CXAttrKind_EnforceTCB = 219
+    CXAttrKind_EnforceTCBLeaf = 220
+    CXAttrKind_EnumExtensibility = 221
+    CXAttrKind_Error = 222
+    CXAttrKind_ExcludeFromExplicitInstantiation = 223
+    CXAttrKind_ExplicitInit = 224
+    CXAttrKind_ExternalSourceSymbol = 225
+    CXAttrKind_Final = 226
+    CXAttrKind_FlagEnum = 227
+    CXAttrKind_Flatten = 228
+    CXAttrKind_Format = 229
+    CXAttrKind_FormatArg = 230
+    CXAttrKind_FormatMatches = 231
+    CXAttrKind_FunctionReturnThunks = 232
+    CXAttrKind_GCCStruct = 233
+    CXAttrKind_GNUInline = 234
+    CXAttrKind_GuardedBy = 235
+    CXAttrKind_GuardedVar = 236
+    CXAttrKind_HIPManaged = 237
+    CXAttrKind_HLSLAssociatedResourceDecl = 238
+    CXAttrKind_HLSLNumThreads = 239
+    CXAttrKind_HLSLResourceBinding = 240
+    CXAttrKind_HLSLShader = 241
+    CXAttrKind_HLSLVkBinding = 242
+    CXAttrKind_HLSLVkConstantId = 243
+    CXAttrKind_HLSLVkExtBuiltinInput = 244
+    CXAttrKind_HLSLVkExtBuiltinOutput = 245
+    CXAttrKind_HLSLVkPushConstant = 246
+    CXAttrKind_HLSLWaveSize = 247
+    CXAttrKind_Hot = 248
+    CXAttrKind_HybridPatchable = 249
+    CXAttrKind_IBAction = 250
+    CXAttrKind_IBOutlet = 251
+    CXAttrKind_IBOutletCollection = 252
+    CXAttrKind_InferredNoReturn = 253
+    CXAttrKind_InitPriority = 254
+    CXAttrKind_InternalLinkage = 255
+    CXAttrKind_LTOVisibilityPublic = 256
+    CXAttrKind_LayoutVersion = 257
+    CXAttrKind_Leaf = 258
+    CXAttrKind_LockReturned = 259
+    CXAttrKind_LocksExcluded = 260
+    CXAttrKind_M68kInterrupt = 261
+    CXAttrKind_MIGServerRoutine = 262
+    CXAttrKind_MSAllocator = 263
+    CXAttrKind_MSConstexpr = 264
+    CXAttrKind_MSInheritance = 265
+    CXAttrKind_MSNoVTable = 266
+    CXAttrKind_MSP430Interrupt = 267
+    CXAttrKind_MSStruct = 268
+    CXAttrKind_MSVtorDisp = 269
+    CXAttrKind_MallocSpan = 270
+    CXAttrKind_MaxFieldAlignment = 271
+    CXAttrKind_MayAlias = 272
+    CXAttrKind_MaybeUndef = 273
+    CXAttrKind_MicroMips = 274
+    CXAttrKind_MinSize = 275
+    CXAttrKind_MinVectorWidth = 276
+    CXAttrKind_Mips16 = 277
+    CXAttrKind_MipsInterrupt = 278
+    CXAttrKind_MipsLongCall = 279
+    CXAttrKind_MipsShortCall = 280
+    CXAttrKind_ModularFormat = 281
+    CXAttrKind_NSConsumesSelf = 282
+    CXAttrKind_NSErrorDomain = 283
+    CXAttrKind_NSReturnsAutoreleased = 284
+    CXAttrKind_NSReturnsNotRetained = 285
+    CXAttrKind_Naked = 286
+    CXAttrKind_NoAlias = 287
+    CXAttrKind_NoCommon = 288
+    CXAttrKind_NoConvergent = 289
+    CXAttrKind_NoDebug = 290
+    CXAttrKind_NoDestroy = 291
+    CXAttrKind_NoDuplicate = 292
+    CXAttrKind_NoInstrumentFunction = 293
+    CXAttrKind_NoMicroMips = 294
+    CXAttrKind_NoMips16 = 295
+    CXAttrKind_NoProfileFunction = 296
+    CXAttrKind_NoRandomizeLayout = 297
+    CXAttrKind_NoReturn = 298
+    CXAttrKind_NoSanitize = 299
+    CXAttrKind_NoSpecializations = 300
+    CXAttrKind_NoSpeculativeLoadHardening = 301
+    CXAttrKind_NoSplitStack = 302
+    CXAttrKind_NoStackProtector = 303
+    CXAttrKind_NoThreadSafetyAnalysis = 304
+    CXAttrKind_NoThrow = 305
+    CXAttrKind_NoTrivialAutoVarInit = 306
+    CXAttrKind_NoUniqueAddress = 307
+    CXAttrKind_NoUwtable = 308
+    CXAttrKind_NonString = 309
+    CXAttrKind_NotTailCalled = 310
+    CXAttrKind_OMPAllocateDecl = 311
+    CXAttrKind_OMPAssume = 312
+    CXAttrKind_OMPCaptureNoInit = 313
+    CXAttrKind_OMPDeclareTargetDecl = 314
+    CXAttrKind_OMPDeclareVariant = 315
+    CXAttrKind_OMPGroupPrivateDecl = 316
+    CXAttrKind_OMPTargetIndirectCall = 317
+    CXAttrKind_OMPThreadPrivateDecl = 318
+    CXAttrKind_OSConsumesThis = 319
+    CXAttrKind_OSReturnsNotRetained = 320
+    CXAttrKind_OSReturnsRetained = 321
+    CXAttrKind_OSReturnsRetainedOnNonZero = 322
+    CXAttrKind_OSReturnsRetainedOnZero = 323
+    CXAttrKind_ObjCBridge = 324
+    CXAttrKind_ObjCBridgeMutable = 325
+    CXAttrKind_ObjCBridgeRelated = 326
+    CXAttrKind_ObjCException = 327
+    CXAttrKind_ObjCExplicitProtocolImpl = 328
+    CXAttrKind_ObjCExternallyRetained = 329
+    CXAttrKind_ObjCIndependentClass = 330
+    CXAttrKind_ObjCMethodFamily = 331
+    CXAttrKind_ObjCNSObject = 332
+    CXAttrKind_ObjCPreciseLifetime = 333
+    CXAttrKind_ObjCRequiresPropertyDefs = 334
+    CXAttrKind_ObjCRequiresSuper = 335
+    CXAttrKind_ObjCReturnsInnerPointer = 336
+    CXAttrKind_ObjCRootClass = 337
+    CXAttrKind_ObjCSubclassingRestricted = 338
+    CXAttrKind_OpenACCRoutineAnnot = 339
+    CXAttrKind_OpenACCRoutineDecl = 340
+    CXAttrKind_OpenCLIntelReqdSubGroupSize = 341
+    CXAttrKind_OptimizeNone = 342
+    CXAttrKind_Override = 343
+    CXAttrKind_Owner = 344
+    CXAttrKind_Ownership = 345
+    CXAttrKind_Packed = 346
+    CXAttrKind_ParamTypestate = 347
+    CXAttrKind_PatchableFunctionEntry = 348
+    CXAttrKind_Personality = 349
+    CXAttrKind_Pointer = 350
+    CXAttrKind_PragmaClangBSSSection = 351
+    CXAttrKind_PragmaClangDataSection = 352
+    CXAttrKind_PragmaClangRelroSection = 353
+    CXAttrKind_PragmaClangRodataSection = 354
+    CXAttrKind_PragmaClangTextSection = 355
+    CXAttrKind_PreferredName = 356
+    CXAttrKind_PreferredType = 357
+    CXAttrKind_PtGuardedBy = 358
+    CXAttrKind_PtGuardedVar = 359
+    CXAttrKind_Pure = 360
+    CXAttrKind_RISCVInterrupt = 361
+    CXAttrKind_RandomizeLayout = 362
+    CXAttrKind_ReadOnlyPlacement = 363
+    CXAttrKind_ReentrantCapability = 364
+    CXAttrKind_Reinitializes = 365
+    CXAttrKind_ReleaseCapability = 366
+    CXAttrKind_ReqdWorkGroupSize = 367
+    CXAttrKind_RequiresCapability = 368
+    CXAttrKind_Restrict = 369
+    CXAttrKind_Retain = 370
+    CXAttrKind_ReturnTypestate = 371
+    CXAttrKind_ReturnsNonNull = 372
+    CXAttrKind_ReturnsTwice = 373
+    CXAttrKind_SYCLExternal = 374
+    CXAttrKind_SYCLKernel = 375
+    CXAttrKind_SYCLKernelEntryPoint = 376
+    CXAttrKind_SYCLSpecialClass = 377
+    CXAttrKind_ScopedLockable = 378
+    CXAttrKind_Section = 379
+    CXAttrKind_SelectAny = 380
+    CXAttrKind_Sentinel = 381
+    CXAttrKind_SetTypestate = 382
+    CXAttrKind_SpeculativeLoadHardening = 383
+    CXAttrKind_StackProtectorIgnore = 384
+    CXAttrKind_StandaloneDebug = 385
+    CXAttrKind_StrictFP = 386
+    CXAttrKind_StrictGuardStackCheck = 387
+    CXAttrKind_SwiftAsync = 388
+    CXAttrKind_SwiftAsyncError = 389
+    CXAttrKind_SwiftAsyncName = 390
+    CXAttrKind_SwiftBridge = 391
+    CXAttrKind_SwiftBridgedTypedef = 392
+    CXAttrKind_SwiftError = 393
+    CXAttrKind_SwiftImportAsNonGeneric = 394
+    CXAttrKind_SwiftImportPropertyAsAccessors = 395
+    CXAttrKind_SwiftName = 396
+    CXAttrKind_SwiftNewType = 397
+    CXAttrKind_SwiftPrivate = 398
+    CXAttrKind_TLSModel = 399
+    CXAttrKind_Target = 400
+    CXAttrKind_TargetClones = 401
+    CXAttrKind_TargetVersion = 402
+    CXAttrKind_TestTypestate = 403
+    CXAttrKind_TransparentUnion = 404
+    CXAttrKind_TrivialABI = 405
+    CXAttrKind_TryAcquireCapability = 406
+    CXAttrKind_TypeTagForDatatype = 407
+    CXAttrKind_TypeVisibility = 408
+    CXAttrKind_Unavailable = 409
+    CXAttrKind_Uninitialized = 410
+    CXAttrKind_UnsafeBufferUsage = 411
+    CXAttrKind_Unused = 412
+    CXAttrKind_Used = 413
+    CXAttrKind_UsingIfExists = 414
+    CXAttrKind_Uuid = 415
+    CXAttrKind_VTablePointerAuthentication = 416
+    CXAttrKind_VecReturn = 417
+    CXAttrKind_VecTypeHint = 418
+    CXAttrKind_Visibility = 419
+    CXAttrKind_WarnUnused = 420
+    CXAttrKind_WarnUnusedResult = 421
+    CXAttrKind_Weak = 422
+    CXAttrKind_WeakImport = 423
+    CXAttrKind_WeakRef = 424
+    CXAttrKind_WebAssemblyExportName = 425
+    CXAttrKind_WebAssemblyImportModule = 426
+    CXAttrKind_WebAssemblyImportName = 427
+    CXAttrKind_WorkGroupSizeHint = 428
+    CXAttrKind_X86ForceAlignArgPointer = 429
+    CXAttrKind_XRayInstrument = 430
+    CXAttrKind_XRayLogArgs = 431
+    CXAttrKind_ZeroCallUsedRegs = 432
+    CXAttrKind_AbiTag = 433
+    CXAttrKind_Alias = 434
+    CXAttrKind_AlignValue = 435
+    CXAttrKind_BuiltinAlias = 436
+    CXAttrKind_CalledOnce = 437
+    CXAttrKind_IFunc = 438
+    CXAttrKind_InitSeg = 439
+    CXAttrKind_LoaderUninitialized = 440
+    CXAttrKind_LoopHint = 441
+    CXAttrKind_Mode = 442
+    CXAttrKind_NoBuiltin = 443
+    CXAttrKind_NoEscape = 444
+    CXAttrKind_OMPCaptureKind = 445
+    CXAttrKind_OMPDeclareSimdDecl = 446
+    CXAttrKind_OMPReferencedVar = 447
+    CXAttrKind_ObjCBoxable = 448
+    CXAttrKind_ObjCClassStub = 449
+    CXAttrKind_ObjCDesignatedInitializer = 450
+    CXAttrKind_ObjCDirect = 451
+    CXAttrKind_ObjCDirectMembers = 452
+    CXAttrKind_ObjCNonLazyClass = 453
+    CXAttrKind_ObjCNonRuntimeProtocol = 454
+    CXAttrKind_ObjCRuntimeName = 455
+    CXAttrKind_ObjCRuntimeVisible = 456
+    CXAttrKind_OpenCLAccess = 457
+    CXAttrKind_Overloadable = 458
+    CXAttrKind_RootSignature = 459
+    CXAttrKind_SwiftNullability = 460
+    CXAttrKind_SwiftObjCMembers = 461
+    CXAttrKind_SwiftType = 462
+    CXAttrKind_SwiftVersionedAddition = 463
+    CXAttrKind_SwiftVersionedRemoval = 464
+    CXAttrKind_Thread = 465
     # CXAttrKind_FirstAttr = 0
-    # CXAttrKind_LastAttr = 429
+    # CXAttrKind_LastAttr = 465
     # CXAttrKind_FirstTypeAttr = 0
-    # CXAttrKind_LastTypeAttr = 39
-    # CXAttrKind_FirstStmtAttr = 40
-    # CXAttrKind_LastStmtAttr = 48
-    # CXAttrKind_FirstDeclOrStmtAttr = 49
-    # CXAttrKind_LastDeclOrStmtAttr = 52
-    # CXAttrKind_FirstInheritableAttr = 49
-    # CXAttrKind_LastInheritableAttr = 399
-    # CXAttrKind_FirstDeclOrTypeAttr = 53
-    # CXAttrKind_LastDeclOrTypeAttr = 85
-    # CXAttrKind_FirstInheritableParamAttr = 86
-    # CXAttrKind_LastInheritableParamAttr = 99
-    # CXAttrKind_FirstInheritableParamOrStmtAttr = 86
-    # CXAttrKind_LastInheritableParamOrStmtAttr = 86
-    # CXAttrKind_FirstParameterABIAttr = 87
-    # CXAttrKind_LastParameterABIAttr = 91
-    # CXAttrKind_FirstHLSLAnnotationAttr = 100
-    # CXAttrKind_LastHLSLAnnotationAttr = 104
+    # CXAttrKind_LastTypeAttr = 49
+    # CXAttrKind_FirstStmtAttr = 50
+    # CXAttrKind_LastStmtAttr = 59
+    # CXAttrKind_FirstDeclOrStmtAttr = 60
+    # CXAttrKind_LastDeclOrStmtAttr = 64
+    # CXAttrKind_FirstInheritableAttr = 60
+    # CXAttrKind_LastInheritableAttr = 432
+    # CXAttrKind_FirstDeclOrTypeAttr = 65
+    # CXAttrKind_LastDeclOrTypeAttr = 99
+    # CXAttrKind_FirstInheritableParamAttr = 100
+    # CXAttrKind_LastInheritableParamAttr = 113
+    # CXAttrKind_FirstInheritableParamOrStmtAttr = 100
+    # CXAttrKind_LastInheritableParamOrStmtAttr = 100
+    # CXAttrKind_FirstParameterABIAttr = 101
+    # CXAttrKind_LastParameterABIAttr = 105
+    # CXAttrKind_FirstHLSLAnnotationAttr = 114
+    # CXAttrKind_LastHLSLAnnotationAttr = 118
+    # CXAttrKind_FirstHLSLSemanticBaseAttr = 114
+    # CXAttrKind_LastHLSLSemanticBaseAttr = 115
 end
 
 function clang_Attr_castToAddressSpaceAttr(A)
@@ -5699,12 +6009,44 @@ function clang_Attr_isBlockingAttr(A)
     @ccall libclangex.clang_Attr_isBlockingAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToCFISaltAttr(A)
+    @ccall libclangex.clang_Attr_castToCFISaltAttr(A::CXAttr)::CXCFISaltAttr
+end
+
+function clang_Attr_isCFISaltAttr(A)
+    @ccall libclangex.clang_Attr_isCFISaltAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToCFIUncheckedCalleeAttr(A)
+    @ccall libclangex.clang_Attr_castToCFIUncheckedCalleeAttr(A::CXAttr)::CXCFIUncheckedCalleeAttr
+end
+
+function clang_Attr_isCFIUncheckedCalleeAttr(A)
+    @ccall libclangex.clang_Attr_isCFIUncheckedCalleeAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToCmseNSCallAttr(A)
     @ccall libclangex.clang_Attr_castToCmseNSCallAttr(A::CXAttr)::CXCmseNSCallAttr
 end
 
 function clang_Attr_isCmseNSCallAttr(A)
     @ccall libclangex.clang_Attr_isCmseNSCallAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToExtVectorTypeAttr(A)
+    @ccall libclangex.clang_Attr_castToExtVectorTypeAttr(A::CXAttr)::CXExtVectorTypeAttr
+end
+
+function clang_Attr_isExtVectorTypeAttr(A)
+    @ccall libclangex.clang_Attr_isExtVectorTypeAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLColumnMajorAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLColumnMajorAttr(A::CXAttr)::CXHLSLColumnMajorAttr
+end
+
+function clang_Attr_isHLSLColumnMajorAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLColumnMajorAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToHLSLContainedTypeAttr(A)
@@ -5721,6 +6063,22 @@ end
 
 function clang_Attr_isHLSLGroupSharedAddressSpaceAttr(A)
     @ccall libclangex.clang_Attr_isHLSLGroupSharedAddressSpaceAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLIsArrayAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLIsArrayAttr(A::CXAttr)::CXHLSLIsArrayAttr
+end
+
+function clang_Attr_isHLSLIsArrayAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLIsArrayAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLIsCounterAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLIsCounterAttr(A::CXAttr)::CXHLSLIsCounterAttr
+end
+
+function clang_Attr_isHLSLIsCounterAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLIsCounterAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToHLSLROVAttr(A)
@@ -5745,6 +6103,22 @@ end
 
 function clang_Attr_isHLSLResourceClassAttr(A)
     @ccall libclangex.clang_Attr_isHLSLResourceClassAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLResourceDimensionAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLResourceDimensionAttr(A::CXAttr)::CXHLSLResourceDimensionAttr
+end
+
+function clang_Attr_isHLSLResourceDimensionAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLResourceDimensionAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLRowMajorAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLRowMajorAttr(A::CXAttr)::CXHLSLRowMajorAttr
+end
+
+function clang_Attr_isHLSLRowMajorAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLRowMajorAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToNoDerefAttr(A)
@@ -5851,6 +6225,22 @@ function clang_Attr_isOpenCLPrivateAddressSpaceAttr(A)
     @ccall libclangex.clang_Attr_isOpenCLPrivateAddressSpaceAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToOverflowBehaviorAttr(A)
+    @ccall libclangex.clang_Attr_castToOverflowBehaviorAttr(A::CXAttr)::CXOverflowBehaviorAttr
+end
+
+function clang_Attr_isOverflowBehaviorAttr(A)
+    @ccall libclangex.clang_Attr_isOverflowBehaviorAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToPointerAuthAttr(A)
+    @ccall libclangex.clang_Attr_castToPointerAuthAttr(A::CXAttr)::CXPointerAuthAttr
+end
+
+function clang_Attr_isPointerAuthAttr(A)
+    @ccall libclangex.clang_Attr_isPointerAuthAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToPtr32Attr(A)
     @ccall libclangex.clang_Attr_castToPtr32Attr(A::CXAttr)::CXPtr32Attr
 end
@@ -5913,6 +6303,14 @@ end
 
 function clang_Attr_isWebAssemblyFuncrefAttr(A)
     @ccall libclangex.clang_Attr_isWebAssemblyFuncrefAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToAtomicAttr(A)
+    @ccall libclangex.clang_Attr_castToAtomicAttr(A::CXAttr)::CXAtomicAttr
+end
+
+function clang_Attr_isAtomicAttr(A)
+    @ccall libclangex.clang_Attr_isAtomicAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToCXXAssumeAttr(A)
@@ -6011,6 +6409,14 @@ function clang_Attr_isNoMergeAttr(A)
     @ccall libclangex.clang_Attr_isNoMergeAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToNoOutlineAttr(A)
+    @ccall libclangex.clang_Attr_castToNoOutlineAttr(A::CXAttr)::CXNoOutlineAttr
+end
+
+function clang_Attr_isNoOutlineAttr(A)
+    @ccall libclangex.clang_Attr_isNoOutlineAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToSuppressAttr(A)
     @ccall libclangex.clang_Attr_castToSuppressAttr(A::CXAttr)::CXSuppressAttr
 end
@@ -6033,14 +6439,6 @@ end
 
 function clang_Attr_isAArch64VectorPcsAttr(A)
     @ccall libclangex.clang_Attr_isAArch64VectorPcsAttr(A::CXAttr)::Bool
-end
-
-function clang_Attr_castToAMDGPUKernelCallAttr(A)
-    @ccall libclangex.clang_Attr_castToAMDGPUKernelCallAttr(A::CXAttr)::CXAMDGPUKernelCallAttr
-end
-
-function clang_Attr_isAMDGPUKernelCallAttr(A)
-    @ccall libclangex.clang_Attr_isAMDGPUKernelCallAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToAcquireHandleAttr(A)
@@ -6139,6 +6537,14 @@ function clang_Attr_isNSReturnsRetainedAttr(A)
     @ccall libclangex.clang_Attr_isNSReturnsRetainedAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToNoFieldProtectionAttr(A)
+    @ccall libclangex.clang_Attr_castToNoFieldProtectionAttr(A::CXAttr)::CXNoFieldProtectionAttr
+end
+
+function clang_Attr_isNoFieldProtectionAttr(A)
+    @ccall libclangex.clang_Attr_isNoFieldProtectionAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToObjCOwnershipAttr(A)
     @ccall libclangex.clang_Attr_castToObjCOwnershipAttr(A::CXAttr)::CXObjCOwnershipAttr
 end
@@ -6163,6 +6569,14 @@ function clang_Attr_isPcsAttr(A)
     @ccall libclangex.clang_Attr_isPcsAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToPointerFieldProtectionAttr(A)
+    @ccall libclangex.clang_Attr_castToPointerFieldProtectionAttr(A::CXAttr)::CXPointerFieldProtectionAttr
+end
+
+function clang_Attr_isPointerFieldProtectionAttr(A)
+    @ccall libclangex.clang_Attr_isPointerFieldProtectionAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToPreserveAllAttr(A)
     @ccall libclangex.clang_Attr_castToPreserveAllAttr(A::CXAttr)::CXPreserveAllAttr
 end
@@ -6185,6 +6599,14 @@ end
 
 function clang_Attr_isPreserveNoneAttr(A)
     @ccall libclangex.clang_Attr_isPreserveNoneAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToRISCVVLSCCAttr(A)
+    @ccall libclangex.clang_Attr_castToRISCVVLSCCAttr(A::CXAttr)::CXRISCVVLSCCAttr
+end
+
+function clang_Attr_isRISCVVLSCCAttr(A)
+    @ccall libclangex.clang_Attr_isRISCVVLSCCAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToRISCVVectorCCAttr(A)
@@ -6395,6 +6817,22 @@ function clang_Attr_isUseHandleAttr(A)
     @ccall libclangex.clang_Attr_isUseHandleAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToHLSLAppliedSemanticAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLAppliedSemanticAttr(A::CXAttr)::CXHLSLAppliedSemanticAttr
+end
+
+function clang_Attr_isHLSLAppliedSemanticAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLAppliedSemanticAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLParsedSemanticAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLParsedSemanticAttr(A::CXAttr)::CXHLSLParsedSemanticAttr
+end
+
+function clang_Attr_isHLSLParsedSemanticAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLParsedSemanticAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToHLSLPackOffsetAttr(A)
     @ccall libclangex.clang_Attr_castToHLSLPackOffsetAttr(A::CXAttr)::CXHLSLPackOffsetAttr
 end
@@ -6403,36 +6841,20 @@ function clang_Attr_isHLSLPackOffsetAttr(A)
     @ccall libclangex.clang_Attr_isHLSLPackOffsetAttr(A::CXAttr)::Bool
 end
 
-function clang_Attr_castToHLSLSV_DispatchThreadIDAttr(A)
-    @ccall libclangex.clang_Attr_castToHLSLSV_DispatchThreadIDAttr(A::CXAttr)::CXHLSLSV_DispatchThreadIDAttr
+function clang_Attr_castToHLSLUnparsedSemanticAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLUnparsedSemanticAttr(A::CXAttr)::CXHLSLUnparsedSemanticAttr
 end
 
-function clang_Attr_isHLSLSV_DispatchThreadIDAttr(A)
-    @ccall libclangex.clang_Attr_isHLSLSV_DispatchThreadIDAttr(A::CXAttr)::Bool
+function clang_Attr_isHLSLUnparsedSemanticAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLUnparsedSemanticAttr(A::CXAttr)::Bool
 end
 
-function clang_Attr_castToHLSLSV_GroupIDAttr(A)
-    @ccall libclangex.clang_Attr_castToHLSLSV_GroupIDAttr(A::CXAttr)::CXHLSLSV_GroupIDAttr
+function clang_Attr_castToHLSLVkLocationAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLVkLocationAttr(A::CXAttr)::CXHLSLVkLocationAttr
 end
 
-function clang_Attr_isHLSLSV_GroupIDAttr(A)
-    @ccall libclangex.clang_Attr_isHLSLSV_GroupIDAttr(A::CXAttr)::Bool
-end
-
-function clang_Attr_castToHLSLSV_GroupIndexAttr(A)
-    @ccall libclangex.clang_Attr_castToHLSLSV_GroupIndexAttr(A::CXAttr)::CXHLSLSV_GroupIndexAttr
-end
-
-function clang_Attr_isHLSLSV_GroupIndexAttr(A)
-    @ccall libclangex.clang_Attr_isHLSLSV_GroupIndexAttr(A::CXAttr)::Bool
-end
-
-function clang_Attr_castToHLSLSV_GroupThreadIDAttr(A)
-    @ccall libclangex.clang_Attr_castToHLSLSV_GroupThreadIDAttr(A::CXAttr)::CXHLSLSV_GroupThreadIDAttr
-end
-
-function clang_Attr_isHLSLSV_GroupThreadIDAttr(A)
-    @ccall libclangex.clang_Attr_isHLSLSV_GroupThreadIDAttr(A::CXAttr)::Bool
+function clang_Attr_isHLSLVkLocationAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLVkLocationAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToAMDGPUFlatWorkGroupSizeAttr(A)
@@ -6481,6 +6903,22 @@ end
 
 function clang_Attr_isARMInterruptAttr(A)
     @ccall libclangex.clang_Attr_isARMInterruptAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToARMInterruptSaveFPAttr(A)
+    @ccall libclangex.clang_Attr_castToARMInterruptSaveFPAttr(A::CXAttr)::CXARMInterruptSaveFPAttr
+end
+
+function clang_Attr_isARMInterruptSaveFPAttr(A)
+    @ccall libclangex.clang_Attr_isARMInterruptSaveFPAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToARMSaveFPAttr(A)
+    @ccall libclangex.clang_Attr_castToARMSaveFPAttr(A::CXAttr)::CXARMSaveFPAttr
+end
+
+function clang_Attr_isARMSaveFPAttr(A)
+    @ccall libclangex.clang_Attr_isARMSaveFPAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToAVRInterruptAttr(A)
@@ -6659,22 +7097,6 @@ function clang_Attr_isAssertCapabilityAttr(A)
     @ccall libclangex.clang_Attr_isAssertCapabilityAttr(A::CXAttr)::Bool
 end
 
-function clang_Attr_castToAssertExclusiveLockAttr(A)
-    @ccall libclangex.clang_Attr_castToAssertExclusiveLockAttr(A::CXAttr)::CXAssertExclusiveLockAttr
-end
-
-function clang_Attr_isAssertExclusiveLockAttr(A)
-    @ccall libclangex.clang_Attr_isAssertExclusiveLockAttr(A::CXAttr)::Bool
-end
-
-function clang_Attr_castToAssertSharedLockAttr(A)
-    @ccall libclangex.clang_Attr_castToAssertSharedLockAttr(A::CXAttr)::CXAssertSharedLockAttr
-end
-
-function clang_Attr_isAssertSharedLockAttr(A)
-    @ccall libclangex.clang_Attr_isAssertSharedLockAttr(A::CXAttr)::Bool
-end
-
 function clang_Attr_castToAssumeAlignedAttr(A)
     @ccall libclangex.clang_Attr_castToAssumeAlignedAttr(A::CXAttr)::CXAssumeAlignedAttr
 end
@@ -6819,6 +7241,14 @@ function clang_Attr_isCPUSpecificAttr(A)
     @ccall libclangex.clang_Attr_isCPUSpecificAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToCUDAClusterDimsAttr(A)
+    @ccall libclangex.clang_Attr_castToCUDAClusterDimsAttr(A::CXAttr)::CXCUDAClusterDimsAttr
+end
+
+function clang_Attr_isCUDAClusterDimsAttr(A)
+    @ccall libclangex.clang_Attr_isCUDAClusterDimsAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToCUDAConstantAttr(A)
     @ccall libclangex.clang_Attr_castToCUDAConstantAttr(A::CXAttr)::CXCUDAConstantAttr
 end
@@ -6889,6 +7319,14 @@ end
 
 function clang_Attr_isCUDALaunchBoundsAttr(A)
     @ccall libclangex.clang_Attr_isCUDALaunchBoundsAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToCUDANoClusterAttr(A)
+    @ccall libclangex.clang_Attr_castToCUDANoClusterAttr(A::CXAttr)::CXCUDANoClusterAttr
+end
+
+function clang_Attr_isCUDANoClusterAttr(A)
+    @ccall libclangex.clang_Attr_isCUDANoClusterAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToCUDASharedAttr(A)
@@ -7115,6 +7553,14 @@ function clang_Attr_isDLLExportAttr(A)
     @ccall libclangex.clang_Attr_isDLLExportAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToDLLExportOnDeclAttr(A)
+    @ccall libclangex.clang_Attr_castToDLLExportOnDeclAttr(A::CXAttr)::CXDLLExportOnDeclAttr
+end
+
+function clang_Attr_isDLLExportOnDeclAttr(A)
+    @ccall libclangex.clang_Attr_isDLLExportOnDeclAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToDLLExportStaticLocalAttr(A)
     @ccall libclangex.clang_Attr_castToDLLExportStaticLocalAttr(A::CXAttr)::CXDLLExportStaticLocalAttr
 end
@@ -7153,6 +7599,14 @@ end
 
 function clang_Attr_isDestructorAttr(A)
     @ccall libclangex.clang_Attr_isDestructorAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToDeviceKernelAttr(A)
+    @ccall libclangex.clang_Attr_castToDeviceKernelAttr(A::CXAttr)::CXDeviceKernelAttr
+end
+
+function clang_Attr_isDeviceKernelAttr(A)
+    @ccall libclangex.clang_Attr_isDeviceKernelAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToDiagnoseAsBuiltinAttr(A)
@@ -7243,14 +7697,6 @@ function clang_Attr_isExcludeFromExplicitInstantiationAttr(A)
     @ccall libclangex.clang_Attr_isExcludeFromExplicitInstantiationAttr(A::CXAttr)::Bool
 end
 
-function clang_Attr_castToExclusiveTrylockFunctionAttr(A)
-    @ccall libclangex.clang_Attr_castToExclusiveTrylockFunctionAttr(A::CXAttr)::CXExclusiveTrylockFunctionAttr
-end
-
-function clang_Attr_isExclusiveTrylockFunctionAttr(A)
-    @ccall libclangex.clang_Attr_isExclusiveTrylockFunctionAttr(A::CXAttr)::Bool
-end
-
 function clang_Attr_castToExplicitInitAttr(A)
     @ccall libclangex.clang_Attr_castToExplicitInitAttr(A::CXAttr)::CXExplicitInitAttr
 end
@@ -7307,12 +7753,28 @@ function clang_Attr_isFormatArgAttr(A)
     @ccall libclangex.clang_Attr_isFormatArgAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToFormatMatchesAttr(A)
+    @ccall libclangex.clang_Attr_castToFormatMatchesAttr(A::CXAttr)::CXFormatMatchesAttr
+end
+
+function clang_Attr_isFormatMatchesAttr(A)
+    @ccall libclangex.clang_Attr_isFormatMatchesAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToFunctionReturnThunksAttr(A)
     @ccall libclangex.clang_Attr_castToFunctionReturnThunksAttr(A::CXAttr)::CXFunctionReturnThunksAttr
 end
 
 function clang_Attr_isFunctionReturnThunksAttr(A)
     @ccall libclangex.clang_Attr_isFunctionReturnThunksAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToGCCStructAttr(A)
+    @ccall libclangex.clang_Attr_castToGCCStructAttr(A::CXAttr)::CXGCCStructAttr
+end
+
+function clang_Attr_isGCCStructAttr(A)
+    @ccall libclangex.clang_Attr_isGCCStructAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToGNUInlineAttr(A)
@@ -7347,20 +7809,20 @@ function clang_Attr_isHIPManagedAttr(A)
     @ccall libclangex.clang_Attr_isHIPManagedAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToHLSLAssociatedResourceDeclAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLAssociatedResourceDeclAttr(A::CXAttr)::CXHLSLAssociatedResourceDeclAttr
+end
+
+function clang_Attr_isHLSLAssociatedResourceDeclAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLAssociatedResourceDeclAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToHLSLNumThreadsAttr(A)
     @ccall libclangex.clang_Attr_castToHLSLNumThreadsAttr(A::CXAttr)::CXHLSLNumThreadsAttr
 end
 
 function clang_Attr_isHLSLNumThreadsAttr(A)
     @ccall libclangex.clang_Attr_isHLSLNumThreadsAttr(A::CXAttr)::Bool
-end
-
-function clang_Attr_castToHLSLResourceAttr(A)
-    @ccall libclangex.clang_Attr_castToHLSLResourceAttr(A::CXAttr)::CXHLSLResourceAttr
-end
-
-function clang_Attr_isHLSLResourceAttr(A)
-    @ccall libclangex.clang_Attr_isHLSLResourceAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToHLSLResourceBindingAttr(A)
@@ -7377,6 +7839,46 @@ end
 
 function clang_Attr_isHLSLShaderAttr(A)
     @ccall libclangex.clang_Attr_isHLSLShaderAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLVkBindingAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLVkBindingAttr(A::CXAttr)::CXHLSLVkBindingAttr
+end
+
+function clang_Attr_isHLSLVkBindingAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLVkBindingAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLVkConstantIdAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLVkConstantIdAttr(A::CXAttr)::CXHLSLVkConstantIdAttr
+end
+
+function clang_Attr_isHLSLVkConstantIdAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLVkConstantIdAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLVkExtBuiltinInputAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLVkExtBuiltinInputAttr(A::CXAttr)::CXHLSLVkExtBuiltinInputAttr
+end
+
+function clang_Attr_isHLSLVkExtBuiltinInputAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLVkExtBuiltinInputAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLVkExtBuiltinOutputAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLVkExtBuiltinOutputAttr(A::CXAttr)::CXHLSLVkExtBuiltinOutputAttr
+end
+
+function clang_Attr_isHLSLVkExtBuiltinOutputAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLVkExtBuiltinOutputAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToHLSLVkPushConstantAttr(A)
+    @ccall libclangex.clang_Attr_castToHLSLVkPushConstantAttr(A::CXAttr)::CXHLSLVkPushConstantAttr
+end
+
+function clang_Attr_isHLSLVkPushConstantAttr(A)
+    @ccall libclangex.clang_Attr_isHLSLVkPushConstantAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToHLSLWaveSizeAttr(A)
@@ -7425,6 +7927,14 @@ end
 
 function clang_Attr_isIBOutletCollectionAttr(A)
     @ccall libclangex.clang_Attr_isIBOutletCollectionAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToInferredNoReturnAttr(A)
+    @ccall libclangex.clang_Attr_castToInferredNoReturnAttr(A::CXAttr)::CXInferredNoReturnAttr
+end
+
+function clang_Attr_isInferredNoReturnAttr(A)
+    @ccall libclangex.clang_Attr_isInferredNoReturnAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToInitPriorityAttr(A)
@@ -7555,6 +8065,14 @@ function clang_Attr_isMSVtorDispAttr(A)
     @ccall libclangex.clang_Attr_isMSVtorDispAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToMallocSpanAttr(A)
+    @ccall libclangex.clang_Attr_castToMallocSpanAttr(A::CXAttr)::CXMallocSpanAttr
+end
+
+function clang_Attr_isMallocSpanAttr(A)
+    @ccall libclangex.clang_Attr_isMallocSpanAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToMaxFieldAlignmentAttr(A)
     @ccall libclangex.clang_Attr_castToMaxFieldAlignmentAttr(A::CXAttr)::CXMaxFieldAlignmentAttr
 end
@@ -7635,6 +8153,14 @@ function clang_Attr_isMipsShortCallAttr(A)
     @ccall libclangex.clang_Attr_isMipsShortCallAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToModularFormatAttr(A)
+    @ccall libclangex.clang_Attr_castToModularFormatAttr(A::CXAttr)::CXModularFormatAttr
+end
+
+function clang_Attr_isModularFormatAttr(A)
+    @ccall libclangex.clang_Attr_isModularFormatAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToNSConsumesSelfAttr(A)
     @ccall libclangex.clang_Attr_castToNSConsumesSelfAttr(A::CXAttr)::CXNSConsumesSelfAttr
 end
@@ -7665,14 +8191,6 @@ end
 
 function clang_Attr_isNSReturnsNotRetainedAttr(A)
     @ccall libclangex.clang_Attr_isNSReturnsNotRetainedAttr(A::CXAttr)::Bool
-end
-
-function clang_Attr_castToNVPTXKernelAttr(A)
-    @ccall libclangex.clang_Attr_castToNVPTXKernelAttr(A::CXAttr)::CXNVPTXKernelAttr
-end
-
-function clang_Attr_isNVPTXKernelAttr(A)
-    @ccall libclangex.clang_Attr_isNVPTXKernelAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToNakedAttr(A)
@@ -7859,6 +8377,14 @@ function clang_Attr_isNoUwtableAttr(A)
     @ccall libclangex.clang_Attr_isNoUwtableAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToNonStringAttr(A)
+    @ccall libclangex.clang_Attr_castToNonStringAttr(A::CXAttr)::CXNonStringAttr
+end
+
+function clang_Attr_isNonStringAttr(A)
+    @ccall libclangex.clang_Attr_isNonStringAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToNotTailCalledAttr(A)
     @ccall libclangex.clang_Attr_castToNotTailCalledAttr(A::CXAttr)::CXNotTailCalledAttr
 end
@@ -7905,6 +8431,22 @@ end
 
 function clang_Attr_isOMPDeclareVariantAttr(A)
     @ccall libclangex.clang_Attr_isOMPDeclareVariantAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToOMPGroupPrivateDeclAttr(A)
+    @ccall libclangex.clang_Attr_castToOMPGroupPrivateDeclAttr(A::CXAttr)::CXOMPGroupPrivateDeclAttr
+end
+
+function clang_Attr_isOMPGroupPrivateDeclAttr(A)
+    @ccall libclangex.clang_Attr_isOMPGroupPrivateDeclAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToOMPTargetIndirectCallAttr(A)
+    @ccall libclangex.clang_Attr_castToOMPTargetIndirectCallAttr(A::CXAttr)::CXOMPTargetIndirectCallAttr
+end
+
+function clang_Attr_isOMPTargetIndirectCallAttr(A)
+    @ccall libclangex.clang_Attr_isOMPTargetIndirectCallAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToOMPThreadPrivateDeclAttr(A)
@@ -8075,20 +8617,28 @@ function clang_Attr_isObjCSubclassingRestrictedAttr(A)
     @ccall libclangex.clang_Attr_isObjCSubclassingRestrictedAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToOpenACCRoutineAnnotAttr(A)
+    @ccall libclangex.clang_Attr_castToOpenACCRoutineAnnotAttr(A::CXAttr)::CXOpenACCRoutineAnnotAttr
+end
+
+function clang_Attr_isOpenACCRoutineAnnotAttr(A)
+    @ccall libclangex.clang_Attr_isOpenACCRoutineAnnotAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToOpenACCRoutineDeclAttr(A)
+    @ccall libclangex.clang_Attr_castToOpenACCRoutineDeclAttr(A::CXAttr)::CXOpenACCRoutineDeclAttr
+end
+
+function clang_Attr_isOpenACCRoutineDeclAttr(A)
+    @ccall libclangex.clang_Attr_isOpenACCRoutineDeclAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToOpenCLIntelReqdSubGroupSizeAttr(A)
     @ccall libclangex.clang_Attr_castToOpenCLIntelReqdSubGroupSizeAttr(A::CXAttr)::CXOpenCLIntelReqdSubGroupSizeAttr
 end
 
 function clang_Attr_isOpenCLIntelReqdSubGroupSizeAttr(A)
     @ccall libclangex.clang_Attr_isOpenCLIntelReqdSubGroupSizeAttr(A::CXAttr)::Bool
-end
-
-function clang_Attr_castToOpenCLKernelAttr(A)
-    @ccall libclangex.clang_Attr_castToOpenCLKernelAttr(A::CXAttr)::CXOpenCLKernelAttr
-end
-
-function clang_Attr_isOpenCLKernelAttr(A)
-    @ccall libclangex.clang_Attr_isOpenCLKernelAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToOptimizeNoneAttr(A)
@@ -8145,6 +8695,14 @@ end
 
 function clang_Attr_isPatchableFunctionEntryAttr(A)
     @ccall libclangex.clang_Attr_isPatchableFunctionEntryAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToPersonalityAttr(A)
+    @ccall libclangex.clang_Attr_castToPersonalityAttr(A::CXAttr)::CXPersonalityAttr
+end
+
+function clang_Attr_isPersonalityAttr(A)
+    @ccall libclangex.clang_Attr_isPersonalityAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToPointerAttr(A)
@@ -8259,6 +8817,14 @@ function clang_Attr_isReadOnlyPlacementAttr(A)
     @ccall libclangex.clang_Attr_isReadOnlyPlacementAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToReentrantCapabilityAttr(A)
+    @ccall libclangex.clang_Attr_castToReentrantCapabilityAttr(A::CXAttr)::CXReentrantCapabilityAttr
+end
+
+function clang_Attr_isReentrantCapabilityAttr(A)
+    @ccall libclangex.clang_Attr_isReentrantCapabilityAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToReinitializesAttr(A)
     @ccall libclangex.clang_Attr_castToReinitializesAttr(A::CXAttr)::CXReinitializesAttr
 end
@@ -8331,6 +8897,14 @@ function clang_Attr_isReturnsTwiceAttr(A)
     @ccall libclangex.clang_Attr_isReturnsTwiceAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToSYCLExternalAttr(A)
+    @ccall libclangex.clang_Attr_castToSYCLExternalAttr(A::CXAttr)::CXSYCLExternalAttr
+end
+
+function clang_Attr_isSYCLExternalAttr(A)
+    @ccall libclangex.clang_Attr_isSYCLExternalAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToSYCLKernelAttr(A)
     @ccall libclangex.clang_Attr_castToSYCLKernelAttr(A::CXAttr)::CXSYCLKernelAttr
 end
@@ -8395,20 +8969,20 @@ function clang_Attr_isSetTypestateAttr(A)
     @ccall libclangex.clang_Attr_isSetTypestateAttr(A::CXAttr)::Bool
 end
 
-function clang_Attr_castToSharedTrylockFunctionAttr(A)
-    @ccall libclangex.clang_Attr_castToSharedTrylockFunctionAttr(A::CXAttr)::CXSharedTrylockFunctionAttr
-end
-
-function clang_Attr_isSharedTrylockFunctionAttr(A)
-    @ccall libclangex.clang_Attr_isSharedTrylockFunctionAttr(A::CXAttr)::Bool
-end
-
 function clang_Attr_castToSpeculativeLoadHardeningAttr(A)
     @ccall libclangex.clang_Attr_castToSpeculativeLoadHardeningAttr(A::CXAttr)::CXSpeculativeLoadHardeningAttr
 end
 
 function clang_Attr_isSpeculativeLoadHardeningAttr(A)
     @ccall libclangex.clang_Attr_isSpeculativeLoadHardeningAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToStackProtectorIgnoreAttr(A)
+    @ccall libclangex.clang_Attr_castToStackProtectorIgnoreAttr(A::CXAttr)::CXStackProtectorIgnoreAttr
+end
+
+function clang_Attr_isStackProtectorIgnoreAttr(A)
+    @ccall libclangex.clang_Attr_isStackProtectorIgnoreAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToStandaloneDebugAttr(A)
@@ -9003,12 +9577,36 @@ function clang_Attr_isOverloadableAttr(A)
     @ccall libclangex.clang_Attr_isOverloadableAttr(A::CXAttr)::Bool
 end
 
+function clang_Attr_castToRootSignatureAttr(A)
+    @ccall libclangex.clang_Attr_castToRootSignatureAttr(A::CXAttr)::CXRootSignatureAttr
+end
+
+function clang_Attr_isRootSignatureAttr(A)
+    @ccall libclangex.clang_Attr_isRootSignatureAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToSwiftNullabilityAttr(A)
+    @ccall libclangex.clang_Attr_castToSwiftNullabilityAttr(A::CXAttr)::CXSwiftNullabilityAttr
+end
+
+function clang_Attr_isSwiftNullabilityAttr(A)
+    @ccall libclangex.clang_Attr_isSwiftNullabilityAttr(A::CXAttr)::Bool
+end
+
 function clang_Attr_castToSwiftObjCMembersAttr(A)
     @ccall libclangex.clang_Attr_castToSwiftObjCMembersAttr(A::CXAttr)::CXSwiftObjCMembersAttr
 end
 
 function clang_Attr_isSwiftObjCMembersAttr(A)
     @ccall libclangex.clang_Attr_isSwiftObjCMembersAttr(A::CXAttr)::Bool
+end
+
+function clang_Attr_castToSwiftTypeAttr(A)
+    @ccall libclangex.clang_Attr_castToSwiftTypeAttr(A::CXAttr)::CXSwiftTypeAttr
+end
+
+function clang_Attr_isSwiftTypeAttr(A)
+    @ccall libclangex.clang_Attr_isSwiftTypeAttr(A::CXAttr)::Bool
 end
 
 function clang_Attr_castToSwiftVersionedAdditionAttr(A)
@@ -9087,10 +9685,6 @@ function clang_AsmLabelAttr_getLabel(A)
     @ccall libclangex.clang_AsmLabelAttr_getLabel(A::CXAsmLabelAttr)::CXString
 end
 
-function clang_AsmLabelAttr_getIsLiteralLabel(A)
-    @ccall libclangex.clang_AsmLabelAttr_getIsLiteralLabel(A::CXAsmLabelAttr)::Bool
-end
-
 function clang_AvailabilityAttr_getPlatform(A)
     @ccall libclangex.clang_AvailabilityAttr_getPlatform(A::CXAvailabilityAttr)::CXIdentifierInfo
 end
@@ -9132,7 +9726,7 @@ function clang_CleanupAttr_getFunctionDecl(A)
 end
 
 function clang_ConstructorAttr_getPriority(A)
-    @ccall libclangex.clang_ConstructorAttr_getPriority(A::CXConstructorAttr)::Cint
+    @ccall libclangex.clang_ConstructorAttr_getPriority(A::CXConstructorAttr)::CXExpr
 end
 
 function clang_DeprecatedAttr_getMessage(A)
@@ -9144,7 +9738,7 @@ function clang_DeprecatedAttr_getReplacement(A)
 end
 
 function clang_DestructorAttr_getPriority(A)
-    @ccall libclangex.clang_DestructorAttr_getPriority(A::CXDestructorAttr)::Cint
+    @ccall libclangex.clang_DestructorAttr_getPriority(A::CXDestructorAttr)::CXExpr
 end
 
 function clang_FormatAttr_getType(A)
@@ -9220,43 +9814,45 @@ end
     CXTypeClass_DependentBitInt = 19
     CXTypeClass_DependentName = 20
     CXTypeClass_DependentSizedExtVector = 21
-    CXTypeClass_DependentTemplateSpecialization = 22
-    CXTypeClass_DependentVector = 23
-    CXTypeClass_Elaborated = 24
-    CXTypeClass_FunctionNoProto = 25
-    CXTypeClass_FunctionProto = 26
-    CXTypeClass_HLSLAttributedResource = 27
-    CXTypeClass_InjectedClassName = 28
-    CXTypeClass_MacroQualified = 29
-    CXTypeClass_ConstantMatrix = 30
-    CXTypeClass_DependentSizedMatrix = 31
-    CXTypeClass_MemberPointer = 32
-    CXTypeClass_ObjCObjectPointer = 33
-    CXTypeClass_ObjCObject = 34
-    CXTypeClass_ObjCInterface = 35
-    CXTypeClass_ObjCTypeParam = 36
-    CXTypeClass_PackExpansion = 37
-    CXTypeClass_PackIndexing = 38
-    CXTypeClass_Paren = 39
-    CXTypeClass_Pipe = 40
-    CXTypeClass_Pointer = 41
+    CXTypeClass_DependentVector = 22
+    CXTypeClass_FunctionNoProto = 23
+    CXTypeClass_FunctionProto = 24
+    CXTypeClass_HLSLAttributedResource = 25
+    CXTypeClass_HLSLInlineSpirv = 26
+    CXTypeClass_MacroQualified = 27
+    CXTypeClass_ConstantMatrix = 28
+    CXTypeClass_DependentSizedMatrix = 29
+    CXTypeClass_MemberPointer = 30
+    CXTypeClass_ObjCObjectPointer = 31
+    CXTypeClass_ObjCObject = 32
+    CXTypeClass_ObjCInterface = 33
+    CXTypeClass_ObjCTypeParam = 34
+    CXTypeClass_OverflowBehavior = 35
+    CXTypeClass_PackExpansion = 36
+    CXTypeClass_PackIndexing = 37
+    CXTypeClass_Paren = 38
+    CXTypeClass_Pipe = 39
+    CXTypeClass_Pointer = 40
+    CXTypeClass_PredefinedSugar = 41
     CXTypeClass_LValueReference = 42
     CXTypeClass_RValueReference = 43
-    CXTypeClass_SubstTemplateTypeParmPack = 44
-    CXTypeClass_SubstTemplateTypeParm = 45
-    CXTypeClass_Enum = 46
-    CXTypeClass_Record = 47
-    CXTypeClass_TemplateSpecialization = 48
-    CXTypeClass_TemplateTypeParm = 49
-    CXTypeClass_TypeOfExpr = 50
-    CXTypeClass_TypeOf = 51
-    CXTypeClass_Typedef = 52
-    CXTypeClass_UnaryTransform = 53
-    CXTypeClass_UnresolvedUsing = 54
-    CXTypeClass_Using = 55
-    CXTypeClass_Vector = 56
-    CXTypeClass_ExtVector = 57
-    # CXTypeClass_TypeLast = 57
+    CXTypeClass_SubstBuiltinTemplatePack = 44
+    CXTypeClass_SubstTemplateTypeParmPack = 45
+    CXTypeClass_SubstTemplateTypeParm = 46
+    CXTypeClass_Enum = 47
+    CXTypeClass_InjectedClassName = 48
+    CXTypeClass_Record = 49
+    CXTypeClass_TemplateSpecialization = 50
+    CXTypeClass_TemplateTypeParm = 51
+    CXTypeClass_TypeOfExpr = 52
+    CXTypeClass_TypeOf = 53
+    CXTypeClass_Typedef = 54
+    CXTypeClass_UnaryTransform = 55
+    CXTypeClass_UnresolvedUsing = 56
+    CXTypeClass_Using = 57
+    CXTypeClass_Vector = 58
+    CXTypeClass_ExtVector = 59
+    # CXTypeClass_TypeLast = 59
 end
 
 function clang_Type_castToAdjustedType(T)
@@ -9359,16 +9955,8 @@ function clang_Type_castToDependentSizedExtVectorType(T)
     @ccall libclangex.clang_Type_castToDependentSizedExtVectorType(T::CXType_)::CXDependentSizedExtVectorType
 end
 
-function clang_Type_castToDependentTemplateSpecializationType(T)
-    @ccall libclangex.clang_Type_castToDependentTemplateSpecializationType(T::CXType_)::CXDependentTemplateSpecializationType
-end
-
 function clang_Type_castToDependentVectorType(T)
     @ccall libclangex.clang_Type_castToDependentVectorType(T::CXType_)::CXDependentVectorType
-end
-
-function clang_Type_castToElaboratedType(T)
-    @ccall libclangex.clang_Type_castToElaboratedType(T::CXType_)::CXElaboratedType
 end
 
 function clang_Type_castToFunctionType(T)
@@ -9387,8 +9975,8 @@ function clang_Type_castToHLSLAttributedResourceType(T)
     @ccall libclangex.clang_Type_castToHLSLAttributedResourceType(T::CXType_)::CXHLSLAttributedResourceType
 end
 
-function clang_Type_castToInjectedClassNameType(T)
-    @ccall libclangex.clang_Type_castToInjectedClassNameType(T::CXType_)::CXInjectedClassNameType
+function clang_Type_castToHLSLInlineSpirvType(T)
+    @ccall libclangex.clang_Type_castToHLSLInlineSpirvType(T::CXType_)::CXHLSLInlineSpirvType
 end
 
 function clang_Type_castToMacroQualifiedType(T)
@@ -9427,6 +10015,10 @@ function clang_Type_castToObjCTypeParamType(T)
     @ccall libclangex.clang_Type_castToObjCTypeParamType(T::CXType_)::CXObjCTypeParamType
 end
 
+function clang_Type_castToOverflowBehaviorType(T)
+    @ccall libclangex.clang_Type_castToOverflowBehaviorType(T::CXType_)::CXOverflowBehaviorType
+end
+
 function clang_Type_castToPackExpansionType(T)
     @ccall libclangex.clang_Type_castToPackExpansionType(T::CXType_)::CXPackExpansionType
 end
@@ -9447,6 +10039,10 @@ function clang_Type_castToPointerType(T)
     @ccall libclangex.clang_Type_castToPointerType(T::CXType_)::CXPointerType
 end
 
+function clang_Type_castToPredefinedSugarType(T)
+    @ccall libclangex.clang_Type_castToPredefinedSugarType(T::CXType_)::CXPredefinedSugarType
+end
+
 function clang_Type_castToReferenceType(T)
     @ccall libclangex.clang_Type_castToReferenceType(T::CXType_)::CXReferenceType
 end
@@ -9457,6 +10053,14 @@ end
 
 function clang_Type_castToRValueReferenceType(T)
     @ccall libclangex.clang_Type_castToRValueReferenceType(T::CXType_)::CXRValueReferenceType
+end
+
+function clang_Type_castToSubstPackType(T)
+    @ccall libclangex.clang_Type_castToSubstPackType(T::CXType_)::CXSubstPackType
+end
+
+function clang_Type_castToSubstBuiltinTemplatePackType(T)
+    @ccall libclangex.clang_Type_castToSubstBuiltinTemplatePackType(T::CXType_)::CXSubstBuiltinTemplatePackType
 end
 
 function clang_Type_castToSubstTemplateTypeParmPackType(T)
@@ -9473,6 +10077,10 @@ end
 
 function clang_Type_castToEnumType(T)
     @ccall libclangex.clang_Type_castToEnumType(T::CXType_)::CXEnumType
+end
+
+function clang_Type_castToInjectedClassNameType(T)
+    @ccall libclangex.clang_Type_castToInjectedClassNameType(T::CXType_)::CXInjectedClassNameType
 end
 
 function clang_Type_castToRecordType(T)
@@ -9521,6 +10129,10 @@ end
 
 function clang_Type_getTypeClass(T)
     @ccall libclangex.clang_Type_getTypeClass(T::CXType_)::CXTypeClass
+end
+
+function clang_Type_getPrefix(T)
+    @ccall libclangex.clang_Type_getPrefix(T::CXType_)::CXNestedNameSpecifier
 end
 
 function clang_Qualifiers_removeCommonQualifiers(L, R)
@@ -10064,10 +10676,6 @@ function clang_QualType_isTriviallyCopyConstructibleType(OpaquePtr, Ctx)
     @ccall libclangex.clang_QualType_isTriviallyCopyConstructibleType(OpaquePtr::CXQualType, Ctx::CXASTContext)::Bool
 end
 
-function clang_QualType_isTriviallyRelocatableType(OpaquePtr, Ctx)
-    @ccall libclangex.clang_QualType_isTriviallyRelocatableType(OpaquePtr::CXQualType, Ctx::CXASTContext)::Bool
-end
-
 function clang_QualType_getAsString(OpaquePtr)
     @ccall libclangex.clang_QualType_getAsString(OpaquePtr::CXQualType)::CXString
 end
@@ -10160,7 +10768,8 @@ end
     CXPrimitiveCopyKind_PCK_VolatileTrivial = 1
     CXPrimitiveCopyKind_PCK_ARCStrong = 2
     CXPrimitiveCopyKind_PCK_ARCWeak = 3
-    CXPrimitiveCopyKind_PCK_Struct = 4
+    CXPrimitiveCopyKind_PCK_PtrAuth = 4
+    CXPrimitiveCopyKind_PCK_Struct = 5
 end
 
 function clang_QualType_isNonTrivialToPrimitiveCopy(OpaquePtr)
@@ -11128,16 +11737,8 @@ function clang_isa_TemplateSpecializationType(T)
     @ccall libclangex.clang_isa_TemplateSpecializationType(T::CXType_)::Bool
 end
 
-function clang_isa_ElaboratedType(T)
-    @ccall libclangex.clang_isa_ElaboratedType(T::CXType_)::Bool
-end
-
 function clang_isa_DependentNameType(T)
     @ccall libclangex.clang_isa_DependentNameType(T::CXType_)::Bool
-end
-
-function clang_isa_DependentTemplateSpecializationType(T)
-    @ccall libclangex.clang_isa_DependentTemplateSpecializationType(T::CXType_)::Bool
 end
 
 function clang_isa_AtomicType(T)
@@ -11464,8 +12065,8 @@ function clang_MemberPointerType_isMemberDataPointer(T)
     @ccall libclangex.clang_MemberPointerType_isMemberDataPointer(T::CXMemberPointerType)::Bool
 end
 
-function clang_MemberPointerType_getClass(T)
-    @ccall libclangex.clang_MemberPointerType_getClass(T::CXMemberPointerType)::CXType_
+function clang_MemberPointerType_getQualifier(T)
+    @ccall libclangex.clang_MemberPointerType_getQualifier(T::CXMemberPointerType)::CXNestedNameSpecifier
 end
 
 function clang_MemberPointerType_getMostRecentCXXRecordDecl(T)
@@ -11538,18 +12139,6 @@ function clang_IncompleteArrayType_desugar(T)
     @ccall libclangex.clang_IncompleteArrayType_desugar(T::CXIncompleteArrayType)::CXQualType
 end
 
-function clang_VariableArrayType_getBracketsRange(T)
-    @ccall libclangex.clang_VariableArrayType_getBracketsRange(T::CXVariableArrayType)::CXSourceRange_
-end
-
-function clang_VariableArrayType_getLBracketLoc(T)
-    @ccall libclangex.clang_VariableArrayType_getLBracketLoc(T::CXVariableArrayType)::CXSourceLocation_
-end
-
-function clang_VariableArrayType_getRBracketLoc(T)
-    @ccall libclangex.clang_VariableArrayType_getRBracketLoc(T::CXVariableArrayType)::CXSourceLocation_
-end
-
 function clang_VariableArrayType_getSizeExpr(T)
     @ccall libclangex.clang_VariableArrayType_getSizeExpr(T::CXVariableArrayType)::CXExpr
 end
@@ -11560,18 +12149,6 @@ end
 
 function clang_VariableArrayType_desugar(T)
     @ccall libclangex.clang_VariableArrayType_desugar(T::CXVariableArrayType)::CXQualType
-end
-
-function clang_DependentSizedArrayType_getBracketsRange(T)
-    @ccall libclangex.clang_DependentSizedArrayType_getBracketsRange(T::CXDependentSizedArrayType)::CXSourceRange_
-end
-
-function clang_DependentSizedArrayType_getLBracketLoc(T)
-    @ccall libclangex.clang_DependentSizedArrayType_getLBracketLoc(T::CXDependentSizedArrayType)::CXSourceLocation_
-end
-
-function clang_DependentSizedArrayType_getRBracketLoc(T)
-    @ccall libclangex.clang_DependentSizedArrayType_getRBracketLoc(T::CXDependentSizedArrayType)::CXSourceLocation_
 end
 
 function clang_DependentSizedArrayType_getSizeExpr(T)
@@ -11710,8 +12287,8 @@ function clang_ExtVectorType_desugar(T)
     @ccall libclangex.clang_ExtVectorType_desugar(T::CXExtVectorType)::CXQualType
 end
 
-function clang_MatrixType_isValidElementType(T)
-    @ccall libclangex.clang_MatrixType_isValidElementType(T::CXQualType)::Bool
+function clang_MatrixType_isValidElementType(T, LO)
+    @ccall libclangex.clang_MatrixType_isValidElementType(T::CXQualType, LO::CXLangOptions)::Bool
 end
 
 function clang_MatrixType_getElementType(T)
@@ -11724,14 +12301,6 @@ end
 
 function clang_MatrixType_desugar(T)
     @ccall libclangex.clang_MatrixType_desugar(T::CXMatrixType)::CXQualType
-end
-
-function clang_ConstantMatrixType_getMaxElementsPerDimension()
-    @ccall libclangex.clang_ConstantMatrixType_getMaxElementsPerDimension()::Cuint
-end
-
-function clang_ConstantMatrixType_isDimensionValid(NumElements)
-    @ccall libclangex.clang_ConstantMatrixType_isDimensionValid(NumElements::Csize_t)::Bool
 end
 
 function clang_ConstantMatrixType_getNumRows(T)
@@ -12016,12 +12585,12 @@ function clang_UnresolvedUsingType_desugar(T)
     @ccall libclangex.clang_UnresolvedUsingType_desugar(T::CXUnresolvedUsingType)::CXQualType
 end
 
-function clang_UsingType_getFoundDecl(T)
-    @ccall libclangex.clang_UsingType_getFoundDecl(T::CXUsingType)::CXUsingShadowDecl
+function clang_UsingType_getDecl(T)
+    @ccall libclangex.clang_UsingType_getDecl(T::CXUsingType)::CXUsingShadowDecl
 end
 
-function clang_UsingType_getUnderlyingType(T)
-    @ccall libclangex.clang_UsingType_getUnderlyingType(T::CXUsingType)::CXQualType
+function clang_UsingType_getQualifier(T)
+    @ccall libclangex.clang_UsingType_getQualifier(T::CXUsingType)::CXNestedNameSpecifier
 end
 
 function clang_UsingType_isSugared(T)
@@ -12032,12 +12601,12 @@ function clang_UsingType_desugar(T)
     @ccall libclangex.clang_UsingType_desugar(T::CXUsingType)::CXQualType
 end
 
-function clang_UsingType_typeMatchesDecl(T)
-    @ccall libclangex.clang_UsingType_typeMatchesDecl(T::CXUsingType)::Bool
-end
-
 function clang_TypedefType_getDecl(T)
     @ccall libclangex.clang_TypedefType_getDecl(T::CXTypedefType)::CXTypedefNameDecl
+end
+
+function clang_TypedefType_getQualifier(T)
+    @ccall libclangex.clang_TypedefType_getQualifier(T::CXTypedefType)::CXNestedNameSpecifier
 end
 
 function clang_TypedefType_isSugared(T)
@@ -12168,8 +12737,24 @@ function clang_TagType_getDecl(T)
     @ccall libclangex.clang_TagType_getDecl(T::CXTagType)::CXTagDecl
 end
 
-function clang_TagType_isBeingDefined(T)
-    @ccall libclangex.clang_TagType_isBeingDefined(T::CXTagType)::Bool
+function clang_TagType_getQualifier(T)
+    @ccall libclangex.clang_TagType_getQualifier(T::CXTagType)::CXNestedNameSpecifier
+end
+
+function clang_TagType_isTagOwned(T)
+    @ccall libclangex.clang_TagType_isTagOwned(T::CXTagType)::Bool
+end
+
+function clang_TagType_isInjected(T)
+    @ccall libclangex.clang_TagType_isInjected(T::CXTagType)::Bool
+end
+
+function clang_TagType_getTemplateDecl(T)
+    @ccall libclangex.clang_TagType_getTemplateDecl(T::CXTagType)::CXClassTemplateDecl
+end
+
+function clang_TagType_getTemplateName(T, Ctx)
+    @ccall libclangex.clang_TagType_getTemplateName(T::CXTagType, Ctx::CXASTContext)::CXTemplateName
 end
 
 function clang_RecordType_getDecl(T)
@@ -12352,6 +12937,13 @@ function clang_DeducedType_isDeduced(T)
     @ccall libclangex.clang_DeducedType_isDeduced(T::CXDeducedType)::Bool
 end
 
+@enum CXDeducedKind::UInt32 begin
+    CXDeducedKind_Undeduced = 0
+    CXDeducedKind_Deduced = 1
+    CXDeducedKind_DeducedAsDependent = 2
+    CXDeducedKind_DeducedAsPack = 3
+end
+
 @enum CXAutoTypeKeyword::UInt32 begin
     CXAutoTypeKeyword_Auto = 0
     CXAutoTypeKeyword_DecltypeAuto = 1
@@ -12363,7 +12955,7 @@ function clang_AutoType_getTypeConstraintArguments(T)
 end
 
 function clang_AutoType_getTypeConstraintConcept(T)
-    @ccall libclangex.clang_AutoType_getTypeConstraintConcept(T::CXAutoType)::CXConceptDecl
+    @ccall libclangex.clang_AutoType_getTypeConstraintConcept(T::CXAutoType)::CXTemplateDecl
 end
 
 function clang_AutoType_isConstrained(T)
@@ -12422,18 +13014,6 @@ function clang_TemplateSpecializationType_desugar(T)
     @ccall libclangex.clang_TemplateSpecializationType_desugar(T::CXTemplateSpecializationType)::CXQualType
 end
 
-function clang_InjectedClassNameType_getInjectedSpecializationType(T)
-    @ccall libclangex.clang_InjectedClassNameType_getInjectedSpecializationType(T::CXInjectedClassNameType)::CXQualType
-end
-
-function clang_InjectedClassNameType_getInjectedTST(T)
-    @ccall libclangex.clang_InjectedClassNameType_getInjectedTST(T::CXInjectedClassNameType)::CXTemplateSpecializationType
-end
-
-function clang_InjectedClassNameType_getTemplateName(T)
-    @ccall libclangex.clang_InjectedClassNameType_getTemplateName(T::CXInjectedClassNameType)::CXTemplateName
-end
-
 function clang_InjectedClassNameType_getDecl(T)
     @ccall libclangex.clang_InjectedClassNameType_getDecl(T::CXInjectedClassNameType)::CXCXXRecordDecl
 end
@@ -12446,24 +13026,16 @@ function clang_InjectedClassNameType_desugar(T)
     @ccall libclangex.clang_InjectedClassNameType_desugar(T::CXInjectedClassNameType)::CXQualType
 end
 
-function clang_ElaboratedType_getQualifier(T)
-    @ccall libclangex.clang_ElaboratedType_getQualifier(T::CXElaboratedType)::CXNestedNameSpecifier
+function clang_PredefinedSugarType_isSugared(T)
+    @ccall libclangex.clang_PredefinedSugarType_isSugared(T::CXPredefinedSugarType)::Bool
 end
 
-function clang_ElaboratedType_getNamedType(T)
-    @ccall libclangex.clang_ElaboratedType_getNamedType(T::CXElaboratedType)::CXQualType
+function clang_PredefinedSugarType_desugar(T)
+    @ccall libclangex.clang_PredefinedSugarType_desugar(T::CXPredefinedSugarType)::CXQualType
 end
 
-function clang_ElaboratedType_desugar(T)
-    @ccall libclangex.clang_ElaboratedType_desugar(T::CXElaboratedType)::CXQualType
-end
-
-function clang_ElaboratedType_isSugared(T)
-    @ccall libclangex.clang_ElaboratedType_isSugared(T::CXElaboratedType)::Bool
-end
-
-function clang_ElaboratedType_getOwnedTagDecl(T)
-    @ccall libclangex.clang_ElaboratedType_getOwnedTagDecl(T::CXElaboratedType)::CXTagDecl
+function clang_PredefinedSugarType_getIdentifier(T)
+    @ccall libclangex.clang_PredefinedSugarType_getIdentifier(T::CXPredefinedSugarType)::CXIdentifierInfo
 end
 
 function clang_DependentNameType_getQualifier(T)
@@ -12480,26 +13052,6 @@ end
 
 function clang_DependentNameType_desugar(T)
     @ccall libclangex.clang_DependentNameType_desugar(T::CXDependentNameType)::CXQualType
-end
-
-function clang_DependentTemplateSpecializationType_getQualifier(T)
-    @ccall libclangex.clang_DependentTemplateSpecializationType_getQualifier(T::CXDependentTemplateSpecializationType)::CXNestedNameSpecifier
-end
-
-function clang_DependentTemplateSpecializationType_getIdentifier(T)
-    @ccall libclangex.clang_DependentTemplateSpecializationType_getIdentifier(T::CXDependentTemplateSpecializationType)::CXIdentifierInfo
-end
-
-function clang_DependentTemplateSpecializationType_template_arguments(T)
-    @ccall libclangex.clang_DependentTemplateSpecializationType_template_arguments(T::CXDependentTemplateSpecializationType)::CXArrayRef
-end
-
-function clang_DependentTemplateSpecializationType_isSugared(T)
-    @ccall libclangex.clang_DependentTemplateSpecializationType_isSugared(T::CXDependentTemplateSpecializationType)::Bool
-end
-
-function clang_DependentTemplateSpecializationType_desugar(T)
-    @ccall libclangex.clang_DependentTemplateSpecializationType_desugar(T::CXDependentTemplateSpecializationType)::CXQualType
 end
 
 function clang_PackExpansionType_getPattern(T)
@@ -12844,22 +13396,25 @@ end
     CXLangStandardKind_lang_gnucxx23 = 24
     CXLangStandardKind_lang_cxx26 = 25
     CXLangStandardKind_lang_gnucxx26 = 26
-    CXLangStandardKind_lang_opencl10 = 27
-    CXLangStandardKind_lang_opencl11 = 28
-    CXLangStandardKind_lang_opencl12 = 29
-    CXLangStandardKind_lang_opencl20 = 30
-    CXLangStandardKind_lang_opencl30 = 31
-    CXLangStandardKind_lang_openclcpp10 = 32
-    CXLangStandardKind_lang_openclcpp2021 = 33
-    CXLangStandardKind_lang_hlsl = 34
-    CXLangStandardKind_lang_hlsl2015 = 35
-    CXLangStandardKind_lang_hlsl2016 = 36
-    CXLangStandardKind_lang_hlsl2017 = 37
-    CXLangStandardKind_lang_hlsl2018 = 38
-    CXLangStandardKind_lang_hlsl2021 = 39
-    CXLangStandardKind_lang_hlsl202x = 40
-    CXLangStandardKind_lang_hlsl202y = 41
-    CXLangStandardKind_lang_unspecified = 42
+    CXLangStandardKind_lang_cxx29 = 27
+    CXLangStandardKind_lang_gnucxx29 = 28
+    CXLangStandardKind_lang_opencl10 = 29
+    CXLangStandardKind_lang_opencl11 = 30
+    CXLangStandardKind_lang_opencl12 = 31
+    CXLangStandardKind_lang_opencl20 = 32
+    CXLangStandardKind_lang_opencl30 = 33
+    CXLangStandardKind_lang_opencl31 = 34
+    CXLangStandardKind_lang_openclcpp10 = 35
+    CXLangStandardKind_lang_openclcpp2021 = 36
+    CXLangStandardKind_lang_hlsl = 37
+    CXLangStandardKind_lang_hlsl2015 = 38
+    CXLangStandardKind_lang_hlsl2016 = 39
+    CXLangStandardKind_lang_hlsl2017 = 40
+    CXLangStandardKind_lang_hlsl2018 = 41
+    CXLangStandardKind_lang_hlsl2021 = 42
+    CXLangStandardKind_lang_hlsl202x = 43
+    CXLangStandardKind_lang_hlsl202y = 44
+    CXLangStandardKind_lang_unspecified = 45
 end
 
 function clang_LangStandard_getLangKind(Name)
@@ -12958,8 +13513,7 @@ function clang_getDefaultLanguageStandard(Lang, Triple)
     @ccall libclangex.clang_getDefaultLanguageStandard(Lang::CXLanguage, Triple::Ptr{Cchar})::CXLangStandardKind
 end
 
-@enum CXFPEvalMethodKind::Int32 begin
-    CXFPEvalMethodKind_FEM_Indeterminable = -1
+@enum CXFPEvalMethodKind::UInt32 begin
     CXFPEvalMethodKind_FEM_Source = 0
     CXFPEvalMethodKind_FEM_Double = 1
     CXFPEvalMethodKind_FEM_Extended = 2
@@ -12987,6 +13541,7 @@ end
     CXMSVCMajorVersion_MSVC2017 = 1910
     CXMSVCMajorVersion_MSVC2017_5 = 1912
     CXMSVCMajorVersion_MSVC2017_7 = 1914
+    CXMSVCMajorVersion_MSVC2017_8 = 1915
     CXMSVCMajorVersion_MSVC2019 = 1920
     CXMSVCMajorVersion_MSVC2019_5 = 1925
     CXMSVCMajorVersion_MSVC2019_8 = 1928
@@ -13075,6 +13630,10 @@ function clang_LangOptions_getCPlusPlus11(LO)
     @ccall libclangex.clang_LangOptions_getCPlusPlus11(LO::CXLangOptions)::Bool
 end
 
+function clang_LangOptions_getCPlusPlusModules(LO)
+    @ccall libclangex.clang_LangOptions_getCPlusPlusModules(LO::CXLangOptions)::Bool
+end
+
 function clang_LangOptions_hasLangStandard(LO)
     @ccall libclangex.clang_LangOptions_hasLangStandard(LO::CXLangOptions)::Bool
 end
@@ -13125,22 +13684,6 @@ end
 
 function clang_LangOptions_isSignReturnAddressScopeAll(LO)
     @ccall libclangex.clang_LangOptions_isSignReturnAddressScopeAll(LO::CXLangOptions)::Bool
-end
-
-function clang_LangOptions_hasSjLjExceptions(LO)
-    @ccall libclangex.clang_LangOptions_hasSjLjExceptions(LO::CXLangOptions)::Bool
-end
-
-function clang_LangOptions_hasSEHExceptions(LO)
-    @ccall libclangex.clang_LangOptions_hasSEHExceptions(LO::CXLangOptions)::Bool
-end
-
-function clang_LangOptions_hasDWARFExceptions(LO)
-    @ccall libclangex.clang_LangOptions_hasDWARFExceptions(LO::CXLangOptions)::Bool
-end
-
-function clang_LangOptions_hasWasmExceptions(LO)
-    @ccall libclangex.clang_LangOptions_hasWasmExceptions(LO::CXLangOptions)::Bool
 end
 
 function clang_LangOptions_isSYCL(LO)
@@ -13253,13 +13796,12 @@ end
     CXTargetInfo_CharPtrBuiltinVaList = 0
     CXTargetInfo_VoidPtrBuiltinVaList = 1
     CXTargetInfo_AArch64ABIBuiltinVaList = 2
-    CXTargetInfo_PNaClABIBuiltinVaList = 3
-    CXTargetInfo_PowerABIBuiltinVaList = 4
-    CXTargetInfo_X86_64ABIBuiltinVaList = 5
-    CXTargetInfo_AAPCSABIBuiltinVaList = 6
-    CXTargetInfo_SystemZBuiltinVaList = 7
-    CXTargetInfo_HexagonBuiltinVaList = 8
-    CXTargetInfo_XtensaABIBuiltinVaList = 9
+    CXTargetInfo_PowerABIBuiltinVaList = 3
+    CXTargetInfo_X86_64ABIBuiltinVaList = 4
+    CXTargetInfo_AAPCSABIBuiltinVaList = 5
+    CXTargetInfo_SystemZBuiltinVaList = 6
+    CXTargetInfo_HexagonBuiltinVaList = 7
+    CXTargetInfo_XtensaABIBuiltinVaList = 8
 end
 
 @enum CXOpenCLTypeKind::UInt8 begin
@@ -13271,6 +13813,12 @@ end
     CXOpenCLTypeKind_OCLTK_Queue = 0x0000000000000005
     CXOpenCLTypeKind_OCLTK_ReserveID = 0x0000000000000006
     CXOpenCLTypeKind_OCLTK_Sampler = 0x0000000000000007
+end
+
+@enum CXTargetInfo_ArmStreamingKind::UInt32 begin
+    CXTargetInfo_ArmStreamingKind_NotStreaming = 0
+    CXTargetInfo_ArmStreamingKind_StreamingCompatible = 1
+    CXTargetInfo_ArmStreamingKind_Streaming = 2
 end
 
 function clang_TargetInfo_CreateTargetInfo(DE, Opts)
@@ -13461,8 +14009,8 @@ function clang_TargetInfo_getMaxBitIntWidth(TI)
     @ccall libclangex.clang_TargetInfo_getMaxBitIntWidth(TI::CXTargetInfo_)::Csize_t
 end
 
-function clang_TargetInfo_hasLegalHalfType(TI)
-    @ccall libclangex.clang_TargetInfo_hasLegalHalfType(TI::CXTargetInfo_)::Bool
+function clang_TargetInfo_hasFastHalfType(TI)
+    @ccall libclangex.clang_TargetInfo_hasFastHalfType(TI::CXTargetInfo_)::Bool
 end
 
 function clang_TargetInfo_allowHalfArgsAndReturns(TI)
@@ -13721,10 +14269,6 @@ function clang_TargetInfo_useObjCFP2RetForComplexLongDouble(TI)
     @ccall libclangex.clang_TargetInfo_useObjCFP2RetForComplexLongDouble(TI::CXTargetInfo_)::Bool
 end
 
-function clang_TargetInfo_useFP16ConversionIntrinsics(TI)
-    @ccall libclangex.clang_TargetInfo_useFP16ConversionIntrinsics(TI::CXTargetInfo_)::Bool
-end
-
 function clang_TargetInfo_useAddressSpaceMapMangling(TI)
     @ccall libclangex.clang_TargetInfo_useAddressSpaceMapMangling(TI::CXTargetInfo_)::Bool
 end
@@ -13733,8 +14277,8 @@ function clang_TargetInfo_getTargetDefines(TI, LO)
     @ccall libclangex.clang_TargetInfo_getTargetDefines(TI::CXTargetInfo_, LO::CXLangOptions)::CXString
 end
 
-function clang_TargetInfo_getVScaleRange(TI, LO, Min, Max)
-    @ccall libclangex.clang_TargetInfo_getVScaleRange(TI::CXTargetInfo_, LO::CXLangOptions, Min::Ptr{Cuint}, Max::Ptr{Cuint})::Bool
+function clang_TargetInfo_getVScaleRange(TI, LO, Mode, Min, Max)
+    @ccall libclangex.clang_TargetInfo_getVScaleRange(TI::CXTargetInfo_, LO::CXLangOptions, Mode::CXTargetInfo_ArmStreamingKind, Min::Ptr{Cuint}, Max::Ptr{Cuint})::Bool
 end
 
 function clang_TargetInfo_isCLZForZeroUndef(TI)
@@ -13753,16 +14297,12 @@ function clang_TargetInfo_isRenderScriptTarget(TI)
     @ccall libclangex.clang_TargetInfo_isRenderScriptTarget(TI::CXTargetInfo_)::Bool
 end
 
-function clang_TargetInfo_hasAArch64SVETypes(TI)
-    @ccall libclangex.clang_TargetInfo_hasAArch64SVETypes(TI::CXTargetInfo_)::Bool
+function clang_TargetInfo_hasAArch64ACLETypes(TI)
+    @ccall libclangex.clang_TargetInfo_hasAArch64ACLETypes(TI::CXTargetInfo_)::Bool
 end
 
 function clang_TargetInfo_hasRISCVVTypes(TI)
     @ccall libclangex.clang_TargetInfo_hasRISCVVTypes(TI::CXTargetInfo_)::Bool
-end
-
-function clang_TargetInfo_allowAMDGPUUnsafeFPAtomics(TI)
-    @ccall libclangex.clang_TargetInfo_allowAMDGPUUnsafeFPAtomics(TI::CXTargetInfo_)::Bool
 end
 
 function clang_TargetInfo_getARMCDECoprocMask(TI)
@@ -13913,10 +14453,6 @@ function clang_TargetInfo_getTriple(TI)
     @ccall libclangex.clang_TargetInfo_getTriple(TI::CXTargetInfo_)::Ptr{Cchar}
 end
 
-function clang_TargetInfo_getTargetID(TI)
-    @ccall libclangex.clang_TargetInfo_getTargetID(TI::CXTargetInfo_)::CXString
-end
-
 function clang_TargetInfo_getDataLayoutString(TI)
     @ccall libclangex.clang_TargetInfo_getDataLayoutString(TI::CXTargetInfo_)::Ptr{Cchar}
 end
@@ -13933,8 +14469,8 @@ function clang_TargetInfo_hasPS4DLLImportExport(TI)
     @ccall libclangex.clang_TargetInfo_hasPS4DLLImportExport(TI::CXTargetInfo_)::Bool
 end
 
-function clang_TargetInfo_adjust(TI, Diags, Opts)
-    @ccall libclangex.clang_TargetInfo_adjust(TI::CXTargetInfo_, Diags::CXDiagnosticsEngine, Opts::CXLangOptions)::Cvoid
+function clang_TargetInfo_adjust(TI, Diags, Opts, Aux)
+    @ccall libclangex.clang_TargetInfo_adjust(TI::CXTargetInfo_, Diags::CXDiagnosticsEngine, Opts::CXLangOptions, Aux::CXTargetInfo_)::Cvoid
 end
 
 function clang_TargetInfo_getABI(TI)
@@ -14315,9 +14851,11 @@ function clang_TargetInfo_getRealTypeByWidth(TI, BitWidth, ExplicitType)
 end
 
 @enum CXBuiltinTemplateKind::UInt32 begin
-    CXBuiltinTemplateKind_BTK__make_integer_seq = 0
-    CXBuiltinTemplateKind_BTK__type_pack_element = 1
-    CXBuiltinTemplateKind_BTK__builtin_common_type = 2
+    CXBuiltinTemplateKind_BTK__builtin_common_type = 0
+    CXBuiltinTemplateKind_BTK__builtin_dedup_pack = 1
+    CXBuiltinTemplateKind_BTK__hlsl_spirv_type = 2
+    CXBuiltinTemplateKind_BTK__make_integer_seq = 3
+    CXBuiltinTemplateKind_BTK__type_pack_element = 4
 end
 
 function clang_Builtin_getFirstTSBuiltinID()
@@ -14510,8 +15048,8 @@ function clang_ASTContext_getCXXABIKind(Ctx)
     @ccall libclangex.clang_ASTContext_getCXXABIKind(Ctx::CXASTContext)::CXTargetCXXABI_Kind
 end
 
-function clang_ASTContext_getRawCommentForDeclNoCache(Ctx, D)
-    @ccall libclangex.clang_ASTContext_getRawCommentForDeclNoCache(Ctx::CXASTContext, D::CXDecl)::CXRawComment
+function clang_ASTContext_getRawCommentNoCache(Ctx, D)
+    @ccall libclangex.clang_ASTContext_getRawCommentNoCache(Ctx::CXASTContext, D::CXDecl)::CXRawComment
 end
 
 function clang_ASTContext_getRawCommentForAnyRedecl(Ctx, D)
@@ -14634,8 +15172,8 @@ function clang_ASTContext_mergeDefinitionIntoModule(Ctx, ND, Module, NotifyListe
     @ccall libclangex.clang_ASTContext_mergeDefinitionIntoModule(Ctx::CXASTContext, ND::CXNamedDecl, Module::CXModule_, NotifyListeners::Bool)::Cvoid
 end
 
-function clang_ASTContext_deduplicateMergedDefinitonsFor(Ctx, ND)
-    @ccall libclangex.clang_ASTContext_deduplicateMergedDefinitonsFor(Ctx::CXASTContext, ND::CXNamedDecl)::Cvoid
+function clang_ASTContext_deduplicateMergedDefinitionsFor(Ctx, ND)
+    @ccall libclangex.clang_ASTContext_deduplicateMergedDefinitionsFor(Ctx::CXASTContext, ND::CXNamedDecl)::Cvoid
 end
 
 function clang_ASTContext_getNumModulesWithMergedDefinition(Ctx, Def)
@@ -14682,12 +15220,12 @@ function clang_ASTContext_getExternCContextDecl(Ctx)
     @ccall libclangex.clang_ASTContext_getExternCContextDecl(Ctx::CXASTContext)::CXExternCContextDecl
 end
 
-function clang_ASTContext_getMakeIntegerSeqDecl(Ctx)
-    @ccall libclangex.clang_ASTContext_getMakeIntegerSeqDecl(Ctx::CXASTContext)::CXBuiltinTemplateDecl
+function clang_ASTContext_get__make_integer_seqDecl(Ctx)
+    @ccall libclangex.clang_ASTContext_get__make_integer_seqDecl(Ctx::CXASTContext)::CXBuiltinTemplateDecl
 end
 
-function clang_ASTContext_getTypePackElementDecl(Ctx)
-    @ccall libclangex.clang_ASTContext_getTypePackElementDecl(Ctx::CXASTContext)::CXBuiltinTemplateDecl
+function clang_ASTContext_get__type_pack_elementDecl(Ctx)
+    @ccall libclangex.clang_ASTContext_get__type_pack_elementDecl(Ctx::CXASTContext)::CXBuiltinTemplateDecl
 end
 
 function clang_ASTContext_PrintStats(Ctx)
@@ -14886,16 +15424,16 @@ function clang_ASTContext_getRValueReferenceType(Ctx, T)
     @ccall libclangex.clang_ASTContext_getRValueReferenceType(Ctx::CXASTContext, T::CXQualType)::CXQualType
 end
 
-function clang_ASTContext_getMemberPointerType(Ctx, T, Cls)
-    @ccall libclangex.clang_ASTContext_getMemberPointerType(Ctx::CXASTContext, T::CXQualType, Cls::CXType_)::CXQualType
+function clang_ASTContext_getMemberPointerType(Ctx, T, Qualifier, Cls)
+    @ccall libclangex.clang_ASTContext_getMemberPointerType(Ctx::CXASTContext, T::CXQualType, Qualifier::CXNestedNameSpecifier, Cls::CXCXXRecordDecl)::CXQualType
 end
 
-function clang_ASTContext_getVariableArrayType(Ctx, EltTy, NumElts, ASM, IndexTypeQuals, Brackets)
-    @ccall libclangex.clang_ASTContext_getVariableArrayType(Ctx::CXASTContext, EltTy::CXQualType, NumElts::CXExpr, ASM::CXArraySizeModifier, IndexTypeQuals::Cuint, Brackets::CXSourceRange_)::CXQualType
+function clang_ASTContext_getVariableArrayType(Ctx, EltTy, NumElts, ASM, IndexTypeQuals)
+    @ccall libclangex.clang_ASTContext_getVariableArrayType(Ctx::CXASTContext, EltTy::CXQualType, NumElts::CXExpr, ASM::CXArraySizeModifier, IndexTypeQuals::Cuint)::CXQualType
 end
 
-function clang_ASTContext_getDependentSizedArrayType(Ctx, EltTy, NumElts, ASM, IndexTypeQuals, Brackets)
-    @ccall libclangex.clang_ASTContext_getDependentSizedArrayType(Ctx::CXASTContext, EltTy::CXQualType, NumElts::CXExpr, ASM::CXArraySizeModifier, IndexTypeQuals::Cuint, Brackets::CXSourceRange_)::CXQualType
+function clang_ASTContext_getDependentSizedArrayType(Ctx, EltTy, NumElts, ASM, IndexTypeQuals)
+    @ccall libclangex.clang_ASTContext_getDependentSizedArrayType(Ctx::CXASTContext, EltTy::CXQualType, NumElts::CXExpr, ASM::CXArraySizeModifier, IndexTypeQuals::Cuint)::CXQualType
 end
 
 function clang_ASTContext_getConstantArrayType(Ctx, EltTy, Size, ASM, IndexTypeQuals)
@@ -14954,36 +15492,24 @@ function clang_ASTContext_adjustStringLiteralBaseType(Ctx, StrLTy)
     @ccall libclangex.clang_ASTContext_adjustStringLiteralBaseType(Ctx::CXASTContext, StrLTy::CXQualType)::CXQualType
 end
 
-function clang_ASTContext_getTypeDeclType(Ctx, Decl, PrevDecl)
-    @ccall libclangex.clang_ASTContext_getTypeDeclType(Ctx::CXASTContext, Decl::CXTypeDecl, PrevDecl::CXTypeDecl)::CXQualType
+function clang_ASTContext_getTypeDeclType(Ctx, Decl)
+    @ccall libclangex.clang_ASTContext_getTypeDeclType(Ctx::CXASTContext, Decl::CXTypeDecl)::CXQualType
 end
 
-function clang_ASTContext_getUsingType(Ctx, Found, Underlying)
-    @ccall libclangex.clang_ASTContext_getUsingType(Ctx::CXASTContext, Found::CXUsingShadowDecl, Underlying::CXQualType)::CXQualType
+function clang_ASTContext_getUsingType(Ctx, Keyword, Qualifier, D, Underlying)
+    @ccall libclangex.clang_ASTContext_getUsingType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, Qualifier::CXNestedNameSpecifier, D::CXUsingShadowDecl, Underlying::CXQualType)::CXQualType
 end
 
-function clang_ASTContext_getTypedefType(Ctx, Decl, Underlying)
-    @ccall libclangex.clang_ASTContext_getTypedefType(Ctx::CXASTContext, Decl::CXTypedefNameDecl, Underlying::CXQualType)::CXQualType
+function clang_ASTContext_getTypedefType(Ctx, Keyword, Qualifier, Decl, Underlying)
+    @ccall libclangex.clang_ASTContext_getTypedefType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, Qualifier::CXNestedNameSpecifier, Decl::CXTypedefNameDecl, Underlying::CXQualType)::CXQualType
 end
 
-function clang_ASTContext_getRecordType(Ctx, Decl)
-    @ccall libclangex.clang_ASTContext_getRecordType(Ctx::CXASTContext, Decl::CXRecordDecl)::CXQualType
+function clang_ASTContext_getUnresolvedUsingType(Ctx, Keyword, Qualifier, D)
+    @ccall libclangex.clang_ASTContext_getUnresolvedUsingType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, Qualifier::CXNestedNameSpecifier, D::CXUnresolvedUsingTypenameDecl)::CXQualType
 end
 
-function clang_ASTContext_getEnumType(Ctx, Decl)
-    @ccall libclangex.clang_ASTContext_getEnumType(Ctx::CXASTContext, Decl::CXEnumDecl)::CXQualType
-end
-
-function clang_ASTContext_getUnresolvedUsingType(Ctx, Decl)
-    @ccall libclangex.clang_ASTContext_getUnresolvedUsingType(Ctx::CXASTContext, Decl::CXUnresolvedUsingTypenameDecl)::CXQualType
-end
-
-function clang_ASTContext_getInjectedClassNameType(Ctx, Decl, TST)
-    @ccall libclangex.clang_ASTContext_getInjectedClassNameType(Ctx::CXASTContext, Decl::CXCXXRecordDecl, TST::CXQualType)::CXQualType
-end
-
-function clang_ASTContext_getSubstTemplateTypeParmType(Ctx, Replacement, AssociatedDecl, Index, HasPackIndex, PackIndex)
-    @ccall libclangex.clang_ASTContext_getSubstTemplateTypeParmType(Ctx::CXASTContext, Replacement::CXQualType, AssociatedDecl::CXDecl, Index::Cuint, HasPackIndex::Bool, PackIndex::Cuint)::CXQualType
+function clang_ASTContext_getSubstTemplateTypeParmType(Ctx, Replacement, AssociatedDecl, Index, HasPackIndex, PackIndex, Final)
+    @ccall libclangex.clang_ASTContext_getSubstTemplateTypeParmType(Ctx::CXASTContext, Replacement::CXQualType, AssociatedDecl::CXDecl, Index::Cuint, HasPackIndex::Bool, PackIndex::Cuint, Final::Bool)::CXQualType
 end
 
 function clang_ASTContext_getSubstTemplateTypeParmPackType(Ctx, AssociatedDecl, Index, Final, ArgPack)
@@ -14994,16 +15520,16 @@ function clang_ASTContext_getTemplateTypeParmType(Ctx, Depth, Index, ParameterPa
     @ccall libclangex.clang_ASTContext_getTemplateTypeParmType(Ctx::CXASTContext, Depth::Cuint, Index::Cuint, ParameterPack::Bool, ParmDecl::CXTemplateTypeParmDecl)::CXQualType
 end
 
-function clang_ASTContext_getTemplateSpecializationType(Ctx, T, Args, NumArgs, Underlying)
-    @ccall libclangex.clang_ASTContext_getTemplateSpecializationType(Ctx::CXASTContext, T::CXTemplateName, Args::Ptr{CXTemplateArgument}, NumArgs::Cuint, Underlying::CXQualType)::CXQualType
+function clang_ASTContext_getTemplateSpecializationType(Ctx, Keyword, T, SpecifiedArgs, NumSpecifiedArgs, CanonicalArgs, NumCanonicalArgs, Underlying)
+    @ccall libclangex.clang_ASTContext_getTemplateSpecializationType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, T::CXTemplateName, SpecifiedArgs::Ptr{CXTemplateArgument}, NumSpecifiedArgs::Cuint, CanonicalArgs::Ptr{CXTemplateArgument}, NumCanonicalArgs::Cuint, Underlying::CXQualType)::CXQualType
 end
 
-function clang_ASTContext_getCanonicalTemplateSpecializationType(Ctx, T, Args, NumArgs)
-    @ccall libclangex.clang_ASTContext_getCanonicalTemplateSpecializationType(Ctx::CXASTContext, T::CXTemplateName, Args::Ptr{CXTemplateArgument}, NumArgs::Cuint)::CXQualType
+function clang_ASTContext_getCanonicalTemplateSpecializationType(Ctx, Keyword, T, CanonicalArgs, NumCanonicalArgs)
+    @ccall libclangex.clang_ASTContext_getCanonicalTemplateSpecializationType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, T::CXTemplateName, CanonicalArgs::Ptr{CXTemplateArgument}, NumCanonicalArgs::Cuint)::CXQualType
 end
 
-function clang_ASTContext_getTemplateSpecializationTypeInfo(Ctx, T, TLoc, Args, Canon)
-    @ccall libclangex.clang_ASTContext_getTemplateSpecializationTypeInfo(Ctx::CXASTContext, T::CXTemplateName, TLoc::CXSourceLocation_, Args::CXTemplateArgumentListInfo, Canon::CXQualType)::CXTypeSourceInfo
+function clang_ASTContext_getTemplateSpecializationTypeInfo(Ctx, Keyword, ElaboratedKeywordLoc, QualifierLoc, TemplateKeywordLoc, T, TLoc, SpecifiedArgs, CanonicalArgs, NumCanonicalArgs, Canon)
+    @ccall libclangex.clang_ASTContext_getTemplateSpecializationTypeInfo(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, ElaboratedKeywordLoc::CXSourceLocation_, QualifierLoc::CXNestedNameSpecifierLoc, TemplateKeywordLoc::CXSourceLocation_, T::CXTemplateName, TLoc::CXSourceLocation_, SpecifiedArgs::CXTemplateArgumentListInfo, CanonicalArgs::Ptr{CXTemplateArgument}, NumCanonicalArgs::Cuint, Canon::CXQualType)::CXTypeSourceInfo
 end
 
 function clang_ASTContext_getParenType(Ctx, NamedType)
@@ -15014,20 +15540,12 @@ function clang_ASTContext_getMacroQualifiedType(Ctx, UnderlyingTy, MacroII)
     @ccall libclangex.clang_ASTContext_getMacroQualifiedType(Ctx::CXASTContext, UnderlyingTy::CXQualType, MacroII::CXIdentifierInfo)::CXQualType
 end
 
-function clang_ASTContext_getElaboratedType(Ctx, Keyword, NNS, NamedType, OwnedTagDecl)
-    @ccall libclangex.clang_ASTContext_getElaboratedType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, NNS::CXNestedNameSpecifier, NamedType::CXQualType, OwnedTagDecl::CXTagDecl)::CXQualType
-end
-
 function clang_ASTContext_getPackExpansionType(Ctx, Pattern, HasNumExpansions, NumExpansions, ExpectPackInType)
     @ccall libclangex.clang_ASTContext_getPackExpansionType(Ctx::CXASTContext, Pattern::CXQualType, HasNumExpansions::Bool, NumExpansions::Cuint, ExpectPackInType::Bool)::CXQualType
 end
 
-function clang_ASTContext_getDependentNameType(Ctx, Keyword, NNS, Name, Canon)
-    @ccall libclangex.clang_ASTContext_getDependentNameType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, NNS::CXNestedNameSpecifier, Name::CXIdentifierInfo, Canon::CXQualType)::CXQualType
-end
-
-function clang_ASTContext_getDependentTemplateSpecializationType(Ctx, Keyword, NNS, Name, Args, NumArgs)
-    @ccall libclangex.clang_ASTContext_getDependentTemplateSpecializationType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, NNS::CXNestedNameSpecifier, Name::CXIdentifierInfo, Args::Ptr{CXTemplateArgument}, NumArgs::Cuint)::CXQualType
+function clang_ASTContext_getDependentNameType(Ctx, Keyword, NNS, Name)
+    @ccall libclangex.clang_ASTContext_getDependentNameType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, NNS::CXNestedNameSpecifier, Name::CXIdentifierInfo)::CXQualType
 end
 
 function clang_ASTContext_getInjectedTemplateArg(Ctx, ParamDecl)
@@ -15058,8 +15576,8 @@ function clang_ASTContext_getUnaryTransformType(Ctx, BaseType, UnderlyingType, U
     @ccall libclangex.clang_ASTContext_getUnaryTransformType(Ctx::CXASTContext, BaseType::CXQualType, UnderlyingType::CXQualType, UKind::CXUTTKind)::CXQualType
 end
 
-function clang_ASTContext_getAutoType(Ctx, DeducedType, Keyword, IsDependent, IsPack, TypeConstraintConcept, TypeConstraintArgs, NumArgs)
-    @ccall libclangex.clang_ASTContext_getAutoType(Ctx::CXASTContext, DeducedType::CXQualType, Keyword::CXAutoTypeKeyword, IsDependent::Bool, IsPack::Bool, TypeConstraintConcept::CXConceptDecl, TypeConstraintArgs::Ptr{CXTemplateArgument}, NumArgs::Cuint)::CXQualType
+function clang_ASTContext_getAutoType(Ctx, DK, DeducedAsType, Keyword, TypeConstraintConcept, TypeConstraintArgs, NumTypeConstraintArgs)
+    @ccall libclangex.clang_ASTContext_getAutoType(Ctx::CXASTContext, DK::CXDeducedKind, DeducedAsType::CXQualType, Keyword::CXAutoTypeKeyword, TypeConstraintConcept::CXTemplateDecl, TypeConstraintArgs::Ptr{CXTemplateArgument}, NumTypeConstraintArgs::Cuint)::CXQualType
 end
 
 function clang_ASTContext_getAutoDeductType(Ctx)
@@ -15074,12 +15592,16 @@ function clang_ASTContext_getUnconstrainedType(Ctx, T)
     @ccall libclangex.clang_ASTContext_getUnconstrainedType(Ctx::CXASTContext, T::CXQualType)::CXQualType
 end
 
-function clang_ASTContext_getDeducedTemplateSpecializationType(Ctx, Template, DeducedType, IsDependent)
-    @ccall libclangex.clang_ASTContext_getDeducedTemplateSpecializationType(Ctx::CXASTContext, Template::CXTemplateName, DeducedType::CXQualType, IsDependent::Bool)::CXQualType
+function clang_ASTContext_getDeducedTemplateSpecializationType(Ctx, DK, DeducedAsType, Keyword, Template)
+    @ccall libclangex.clang_ASTContext_getDeducedTemplateSpecializationType(Ctx::CXASTContext, DK::CXDeducedKind, DeducedAsType::CXQualType, Keyword::CXElaboratedTypeKeyword, Template::CXTemplateName)::CXQualType
 end
 
-function clang_ASTContext_getTagDeclType(Ctx, Decl)
-    @ccall libclangex.clang_ASTContext_getTagDeclType(Ctx::CXASTContext, Decl::CXTagDecl)::CXQualType
+function clang_ASTContext_getTagType(Ctx, Keyword, Qualifier, TD, OwnsTag)
+    @ccall libclangex.clang_ASTContext_getTagType(Ctx::CXASTContext, Keyword::CXElaboratedTypeKeyword, Qualifier::CXNestedNameSpecifier, TD::CXTagDecl, OwnsTag::Bool)::CXQualType
+end
+
+function clang_ASTContext_getCanonicalTagType(Ctx, TD)
+    @ccall libclangex.clang_ASTContext_getCanonicalTagType(Ctx::CXASTContext, TD::CXTagDecl)::CXQualType
 end
 
 function clang_ASTContext_getIntMaxType(Ctx)
@@ -15222,12 +15744,12 @@ function clang_ASTContext_getBoolName(Ctx)
     @ccall libclangex.clang_ASTContext_getBoolName(Ctx::CXASTContext)::CXIdentifierInfo
 end
 
-function clang_ASTContext_getMakeIntegerSeqName(Ctx)
-    @ccall libclangex.clang_ASTContext_getMakeIntegerSeqName(Ctx::CXASTContext)::CXIdentifierInfo
+function clang_ASTContext_get__make_integer_seqName(Ctx)
+    @ccall libclangex.clang_ASTContext_get__make_integer_seqName(Ctx::CXASTContext)::CXIdentifierInfo
 end
 
-function clang_ASTContext_getTypePackElementName(Ctx)
-    @ccall libclangex.clang_ASTContext_getTypePackElementName(Ctx::CXASTContext)::CXIdentifierInfo
+function clang_ASTContext_get__type_pack_elementName(Ctx)
+    @ccall libclangex.clang_ASTContext_get__type_pack_elementName(Ctx::CXASTContext)::CXIdentifierInfo
 end
 
 function clang_ASTContext_getObjCInstanceType(Ctx)
@@ -15402,12 +15924,12 @@ function clang_ASTContext_getQualifiedTemplateName(Ctx, NNS, TemplateKeyword, Te
     @ccall libclangex.clang_ASTContext_getQualifiedTemplateName(Ctx::CXASTContext, NNS::CXNestedNameSpecifier, TemplateKeyword::Bool, Template::CXTemplateName)::CXTemplateName
 end
 
-function clang_ASTContext_getDependentTemplateName(Ctx, NNS, Name)
-    @ccall libclangex.clang_ASTContext_getDependentTemplateName(Ctx::CXASTContext, NNS::CXNestedNameSpecifier, Name::CXIdentifierInfo)::CXTemplateName
+function clang_ASTContext_getDependentTemplateName(Ctx, NNS, Name, HasTemplateKeyword)
+    @ccall libclangex.clang_ASTContext_getDependentTemplateName(Ctx::CXASTContext, NNS::CXNestedNameSpecifier, Name::CXIdentifierInfo, HasTemplateKeyword::Bool)::CXTemplateName
 end
 
-function clang_ASTContext_getSubstTemplateTemplateParm(Ctx, Replacement, AssociatedDecl, Index, HasPackIndex, PackIndex)
-    @ccall libclangex.clang_ASTContext_getSubstTemplateTemplateParm(Ctx::CXASTContext, Replacement::CXTemplateName, AssociatedDecl::CXDecl, Index::Cuint, HasPackIndex::Bool, PackIndex::Cuint)::CXTemplateName
+function clang_ASTContext_getSubstTemplateTemplateParm(Ctx, Replacement, AssociatedDecl, Index, HasPackIndex, PackIndex, Final)
+    @ccall libclangex.clang_ASTContext_getSubstTemplateTemplateParm(Ctx::CXASTContext, Replacement::CXTemplateName, AssociatedDecl::CXDecl, Index::Cuint, HasPackIndex::Bool, PackIndex::Cuint, Final::Bool)::CXTemplateName
 end
 
 function clang_ASTContext_getSubstTemplateTemplateParmPack(Ctx, ArgPack, AssociatedDecl, Index, Final)
@@ -15424,14 +15946,6 @@ end
 
 function clang_ASTContext_areCompatibleVectorTypes(Ctx, FirstVec, SecondVec)
     @ccall libclangex.clang_ASTContext_areCompatibleVectorTypes(Ctx::CXASTContext, FirstVec::CXQualType, SecondVec::CXQualType)::Bool
-end
-
-function clang_ASTContext_areCompatibleSveTypes(Ctx, FirstVec, SecondVec)
-    @ccall libclangex.clang_ASTContext_areCompatibleSveTypes(Ctx::CXASTContext, FirstVec::CXQualType, SecondVec::CXQualType)::Bool
-end
-
-function clang_ASTContext_areLaxCompatibleSveTypes(Ctx, FirstVec, SecondVec)
-    @ccall libclangex.clang_ASTContext_areLaxCompatibleSveTypes(Ctx::CXASTContext, FirstVec::CXQualType, SecondVec::CXQualType)::Bool
 end
 
 function clang_ASTContext_areCompatibleRVVTypes(Ctx, FirstType, SecondType)
@@ -15634,12 +16148,8 @@ function clang_ASTContext_hasCvrSimilarType(Ctx, T1, T2)
     @ccall libclangex.clang_ASTContext_hasCvrSimilarType(Ctx::CXASTContext, T1::CXQualType, T2::CXQualType)::Bool
 end
 
-function clang_ASTContext_getCanonicalNestedNameSpecifier(Ctx, NNS)
-    @ccall libclangex.clang_ASTContext_getCanonicalNestedNameSpecifier(Ctx::CXASTContext, NNS::CXNestedNameSpecifier)::CXNestedNameSpecifier
-end
-
-function clang_ASTContext_getDefaultCallingConvention(Ctx, IsVariadic, IsCXXMethod, IsBuiltin)
-    @ccall libclangex.clang_ASTContext_getDefaultCallingConvention(Ctx::CXASTContext, IsVariadic::Bool, IsCXXMethod::Bool, IsBuiltin::Bool)::CXCallingConv_
+function clang_ASTContext_getDefaultCallingConvention(Ctx, IsVariadic, IsCXXMethod)
+    @ccall libclangex.clang_ASTContext_getDefaultCallingConvention(Ctx::CXASTContext, IsVariadic::Bool, IsCXXMethod::Bool)::CXCallingConv_
 end
 
 function clang_ASTContext_getCanonicalTemplateName(Ctx, TemplateName)
@@ -16880,6 +17390,7 @@ end
     CXDeclInfo_NamespaceKind = 4
     CXDeclInfo_TypedefKind = 5
     CXDeclInfo_EnumKind = 6
+    CXDeclInfo_ConceptKind = 7
 end
 
 @enum CXDeclInfo_TemplateDeclKind::UInt32 begin
@@ -17092,10 +17603,6 @@ function clang_CXXRecordDecl_getMostRecentDecl(CXXRD)
     @ccall libclangex.clang_CXXRecordDecl_getMostRecentDecl(CXXRD::CXCXXRecordDecl)::CXCXXRecordDecl
 end
 
-function clang_CXXRecordDecl_getMostRecentNonInjectedDecl(CXXRD)
-    @ccall libclangex.clang_CXXRecordDecl_getMostRecentNonInjectedDecl(CXXRD::CXCXXRecordDecl)::CXCXXRecordDecl
-end
-
 function clang_CXXRecordDecl_getDefinition(CXXRD)
     @ccall libclangex.clang_CXXRecordDecl_getDefinition(CXXRD::CXCXXRecordDecl)::CXCXXRecordDecl
 end
@@ -17104,8 +17611,8 @@ function clang_CXXRecordDecl_hasDefinition(CXXRD)
     @ccall libclangex.clang_CXXRecordDecl_hasDefinition(CXXRD::CXCXXRecordDecl)::Bool
 end
 
-function clang_CXXRecordDecl_Create(C, TK, DC, StartLoc, IdLoc, Id, PrevDecl, DelayTypeCreation)
-    @ccall libclangex.clang_CXXRecordDecl_Create(C::CXASTContext, TK::CXTagTypeKind, DC::CXDeclContext, StartLoc::CXSourceLocation_, IdLoc::CXSourceLocation_, Id::CXIdentifierInfo, PrevDecl::CXCXXRecordDecl, DelayTypeCreation::Bool)::CXCXXRecordDecl
+function clang_CXXRecordDecl_Create(C, TK, DC, StartLoc, IdLoc, Id, PrevDecl)
+    @ccall libclangex.clang_CXXRecordDecl_Create(C::CXASTContext, TK::CXTagTypeKind, DC::CXDeclContext, StartLoc::CXSourceLocation_, IdLoc::CXSourceLocation_, Id::CXIdentifierInfo, PrevDecl::CXCXXRecordDecl)::CXCXXRecordDecl
 end
 
 @enum CXLambdaDependencyKind::UInt32 begin
@@ -17594,6 +18101,10 @@ function clang_CXXRecordDecl_getLambdaContextDecl(CXXRD)
     @ccall libclangex.clang_CXXRecordDecl_getLambdaContextDecl(CXXRD::CXCXXRecordDecl)::CXDecl
 end
 
+function clang_CXXRecordDecl_isInjectedClassName(CXXRD)
+    @ccall libclangex.clang_CXXRecordDecl_isInjectedClassName(CXXRD::CXCXXRecordDecl)::Bool
+end
+
 function clang_CXXRecordDecl_getLambdaTypeInfo(CXXRD)
     @ccall libclangex.clang_CXXRecordDecl_getLambdaTypeInfo(CXXRD::CXCXXRecordDecl)::CXTypeSourceInfo
 end
@@ -17710,14 +18221,6 @@ function clang_CXXRecordDecl_hasMemberName(CXXRD, N)
     @ccall libclangex.clang_CXXRecordDecl_hasMemberName(CXXRD::CXCXXRecordDecl, N::CXDeclarationName)::Bool
 end
 
-function clang_CXXRecordDecl_getNumDependentNameLookupResults(CXXRD, Name)
-    @ccall libclangex.clang_CXXRecordDecl_getNumDependentNameLookupResults(CXXRD::CXCXXRecordDecl, Name::CXDeclarationName)::Cuint
-end
-
-function clang_CXXRecordDecl_lookupDependentName(CXXRD, Name, Buf)
-    @ccall libclangex.clang_CXXRecordDecl_lookupDependentName(CXXRD::CXCXXRecordDecl, Name::CXDeclarationName, Buf::Ptr{CXNamedDecl})::Cvoid
-end
-
 function clang_CXXRecordDecl_MergeAccess(PathAccess, DeclAccess)
     @ccall libclangex.clang_CXXRecordDecl_MergeAccess(PathAccess::CXAccessSpecifier, DeclAccess::CXAccessSpecifier)::CXAccessSpecifier
 end
@@ -17774,8 +18277,12 @@ function clang_CXXRecordDecl_setTrivialForCallFlags(CXXRD, MD)
     @ccall libclangex.clang_CXXRecordDecl_setTrivialForCallFlags(CXXRD::CXCXXRecordDecl, MD::CXCXXMethodDecl)::Cvoid
 end
 
-function clang_CXXRecordDecl_setLambdaNumbering(CXXRD, ContextDecl, IndexInContext, ManglingNumber, DeviceManglingNumber, HasKnownInternalLinkage)
-    @ccall libclangex.clang_CXXRecordDecl_setLambdaNumbering(CXXRD::CXCXXRecordDecl, ContextDecl::CXDecl, IndexInContext::Cuint, ManglingNumber::Cuint, DeviceManglingNumber::Cuint, HasKnownInternalLinkage::Bool)::Cvoid
+function clang_CXXRecordDecl_setLambdaNumbering(CXXRD, IndexInContext, ManglingNumber, DeviceManglingNumber, HasKnownInternalLinkage)
+    @ccall libclangex.clang_CXXRecordDecl_setLambdaNumbering(CXXRD::CXCXXRecordDecl, IndexInContext::Cuint, ManglingNumber::Cuint, DeviceManglingNumber::Cuint, HasKnownInternalLinkage::Bool)::Cvoid
+end
+
+function clang_CXXRecordDecl_setLambdaContextDecl(CXXRD, ContextDecl)
+    @ccall libclangex.clang_CXXRecordDecl_setLambdaContextDecl(CXXRD::CXCXXRecordDecl, ContextDecl::CXDecl)::Cvoid
 end
 
 function clang_CXXRecordDecl_setLambdaIsGeneric(CXXRD, IsGeneric)
@@ -18386,7 +18893,7 @@ function clang_NamespaceAliasDecl_getTargetNameLoc(NAD)
 end
 
 function clang_NamespaceAliasDecl_getAliasedNamespace(NAD)
-    @ccall libclangex.clang_NamespaceAliasDecl_getAliasedNamespace(NAD::CXNamespaceAliasDecl)::CXNamedDecl
+    @ccall libclangex.clang_NamespaceAliasDecl_getAliasedNamespace(NAD::CXNamespaceAliasDecl)::CXNamespaceBaseDecl
 end
 
 function clang_NamespaceAliasDecl_getSourceRange(NAD)
@@ -18777,8 +19284,8 @@ function clang_BindingDecl_setDecomposedDecl(BD, Decomposed)
     @ccall libclangex.clang_BindingDecl_setDecomposedDecl(BD::CXBindingDecl, Decomposed::CXValueDecl)::Cvoid
 end
 
-function clang_BindingDecl_Create(C, DC, IdLoc, Id)
-    @ccall libclangex.clang_BindingDecl_Create(C::CXASTContext, DC::CXDeclContext, IdLoc::CXSourceLocation_, Id::CXIdentifierInfo)::CXBindingDecl
+function clang_BindingDecl_Create(C, DC, IdLoc, Id, T)
+    @ccall libclangex.clang_BindingDecl_Create(C::CXASTContext, DC::CXDeclContext, IdLoc::CXSourceLocation_, Id::CXIdentifierInfo, T::CXQualType)::CXBindingDecl
 end
 
 function clang_BindingDecl_CreateDeserialized(C, ID)
@@ -18793,8 +19300,8 @@ function clang_DecompositionDecl_getBinding(DD, i)
     @ccall libclangex.clang_DecompositionDecl_getBinding(DD::CXDecompositionDecl, i::Cuint)::CXBindingDecl
 end
 
-function clang_DecompositionDecl_Create(C, DC, StartLoc, LSquareLoc, T, TInfo, S, Bindings, NumBindings)
-    @ccall libclangex.clang_DecompositionDecl_Create(C::CXASTContext, DC::CXDeclContext, StartLoc::CXSourceLocation_, LSquareLoc::CXSourceLocation_, T::CXQualType, TInfo::CXTypeSourceInfo, S::CXStorageClass, Bindings::Ptr{CXBindingDecl}, NumBindings::Cuint)::CXDecompositionDecl
+function clang_DecompositionDecl_Create(C, DC, StartLoc, LSquareLoc, RSquareLoc, T, TInfo, S, Bindings, NumBindings)
+    @ccall libclangex.clang_DecompositionDecl_Create(C::CXASTContext, DC::CXDeclContext, StartLoc::CXSourceLocation_, LSquareLoc::CXSourceLocation_, RSquareLoc::CXSourceLocation_, T::CXQualType, TInfo::CXTypeSourceInfo, S::CXStorageClass, Bindings::Ptr{CXBindingDecl}, NumBindings::Cuint)::CXDecompositionDecl
 end
 
 function clang_DecompositionDecl_CreateDeserialized(C, ID, NumBindings)
@@ -18882,7 +19389,7 @@ function clang_UsingDirectiveDecl_Create(C, DC, UsingLoc, NamespaceLoc, Qualifie
 end
 
 function clang_NamespaceAliasDecl_Create(C, DC, NamespaceLoc, AliasLoc, Alias, QualifierLoc, IdentLoc, Namespace)
-    @ccall libclangex.clang_NamespaceAliasDecl_Create(C::CXASTContext, DC::CXDeclContext, NamespaceLoc::CXSourceLocation_, AliasLoc::CXSourceLocation_, Alias::CXIdentifierInfo, QualifierLoc::CXNestedNameSpecifierLoc, IdentLoc::CXSourceLocation_, Namespace::CXNamedDecl)::CXNamespaceAliasDecl
+    @ccall libclangex.clang_NamespaceAliasDecl_Create(C::CXASTContext, DC::CXDeclContext, NamespaceLoc::CXSourceLocation_, AliasLoc::CXSourceLocation_, Alias::CXIdentifierInfo, QualifierLoc::CXNestedNameSpecifierLoc, IdentLoc::CXSourceLocation_, Namespace::CXNamespaceBaseDecl)::CXNamespaceAliasDecl
 end
 
 function clang_UsingDecl_Create(C, DC, UsingL, QualifierLoc, NameInfo, HasTypenameKeyword)
@@ -19314,6 +19821,7 @@ end
     CXPragmaMSCommentKind_PCK_Compiler = 3
     CXPragmaMSCommentKind_PCK_ExeStr = 4
     CXPragmaMSCommentKind_PCK_User = 5
+    CXPragmaMSCommentKind_PCK_Copyright = 6
 end
 
 @enum CXPragmaMSStructKind::UInt32 begin
@@ -19350,15 +19858,18 @@ end
     CXPPKeywordKind_pp_error = 15
     CXPPKeywordKind_pp_pragma = 16
     CXPPKeywordKind_pp_embed = 17
-    CXPPKeywordKind_pp_import = 18
-    CXPPKeywordKind_pp_include_next = 19
-    CXPPKeywordKind_pp_warning = 20
-    CXPPKeywordKind_pp_ident = 21
-    CXPPKeywordKind_pp_sccs = 22
-    CXPPKeywordKind_pp_assert = 23
-    CXPPKeywordKind_pp_unassert = 24
-    CXPPKeywordKind_pp___public_macro = 25
-    CXPPKeywordKind_pp___private_macro = 26
+    CXPPKeywordKind_pp_module = 18
+    CXPPKeywordKind_pp___preprocessed_module = 19
+    CXPPKeywordKind_pp___preprocessed_import = 20
+    CXPPKeywordKind_pp_import = 21
+    CXPPKeywordKind_pp_include_next = 22
+    CXPPKeywordKind_pp_warning = 23
+    CXPPKeywordKind_pp_ident = 24
+    CXPPKeywordKind_pp_sccs = 25
+    CXPPKeywordKind_pp_assert = 26
+    CXPPKeywordKind_pp_unassert = 27
+    CXPPKeywordKind_pp___public_macro = 28
+    CXPPKeywordKind_pp___private_macro = 29
 end
 
 function clang_tok_getTokenName(Kind)
@@ -19673,12 +20184,12 @@ function clang_IdentifierInfo_setOutOfDate(II, OOD)
     @ccall libclangex.clang_IdentifierInfo_setOutOfDate(II::CXIdentifierInfo, OOD::Bool)::Cvoid
 end
 
-function clang_IdentifierInfo_isModulesImport(II)
-    @ccall libclangex.clang_IdentifierInfo_isModulesImport(II::CXIdentifierInfo)::Bool
+function clang_IdentifierInfo_isImportKeyword(II)
+    @ccall libclangex.clang_IdentifierInfo_isImportKeyword(II::CXIdentifierInfo)::Bool
 end
 
-function clang_IdentifierInfo_setModulesImport(II, I)
-    @ccall libclangex.clang_IdentifierInfo_setModulesImport(II::CXIdentifierInfo, I::Bool)::Cvoid
+function clang_IdentifierInfo_setKeywordImport(II, I)
+    @ccall libclangex.clang_IdentifierInfo_setKeywordImport(II::CXIdentifierInfo, I::Bool)::Cvoid
 end
 
 function clang_IdentifierInfo_isMangledOpenMPVariantName(II)
@@ -19753,14 +20264,6 @@ function clang_Selector_getInstTypeMethodFamily(Sel)
     @ccall libclangex.clang_Selector_getInstTypeMethodFamily(Sel::CXSelector)::CXObjCInstanceTypeFamily
 end
 
-function clang_Selector_getEmptyMarker()
-    @ccall libclangex.clang_Selector_getEmptyMarker()::CXSelector
-end
-
-function clang_Selector_getTombstoneMarker()
-    @ccall libclangex.clang_Selector_getTombstoneMarker()::CXSelector
-end
-
 function clang_SelectorTable_getSelector(SelTab, NumArgs, IIV)
     @ccall libclangex.clang_SelectorTable_getSelector(SelTab::CXSelectorTable, NumArgs::Cuint, IIV::Ptr{CXIdentifierInfo})::CXSelector
 end
@@ -19803,127 +20306,135 @@ end
     CXDeclKind_ExternCContext = 5
     CXDeclKind_Export = 6
     CXDeclKind_Captured = 7
-    CXDeclKind_Block = 8
-    CXDeclKind_StaticAssert = 9
-    CXDeclKind_PragmaDetectMismatch = 10
-    CXDeclKind_PragmaComment = 11
-    CXDeclKind_ObjCPropertyImpl = 12
-    CXDeclKind_OMPThreadPrivate = 13
-    CXDeclKind_OMPRequires = 14
-    CXDeclKind_OMPAllocate = 15
-    CXDeclKind_ObjCMethod = 16
-    CXDeclKind_ObjCProtocol = 17
-    CXDeclKind_ObjCInterface = 18
-    CXDeclKind_ObjCImplementation = 19
-    CXDeclKind_ObjCCategoryImpl = 20
-    # CXDeclKind_firstObjCImpl = 19
-    # CXDeclKind_lastObjCImpl = 20
-    CXDeclKind_ObjCCategory = 21
-    # CXDeclKind_firstObjCContainer = 17
-    # CXDeclKind_lastObjCContainer = 21
-    CXDeclKind_Namespace = 22
-    CXDeclKind_HLSLBuffer = 23
-    CXDeclKind_OMPDeclareReduction = 24
-    CXDeclKind_OMPDeclareMapper = 25
-    CXDeclKind_UnresolvedUsingValue = 26
-    CXDeclKind_UnnamedGlobalConstant = 27
-    CXDeclKind_TemplateParamObject = 28
-    CXDeclKind_MSGuid = 29
-    CXDeclKind_IndirectField = 30
-    CXDeclKind_EnumConstant = 31
-    CXDeclKind_Function = 32
-    CXDeclKind_CXXMethod = 33
-    CXDeclKind_CXXDestructor = 34
-    CXDeclKind_CXXConversion = 35
-    CXDeclKind_CXXConstructor = 36
-    # CXDeclKind_firstCXXMethod = 33
-    # CXDeclKind_lastCXXMethod = 36
-    CXDeclKind_CXXDeductionGuide = 37
-    # CXDeclKind_firstFunction = 32
-    # CXDeclKind_lastFunction = 37
-    CXDeclKind_Var = 38
-    CXDeclKind_VarTemplateSpecialization = 39
-    CXDeclKind_VarTemplatePartialSpecialization = 40
-    # CXDeclKind_firstVarTemplateSpecialization = 39
-    # CXDeclKind_lastVarTemplateSpecialization = 40
-    CXDeclKind_ParmVar = 41
-    CXDeclKind_OMPCapturedExpr = 42
-    CXDeclKind_ImplicitParam = 43
-    CXDeclKind_Decomposition = 44
-    # CXDeclKind_firstVar = 38
-    # CXDeclKind_lastVar = 44
-    CXDeclKind_NonTypeTemplateParm = 45
-    CXDeclKind_MSProperty = 46
-    CXDeclKind_Field = 47
-    CXDeclKind_ObjCIvar = 48
-    CXDeclKind_ObjCAtDefsField = 49
-    # CXDeclKind_firstField = 47
-    # CXDeclKind_lastField = 49
-    # CXDeclKind_firstDeclarator = 32
-    # CXDeclKind_lastDeclarator = 49
-    CXDeclKind_Binding = 50
-    # CXDeclKind_firstValue = 24
-    # CXDeclKind_lastValue = 50
-    CXDeclKind_UsingShadow = 51
-    CXDeclKind_ConstructorUsingShadow = 52
-    # CXDeclKind_firstUsingShadow = 51
-    # CXDeclKind_lastUsingShadow = 52
-    CXDeclKind_UsingPack = 53
-    CXDeclKind_UsingDirective = 54
-    CXDeclKind_UnresolvedUsingIfExists = 55
-    CXDeclKind_Record = 56
-    CXDeclKind_CXXRecord = 57
-    CXDeclKind_ClassTemplateSpecialization = 58
-    CXDeclKind_ClassTemplatePartialSpecialization = 59
-    # CXDeclKind_firstClassTemplateSpecialization = 58
-    # CXDeclKind_lastClassTemplateSpecialization = 59
-    # CXDeclKind_firstCXXRecord = 57
-    # CXDeclKind_lastCXXRecord = 59
-    # CXDeclKind_firstRecord = 56
-    # CXDeclKind_lastRecord = 59
-    CXDeclKind_Enum = 60
-    # CXDeclKind_firstTag = 56
-    # CXDeclKind_lastTag = 60
-    CXDeclKind_UnresolvedUsingTypename = 61
-    CXDeclKind_Typedef = 62
-    CXDeclKind_TypeAlias = 63
-    CXDeclKind_ObjCTypeParam = 64
-    # CXDeclKind_firstTypedefName = 62
-    # CXDeclKind_lastTypedefName = 64
-    CXDeclKind_TemplateTypeParm = 65
-    # CXDeclKind_firstType = 56
-    # CXDeclKind_lastType = 65
-    CXDeclKind_TemplateTemplateParm = 66
-    CXDeclKind_VarTemplate = 67
-    CXDeclKind_TypeAliasTemplate = 68
-    CXDeclKind_FunctionTemplate = 69
-    CXDeclKind_ClassTemplate = 70
-    # CXDeclKind_firstRedeclarableTemplate = 67
-    # CXDeclKind_lastRedeclarableTemplate = 70
-    CXDeclKind_Concept = 71
-    CXDeclKind_BuiltinTemplate = 72
-    # CXDeclKind_firstTemplate = 66
-    # CXDeclKind_lastTemplate = 72
-    CXDeclKind_ObjCProperty = 73
-    CXDeclKind_ObjCCompatibleAlias = 74
-    CXDeclKind_NamespaceAlias = 75
-    CXDeclKind_Label = 76
-    CXDeclKind_UsingEnum = 77
-    CXDeclKind_Using = 78
-    # CXDeclKind_firstBaseUsing = 77
-    # CXDeclKind_lastBaseUsing = 78
-    # CXDeclKind_firstNamed = 16
-    # CXDeclKind_lastNamed = 78
-    CXDeclKind_LifetimeExtendedTemporary = 79
-    CXDeclKind_Import = 80
-    CXDeclKind_ImplicitConceptSpecialization = 81
-    CXDeclKind_FriendTemplate = 82
-    CXDeclKind_Friend = 83
-    CXDeclKind_FileScopeAsm = 84
-    CXDeclKind_Empty = 85
-    CXDeclKind_AccessSpec = 86
+    CXDeclKind_CXXExpansionStmt = 8
+    CXDeclKind_Block = 9
+    CXDeclKind_StaticAssert = 10
+    CXDeclKind_PragmaDetectMismatch = 11
+    CXDeclKind_PragmaComment = 12
+    CXDeclKind_OpenACCRoutine = 13
+    CXDeclKind_OpenACCDeclare = 14
+    CXDeclKind_ObjCPropertyImpl = 15
+    CXDeclKind_OMPThreadPrivate = 16
+    CXDeclKind_OMPRequires = 17
+    CXDeclKind_OMPGroupPrivate = 18
+    CXDeclKind_OMPAllocate = 19
+    CXDeclKind_ObjCMethod = 20
+    CXDeclKind_ObjCProtocol = 21
+    CXDeclKind_ObjCInterface = 22
+    CXDeclKind_ObjCImplementation = 23
+    CXDeclKind_ObjCCategoryImpl = 24
+    # CXDeclKind_firstObjCImpl = 23
+    # CXDeclKind_lastObjCImpl = 24
+    CXDeclKind_ObjCCategory = 25
+    # CXDeclKind_firstObjCContainer = 21
+    # CXDeclKind_lastObjCContainer = 25
+    CXDeclKind_HLSLBuffer = 26
+    CXDeclKind_OMPDeclareReduction = 27
+    CXDeclKind_OMPDeclareMapper = 28
+    CXDeclKind_UnresolvedUsingValue = 29
+    CXDeclKind_UnnamedGlobalConstant = 30
+    CXDeclKind_TemplateParamObject = 31
+    CXDeclKind_MSGuid = 32
+    CXDeclKind_IndirectField = 33
+    CXDeclKind_EnumConstant = 34
+    CXDeclKind_Function = 35
+    CXDeclKind_CXXMethod = 36
+    CXDeclKind_CXXDestructor = 37
+    CXDeclKind_CXXConversion = 38
+    CXDeclKind_CXXConstructor = 39
+    # CXDeclKind_firstCXXMethod = 36
+    # CXDeclKind_lastCXXMethod = 39
+    CXDeclKind_CXXDeductionGuide = 40
+    # CXDeclKind_firstFunction = 35
+    # CXDeclKind_lastFunction = 40
+    CXDeclKind_Var = 41
+    CXDeclKind_VarTemplateSpecialization = 42
+    CXDeclKind_VarTemplatePartialSpecialization = 43
+    # CXDeclKind_firstVarTemplateSpecialization = 42
+    # CXDeclKind_lastVarTemplateSpecialization = 43
+    CXDeclKind_ParmVar = 44
+    CXDeclKind_OMPCapturedExpr = 45
+    CXDeclKind_ImplicitParam = 46
+    CXDeclKind_Decomposition = 47
+    # CXDeclKind_firstVar = 41
+    # CXDeclKind_lastVar = 47
+    CXDeclKind_NonTypeTemplateParm = 48
+    CXDeclKind_MSProperty = 49
+    CXDeclKind_Field = 50
+    CXDeclKind_ObjCIvar = 51
+    CXDeclKind_ObjCAtDefsField = 52
+    # CXDeclKind_firstField = 50
+    # CXDeclKind_lastField = 52
+    # CXDeclKind_firstDeclarator = 35
+    # CXDeclKind_lastDeclarator = 52
+    CXDeclKind_Binding = 53
+    # CXDeclKind_firstValue = 27
+    # CXDeclKind_lastValue = 53
+    CXDeclKind_UsingShadow = 54
+    CXDeclKind_ConstructorUsingShadow = 55
+    # CXDeclKind_firstUsingShadow = 54
+    # CXDeclKind_lastUsingShadow = 55
+    CXDeclKind_UsingPack = 56
+    CXDeclKind_UsingDirective = 57
+    CXDeclKind_UnresolvedUsingIfExists = 58
+    CXDeclKind_Record = 59
+    CXDeclKind_CXXRecord = 60
+    CXDeclKind_ClassTemplateSpecialization = 61
+    CXDeclKind_ClassTemplatePartialSpecialization = 62
+    # CXDeclKind_firstClassTemplateSpecialization = 61
+    # CXDeclKind_lastClassTemplateSpecialization = 62
+    # CXDeclKind_firstCXXRecord = 60
+    # CXDeclKind_lastCXXRecord = 62
+    # CXDeclKind_firstRecord = 59
+    # CXDeclKind_lastRecord = 62
+    CXDeclKind_Enum = 63
+    # CXDeclKind_firstTag = 59
+    # CXDeclKind_lastTag = 63
+    CXDeclKind_UnresolvedUsingTypename = 64
+    CXDeclKind_Typedef = 65
+    CXDeclKind_TypeAlias = 66
+    CXDeclKind_ObjCTypeParam = 67
+    # CXDeclKind_firstTypedefName = 65
+    # CXDeclKind_lastTypedefName = 67
+    CXDeclKind_TemplateTypeParm = 68
+    # CXDeclKind_firstType = 59
+    # CXDeclKind_lastType = 68
+    CXDeclKind_TemplateTemplateParm = 69
+    CXDeclKind_VarTemplate = 70
+    CXDeclKind_TypeAliasTemplate = 71
+    CXDeclKind_FunctionTemplate = 72
+    CXDeclKind_ClassTemplate = 73
+    # CXDeclKind_firstRedeclarableTemplate = 70
+    # CXDeclKind_lastRedeclarableTemplate = 73
+    CXDeclKind_Concept = 74
+    CXDeclKind_BuiltinTemplate = 75
+    # CXDeclKind_firstTemplate = 69
+    # CXDeclKind_lastTemplate = 75
+    CXDeclKind_ObjCProperty = 76
+    CXDeclKind_ObjCCompatibleAlias = 77
+    CXDeclKind_Namespace = 78
+    CXDeclKind_NamespaceAlias = 79
+    # CXDeclKind_firstNamespaceBase = 78
+    # CXDeclKind_lastNamespaceBase = 79
+    CXDeclKind_Label = 80
+    CXDeclKind_HLSLRootSignature = 81
+    CXDeclKind_UsingEnum = 82
+    CXDeclKind_Using = 83
+    # CXDeclKind_firstBaseUsing = 82
+    # CXDeclKind_lastBaseUsing = 83
+    # CXDeclKind_firstNamed = 20
+    # CXDeclKind_lastNamed = 83
+    CXDeclKind_LifetimeExtendedTemporary = 84
+    CXDeclKind_Import = 85
+    CXDeclKind_ImplicitConceptSpecialization = 86
+    CXDeclKind_FriendTemplate = 87
+    CXDeclKind_Friend = 88
+    CXDeclKind_FileScopeAsm = 89
+    CXDeclKind_ExplicitInstantiation = 90
+    CXDeclKind_Empty = 91
+    CXDeclKind_AccessSpec = 92
     # CXDeclKind_firstDecl = 0
-    # CXDeclKind_lastDecl = 86
+    # CXDeclKind_lastDecl = 92
 end
 
 @enum CXAvailabilityResult::UInt32 begin
@@ -19954,8 +20465,9 @@ end
     CXDecl_Unowned = 0x0000000000000000
     CXDecl_Visible = 0x0000000000000001
     CXDecl_VisibleWhenImported = 0x0000000000000002
-    CXDecl_ReachableWhenImported = 0x0000000000000003
-    CXDecl_ModulePrivate = 0x0000000000000004
+    CXDecl_VisiblePromoted = 0x0000000000000003
+    CXDecl_ReachableWhenImported = 0x0000000000000004
+    CXDecl_ModulePrivate = 0x0000000000000005
 end
 
 @enum CXDecl_FriendObjectKind::UInt32 begin
@@ -20028,6 +20540,14 @@ function clang_Decl_isCapturedDecl(D)
     @ccall libclangex.clang_Decl_isCapturedDecl(D::CXDecl)::Bool
 end
 
+function clang_Decl_castToCXXExpansionStmtDecl(D)
+    @ccall libclangex.clang_Decl_castToCXXExpansionStmtDecl(D::CXDecl)::CXCXXExpansionStmtDecl
+end
+
+function clang_Decl_isCXXExpansionStmtDecl(D)
+    @ccall libclangex.clang_Decl_isCXXExpansionStmtDecl(D::CXDecl)::Bool
+end
+
 function clang_Decl_castToBlockDecl(D)
     @ccall libclangex.clang_Decl_castToBlockDecl(D::CXDecl)::CXBlockDecl
 end
@@ -20060,6 +20580,22 @@ function clang_Decl_isPragmaCommentDecl(D)
     @ccall libclangex.clang_Decl_isPragmaCommentDecl(D::CXDecl)::Bool
 end
 
+function clang_Decl_castToOpenACCRoutineDecl(D)
+    @ccall libclangex.clang_Decl_castToOpenACCRoutineDecl(D::CXDecl)::CXOpenACCRoutineDecl
+end
+
+function clang_Decl_isOpenACCRoutineDecl(D)
+    @ccall libclangex.clang_Decl_isOpenACCRoutineDecl(D::CXDecl)::Bool
+end
+
+function clang_Decl_castToOpenACCDeclareDecl(D)
+    @ccall libclangex.clang_Decl_castToOpenACCDeclareDecl(D::CXDecl)::CXOpenACCDeclareDecl
+end
+
+function clang_Decl_isOpenACCDeclareDecl(D)
+    @ccall libclangex.clang_Decl_isOpenACCDeclareDecl(D::CXDecl)::Bool
+end
+
 function clang_Decl_castToObjCPropertyImplDecl(D)
     @ccall libclangex.clang_Decl_castToObjCPropertyImplDecl(D::CXDecl)::CXObjCPropertyImplDecl
 end
@@ -20082,6 +20618,14 @@ end
 
 function clang_Decl_isOMPRequiresDecl(D)
     @ccall libclangex.clang_Decl_isOMPRequiresDecl(D::CXDecl)::Bool
+end
+
+function clang_Decl_castToOMPGroupPrivateDecl(D)
+    @ccall libclangex.clang_Decl_castToOMPGroupPrivateDecl(D::CXDecl)::CXOMPGroupPrivateDecl
+end
+
+function clang_Decl_isOMPGroupPrivateDecl(D)
+    @ccall libclangex.clang_Decl_isOMPGroupPrivateDecl(D::CXDecl)::Bool
 end
 
 function clang_Decl_castToOMPAllocateDecl(D)
@@ -20162,14 +20706,6 @@ end
 
 function clang_Decl_isObjCCategoryDecl(D)
     @ccall libclangex.clang_Decl_isObjCCategoryDecl(D::CXDecl)::Bool
-end
-
-function clang_Decl_castToNamespaceDecl(D)
-    @ccall libclangex.clang_Decl_castToNamespaceDecl(D::CXDecl)::CXNamespaceDecl
-end
-
-function clang_Decl_isNamespaceDecl(D)
-    @ccall libclangex.clang_Decl_isNamespaceDecl(D::CXDecl)::Bool
 end
 
 function clang_Decl_castToHLSLBufferDecl(D)
@@ -20644,6 +21180,22 @@ function clang_Decl_isObjCCompatibleAliasDecl(D)
     @ccall libclangex.clang_Decl_isObjCCompatibleAliasDecl(D::CXDecl)::Bool
 end
 
+function clang_Decl_castToNamespaceBaseDecl(D)
+    @ccall libclangex.clang_Decl_castToNamespaceBaseDecl(D::CXDecl)::CXNamespaceBaseDecl
+end
+
+function clang_Decl_isNamespaceBaseDecl(D)
+    @ccall libclangex.clang_Decl_isNamespaceBaseDecl(D::CXDecl)::Bool
+end
+
+function clang_Decl_castToNamespaceDecl(D)
+    @ccall libclangex.clang_Decl_castToNamespaceDecl(D::CXDecl)::CXNamespaceDecl
+end
+
+function clang_Decl_isNamespaceDecl(D)
+    @ccall libclangex.clang_Decl_isNamespaceDecl(D::CXDecl)::Bool
+end
+
 function clang_Decl_castToNamespaceAliasDecl(D)
     @ccall libclangex.clang_Decl_castToNamespaceAliasDecl(D::CXDecl)::CXNamespaceAliasDecl
 end
@@ -20658,6 +21210,14 @@ end
 
 function clang_Decl_isLabelDecl(D)
     @ccall libclangex.clang_Decl_isLabelDecl(D::CXDecl)::Bool
+end
+
+function clang_Decl_castToHLSLRootSignatureDecl(D)
+    @ccall libclangex.clang_Decl_castToHLSLRootSignatureDecl(D::CXDecl)::CXHLSLRootSignatureDecl
+end
+
+function clang_Decl_isHLSLRootSignatureDecl(D)
+    @ccall libclangex.clang_Decl_isHLSLRootSignatureDecl(D::CXDecl)::Bool
 end
 
 function clang_Decl_castToBaseUsingDecl(D)
@@ -20730,6 +21290,14 @@ end
 
 function clang_Decl_isFileScopeAsmDecl(D)
     @ccall libclangex.clang_Decl_isFileScopeAsmDecl(D::CXDecl)::Bool
+end
+
+function clang_Decl_castToExplicitInstantiationDecl(D)
+    @ccall libclangex.clang_Decl_castToExplicitInstantiationDecl(D::CXDecl)::CXExplicitInstantiationDecl
+end
+
+function clang_Decl_isExplicitInstantiationDecl(D)
+    @ccall libclangex.clang_Decl_isExplicitInstantiationDecl(D::CXDecl)::Bool
 end
 
 function clang_Decl_castToEmptyDecl(D)
@@ -23502,10 +24070,6 @@ function clang_TagDecl_setFreeStanding(TD, isFreeStanding)
     @ccall libclangex.clang_TagDecl_setFreeStanding(TD::CXTagDecl, isFreeStanding::Bool)::Cvoid
 end
 
-function clang_TagDecl_mayHaveOutOfDateDef(TD)
-    @ccall libclangex.clang_TagDecl_mayHaveOutOfDateDef(TD::CXTagDecl)::Bool
-end
-
 function clang_TagDecl_isDependentType(TD)
     @ccall libclangex.clang_TagDecl_isDependentType(TD::CXTagDecl)::Bool
 end
@@ -23888,10 +24452,6 @@ function clang_RecordDecl_setIsRandomized(RD, V)
     @ccall libclangex.clang_RecordDecl_setIsRandomized(RD::CXRecordDecl, V::Bool)::Cvoid
 end
 
-function clang_RecordDecl_isInjectedClassName(RD)
-    @ccall libclangex.clang_RecordDecl_isInjectedClassName(RD::CXRecordDecl)::Bool
-end
-
 function clang_RecordDecl_isLambda(RD)
     @ccall libclangex.clang_RecordDecl_isLambda(RD::CXRecordDecl)::Bool
 end
@@ -23973,7 +24533,11 @@ function clang_FileScopeAsmDecl_getSourceRange(FSAD)
 end
 
 function clang_FileScopeAsmDecl_getAsmString(FSAD)
-    @ccall libclangex.clang_FileScopeAsmDecl_getAsmString(FSAD::CXFileScopeAsmDecl)::CXStringLiteral
+    @ccall libclangex.clang_FileScopeAsmDecl_getAsmString(FSAD::CXFileScopeAsmDecl)::CXString
+end
+
+function clang_FileScopeAsmDecl_getAsmStringExpr(FSAD)
+    @ccall libclangex.clang_FileScopeAsmDecl_getAsmStringExpr(FSAD::CXFileScopeAsmDecl)::CXExpr
 end
 
 function clang_FileScopeAsmDecl_setAsmString(FSAD, Asm)
@@ -24372,6 +24936,16 @@ function clang_HLSLBufferDecl_castFromDeclContext(DC)
     @ccall libclangex.clang_HLSLBufferDecl_castFromDeclContext(DC::CXDeclContext)::CXHLSLBufferDecl
 end
 
+@enum CXTemplateNameKind::UInt32 begin
+    CXTemplateNameKind_TNK_Non_template = 0
+    CXTemplateNameKind_TNK_Function_template = 1
+    CXTemplateNameKind_TNK_Type_template = 2
+    CXTemplateNameKind_TNK_Var_template = 3
+    CXTemplateNameKind_TNK_Dependent_template_name = 4
+    CXTemplateNameKind_TNK_Undeclared_template = 5
+    CXTemplateNameKind_TNK_Concept_template = 6
+end
+
 function clang_TemplateParameterList_getSourceRange(L)
     @ccall libclangex.clang_TemplateParameterList_getSourceRange(L::CXTemplateParameterList)::CXSourceRange_
 end
@@ -24512,12 +25086,8 @@ function clang_TemplateTypeParmDecl_defaultArgumentWasInherited(D)
     @ccall libclangex.clang_TemplateTypeParmDecl_defaultArgumentWasInherited(D::CXTemplateTypeParmDecl)::Bool
 end
 
-function clang_TemplateTypeParmDecl_isExpandedParameterPack(D)
-    @ccall libclangex.clang_TemplateTypeParmDecl_isExpandedParameterPack(D::CXTemplateTypeParmDecl)::Bool
-end
-
-function clang_TemplateTypeParmDecl_getNumExpansionParameters(D)
-    @ccall libclangex.clang_TemplateTypeParmDecl_getNumExpansionParameters(D::CXTemplateTypeParmDecl)::Cuint
+function clang_TemplateTypeParmDecl_getNumExpansionParameters(D, HasValue)
+    @ccall libclangex.clang_TemplateTypeParmDecl_getNumExpansionParameters(D::CXTemplateTypeParmDecl, HasValue::Ptr{Bool})::Cuint
 end
 
 function clang_TemplateTypeParmDecl_hasTypeConstraint(D)
@@ -24876,8 +25446,8 @@ function clang_ClassTemplatePartialSpecializationDecl_getTemplateArgsAsWritten(D
     @ccall libclangex.clang_ClassTemplatePartialSpecializationDecl_getTemplateArgsAsWritten(D::CXClassTemplatePartialSpecializationDecl)::CXASTTemplateArgumentListInfo
 end
 
-function clang_ClassTemplatePartialSpecializationDecl_getInjectedSpecializationType(D)
-    @ccall libclangex.clang_ClassTemplatePartialSpecializationDecl_getInjectedSpecializationType(D::CXClassTemplatePartialSpecializationDecl)::CXQualType
+function clang_ClassTemplatePartialSpecializationDecl_getCanonicalInjectedSpecializationType(D, Ctx)
+    @ccall libclangex.clang_ClassTemplatePartialSpecializationDecl_getCanonicalInjectedSpecializationType(D::CXClassTemplatePartialSpecializationDecl, Ctx::CXASTContext)::CXQualType
 end
 
 function clang_ClassTemplateDecl_getNumPartialSpecializations(CTD)
@@ -24892,8 +25462,8 @@ function clang_ClassTemplateDecl_findPartialSpecialization(CTD, T)
     @ccall libclangex.clang_ClassTemplateDecl_findPartialSpecialization(CTD::CXClassTemplateDecl, T::CXQualType)::CXClassTemplatePartialSpecializationDecl
 end
 
-function clang_ClassTemplateDecl_getInjectedClassNameSpecialization(CTD)
-    @ccall libclangex.clang_ClassTemplateDecl_getInjectedClassNameSpecialization(CTD::CXClassTemplateDecl)::CXQualType
+function clang_ClassTemplateDecl_getCanonicalInjectedSpecializationType(CTD, Ctx)
+    @ccall libclangex.clang_ClassTemplateDecl_getCanonicalInjectedSpecializationType(CTD::CXClassTemplateDecl, Ctx::CXASTContext)::CXQualType
 end
 
 function clang_TypeAliasTemplateDecl_getCanonicalDecl(TATD)
@@ -25417,7 +25987,7 @@ function clang_TemplateTypeParmDecl_hasInitializedTypeConstraint(D)
 end
 
 function clang_TemplateTypeParmDecl_getTypeConstraintConcept(D)
-    @ccall libclangex.clang_TemplateTypeParmDecl_getTypeConstraintConcept(D::CXTemplateTypeParmDecl)::CXConceptDecl
+    @ccall libclangex.clang_TemplateTypeParmDecl_getTypeConstraintConcept(D::CXTemplateTypeParmDecl)::CXTemplateDecl
 end
 
 function clang_TemplateTypeParmDecl_getTypeConstraintImmediatelyDeclaredConstraint(D)
@@ -25444,8 +26014,8 @@ function clang_NonTypeTemplateParmDecl_setPosition(D, Position)
     @ccall libclangex.clang_NonTypeTemplateParmDecl_setPosition(D::CXNonTypeTemplateParmDecl, Position::Cuint)::Cvoid
 end
 
-function clang_TemplateTemplateParmDecl_Create(C, DC, L, D, P, ParameterPack, Id, Params)
-    @ccall libclangex.clang_TemplateTemplateParmDecl_Create(C::CXASTContext, DC::CXDeclContext, L::CXSourceLocation_, D::Cuint, P::Cuint, ParameterPack::Bool, Id::CXIdentifierInfo, Params::CXTemplateParameterList)::CXTemplateTemplateParmDecl
+function clang_TemplateTemplateParmDecl_Create(C, DC, L, D, P, ParameterPack, Id, ParameterKind, Params)
+    @ccall libclangex.clang_TemplateTemplateParmDecl_Create(C::CXASTContext, DC::CXDeclContext, L::CXSourceLocation_, D::Cuint, P::Cuint, ParameterPack::Bool, Id::CXIdentifierInfo, ParameterKind::CXTemplateNameKind, Params::CXTemplateParameterList)::CXTemplateTemplateParmDecl
 end
 
 function clang_TemplateTemplateParmDecl_setDepth(D, Depth)
@@ -25741,7 +26311,10 @@ end
     CXCastKind_CK_AddressSpaceConversion = 63
     CXCastKind_CK_IntToOCLSampler = 64
     CXCastKind_CK_HLSLVectorTruncation = 65
-    CXCastKind_CK_HLSLArrayRValue = 66
+    CXCastKind_CK_HLSLMatrixTruncation = 66
+    CXCastKind_CK_HLSLArrayRValue = 67
+    CXCastKind_CK_HLSLElementwiseCast = 68
+    CXCastKind_CK_HLSLAggregateSplatCast = 69
 end
 
 @enum CXBinaryOperatorKind::UInt32 begin
@@ -25805,12 +26378,13 @@ end
 @enum CXUnaryExprOrTypeTrait::UInt32 begin
     CXUnaryExprOrTypeTrait_UETT_SizeOf = 0
     CXUnaryExprOrTypeTrait_UETT_DataSizeOf = 1
-    CXUnaryExprOrTypeTrait_UETT_AlignOf = 2
-    CXUnaryExprOrTypeTrait_UETT_PreferredAlignOf = 3
-    CXUnaryExprOrTypeTrait_UETT_PtrAuthTypeDiscriminator = 4
-    CXUnaryExprOrTypeTrait_UETT_VecStep = 5
-    CXUnaryExprOrTypeTrait_UETT_OpenMPRequiredSimdAlign = 6
-    CXUnaryExprOrTypeTrait_UETT_VectorElements = 7
+    CXUnaryExprOrTypeTrait_UETT_CountOf = 2
+    CXUnaryExprOrTypeTrait_UETT_AlignOf = 3
+    CXUnaryExprOrTypeTrait_UETT_PreferredAlignOf = 4
+    CXUnaryExprOrTypeTrait_UETT_PtrAuthTypeDiscriminator = 5
+    CXUnaryExprOrTypeTrait_UETT_VecStep = 6
+    CXUnaryExprOrTypeTrait_UETT_OpenMPRequiredSimdAlign = 7
+    CXUnaryExprOrTypeTrait_UETT_VectorElements = 8
 end
 
 @enum CXArrayTypeTrait::UInt32 begin
@@ -25850,58 +26424,64 @@ end
     CXTypeTrait_UTT_IsTriviallyCopyable = 28
     CXTypeTrait_UTT_IsUnion = 29
     CXTypeTrait_UTT_HasUniqueObjectRepresentations = 30
-    CXTypeTrait_UTT_IsTriviallyRelocatable = 31
-    CXTypeTrait_UTT_IsTriviallyEqualityComparable = 32
-    CXTypeTrait_UTT_IsBoundedArray = 33
-    CXTypeTrait_UTT_IsUnboundedArray = 34
-    CXTypeTrait_UTT_IsScopedEnum = 35
-    CXTypeTrait_UTT_IsReferenceable = 36
-    CXTypeTrait_UTT_CanPassInRegs = 37
+    CXTypeTrait_UTT_IsTriviallyEqualityComparable = 31
+    CXTypeTrait_UTT_IsBoundedArray = 32
+    CXTypeTrait_UTT_IsUnboundedArray = 33
+    CXTypeTrait_UTT_IsScopedEnum = 34
+    CXTypeTrait_UTT_CanPassInRegs = 35
+    CXTypeTrait_UTT_IsCppTriviallyRelocatable = 36
+    CXTypeTrait_UTT_IsTriviallyRelocatable = 37
     CXTypeTrait_UTT_IsBitwiseCloneable = 38
-    CXTypeTrait_UTT_IsArithmetic = 39
-    CXTypeTrait_UTT_IsFloatingPoint = 40
-    CXTypeTrait_UTT_IsIntegral = 41
-    CXTypeTrait_UTT_IsCompleteType = 42
-    CXTypeTrait_UTT_IsVoid = 43
-    CXTypeTrait_UTT_IsArray = 44
-    CXTypeTrait_UTT_IsFunction = 45
-    CXTypeTrait_UTT_IsReference = 46
-    CXTypeTrait_UTT_IsLvalueReference = 47
-    CXTypeTrait_UTT_IsRvalueReference = 48
-    CXTypeTrait_UTT_IsFundamental = 49
-    CXTypeTrait_UTT_IsObject = 50
-    CXTypeTrait_UTT_IsScalar = 51
-    CXTypeTrait_UTT_IsCompound = 52
-    CXTypeTrait_UTT_IsPointer = 53
-    CXTypeTrait_UTT_IsMemberObjectPointer = 54
-    CXTypeTrait_UTT_IsMemberFunctionPointer = 55
-    CXTypeTrait_UTT_IsMemberPointer = 56
-    CXTypeTrait_UTT_IsConst = 57
-    CXTypeTrait_UTT_IsVolatile = 58
-    CXTypeTrait_UTT_IsSigned = 59
-    CXTypeTrait_UTT_IsUnsigned = 60
-    CXTypeTrait_UTT_IsIntangibleType = 61
-    CXTypeTrait_UTT_IsTypedResourceElementCompatible = 62
-    CXTypeTrait_BTT_TypeCompatible = 63
-    CXTypeTrait_BTT_IsNothrowAssignable = 64
-    CXTypeTrait_BTT_IsAssignable = 65
-    CXTypeTrait_BTT_IsVirtualBaseOf = 66
-    CXTypeTrait_BTT_IsBaseOf = 67
-    CXTypeTrait_BTT_IsConvertibleTo = 68
-    CXTypeTrait_BTT_IsTriviallyAssignable = 69
-    CXTypeTrait_BTT_IsLayoutCompatible = 70
-    CXTypeTrait_BTT_IsPointerInterconvertibleBaseOf = 71
-    CXTypeTrait_BTT_ReferenceBindsToTemporary = 72
-    CXTypeTrait_BTT_ReferenceConstructsFromTemporary = 73
-    CXTypeTrait_BTT_ReferenceConvertsFromTemporary = 74
-    CXTypeTrait_BTT_IsDeducible = 75
-    CXTypeTrait_BTT_IsSame = 76
-    CXTypeTrait_BTT_IsConvertible = 77
-    CXTypeTrait_BTT_IsNothrowConvertible = 78
-    CXTypeTrait_BTT_IsScalarizedLayoutCompatible = 79
-    CXTypeTrait_TT_IsConstructible = 80
-    CXTypeTrait_TT_IsNothrowConstructible = 81
-    CXTypeTrait_TT_IsTriviallyConstructible = 82
+    CXTypeTrait_UTT_StructuredBindingSize = 39
+    CXTypeTrait_UTT_IsArithmetic = 40
+    CXTypeTrait_UTT_IsFloatingPoint = 41
+    CXTypeTrait_UTT_IsIntegral = 42
+    CXTypeTrait_UTT_IsCompleteType = 43
+    CXTypeTrait_UTT_IsVoid = 44
+    CXTypeTrait_UTT_IsArray = 45
+    CXTypeTrait_UTT_IsFunction = 46
+    CXTypeTrait_UTT_IsReference = 47
+    CXTypeTrait_UTT_IsLvalueReference = 48
+    CXTypeTrait_UTT_IsRvalueReference = 49
+    CXTypeTrait_UTT_IsFundamental = 50
+    CXTypeTrait_UTT_IsObject = 51
+    CXTypeTrait_UTT_IsScalar = 52
+    CXTypeTrait_UTT_IsCompound = 53
+    CXTypeTrait_UTT_IsPointer = 54
+    CXTypeTrait_UTT_IsMemberObjectPointer = 55
+    CXTypeTrait_UTT_IsMemberFunctionPointer = 56
+    CXTypeTrait_UTT_IsMemberPointer = 57
+    CXTypeTrait_UTT_IsConst = 58
+    CXTypeTrait_UTT_IsVolatile = 59
+    CXTypeTrait_UTT_IsSigned = 60
+    CXTypeTrait_UTT_IsUnsigned = 61
+    CXTypeTrait_UTT_IsIntangibleType = 62
+    CXTypeTrait_UTT_IsTypedResourceElementCompatible = 63
+    CXTypeTrait_UTT_IsConstantBufferElementCompatible = 64
+    CXTypeTrait_BTT_TypeCompatible = 65
+    CXTypeTrait_BTT_IsNothrowAssignable = 66
+    CXTypeTrait_BTT_IsAssignable = 67
+    CXTypeTrait_BTT_IsVirtualBaseOf = 68
+    CXTypeTrait_BTT_IsBaseOf = 69
+    CXTypeTrait_BTT_IsConvertibleTo = 70
+    CXTypeTrait_BTT_IsTriviallyAssignable = 71
+    CXTypeTrait_BTT_IsLayoutCompatible = 72
+    CXTypeTrait_BTT_IsPointerInterconvertibleBaseOf = 73
+    CXTypeTrait_BTT_ReferenceBindsToTemporary = 74
+    CXTypeTrait_BTT_ReferenceConstructsFromTemporary = 75
+    CXTypeTrait_BTT_ReferenceConvertsFromTemporary = 76
+    CXTypeTrait_BTT_LtSynthesizesFromSpaceship = 77
+    CXTypeTrait_BTT_LeSynthesizesFromSpaceship = 78
+    CXTypeTrait_BTT_GtSynthesizesFromSpaceship = 79
+    CXTypeTrait_BTT_GeSynthesizesFromSpaceship = 80
+    CXTypeTrait_BTT_IsDeducible = 81
+    CXTypeTrait_BTT_IsSame = 82
+    CXTypeTrait_BTT_IsConvertible = 83
+    CXTypeTrait_BTT_IsNothrowConvertible = 84
+    CXTypeTrait_BTT_IsScalarizedLayoutCompatible = 85
+    CXTypeTrait_TT_IsConstructible = 86
+    CXTypeTrait_TT_IsNothrowConstructible = 87
+    CXTypeTrait_TT_IsTriviallyConstructible = 88
 end
 
 function clang_CXXNamedCastExpr_getCastName(E)
@@ -25976,8 +26556,16 @@ function clang_ExprWithCleanups_cleanupsHaveSideEffects(E)
     @ccall libclangex.clang_ExprWithCleanups_cleanupsHaveSideEffects(E::CXExprWithCleanups)::Bool
 end
 
-function clang_TypeTraitExpr_getValue(E)
-    @ccall libclangex.clang_TypeTraitExpr_getValue(E::CXTypeTraitExpr)::Bool
+function clang_TypeTraitExpr_isStoredAsBoolean(E)
+    @ccall libclangex.clang_TypeTraitExpr_isStoredAsBoolean(E::CXTypeTraitExpr)::Bool
+end
+
+function clang_TypeTraitExpr_getBoolValue(E)
+    @ccall libclangex.clang_TypeTraitExpr_getBoolValue(E::CXTypeTraitExpr)::Bool
+end
+
+function clang_TypeTraitExpr_getAPValue(E)
+    @ccall libclangex.clang_TypeTraitExpr_getAPValue(E::CXTypeTraitExpr)::CXAPValue
 end
 
 function clang_TypeTraitExpr_getNumArgs(E)
@@ -26786,12 +27374,8 @@ function clang_SubstNonTypeTemplateParmExpr_getParameter(E)
     @ccall libclangex.clang_SubstNonTypeTemplateParmExpr_getParameter(E::CXSubstNonTypeTemplateParmExpr)::CXNonTypeTemplateParmDecl
 end
 
-function clang_SubstNonTypeTemplateParmExpr_isReferenceParameter(E)
-    @ccall libclangex.clang_SubstNonTypeTemplateParmExpr_isReferenceParameter(E::CXSubstNonTypeTemplateParmExpr)::Bool
-end
-
-function clang_SubstNonTypeTemplateParmExpr_getParameterType(E, Ctx)
-    @ccall libclangex.clang_SubstNonTypeTemplateParmExpr_getParameterType(E::CXSubstNonTypeTemplateParmExpr, Ctx::CXASTContext)::CXQualType
+function clang_SubstNonTypeTemplateParmExpr_getParameterType(E)
+    @ccall libclangex.clang_SubstNonTypeTemplateParmExpr_getParameterType(E::CXSubstNonTypeTemplateParmExpr)::CXQualType
 end
 
 function clang_CXXOperatorCallExpr_isInfixBinaryOp(OCE)
@@ -27307,11 +27891,11 @@ function clang_CXXFunctionalCastExpr_CreateEmpty(Context, PathSize, HasFPFeature
 end
 
 function clang_FunctionParmPackExpr_Create(Context, T, ParamPack, NameLoc, Params, NumParams)
-    @ccall libclangex.clang_FunctionParmPackExpr_Create(Context::CXASTContext, T::CXQualType, ParamPack::CXVarDecl, NameLoc::CXSourceLocation_, Params::Ptr{CXVarDecl}, NumParams::Cuint)::CXFunctionParmPackExpr
+    @ccall libclangex.clang_FunctionParmPackExpr_Create(Context::CXASTContext, T::CXQualType, ParamPack::CXValueDecl, NameLoc::CXSourceLocation_, Params::Ptr{CXValueDecl}, NumParams::Cuint)::CXFunctionParmPackExpr
 end
 
 function clang_FunctionParmPackExpr_getParameterPack(E)
-    @ccall libclangex.clang_FunctionParmPackExpr_getParameterPack(E::CXFunctionParmPackExpr)::CXVarDecl
+    @ccall libclangex.clang_FunctionParmPackExpr_getParameterPack(E::CXFunctionParmPackExpr)::CXValueDecl
 end
 
 function clang_FunctionParmPackExpr_getParameterPackLocation(E)
@@ -27323,11 +27907,11 @@ function clang_FunctionParmPackExpr_getNumExpansions(E)
 end
 
 function clang_FunctionParmPackExpr_getExpansion(E, I)
-    @ccall libclangex.clang_FunctionParmPackExpr_getExpansion(E::CXFunctionParmPackExpr, I::Cuint)::CXVarDecl
+    @ccall libclangex.clang_FunctionParmPackExpr_getExpansion(E::CXFunctionParmPackExpr, I::Cuint)::CXValueDecl
 end
 
-function clang_SubstNonTypeTemplateParmPackExpr_Create(Context, T, ValueKind, NameLoc, Args, NumArgs, AssociatedDecl, Index)
-    @ccall libclangex.clang_SubstNonTypeTemplateParmPackExpr_Create(Context::CXASTContext, T::CXQualType, ValueKind::CXExprValueKind, NameLoc::CXSourceLocation_, Args::Ptr{CXTemplateArgument}, NumArgs::Cuint, AssociatedDecl::CXDecl, Index::Cuint)::CXSubstNonTypeTemplateParmPackExpr
+function clang_SubstNonTypeTemplateParmPackExpr_Create(Context, T, ValueKind, NameLoc, Args, NumArgs, AssociatedDecl, Index, Final)
+    @ccall libclangex.clang_SubstNonTypeTemplateParmPackExpr_Create(Context::CXASTContext, T::CXQualType, ValueKind::CXExprValueKind, NameLoc::CXSourceLocation_, Args::Ptr{CXTemplateArgument}, NumArgs::Cuint, AssociatedDecl::CXDecl, Index::Cuint, Final::Bool)::CXSubstNonTypeTemplateParmPackExpr
 end
 
 function clang_SubstNonTypeTemplateParmPackExpr_getAssociatedDecl(E)
@@ -27498,8 +28082,8 @@ function clang_TypeTraitExpr_Create(C, T, Loc, Kind, Args, NumArgs, RParenLoc, V
     @ccall libclangex.clang_TypeTraitExpr_Create(C::CXASTContext, T::CXQualType, Loc::CXSourceLocation_, Kind::CXTypeTrait, Args::Ptr{CXTypeSourceInfo}, NumArgs::Cuint, RParenLoc::CXSourceLocation_, Value::Bool)::CXTypeTraitExpr
 end
 
-function clang_TypeTraitExpr_CreateDeserialized(C, NumArgs)
-    @ccall libclangex.clang_TypeTraitExpr_CreateDeserialized(C::CXASTContext, NumArgs::Cuint)::CXTypeTraitExpr
+function clang_TypeTraitExpr_CreateDeserialized(C, IsStoredAsBool, NumArgs)
+    @ccall libclangex.clang_TypeTraitExpr_CreateDeserialized(C::CXASTContext, IsStoredAsBool::Bool, NumArgs::Cuint)::CXTypeTraitExpr
 end
 
 function clang_SizeOfPackExpr_Create(Context, OperatorLoc, Pack, PackLoc, RParenLoc, HasLength, Length, PartialArgs, NumPartialArgs)
@@ -27603,7 +28187,7 @@ function clang_ConceptSpecializationExpr_isSatisfied(E)
 end
 
 function clang_ConceptReference_getNamedConcept(CR)
-    @ccall libclangex.clang_ConceptReference_getNamedConcept(CR::CXConceptReference)::CXConceptDecl
+    @ccall libclangex.clang_ConceptReference_getNamedConcept(CR::CXConceptReference)::CXTemplateDecl
 end
 
 function clang_ConceptReference_getFoundDecl(CR)
@@ -27958,33 +28542,23 @@ function clang_MangleContext_getBlockId(MC, BD, Local)
 end
 
 @enum CXNestedNameSpecifierKind::UInt32 begin
-    CXNestedNameSpecifierKind_Identifier = 0
-    CXNestedNameSpecifierKind_Namespace = 1
-    CXNestedNameSpecifierKind_NamespaceAlias = 2
-    CXNestedNameSpecifierKind_TypeSpec = 3
-    CXNestedNameSpecifierKind_TypeSpecWithTemplate = 4
-    CXNestedNameSpecifierKind_Global = 5
-    CXNestedNameSpecifierKind_Super = 6
-end
-
-function clang_NestedNameSpecifier_getPrefix(NNS)
-    @ccall libclangex.clang_NestedNameSpecifier_getPrefix(NNS::CXNestedNameSpecifier)::CXNestedNameSpecifier
+    CXNestedNameSpecifierKind_Null = 0
+    CXNestedNameSpecifierKind_Global = 1
+    CXNestedNameSpecifierKind_Type = 2
+    CXNestedNameSpecifierKind_Namespace = 3
+    CXNestedNameSpecifierKind_MicrosoftSuper = 4
 end
 
 function clang_NestedNameSpecifier_getKind(NNS)
     @ccall libclangex.clang_NestedNameSpecifier_getKind(NNS::CXNestedNameSpecifier)::CXNestedNameSpecifierKind
 end
 
-function clang_NestedNameSpecifier_getAsIdentifier(NNS)
-    @ccall libclangex.clang_NestedNameSpecifier_getAsIdentifier(NNS::CXNestedNameSpecifier)::CXIdentifierInfo
+function clang_NestedNameSpecifier_getAsNamespaceAndPrefix(NNS, Prefix)
+    @ccall libclangex.clang_NestedNameSpecifier_getAsNamespaceAndPrefix(NNS::CXNestedNameSpecifier, Prefix::Ptr{CXNestedNameSpecifier})::CXNamespaceBaseDecl
 end
 
-function clang_NestedNameSpecifier_getAsNamespace(NNS)
-    @ccall libclangex.clang_NestedNameSpecifier_getAsNamespace(NNS::CXNestedNameSpecifier)::CXNamespaceDecl
-end
-
-function clang_NestedNameSpecifier_getAsNamespaceAlias(NNS)
-    @ccall libclangex.clang_NestedNameSpecifier_getAsNamespaceAlias(NNS::CXNestedNameSpecifier)::CXNamespaceAliasDecl
+function clang_NestedNameSpecifier_getAsMicrosoftSuper(NNS)
+    @ccall libclangex.clang_NestedNameSpecifier_getAsMicrosoftSuper(NNS::CXNestedNameSpecifier)::CXCXXRecordDecl
 end
 
 function clang_NestedNameSpecifier_getAsRecordDecl(NNS)
@@ -27993,6 +28567,18 @@ end
 
 function clang_NestedNameSpecifier_getAsType(NNS)
     @ccall libclangex.clang_NestedNameSpecifier_getAsType(NNS::CXNestedNameSpecifier)::CXType_
+end
+
+function clang_NestedNameSpecifier_getCanonical(NNS)
+    @ccall libclangex.clang_NestedNameSpecifier_getCanonical(NNS::CXNestedNameSpecifier)::CXNestedNameSpecifier
+end
+
+function clang_NestedNameSpecifier_isCanonical(NNS)
+    @ccall libclangex.clang_NestedNameSpecifier_isCanonical(NNS::CXNestedNameSpecifier)::Bool
+end
+
+function clang_NestedNameSpecifier_isFullyQualified(NNS)
+    @ccall libclangex.clang_NestedNameSpecifier_isFullyQualified(NNS::CXNestedNameSpecifier)::Bool
 end
 
 function clang_NestedNameSpecifier_isDependent(NNS)
@@ -28019,16 +28605,20 @@ function clang_NestedNameSpecifier_getName(NNS)
     @ccall libclangex.clang_NestedNameSpecifier_getName(NNS::CXNestedNameSpecifier)::CXString
 end
 
-function clang_NestedNameSpecifier_Create(Ctx, Prefix, II)
-    @ccall libclangex.clang_NestedNameSpecifier_Create(Ctx::CXASTContext, Prefix::CXNestedNameSpecifier, II::CXIdentifierInfo)::CXNestedNameSpecifier
+function clang_NestedNameSpecifier_getGlobal()
+    @ccall libclangex.clang_NestedNameSpecifier_getGlobal()::CXNestedNameSpecifier
 end
 
-function clang_NestedNameSpecifier_GlobalSpecifier(Ctx)
-    @ccall libclangex.clang_NestedNameSpecifier_GlobalSpecifier(Ctx::CXASTContext)::CXNestedNameSpecifier
+function clang_NestedNameSpecifier_createFromType(T)
+    @ccall libclangex.clang_NestedNameSpecifier_createFromType(T::CXType_)::CXNestedNameSpecifier
 end
 
-function clang_NestedNameSpecifier_SuperSpecifier(Ctx, RD)
-    @ccall libclangex.clang_NestedNameSpecifier_SuperSpecifier(Ctx::CXASTContext, RD::CXCXXRecordDecl)::CXNestedNameSpecifier
+function clang_NestedNameSpecifier_createFromNamespace(Ctx, Namespace, Prefix)
+    @ccall libclangex.clang_NestedNameSpecifier_createFromNamespace(Ctx::CXASTContext, Namespace::CXNamespaceBaseDecl, Prefix::CXNestedNameSpecifier)::CXNestedNameSpecifier
+end
+
+function clang_NestedNameSpecifier_createFromMicrosoftSuper(RD)
+    @ccall libclangex.clang_NestedNameSpecifier_createFromMicrosoftSuper(RD::CXCXXRecordDecl)::CXNestedNameSpecifier
 end
 
 function clang_NestedNameSpecifierLoc_hasQualifier(NNSL)
@@ -28063,12 +28653,12 @@ function clang_NestedNameSpecifierLoc_getLocalEndLoc(NNSL)
     @ccall libclangex.clang_NestedNameSpecifierLoc_getLocalEndLoc(NNSL::CXNestedNameSpecifierLoc)::CXSourceLocation_
 end
 
-function clang_NestedNameSpecifierLoc_getPrefix(NNSL)
-    @ccall libclangex.clang_NestedNameSpecifierLoc_getPrefix(NNSL::CXNestedNameSpecifierLoc)::CXNestedNameSpecifierLoc
+function clang_NestedNameSpecifierLoc_castAsNamespaceAndPrefix(NNSL, Prefix)
+    @ccall libclangex.clang_NestedNameSpecifierLoc_castAsNamespaceAndPrefix(NNSL::CXNestedNameSpecifierLoc, Prefix::Ptr{CXNestedNameSpecifierLoc})::CXNamespaceBaseDecl
 end
 
-function clang_NestedNameSpecifierLoc_getTypeLoc(NNSL)
-    @ccall libclangex.clang_NestedNameSpecifierLoc_getTypeLoc(NNSL::CXNestedNameSpecifierLoc)::CXTypeLoc
+function clang_NestedNameSpecifierLoc_castAsTypeLoc(NNSL)
+    @ccall libclangex.clang_NestedNameSpecifierLoc_castAsTypeLoc(NNSL::CXNestedNameSpecifierLoc)::CXTypeLoc
 end
 
 function clang_NestedNameSpecifierLoc_dispose(NNSL)
@@ -28127,12 +28717,12 @@ function clang_PrintingPolicy_setSuppressDefaultTemplateArgs(PP, Value)
     @ccall libclangex.clang_PrintingPolicy_setSuppressDefaultTemplateArgs(PP::CXPrintingPolicy_, Value::Bool)::Cvoid
 end
 
-function clang_PrintingPolicy_getPrintCanonicalTypes(PP)
-    @ccall libclangex.clang_PrintingPolicy_getPrintCanonicalTypes(PP::CXPrintingPolicy_)::Bool
+function clang_PrintingPolicy_getPrintAsCanonical(PP)
+    @ccall libclangex.clang_PrintingPolicy_getPrintAsCanonical(PP::CXPrintingPolicy_)::Bool
 end
 
-function clang_PrintingPolicy_setPrintCanonicalTypes(PP, Value)
-    @ccall libclangex.clang_PrintingPolicy_setPrintCanonicalTypes(PP::CXPrintingPolicy_, Value::Bool)::Cvoid
+function clang_PrintingPolicy_setPrintAsCanonical(PP, Value)
+    @ccall libclangex.clang_PrintingPolicy_setPrintAsCanonical(PP::CXPrintingPolicy_, Value::Bool)::Cvoid
 end
 
 function clang_TypeName_getFullyQualifiedName(QT, Ctx, Policy, WithGlobalNsPrefix)
@@ -28881,16 +29471,8 @@ function clang_DependentTemplateName_getQualifier(DTN)
     @ccall libclangex.clang_DependentTemplateName_getQualifier(DTN::CXDependentTemplateName)::CXNestedNameSpecifier
 end
 
-function clang_DependentTemplateName_isIdentifier(DTN)
-    @ccall libclangex.clang_DependentTemplateName_isIdentifier(DTN::CXDependentTemplateName)::Bool
-end
-
 function clang_DependentTemplateName_getIdentifier(DTN)
     @ccall libclangex.clang_DependentTemplateName_getIdentifier(DTN::CXDependentTemplateName)::CXIdentifierInfo
-end
-
-function clang_DependentTemplateName_isOverloadedOperator(DTN)
-    @ccall libclangex.clang_DependentTemplateName_isOverloadedOperator(DTN::CXDependentTemplateName)::Bool
 end
 
 function clang_DependentTemplateName_getOperator(DTN)
@@ -28964,43 +29546,45 @@ end
     CXTypeLocClass_DependentBitInt = 19
     CXTypeLocClass_DependentName = 20
     CXTypeLocClass_DependentSizedExtVector = 21
-    CXTypeLocClass_DependentTemplateSpecialization = 22
-    CXTypeLocClass_DependentVector = 23
-    CXTypeLocClass_Elaborated = 24
-    CXTypeLocClass_FunctionNoProto = 25
-    CXTypeLocClass_FunctionProto = 26
-    CXTypeLocClass_HLSLAttributedResource = 27
-    CXTypeLocClass_InjectedClassName = 28
-    CXTypeLocClass_MacroQualified = 29
-    CXTypeLocClass_ConstantMatrix = 30
-    CXTypeLocClass_DependentSizedMatrix = 31
-    CXTypeLocClass_MemberPointer = 32
-    CXTypeLocClass_ObjCObjectPointer = 33
-    CXTypeLocClass_ObjCObject = 34
-    CXTypeLocClass_ObjCInterface = 35
-    CXTypeLocClass_ObjCTypeParam = 36
-    CXTypeLocClass_PackExpansion = 37
-    CXTypeLocClass_PackIndexing = 38
-    CXTypeLocClass_Paren = 39
-    CXTypeLocClass_Pipe = 40
-    CXTypeLocClass_Pointer = 41
+    CXTypeLocClass_DependentVector = 22
+    CXTypeLocClass_FunctionNoProto = 23
+    CXTypeLocClass_FunctionProto = 24
+    CXTypeLocClass_HLSLAttributedResource = 25
+    CXTypeLocClass_HLSLInlineSpirv = 26
+    CXTypeLocClass_MacroQualified = 27
+    CXTypeLocClass_ConstantMatrix = 28
+    CXTypeLocClass_DependentSizedMatrix = 29
+    CXTypeLocClass_MemberPointer = 30
+    CXTypeLocClass_ObjCObjectPointer = 31
+    CXTypeLocClass_ObjCObject = 32
+    CXTypeLocClass_ObjCInterface = 33
+    CXTypeLocClass_ObjCTypeParam = 34
+    CXTypeLocClass_OverflowBehavior = 35
+    CXTypeLocClass_PackExpansion = 36
+    CXTypeLocClass_PackIndexing = 37
+    CXTypeLocClass_Paren = 38
+    CXTypeLocClass_Pipe = 39
+    CXTypeLocClass_Pointer = 40
+    CXTypeLocClass_PredefinedSugar = 41
     CXTypeLocClass_LValueReference = 42
     CXTypeLocClass_RValueReference = 43
-    CXTypeLocClass_SubstTemplateTypeParmPack = 44
-    CXTypeLocClass_SubstTemplateTypeParm = 45
-    CXTypeLocClass_Enum = 46
-    CXTypeLocClass_Record = 47
-    CXTypeLocClass_TemplateSpecialization = 48
-    CXTypeLocClass_TemplateTypeParm = 49
-    CXTypeLocClass_TypeOfExpr = 50
-    CXTypeLocClass_TypeOf = 51
-    CXTypeLocClass_Typedef = 52
-    CXTypeLocClass_UnaryTransform = 53
-    CXTypeLocClass_UnresolvedUsing = 54
-    CXTypeLocClass_Using = 55
-    CXTypeLocClass_Vector = 56
-    CXTypeLocClass_ExtVector = 57
-    CXTypeLocClass_Qualified = 58
+    CXTypeLocClass_SubstBuiltinTemplatePack = 44
+    CXTypeLocClass_SubstTemplateTypeParmPack = 45
+    CXTypeLocClass_SubstTemplateTypeParm = 46
+    CXTypeLocClass_Enum = 47
+    CXTypeLocClass_InjectedClassName = 48
+    CXTypeLocClass_Record = 49
+    CXTypeLocClass_TemplateSpecialization = 50
+    CXTypeLocClass_TemplateTypeParm = 51
+    CXTypeLocClass_TypeOfExpr = 52
+    CXTypeLocClass_TypeOf = 53
+    CXTypeLocClass_Typedef = 54
+    CXTypeLocClass_UnaryTransform = 55
+    CXTypeLocClass_UnresolvedUsing = 56
+    CXTypeLocClass_Using = 57
+    CXTypeLocClass_Vector = 58
+    CXTypeLocClass_ExtVector = 59
+    CXTypeLocClass_Qualified = 60
 end
 
 function clang_TypeLoc_getTypeLocClass(TL)
@@ -29009,6 +29593,10 @@ end
 
 function clang_TypeLoc_getUnqualifiedLoc(TL)
     @ccall libclangex.clang_TypeLoc_getUnqualifiedLoc(TL::CXTypeLoc)::CXTypeLoc
+end
+
+function clang_TypeLoc_getPrefix(TL)
+    @ccall libclangex.clang_TypeLoc_getPrefix(TL::CXTypeLoc)::CXNestedNameSpecifierLoc
 end
 
 function clang_TypeLoc_IgnoreParens(TL)
@@ -29115,8 +29703,52 @@ function clang_TemplateSpecializationTypeLoc_getNumArgs(TL)
     @ccall libclangex.clang_TemplateSpecializationTypeLoc_getNumArgs(TL::CXTypeLoc)::Cuint
 end
 
-function clang_ElaboratedTypeLoc_getElaboratedKeywordLoc(TL)
-    @ccall libclangex.clang_ElaboratedTypeLoc_getElaboratedKeywordLoc(TL::CXTypeLoc)::CXSourceLocation_
+function clang_TagTypeLoc_getElaboratedKeywordLoc(TL)
+    @ccall libclangex.clang_TagTypeLoc_getElaboratedKeywordLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_TagTypeLoc_getNameLoc(TL)
+    @ccall libclangex.clang_TagTypeLoc_getNameLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_TypedefTypeLoc_getElaboratedKeywordLoc(TL)
+    @ccall libclangex.clang_TypedefTypeLoc_getElaboratedKeywordLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_TypedefTypeLoc_getNameLoc(TL)
+    @ccall libclangex.clang_TypedefTypeLoc_getNameLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_UsingTypeLoc_getElaboratedKeywordLoc(TL)
+    @ccall libclangex.clang_UsingTypeLoc_getElaboratedKeywordLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_UsingTypeLoc_getNameLoc(TL)
+    @ccall libclangex.clang_UsingTypeLoc_getNameLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_UnresolvedUsingTypeLoc_getElaboratedKeywordLoc(TL)
+    @ccall libclangex.clang_UnresolvedUsingTypeLoc_getElaboratedKeywordLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_UnresolvedUsingTypeLoc_getNameLoc(TL)
+    @ccall libclangex.clang_UnresolvedUsingTypeLoc_getNameLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_DependentNameTypeLoc_getElaboratedKeywordLoc(TL)
+    @ccall libclangex.clang_DependentNameTypeLoc_getElaboratedKeywordLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_DependentNameTypeLoc_getNameLoc(TL)
+    @ccall libclangex.clang_DependentNameTypeLoc_getNameLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_TemplateSpecializationTypeLoc_getElaboratedKeywordLoc(TL)
+    @ccall libclangex.clang_TemplateSpecializationTypeLoc_getElaboratedKeywordLoc(TL::CXTypeLoc)::CXSourceLocation_
+end
+
+function clang_DeducedTemplateSpecializationTypeLoc_getElaboratedKeywordLoc(TL)
+    @ccall libclangex.clang_DeducedTemplateSpecializationTypeLoc_getElaboratedKeywordLoc(TL::CXTypeLoc)::CXSourceLocation_
 end
 
 function clang_TypeLoc_castToAdjustedTypeLoc(TL)
@@ -29207,16 +29839,8 @@ function clang_TypeLoc_castToDependentSizedExtVectorTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToDependentSizedExtVectorTypeLoc(TL::CXTypeLoc)::CXDependentSizedExtVectorTypeLoc
 end
 
-function clang_TypeLoc_castToDependentTemplateSpecializationTypeLoc(TL)
-    @ccall libclangex.clang_TypeLoc_castToDependentTemplateSpecializationTypeLoc(TL::CXTypeLoc)::CXDependentTemplateSpecializationTypeLoc
-end
-
 function clang_TypeLoc_castToDependentVectorTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToDependentVectorTypeLoc(TL::CXTypeLoc)::CXDependentVectorTypeLoc
-end
-
-function clang_TypeLoc_castToElaboratedTypeLoc(TL)
-    @ccall libclangex.clang_TypeLoc_castToElaboratedTypeLoc(TL::CXTypeLoc)::CXElaboratedTypeLoc
 end
 
 function clang_TypeLoc_castToFunctionNoProtoTypeLoc(TL)
@@ -29231,8 +29855,8 @@ function clang_TypeLoc_castToHLSLAttributedResourceTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToHLSLAttributedResourceTypeLoc(TL::CXTypeLoc)::CXHLSLAttributedResourceTypeLoc
 end
 
-function clang_TypeLoc_castToInjectedClassNameTypeLoc(TL)
-    @ccall libclangex.clang_TypeLoc_castToInjectedClassNameTypeLoc(TL::CXTypeLoc)::CXInjectedClassNameTypeLoc
+function clang_TypeLoc_castToHLSLInlineSpirvTypeLoc(TL)
+    @ccall libclangex.clang_TypeLoc_castToHLSLInlineSpirvTypeLoc(TL::CXTypeLoc)::CXHLSLInlineSpirvTypeLoc
 end
 
 function clang_TypeLoc_castToMacroQualifiedTypeLoc(TL)
@@ -29267,6 +29891,10 @@ function clang_TypeLoc_castToObjCTypeParamTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToObjCTypeParamTypeLoc(TL::CXTypeLoc)::CXObjCTypeParamTypeLoc
 end
 
+function clang_TypeLoc_castToOverflowBehaviorTypeLoc(TL)
+    @ccall libclangex.clang_TypeLoc_castToOverflowBehaviorTypeLoc(TL::CXTypeLoc)::CXOverflowBehaviorTypeLoc
+end
+
 function clang_TypeLoc_castToPackExpansionTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToPackExpansionTypeLoc(TL::CXTypeLoc)::CXPackExpansionTypeLoc
 end
@@ -29287,12 +29915,20 @@ function clang_TypeLoc_castToPointerTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToPointerTypeLoc(TL::CXTypeLoc)::CXPointerTypeLoc
 end
 
+function clang_TypeLoc_castToPredefinedSugarTypeLoc(TL)
+    @ccall libclangex.clang_TypeLoc_castToPredefinedSugarTypeLoc(TL::CXTypeLoc)::CXPredefinedSugarTypeLoc
+end
+
 function clang_TypeLoc_castToLValueReferenceTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToLValueReferenceTypeLoc(TL::CXTypeLoc)::CXLValueReferenceTypeLoc
 end
 
 function clang_TypeLoc_castToRValueReferenceTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToRValueReferenceTypeLoc(TL::CXTypeLoc)::CXRValueReferenceTypeLoc
+end
+
+function clang_TypeLoc_castToSubstBuiltinTemplatePackTypeLoc(TL)
+    @ccall libclangex.clang_TypeLoc_castToSubstBuiltinTemplatePackTypeLoc(TL::CXTypeLoc)::CXSubstBuiltinTemplatePackTypeLoc
 end
 
 function clang_TypeLoc_castToSubstTemplateTypeParmPackTypeLoc(TL)
@@ -29305,6 +29941,10 @@ end
 
 function clang_TypeLoc_castToEnumTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToEnumTypeLoc(TL::CXTypeLoc)::CXEnumTypeLoc
+end
+
+function clang_TypeLoc_castToInjectedClassNameTypeLoc(TL)
+    @ccall libclangex.clang_TypeLoc_castToInjectedClassNameTypeLoc(TL::CXTypeLoc)::CXInjectedClassNameTypeLoc
 end
 
 function clang_TypeLoc_castToRecordTypeLoc(TL)
@@ -29367,12 +30007,17 @@ function clang_TypeLoc_castToArrayTypeLoc(TL)
     @ccall libclangex.clang_TypeLoc_castToArrayTypeLoc(TL::CXTypeLoc)::CXArrayTypeLoc
 end
 
+function clang_TypeLoc_castToTagTypeLoc(TL)
+    @ccall libclangex.clang_TypeLoc_castToTagTypeLoc(TL::CXTypeLoc)::CXTagTypeLoc
+end
+
 @enum CXCXXCtorType::UInt32 begin
     CXCXXCtorType_Ctor_Complete = 0
     CXCXXCtorType_Ctor_Base = 1
     CXCXXCtorType_Ctor_Comdat = 2
     CXCXXCtorType_Ctor_CopyingClosure = 3
     CXCXXCtorType_Ctor_DefaultClosure = 4
+    CXCXXCtorType_Ctor_Unified = 5
 end
 
 @enum CXCXXDtorType::UInt32 begin
@@ -29380,6 +30025,8 @@ end
     CXCXXDtorType_Dtor_Complete = 1
     CXCXXDtorType_Dtor_Base = 2
     CXCXXDtorType_Dtor_Comdat = 3
+    CXCXXDtorType_Dtor_Unified = 4
+    CXCXXDtorType_Dtor_VectorDeleting = 5
 end
 
 @enum CXVTableComponent_Kind::UInt32 begin
@@ -29391,11 +30038,6 @@ end
     CXVTableComponent_CK_CompleteDtorPointer = 5
     CXVTableComponent_CK_DeletingDtorPointer = 6
     CXVTableComponent_CK_UnusedFunctionPointer = 7
-end
-
-@enum CXItaniumVTableContext_VTableComponentLayout::UInt32 begin
-    CXItaniumVTableContext_Pointer = 0
-    CXItaniumVTableContext_Relative = 1
 end
 
 function clang_VTableComponent_getKind(C)
@@ -29496,18 +30138,6 @@ end
 
 function clang_ItaniumVTableContext_getVirtualBaseOffsetOffset(VTC, RD, VBase)
     @ccall libclangex.clang_ItaniumVTableContext_getVirtualBaseOffsetOffset(VTC::CXItaniumVTableContext, RD::CXCXXRecordDecl, VBase::CXCXXRecordDecl)::Int64
-end
-
-function clang_ItaniumVTableContext_getVTableComponentLayout(VTC)
-    @ccall libclangex.clang_ItaniumVTableContext_getVTableComponentLayout(VTC::CXItaniumVTableContext)::CXItaniumVTableContext_VTableComponentLayout
-end
-
-function clang_ItaniumVTableContext_isPointerLayout(VTC)
-    @ccall libclangex.clang_ItaniumVTableContext_isPointerLayout(VTC::CXItaniumVTableContext)::Bool
-end
-
-function clang_ItaniumVTableContext_isRelativeLayout(VTC)
-    @ccall libclangex.clang_ItaniumVTableContext_isRelativeLayout(VTC::CXItaniumVTableContext)::Bool
 end
 
 function clang_MatchFinder_create()
@@ -30148,255 +30778,267 @@ end
     CXStmtClass_VAArgExprClass = 3
     CXStmtClass_UnaryOperatorClass = 4
     CXStmtClass_UnaryExprOrTypeTraitExprClass = 5
-    CXStmtClass_TypoExprClass = 6
-    CXStmtClass_TypeTraitExprClass = 7
-    CXStmtClass_SubstNonTypeTemplateParmPackExprClass = 8
-    CXStmtClass_SubstNonTypeTemplateParmExprClass = 9
-    CXStmtClass_StringLiteralClass = 10
-    CXStmtClass_StmtExprClass = 11
-    CXStmtClass_SourceLocExprClass = 12
-    CXStmtClass_SizeOfPackExprClass = 13
-    CXStmtClass_ShuffleVectorExprClass = 14
-    CXStmtClass_SYCLUniqueStableNameExprClass = 15
-    CXStmtClass_RequiresExprClass = 16
-    CXStmtClass_RecoveryExprClass = 17
-    CXStmtClass_PseudoObjectExprClass = 18
-    CXStmtClass_PredefinedExprClass = 19
-    CXStmtClass_ParenListExprClass = 20
-    CXStmtClass_ParenExprClass = 21
-    CXStmtClass_PackIndexingExprClass = 22
-    CXStmtClass_PackExpansionExprClass = 23
-    CXStmtClass_UnresolvedMemberExprClass = 24
-    CXStmtClass_UnresolvedLookupExprClass = 25
-    CXStmtClass_OpenACCAsteriskSizeExprClass = 26
-    CXStmtClass_OpaqueValueExprClass = 27
-    CXStmtClass_OffsetOfExprClass = 28
-    CXStmtClass_ObjCSubscriptRefExprClass = 29
-    CXStmtClass_ObjCStringLiteralClass = 30
-    CXStmtClass_ObjCSelectorExprClass = 31
-    CXStmtClass_ObjCProtocolExprClass = 32
-    CXStmtClass_ObjCPropertyRefExprClass = 33
-    CXStmtClass_ObjCMessageExprClass = 34
-    CXStmtClass_ObjCIvarRefExprClass = 35
-    CXStmtClass_ObjCIsaExprClass = 36
-    CXStmtClass_ObjCIndirectCopyRestoreExprClass = 37
-    CXStmtClass_ObjCEncodeExprClass = 38
-    CXStmtClass_ObjCDictionaryLiteralClass = 39
-    CXStmtClass_ObjCBoxedExprClass = 40
+    CXStmtClass_TypeTraitExprClass = 6
+    CXStmtClass_SubstNonTypeTemplateParmPackExprClass = 7
+    CXStmtClass_SubstNonTypeTemplateParmExprClass = 8
+    CXStmtClass_StringLiteralClass = 9
+    CXStmtClass_StmtExprClass = 10
+    CXStmtClass_SourceLocExprClass = 11
+    CXStmtClass_SizeOfPackExprClass = 12
+    CXStmtClass_ShuffleVectorExprClass = 13
+    CXStmtClass_SYCLUniqueStableNameExprClass = 14
+    CXStmtClass_RequiresExprClass = 15
+    CXStmtClass_RecoveryExprClass = 16
+    CXStmtClass_PseudoObjectExprClass = 17
+    CXStmtClass_PredefinedExprClass = 18
+    CXStmtClass_ParenListExprClass = 19
+    CXStmtClass_ParenExprClass = 20
+    CXStmtClass_PackIndexingExprClass = 21
+    CXStmtClass_PackExpansionExprClass = 22
+    CXStmtClass_UnresolvedMemberExprClass = 23
+    CXStmtClass_UnresolvedLookupExprClass = 24
+    CXStmtClass_OpenACCAsteriskSizeExprClass = 25
+    CXStmtClass_OpaqueValueExprClass = 26
+    CXStmtClass_OffsetOfExprClass = 27
+    CXStmtClass_ObjCSubscriptRefExprClass = 28
+    CXStmtClass_ObjCSelectorExprClass = 29
+    CXStmtClass_ObjCProtocolExprClass = 30
+    CXStmtClass_ObjCPropertyRefExprClass = 31
+    CXStmtClass_ObjCStringLiteralClass = 32
+    CXStmtClass_ObjCDictionaryLiteralClass = 33
+    CXStmtClass_ObjCBoxedExprClass = 34
+    CXStmtClass_ObjCArrayLiteralClass = 35
+    CXStmtClass_ObjCMessageExprClass = 36
+    CXStmtClass_ObjCIvarRefExprClass = 37
+    CXStmtClass_ObjCIsaExprClass = 38
+    CXStmtClass_ObjCIndirectCopyRestoreExprClass = 39
+    CXStmtClass_ObjCEncodeExprClass = 40
     CXStmtClass_ObjCBoolLiteralExprClass = 41
     CXStmtClass_ObjCAvailabilityCheckExprClass = 42
-    CXStmtClass_ObjCArrayLiteralClass = 43
-    CXStmtClass_OMPIteratorExprClass = 44
-    CXStmtClass_OMPArrayShapingExprClass = 45
-    CXStmtClass_NoInitExprClass = 46
-    CXStmtClass_MemberExprClass = 47
-    CXStmtClass_MatrixSubscriptExprClass = 48
-    CXStmtClass_MaterializeTemporaryExprClass = 49
-    CXStmtClass_MSPropertySubscriptExprClass = 50
-    CXStmtClass_MSPropertyRefExprClass = 51
-    CXStmtClass_LambdaExprClass = 52
-    CXStmtClass_IntegerLiteralClass = 53
-    CXStmtClass_InitListExprClass = 54
-    CXStmtClass_ImplicitValueInitExprClass = 55
-    CXStmtClass_ImaginaryLiteralClass = 56
-    CXStmtClass_HLSLOutArgExprClass = 57
-    CXStmtClass_GenericSelectionExprClass = 58
-    CXStmtClass_GNUNullExprClass = 59
-    CXStmtClass_FunctionParmPackExprClass = 60
-    CXStmtClass_ExprWithCleanupsClass = 61
-    CXStmtClass_ConstantExprClass = 62
-    CXStmtClass_FloatingLiteralClass = 63
-    CXStmtClass_FixedPointLiteralClass = 64
-    CXStmtClass_ExtVectorElementExprClass = 65
-    CXStmtClass_ExpressionTraitExprClass = 66
-    CXStmtClass_EmbedExprClass = 67
-    CXStmtClass_DesignatedInitUpdateExprClass = 68
-    CXStmtClass_DesignatedInitExprClass = 69
-    CXStmtClass_DependentScopeDeclRefExprClass = 70
-    CXStmtClass_DependentCoawaitExprClass = 71
-    CXStmtClass_DeclRefExprClass = 72
-    CXStmtClass_CoyieldExprClass = 73
-    CXStmtClass_CoawaitExprClass = 74
-    CXStmtClass_ConvertVectorExprClass = 75
-    CXStmtClass_ConceptSpecializationExprClass = 76
-    CXStmtClass_CompoundLiteralExprClass = 77
-    CXStmtClass_ChooseExprClass = 78
-    CXStmtClass_CharacterLiteralClass = 79
-    CXStmtClass_ImplicitCastExprClass = 80
-    CXStmtClass_ObjCBridgedCastExprClass = 81
-    CXStmtClass_CXXStaticCastExprClass = 82
-    CXStmtClass_CXXReinterpretCastExprClass = 83
-    CXStmtClass_CXXDynamicCastExprClass = 84
-    CXStmtClass_CXXConstCastExprClass = 85
-    CXStmtClass_CXXAddrspaceCastExprClass = 86
-    CXStmtClass_CXXFunctionalCastExprClass = 87
-    CXStmtClass_CStyleCastExprClass = 88
-    CXStmtClass_BuiltinBitCastExprClass = 89
-    CXStmtClass_CallExprClass = 90
-    CXStmtClass_UserDefinedLiteralClass = 91
-    CXStmtClass_CXXOperatorCallExprClass = 92
-    CXStmtClass_CXXMemberCallExprClass = 93
-    CXStmtClass_CUDAKernelCallExprClass = 94
-    CXStmtClass_CXXUuidofExprClass = 95
-    CXStmtClass_CXXUnresolvedConstructExprClass = 96
-    CXStmtClass_CXXTypeidExprClass = 97
-    CXStmtClass_CXXThrowExprClass = 98
-    CXStmtClass_CXXThisExprClass = 99
-    CXStmtClass_CXXStdInitializerListExprClass = 100
-    CXStmtClass_CXXScalarValueInitExprClass = 101
-    CXStmtClass_CXXRewrittenBinaryOperatorClass = 102
-    CXStmtClass_CXXPseudoDestructorExprClass = 103
-    CXStmtClass_CXXParenListInitExprClass = 104
-    CXStmtClass_CXXNullPtrLiteralExprClass = 105
-    CXStmtClass_CXXNoexceptExprClass = 106
-    CXStmtClass_CXXNewExprClass = 107
-    CXStmtClass_CXXInheritedCtorInitExprClass = 108
-    CXStmtClass_CXXFoldExprClass = 109
-    CXStmtClass_CXXDependentScopeMemberExprClass = 110
-    CXStmtClass_CXXDeleteExprClass = 111
-    CXStmtClass_CXXDefaultInitExprClass = 112
-    CXStmtClass_CXXDefaultArgExprClass = 113
-    CXStmtClass_CXXConstructExprClass = 114
-    CXStmtClass_CXXTemporaryObjectExprClass = 115
-    CXStmtClass_CXXBoolLiteralExprClass = 116
-    CXStmtClass_CXXBindTemporaryExprClass = 117
-    CXStmtClass_BlockExprClass = 118
-    CXStmtClass_BinaryOperatorClass = 119
-    CXStmtClass_CompoundAssignOperatorClass = 120
-    CXStmtClass_AtomicExprClass = 121
-    CXStmtClass_AsTypeExprClass = 122
-    CXStmtClass_ArrayTypeTraitExprClass = 123
-    CXStmtClass_ArraySubscriptExprClass = 124
-    CXStmtClass_ArraySectionExprClass = 125
-    CXStmtClass_ArrayInitLoopExprClass = 126
-    CXStmtClass_ArrayInitIndexExprClass = 127
-    CXStmtClass_AddrLabelExprClass = 128
-    CXStmtClass_ConditionalOperatorClass = 129
-    CXStmtClass_BinaryConditionalOperatorClass = 130
-    CXStmtClass_AttributedStmtClass = 131
-    CXStmtClass_SwitchStmtClass = 132
-    CXStmtClass_DefaultStmtClass = 133
-    CXStmtClass_CaseStmtClass = 134
-    CXStmtClass_SYCLKernelCallStmtClass = 135
-    CXStmtClass_SEHTryStmtClass = 136
-    CXStmtClass_SEHLeaveStmtClass = 137
-    CXStmtClass_SEHFinallyStmtClass = 138
-    CXStmtClass_SEHExceptStmtClass = 139
-    CXStmtClass_ReturnStmtClass = 140
-    CXStmtClass_OpenACCWaitConstructClass = 141
-    CXStmtClass_OpenACCUpdateConstructClass = 142
-    CXStmtClass_OpenACCShutdownConstructClass = 143
-    CXStmtClass_OpenACCSetConstructClass = 144
-    CXStmtClass_OpenACCInitConstructClass = 145
-    CXStmtClass_OpenACCExitDataConstructClass = 146
-    CXStmtClass_OpenACCEnterDataConstructClass = 147
-    CXStmtClass_OpenACCLoopConstructClass = 148
-    CXStmtClass_OpenACCHostDataConstructClass = 149
-    CXStmtClass_OpenACCDataConstructClass = 150
-    CXStmtClass_OpenACCComputeConstructClass = 151
-    CXStmtClass_OpenACCCombinedConstructClass = 152
-    CXStmtClass_ObjCForCollectionStmtClass = 153
-    CXStmtClass_ObjCAutoreleasePoolStmtClass = 154
-    CXStmtClass_ObjCAtTryStmtClass = 155
-    CXStmtClass_ObjCAtThrowStmtClass = 156
-    CXStmtClass_ObjCAtSynchronizedStmtClass = 157
-    CXStmtClass_ObjCAtFinallyStmtClass = 158
-    CXStmtClass_ObjCAtCatchStmtClass = 159
-    CXStmtClass_OMPTeamsDirectiveClass = 160
-    CXStmtClass_OMPTaskyieldDirectiveClass = 161
-    CXStmtClass_OMPTaskwaitDirectiveClass = 162
-    CXStmtClass_OMPTaskgroupDirectiveClass = 163
-    CXStmtClass_OMPTaskDirectiveClass = 164
-    CXStmtClass_OMPTargetUpdateDirectiveClass = 165
-    CXStmtClass_OMPTargetTeamsDirectiveClass = 166
-    CXStmtClass_OMPTargetParallelForDirectiveClass = 167
-    CXStmtClass_OMPTargetParallelDirectiveClass = 168
-    CXStmtClass_OMPTargetExitDataDirectiveClass = 169
-    CXStmtClass_OMPTargetEnterDataDirectiveClass = 170
-    CXStmtClass_OMPTargetDirectiveClass = 171
-    CXStmtClass_OMPTargetDataDirectiveClass = 172
-    CXStmtClass_OMPSingleDirectiveClass = 173
-    CXStmtClass_OMPSectionsDirectiveClass = 174
-    CXStmtClass_OMPSectionDirectiveClass = 175
-    CXStmtClass_OMPScopeDirectiveClass = 176
-    CXStmtClass_OMPScanDirectiveClass = 177
-    CXStmtClass_OMPParallelSectionsDirectiveClass = 178
-    CXStmtClass_OMPParallelMasterDirectiveClass = 179
-    CXStmtClass_OMPParallelMaskedDirectiveClass = 180
-    CXStmtClass_OMPParallelDirectiveClass = 181
-    CXStmtClass_OMPOrderedDirectiveClass = 182
-    CXStmtClass_OMPMetaDirectiveClass = 183
-    CXStmtClass_OMPMasterDirectiveClass = 184
-    CXStmtClass_OMPMaskedDirectiveClass = 185
-    CXStmtClass_OMPUnrollDirectiveClass = 186
-    CXStmtClass_OMPTileDirectiveClass = 187
-    CXStmtClass_OMPReverseDirectiveClass = 188
-    CXStmtClass_OMPInterchangeDirectiveClass = 189
-    CXStmtClass_OMPTeamsGenericLoopDirectiveClass = 190
-    CXStmtClass_OMPTeamsDistributeSimdDirectiveClass = 191
-    CXStmtClass_OMPTeamsDistributeParallelForSimdDirectiveClass = 192
-    CXStmtClass_OMPTeamsDistributeParallelForDirectiveClass = 193
-    CXStmtClass_OMPTeamsDistributeDirectiveClass = 194
-    CXStmtClass_OMPTaskLoopSimdDirectiveClass = 195
-    CXStmtClass_OMPTaskLoopDirectiveClass = 196
-    CXStmtClass_OMPTargetTeamsGenericLoopDirectiveClass = 197
-    CXStmtClass_OMPTargetTeamsDistributeSimdDirectiveClass = 198
-    CXStmtClass_OMPTargetTeamsDistributeParallelForSimdDirectiveClass = 199
-    CXStmtClass_OMPTargetTeamsDistributeParallelForDirectiveClass = 200
-    CXStmtClass_OMPTargetTeamsDistributeDirectiveClass = 201
-    CXStmtClass_OMPTargetSimdDirectiveClass = 202
-    CXStmtClass_OMPTargetParallelGenericLoopDirectiveClass = 203
-    CXStmtClass_OMPTargetParallelForSimdDirectiveClass = 204
-    CXStmtClass_OMPSimdDirectiveClass = 205
-    CXStmtClass_OMPParallelMasterTaskLoopSimdDirectiveClass = 206
-    CXStmtClass_OMPParallelMasterTaskLoopDirectiveClass = 207
-    CXStmtClass_OMPParallelMaskedTaskLoopSimdDirectiveClass = 208
-    CXStmtClass_OMPParallelMaskedTaskLoopDirectiveClass = 209
-    CXStmtClass_OMPParallelGenericLoopDirectiveClass = 210
-    CXStmtClass_OMPParallelForSimdDirectiveClass = 211
-    CXStmtClass_OMPParallelForDirectiveClass = 212
-    CXStmtClass_OMPMasterTaskLoopSimdDirectiveClass = 213
-    CXStmtClass_OMPMasterTaskLoopDirectiveClass = 214
-    CXStmtClass_OMPMaskedTaskLoopSimdDirectiveClass = 215
-    CXStmtClass_OMPMaskedTaskLoopDirectiveClass = 216
-    CXStmtClass_OMPGenericLoopDirectiveClass = 217
-    CXStmtClass_OMPForSimdDirectiveClass = 218
-    CXStmtClass_OMPForDirectiveClass = 219
-    CXStmtClass_OMPDistributeSimdDirectiveClass = 220
-    CXStmtClass_OMPDistributeParallelForSimdDirectiveClass = 221
-    CXStmtClass_OMPDistributeParallelForDirectiveClass = 222
-    CXStmtClass_OMPDistributeDirectiveClass = 223
-    CXStmtClass_OMPInteropDirectiveClass = 224
-    CXStmtClass_OMPFlushDirectiveClass = 225
-    CXStmtClass_OMPErrorDirectiveClass = 226
-    CXStmtClass_OMPDispatchDirectiveClass = 227
-    CXStmtClass_OMPDepobjDirectiveClass = 228
-    CXStmtClass_OMPCriticalDirectiveClass = 229
-    CXStmtClass_OMPCancellationPointDirectiveClass = 230
-    CXStmtClass_OMPCancelDirectiveClass = 231
-    CXStmtClass_OMPBarrierDirectiveClass = 232
-    CXStmtClass_OMPAtomicDirectiveClass = 233
-    CXStmtClass_OMPAssumeDirectiveClass = 234
-    CXStmtClass_OMPCanonicalLoopClass = 235
-    CXStmtClass_NullStmtClass = 236
-    CXStmtClass_MSDependentExistsStmtClass = 237
-    CXStmtClass_IndirectGotoStmtClass = 238
-    CXStmtClass_IfStmtClass = 239
-    CXStmtClass_GotoStmtClass = 240
-    CXStmtClass_ForStmtClass = 241
-    CXStmtClass_DoStmtClass = 242
-    CXStmtClass_DeclStmtClass = 243
-    CXStmtClass_CoroutineBodyStmtClass = 244
-    CXStmtClass_CoreturnStmtClass = 245
-    CXStmtClass_ContinueStmtClass = 246
-    CXStmtClass_CompoundStmtClass = 247
-    CXStmtClass_CapturedStmtClass = 248
-    CXStmtClass_CXXTryStmtClass = 249
-    CXStmtClass_CXXForRangeStmtClass = 250
-    CXStmtClass_CXXCatchStmtClass = 251
-    CXStmtClass_BreakStmtClass = 252
-    CXStmtClass_MSAsmStmtClass = 253
-    CXStmtClass_GCCAsmStmtClass = 254
+    CXStmtClass_OMPIteratorExprClass = 43
+    CXStmtClass_OMPArrayShapingExprClass = 44
+    CXStmtClass_NoInitExprClass = 45
+    CXStmtClass_MemberExprClass = 46
+    CXStmtClass_MatrixSubscriptExprClass = 47
+    CXStmtClass_MatrixSingleSubscriptExprClass = 48
+    CXStmtClass_MatrixElementExprClass = 49
+    CXStmtClass_MaterializeTemporaryExprClass = 50
+    CXStmtClass_MSPropertySubscriptExprClass = 51
+    CXStmtClass_MSPropertyRefExprClass = 52
+    CXStmtClass_LambdaExprClass = 53
+    CXStmtClass_IntegerLiteralClass = 54
+    CXStmtClass_InitListExprClass = 55
+    CXStmtClass_ImplicitValueInitExprClass = 56
+    CXStmtClass_ImaginaryLiteralClass = 57
+    CXStmtClass_HLSLOutArgExprClass = 58
+    CXStmtClass_GenericSelectionExprClass = 59
+    CXStmtClass_GNUNullExprClass = 60
+    CXStmtClass_FunctionParmPackExprClass = 61
+    CXStmtClass_ExprWithCleanupsClass = 62
+    CXStmtClass_ConstantExprClass = 63
+    CXStmtClass_FloatingLiteralClass = 64
+    CXStmtClass_FixedPointLiteralClass = 65
+    CXStmtClass_ExtVectorElementExprClass = 66
+    CXStmtClass_ExpressionTraitExprClass = 67
+    CXStmtClass_EmbedExprClass = 68
+    CXStmtClass_DesignatedInitUpdateExprClass = 69
+    CXStmtClass_DesignatedInitExprClass = 70
+    CXStmtClass_DependentScopeDeclRefExprClass = 71
+    CXStmtClass_DependentCoawaitExprClass = 72
+    CXStmtClass_DeclRefExprClass = 73
+    CXStmtClass_CoyieldExprClass = 74
+    CXStmtClass_CoawaitExprClass = 75
+    CXStmtClass_ConvertVectorExprClass = 76
+    CXStmtClass_ConceptSpecializationExprClass = 77
+    CXStmtClass_CompoundLiteralExprClass = 78
+    CXStmtClass_ChooseExprClass = 79
+    CXStmtClass_CharacterLiteralClass = 80
+    CXStmtClass_ImplicitCastExprClass = 81
+    CXStmtClass_ObjCBridgedCastExprClass = 82
+    CXStmtClass_CXXStaticCastExprClass = 83
+    CXStmtClass_CXXReinterpretCastExprClass = 84
+    CXStmtClass_CXXDynamicCastExprClass = 85
+    CXStmtClass_CXXConstCastExprClass = 86
+    CXStmtClass_CXXAddrspaceCastExprClass = 87
+    CXStmtClass_CXXFunctionalCastExprClass = 88
+    CXStmtClass_CStyleCastExprClass = 89
+    CXStmtClass_BuiltinBitCastExprClass = 90
+    CXStmtClass_CallExprClass = 91
+    CXStmtClass_UserDefinedLiteralClass = 92
+    CXStmtClass_CXXOperatorCallExprClass = 93
+    CXStmtClass_CXXMemberCallExprClass = 94
+    CXStmtClass_CUDAKernelCallExprClass = 95
+    CXStmtClass_CXXUuidofExprClass = 96
+    CXStmtClass_CXXUnresolvedConstructExprClass = 97
+    CXStmtClass_CXXTypeidExprClass = 98
+    CXStmtClass_CXXThrowExprClass = 99
+    CXStmtClass_CXXThisExprClass = 100
+    CXStmtClass_CXXStdInitializerListExprClass = 101
+    CXStmtClass_CXXScalarValueInitExprClass = 102
+    CXStmtClass_CXXRewrittenBinaryOperatorClass = 103
+    CXStmtClass_CXXReflectExprClass = 104
+    CXStmtClass_CXXPseudoDestructorExprClass = 105
+    CXStmtClass_CXXParenListInitExprClass = 106
+    CXStmtClass_CXXNullPtrLiteralExprClass = 107
+    CXStmtClass_CXXNoexceptExprClass = 108
+    CXStmtClass_CXXNewExprClass = 109
+    CXStmtClass_CXXInheritedCtorInitExprClass = 110
+    CXStmtClass_CXXFoldExprClass = 111
+    CXStmtClass_CXXExpansionSelectExprClass = 112
+    CXStmtClass_CXXDependentScopeMemberExprClass = 113
+    CXStmtClass_CXXDeleteExprClass = 114
+    CXStmtClass_CXXDefaultInitExprClass = 115
+    CXStmtClass_CXXDefaultArgExprClass = 116
+    CXStmtClass_CXXConstructExprClass = 117
+    CXStmtClass_CXXTemporaryObjectExprClass = 118
+    CXStmtClass_CXXBoolLiteralExprClass = 119
+    CXStmtClass_CXXBindTemporaryExprClass = 120
+    CXStmtClass_BlockExprClass = 121
+    CXStmtClass_BinaryOperatorClass = 122
+    CXStmtClass_CompoundAssignOperatorClass = 123
+    CXStmtClass_AtomicExprClass = 124
+    CXStmtClass_AsTypeExprClass = 125
+    CXStmtClass_ArrayTypeTraitExprClass = 126
+    CXStmtClass_ArraySubscriptExprClass = 127
+    CXStmtClass_ArraySectionExprClass = 128
+    CXStmtClass_ArrayInitLoopExprClass = 129
+    CXStmtClass_ArrayInitIndexExprClass = 130
+    CXStmtClass_AddrLabelExprClass = 131
+    CXStmtClass_ConditionalOperatorClass = 132
+    CXStmtClass_BinaryConditionalOperatorClass = 133
+    CXStmtClass_AttributedStmtClass = 134
+    CXStmtClass_UnresolvedSYCLKernelCallStmtClass = 135
+    CXStmtClass_SwitchStmtClass = 136
+    CXStmtClass_DefaultStmtClass = 137
+    CXStmtClass_CaseStmtClass = 138
+    CXStmtClass_SYCLKernelCallStmtClass = 139
+    CXStmtClass_SEHTryStmtClass = 140
+    CXStmtClass_SEHLeaveStmtClass = 141
+    CXStmtClass_SEHFinallyStmtClass = 142
+    CXStmtClass_SEHExceptStmtClass = 143
+    CXStmtClass_ReturnStmtClass = 144
+    CXStmtClass_OpenACCWaitConstructClass = 145
+    CXStmtClass_OpenACCUpdateConstructClass = 146
+    CXStmtClass_OpenACCShutdownConstructClass = 147
+    CXStmtClass_OpenACCSetConstructClass = 148
+    CXStmtClass_OpenACCInitConstructClass = 149
+    CXStmtClass_OpenACCExitDataConstructClass = 150
+    CXStmtClass_OpenACCEnterDataConstructClass = 151
+    CXStmtClass_OpenACCCacheConstructClass = 152
+    CXStmtClass_OpenACCLoopConstructClass = 153
+    CXStmtClass_OpenACCHostDataConstructClass = 154
+    CXStmtClass_OpenACCDataConstructClass = 155
+    CXStmtClass_OpenACCComputeConstructClass = 156
+    CXStmtClass_OpenACCCombinedConstructClass = 157
+    CXStmtClass_OpenACCAtomicConstructClass = 158
+    CXStmtClass_ObjCForCollectionStmtClass = 159
+    CXStmtClass_ObjCAutoreleasePoolStmtClass = 160
+    CXStmtClass_ObjCAtTryStmtClass = 161
+    CXStmtClass_ObjCAtThrowStmtClass = 162
+    CXStmtClass_ObjCAtSynchronizedStmtClass = 163
+    CXStmtClass_ObjCAtFinallyStmtClass = 164
+    CXStmtClass_ObjCAtCatchStmtClass = 165
+    CXStmtClass_OMPTeamsDirectiveClass = 166
+    CXStmtClass_OMPTaskyieldDirectiveClass = 167
+    CXStmtClass_OMPTaskwaitDirectiveClass = 168
+    CXStmtClass_OMPTaskgroupDirectiveClass = 169
+    CXStmtClass_OMPTaskDirectiveClass = 170
+    CXStmtClass_OMPTargetUpdateDirectiveClass = 171
+    CXStmtClass_OMPTargetTeamsDirectiveClass = 172
+    CXStmtClass_OMPTargetParallelForDirectiveClass = 173
+    CXStmtClass_OMPTargetParallelDirectiveClass = 174
+    CXStmtClass_OMPTargetExitDataDirectiveClass = 175
+    CXStmtClass_OMPTargetEnterDataDirectiveClass = 176
+    CXStmtClass_OMPTargetDirectiveClass = 177
+    CXStmtClass_OMPTargetDataDirectiveClass = 178
+    CXStmtClass_OMPSingleDirectiveClass = 179
+    CXStmtClass_OMPSectionsDirectiveClass = 180
+    CXStmtClass_OMPSectionDirectiveClass = 181
+    CXStmtClass_OMPScopeDirectiveClass = 182
+    CXStmtClass_OMPScanDirectiveClass = 183
+    CXStmtClass_OMPParallelSectionsDirectiveClass = 184
+    CXStmtClass_OMPParallelMasterDirectiveClass = 185
+    CXStmtClass_OMPParallelMaskedDirectiveClass = 186
+    CXStmtClass_OMPParallelDirectiveClass = 187
+    CXStmtClass_OMPOrderedDirectiveClass = 188
+    CXStmtClass_OMPMetaDirectiveClass = 189
+    CXStmtClass_OMPMasterDirectiveClass = 190
+    CXStmtClass_OMPMaskedDirectiveClass = 191
+    CXStmtClass_OMPTeamsGenericLoopDirectiveClass = 192
+    CXStmtClass_OMPTeamsDistributeSimdDirectiveClass = 193
+    CXStmtClass_OMPTeamsDistributeParallelForSimdDirectiveClass = 194
+    CXStmtClass_OMPTeamsDistributeParallelForDirectiveClass = 195
+    CXStmtClass_OMPTeamsDistributeDirectiveClass = 196
+    CXStmtClass_OMPTaskLoopSimdDirectiveClass = 197
+    CXStmtClass_OMPTaskLoopDirectiveClass = 198
+    CXStmtClass_OMPTargetTeamsGenericLoopDirectiveClass = 199
+    CXStmtClass_OMPTargetTeamsDistributeSimdDirectiveClass = 200
+    CXStmtClass_OMPTargetTeamsDistributeParallelForSimdDirectiveClass = 201
+    CXStmtClass_OMPTargetTeamsDistributeParallelForDirectiveClass = 202
+    CXStmtClass_OMPTargetTeamsDistributeDirectiveClass = 203
+    CXStmtClass_OMPTargetSimdDirectiveClass = 204
+    CXStmtClass_OMPTargetParallelGenericLoopDirectiveClass = 205
+    CXStmtClass_OMPTargetParallelForSimdDirectiveClass = 206
+    CXStmtClass_OMPSimdDirectiveClass = 207
+    CXStmtClass_OMPParallelMasterTaskLoopSimdDirectiveClass = 208
+    CXStmtClass_OMPParallelMasterTaskLoopDirectiveClass = 209
+    CXStmtClass_OMPParallelMaskedTaskLoopSimdDirectiveClass = 210
+    CXStmtClass_OMPParallelMaskedTaskLoopDirectiveClass = 211
+    CXStmtClass_OMPParallelGenericLoopDirectiveClass = 212
+    CXStmtClass_OMPParallelForSimdDirectiveClass = 213
+    CXStmtClass_OMPParallelForDirectiveClass = 214
+    CXStmtClass_OMPMasterTaskLoopSimdDirectiveClass = 215
+    CXStmtClass_OMPMasterTaskLoopDirectiveClass = 216
+    CXStmtClass_OMPMaskedTaskLoopSimdDirectiveClass = 217
+    CXStmtClass_OMPMaskedTaskLoopDirectiveClass = 218
+    CXStmtClass_OMPGenericLoopDirectiveClass = 219
+    CXStmtClass_OMPForSimdDirectiveClass = 220
+    CXStmtClass_OMPForDirectiveClass = 221
+    CXStmtClass_OMPDistributeSimdDirectiveClass = 222
+    CXStmtClass_OMPDistributeParallelForSimdDirectiveClass = 223
+    CXStmtClass_OMPDistributeParallelForDirectiveClass = 224
+    CXStmtClass_OMPDistributeDirectiveClass = 225
+    CXStmtClass_OMPUnrollDirectiveClass = 226
+    CXStmtClass_OMPTileDirectiveClass = 227
+    CXStmtClass_OMPStripeDirectiveClass = 228
+    CXStmtClass_OMPSplitDirectiveClass = 229
+    CXStmtClass_OMPReverseDirectiveClass = 230
+    CXStmtClass_OMPInterchangeDirectiveClass = 231
+    CXStmtClass_OMPInteropDirectiveClass = 232
+    CXStmtClass_OMPFlushDirectiveClass = 233
+    CXStmtClass_OMPErrorDirectiveClass = 234
+    CXStmtClass_OMPDispatchDirectiveClass = 235
+    CXStmtClass_OMPDepobjDirectiveClass = 236
+    CXStmtClass_OMPCriticalDirectiveClass = 237
+    CXStmtClass_OMPFuseDirectiveClass = 238
+    CXStmtClass_OMPCancellationPointDirectiveClass = 239
+    CXStmtClass_OMPCancelDirectiveClass = 240
+    CXStmtClass_OMPBarrierDirectiveClass = 241
+    CXStmtClass_OMPAtomicDirectiveClass = 242
+    CXStmtClass_OMPAssumeDirectiveClass = 243
+    CXStmtClass_OMPCanonicalLoopClass = 244
+    CXStmtClass_NullStmtClass = 245
+    CXStmtClass_MSDependentExistsStmtClass = 246
+    CXStmtClass_ContinueStmtClass = 247
+    CXStmtClass_BreakStmtClass = 248
+    CXStmtClass_IndirectGotoStmtClass = 249
+    CXStmtClass_IfStmtClass = 250
+    CXStmtClass_GotoStmtClass = 251
+    CXStmtClass_ForStmtClass = 252
+    CXStmtClass_DoStmtClass = 253
+    CXStmtClass_DeferStmtClass = 254
+    CXStmtClass_DeclStmtClass = 255
+    CXStmtClass_CoroutineBodyStmtClass = 256
+    CXStmtClass_CoreturnStmtClass = 257
+    CXStmtClass_CompoundStmtClass = 258
+    CXStmtClass_CapturedStmtClass = 259
+    CXStmtClass_CXXTryStmtClass = 260
+    CXStmtClass_CXXForRangeStmtClass = 261
+    CXStmtClass_CXXExpansionStmtPatternClass = 262
+    CXStmtClass_CXXExpansionStmtInstantiationClass = 263
+    CXStmtClass_CXXCatchStmtClass = 264
+    CXStmtClass_MSAsmStmtClass = 265
+    CXStmtClass_GCCAsmStmtClass = 266
 end
 
 function clang_Stmt_castToWhileStmt(S)
@@ -30453,14 +31095,6 @@ end
 
 function clang_Stmt_isUnaryExprOrTypeTraitExpr(S)
     @ccall libclangex.clang_Stmt_isUnaryExprOrTypeTraitExpr(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToTypoExpr(S)
-    @ccall libclangex.clang_Stmt_castToTypoExpr(S::CXStmt)::CXTypoExpr
-end
-
-function clang_Stmt_isTypoExpr(S)
-    @ccall libclangex.clang_Stmt_isTypoExpr(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToTypeTraitExpr(S)
@@ -30655,14 +31289,6 @@ function clang_Stmt_isObjCSubscriptRefExpr(S)
     @ccall libclangex.clang_Stmt_isObjCSubscriptRefExpr(S::CXStmt)::Bool
 end
 
-function clang_Stmt_castToObjCStringLiteral(S)
-    @ccall libclangex.clang_Stmt_castToObjCStringLiteral(S::CXStmt)::CXObjCStringLiteral
-end
-
-function clang_Stmt_isObjCStringLiteral(S)
-    @ccall libclangex.clang_Stmt_isObjCStringLiteral(S::CXStmt)::Bool
-end
-
 function clang_Stmt_castToObjCSelectorExpr(S)
     @ccall libclangex.clang_Stmt_castToObjCSelectorExpr(S::CXStmt)::CXObjCSelectorExpr
 end
@@ -30685,6 +31311,46 @@ end
 
 function clang_Stmt_isObjCPropertyRefExpr(S)
     @ccall libclangex.clang_Stmt_isObjCPropertyRefExpr(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToObjCObjectLiteral(S)
+    @ccall libclangex.clang_Stmt_castToObjCObjectLiteral(S::CXStmt)::CXObjCObjectLiteral
+end
+
+function clang_Stmt_isObjCObjectLiteral(S)
+    @ccall libclangex.clang_Stmt_isObjCObjectLiteral(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToObjCStringLiteral(S)
+    @ccall libclangex.clang_Stmt_castToObjCStringLiteral(S::CXStmt)::CXObjCStringLiteral
+end
+
+function clang_Stmt_isObjCStringLiteral(S)
+    @ccall libclangex.clang_Stmt_isObjCStringLiteral(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToObjCDictionaryLiteral(S)
+    @ccall libclangex.clang_Stmt_castToObjCDictionaryLiteral(S::CXStmt)::CXObjCDictionaryLiteral
+end
+
+function clang_Stmt_isObjCDictionaryLiteral(S)
+    @ccall libclangex.clang_Stmt_isObjCDictionaryLiteral(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToObjCBoxedExpr(S)
+    @ccall libclangex.clang_Stmt_castToObjCBoxedExpr(S::CXStmt)::CXObjCBoxedExpr
+end
+
+function clang_Stmt_isObjCBoxedExpr(S)
+    @ccall libclangex.clang_Stmt_isObjCBoxedExpr(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToObjCArrayLiteral(S)
+    @ccall libclangex.clang_Stmt_castToObjCArrayLiteral(S::CXStmt)::CXObjCArrayLiteral
+end
+
+function clang_Stmt_isObjCArrayLiteral(S)
+    @ccall libclangex.clang_Stmt_isObjCArrayLiteral(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToObjCMessageExpr(S)
@@ -30727,22 +31393,6 @@ function clang_Stmt_isObjCEncodeExpr(S)
     @ccall libclangex.clang_Stmt_isObjCEncodeExpr(S::CXStmt)::Bool
 end
 
-function clang_Stmt_castToObjCDictionaryLiteral(S)
-    @ccall libclangex.clang_Stmt_castToObjCDictionaryLiteral(S::CXStmt)::CXObjCDictionaryLiteral
-end
-
-function clang_Stmt_isObjCDictionaryLiteral(S)
-    @ccall libclangex.clang_Stmt_isObjCDictionaryLiteral(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToObjCBoxedExpr(S)
-    @ccall libclangex.clang_Stmt_castToObjCBoxedExpr(S::CXStmt)::CXObjCBoxedExpr
-end
-
-function clang_Stmt_isObjCBoxedExpr(S)
-    @ccall libclangex.clang_Stmt_isObjCBoxedExpr(S::CXStmt)::Bool
-end
-
 function clang_Stmt_castToObjCBoolLiteralExpr(S)
     @ccall libclangex.clang_Stmt_castToObjCBoolLiteralExpr(S::CXStmt)::CXObjCBoolLiteralExpr
 end
@@ -30757,14 +31407,6 @@ end
 
 function clang_Stmt_isObjCAvailabilityCheckExpr(S)
     @ccall libclangex.clang_Stmt_isObjCAvailabilityCheckExpr(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToObjCArrayLiteral(S)
-    @ccall libclangex.clang_Stmt_castToObjCArrayLiteral(S::CXStmt)::CXObjCArrayLiteral
-end
-
-function clang_Stmt_isObjCArrayLiteral(S)
-    @ccall libclangex.clang_Stmt_isObjCArrayLiteral(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToOMPIteratorExpr(S)
@@ -30805,6 +31447,22 @@ end
 
 function clang_Stmt_isMatrixSubscriptExpr(S)
     @ccall libclangex.clang_Stmt_isMatrixSubscriptExpr(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToMatrixSingleSubscriptExpr(S)
+    @ccall libclangex.clang_Stmt_castToMatrixSingleSubscriptExpr(S::CXStmt)::CXMatrixSingleSubscriptExpr
+end
+
+function clang_Stmt_isMatrixSingleSubscriptExpr(S)
+    @ccall libclangex.clang_Stmt_isMatrixSingleSubscriptExpr(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToMatrixElementExpr(S)
+    @ccall libclangex.clang_Stmt_castToMatrixElementExpr(S::CXStmt)::CXMatrixElementExpr
+end
+
+function clang_Stmt_isMatrixElementExpr(S)
+    @ccall libclangex.clang_Stmt_isMatrixElementExpr(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToMaterializeTemporaryExpr(S)
@@ -31279,6 +31937,14 @@ function clang_Stmt_isCXXRewrittenBinaryOperator(S)
     @ccall libclangex.clang_Stmt_isCXXRewrittenBinaryOperator(S::CXStmt)::Bool
 end
 
+function clang_Stmt_castToCXXReflectExpr(S)
+    @ccall libclangex.clang_Stmt_castToCXXReflectExpr(S::CXStmt)::CXCXXReflectExpr
+end
+
+function clang_Stmt_isCXXReflectExpr(S)
+    @ccall libclangex.clang_Stmt_isCXXReflectExpr(S::CXStmt)::Bool
+end
+
 function clang_Stmt_castToCXXPseudoDestructorExpr(S)
     @ccall libclangex.clang_Stmt_castToCXXPseudoDestructorExpr(S::CXStmt)::CXCXXPseudoDestructorExpr
 end
@@ -31333,6 +31999,14 @@ end
 
 function clang_Stmt_isCXXFoldExpr(S)
     @ccall libclangex.clang_Stmt_isCXXFoldExpr(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToCXXExpansionSelectExpr(S)
+    @ccall libclangex.clang_Stmt_castToCXXExpansionSelectExpr(S::CXStmt)::CXCXXExpansionSelectExpr
+end
+
+function clang_Stmt_isCXXExpansionSelectExpr(S)
+    @ccall libclangex.clang_Stmt_isCXXExpansionSelectExpr(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToCXXDependentScopeMemberExpr(S)
@@ -31519,6 +32193,14 @@ function clang_Stmt_isAttributedStmt(S)
     @ccall libclangex.clang_Stmt_isAttributedStmt(S::CXStmt)::Bool
 end
 
+function clang_Stmt_castToUnresolvedSYCLKernelCallStmt(S)
+    @ccall libclangex.clang_Stmt_castToUnresolvedSYCLKernelCallStmt(S::CXStmt)::CXUnresolvedSYCLKernelCallStmt
+end
+
+function clang_Stmt_isUnresolvedSYCLKernelCallStmt(S)
+    @ccall libclangex.clang_Stmt_isUnresolvedSYCLKernelCallStmt(S::CXStmt)::Bool
+end
+
 function clang_Stmt_castToSwitchStmt(S)
     @ccall libclangex.clang_Stmt_castToSwitchStmt(S::CXStmt)::CXSwitchStmt
 end
@@ -31663,6 +32345,14 @@ function clang_Stmt_isOpenACCEnterDataConstruct(S)
     @ccall libclangex.clang_Stmt_isOpenACCEnterDataConstruct(S::CXStmt)::Bool
 end
 
+function clang_Stmt_castToOpenACCCacheConstruct(S)
+    @ccall libclangex.clang_Stmt_castToOpenACCCacheConstruct(S::CXStmt)::CXOpenACCCacheConstruct
+end
+
+function clang_Stmt_isOpenACCCacheConstruct(S)
+    @ccall libclangex.clang_Stmt_isOpenACCCacheConstruct(S::CXStmt)::Bool
+end
+
 function clang_Stmt_castToOpenACCAssociatedStmtConstruct(S)
     @ccall libclangex.clang_Stmt_castToOpenACCAssociatedStmtConstruct(S::CXStmt)::CXOpenACCAssociatedStmtConstruct
 end
@@ -31709,6 +32399,14 @@ end
 
 function clang_Stmt_isOpenACCCombinedConstruct(S)
     @ccall libclangex.clang_Stmt_isOpenACCCombinedConstruct(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOpenACCAtomicConstruct(S)
+    @ccall libclangex.clang_Stmt_castToOpenACCAtomicConstruct(S::CXStmt)::CXOpenACCAtomicConstruct
+end
+
+function clang_Stmt_isOpenACCAtomicConstruct(S)
+    @ccall libclangex.clang_Stmt_isOpenACCAtomicConstruct(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToObjCForCollectionStmt(S)
@@ -31991,46 +32689,6 @@ function clang_Stmt_isOMPLoopBasedDirective(S)
     @ccall libclangex.clang_Stmt_isOMPLoopBasedDirective(S::CXStmt)::Bool
 end
 
-function clang_Stmt_castToOMPLoopTransformationDirective(S)
-    @ccall libclangex.clang_Stmt_castToOMPLoopTransformationDirective(S::CXStmt)::CXOMPLoopTransformationDirective
-end
-
-function clang_Stmt_isOMPLoopTransformationDirective(S)
-    @ccall libclangex.clang_Stmt_isOMPLoopTransformationDirective(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToOMPUnrollDirective(S)
-    @ccall libclangex.clang_Stmt_castToOMPUnrollDirective(S::CXStmt)::CXOMPUnrollDirective
-end
-
-function clang_Stmt_isOMPUnrollDirective(S)
-    @ccall libclangex.clang_Stmt_isOMPUnrollDirective(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToOMPTileDirective(S)
-    @ccall libclangex.clang_Stmt_castToOMPTileDirective(S::CXStmt)::CXOMPTileDirective
-end
-
-function clang_Stmt_isOMPTileDirective(S)
-    @ccall libclangex.clang_Stmt_isOMPTileDirective(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToOMPReverseDirective(S)
-    @ccall libclangex.clang_Stmt_castToOMPReverseDirective(S::CXStmt)::CXOMPReverseDirective
-end
-
-function clang_Stmt_isOMPReverseDirective(S)
-    @ccall libclangex.clang_Stmt_isOMPReverseDirective(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToOMPInterchangeDirective(S)
-    @ccall libclangex.clang_Stmt_castToOMPInterchangeDirective(S::CXStmt)::CXOMPInterchangeDirective
-end
-
-function clang_Stmt_isOMPInterchangeDirective(S)
-    @ccall libclangex.clang_Stmt_isOMPInterchangeDirective(S::CXStmt)::Bool
-end
-
 function clang_Stmt_castToOMPLoopDirective(S)
     @ccall libclangex.clang_Stmt_castToOMPLoopDirective(S::CXStmt)::CXOMPLoopDirective
 end
@@ -32311,6 +32969,62 @@ function clang_Stmt_isOMPDistributeDirective(S)
     @ccall libclangex.clang_Stmt_isOMPDistributeDirective(S::CXStmt)::Bool
 end
 
+function clang_Stmt_castToOMPCanonicalLoopNestTransformationDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPCanonicalLoopNestTransformationDirective(S::CXStmt)::CXOMPCanonicalLoopNestTransformationDirective
+end
+
+function clang_Stmt_isOMPCanonicalLoopNestTransformationDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPCanonicalLoopNestTransformationDirective(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOMPUnrollDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPUnrollDirective(S::CXStmt)::CXOMPUnrollDirective
+end
+
+function clang_Stmt_isOMPUnrollDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPUnrollDirective(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOMPTileDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPTileDirective(S::CXStmt)::CXOMPTileDirective
+end
+
+function clang_Stmt_isOMPTileDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPTileDirective(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOMPStripeDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPStripeDirective(S::CXStmt)::CXOMPStripeDirective
+end
+
+function clang_Stmt_isOMPStripeDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPStripeDirective(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOMPSplitDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPSplitDirective(S::CXStmt)::CXOMPSplitDirective
+end
+
+function clang_Stmt_isOMPSplitDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPSplitDirective(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOMPReverseDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPReverseDirective(S::CXStmt)::CXOMPReverseDirective
+end
+
+function clang_Stmt_isOMPReverseDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPReverseDirective(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOMPInterchangeDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPInterchangeDirective(S::CXStmt)::CXOMPInterchangeDirective
+end
+
+function clang_Stmt_isOMPInterchangeDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPInterchangeDirective(S::CXStmt)::Bool
+end
+
 function clang_Stmt_castToOMPInteropDirective(S)
     @ccall libclangex.clang_Stmt_castToOMPInteropDirective(S::CXStmt)::CXOMPInteropDirective
 end
@@ -32357,6 +33071,22 @@ end
 
 function clang_Stmt_isOMPCriticalDirective(S)
     @ccall libclangex.clang_Stmt_isOMPCriticalDirective(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOMPCanonicalLoopSequenceTransformationDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPCanonicalLoopSequenceTransformationDirective(S::CXStmt)::CXOMPCanonicalLoopSequenceTransformationDirective
+end
+
+function clang_Stmt_isOMPCanonicalLoopSequenceTransformationDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPCanonicalLoopSequenceTransformationDirective(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToOMPFuseDirective(S)
+    @ccall libclangex.clang_Stmt_castToOMPFuseDirective(S::CXStmt)::CXOMPFuseDirective
+end
+
+function clang_Stmt_isOMPFuseDirective(S)
+    @ccall libclangex.clang_Stmt_isOMPFuseDirective(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToOMPCancellationPointDirective(S)
@@ -32423,6 +33153,30 @@ function clang_Stmt_isMSDependentExistsStmt(S)
     @ccall libclangex.clang_Stmt_isMSDependentExistsStmt(S::CXStmt)::Bool
 end
 
+function clang_Stmt_castToLoopControlStmt(S)
+    @ccall libclangex.clang_Stmt_castToLoopControlStmt(S::CXStmt)::CXLoopControlStmt
+end
+
+function clang_Stmt_isLoopControlStmt(S)
+    @ccall libclangex.clang_Stmt_isLoopControlStmt(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToContinueStmt(S)
+    @ccall libclangex.clang_Stmt_castToContinueStmt(S::CXStmt)::CXContinueStmt
+end
+
+function clang_Stmt_isContinueStmt(S)
+    @ccall libclangex.clang_Stmt_isContinueStmt(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToBreakStmt(S)
+    @ccall libclangex.clang_Stmt_castToBreakStmt(S::CXStmt)::CXBreakStmt
+end
+
+function clang_Stmt_isBreakStmt(S)
+    @ccall libclangex.clang_Stmt_isBreakStmt(S::CXStmt)::Bool
+end
+
 function clang_Stmt_castToIndirectGotoStmt(S)
     @ccall libclangex.clang_Stmt_castToIndirectGotoStmt(S::CXStmt)::CXIndirectGotoStmt
 end
@@ -32463,6 +33217,14 @@ function clang_Stmt_isDoStmt(S)
     @ccall libclangex.clang_Stmt_isDoStmt(S::CXStmt)::Bool
 end
 
+function clang_Stmt_castToDeferStmt(S)
+    @ccall libclangex.clang_Stmt_castToDeferStmt(S::CXStmt)::CXDeferStmt
+end
+
+function clang_Stmt_isDeferStmt(S)
+    @ccall libclangex.clang_Stmt_isDeferStmt(S::CXStmt)::Bool
+end
+
 function clang_Stmt_castToDeclStmt(S)
     @ccall libclangex.clang_Stmt_castToDeclStmt(S::CXStmt)::CXDeclStmt
 end
@@ -32485,14 +33247,6 @@ end
 
 function clang_Stmt_isCoreturnStmt(S)
     @ccall libclangex.clang_Stmt_isCoreturnStmt(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToContinueStmt(S)
-    @ccall libclangex.clang_Stmt_castToContinueStmt(S::CXStmt)::CXContinueStmt
-end
-
-function clang_Stmt_isContinueStmt(S)
-    @ccall libclangex.clang_Stmt_isContinueStmt(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToCompoundStmt(S)
@@ -32527,20 +33281,28 @@ function clang_Stmt_isCXXForRangeStmt(S)
     @ccall libclangex.clang_Stmt_isCXXForRangeStmt(S::CXStmt)::Bool
 end
 
+function clang_Stmt_castToCXXExpansionStmtPattern(S)
+    @ccall libclangex.clang_Stmt_castToCXXExpansionStmtPattern(S::CXStmt)::CXCXXExpansionStmtPattern
+end
+
+function clang_Stmt_isCXXExpansionStmtPattern(S)
+    @ccall libclangex.clang_Stmt_isCXXExpansionStmtPattern(S::CXStmt)::Bool
+end
+
+function clang_Stmt_castToCXXExpansionStmtInstantiation(S)
+    @ccall libclangex.clang_Stmt_castToCXXExpansionStmtInstantiation(S::CXStmt)::CXCXXExpansionStmtInstantiation
+end
+
+function clang_Stmt_isCXXExpansionStmtInstantiation(S)
+    @ccall libclangex.clang_Stmt_isCXXExpansionStmtInstantiation(S::CXStmt)::Bool
+end
+
 function clang_Stmt_castToCXXCatchStmt(S)
     @ccall libclangex.clang_Stmt_castToCXXCatchStmt(S::CXStmt)::CXCXXCatchStmt
 end
 
 function clang_Stmt_isCXXCatchStmt(S)
     @ccall libclangex.clang_Stmt_isCXXCatchStmt(S::CXStmt)::Bool
-end
-
-function clang_Stmt_castToBreakStmt(S)
-    @ccall libclangex.clang_Stmt_castToBreakStmt(S::CXStmt)::CXBreakStmt
-end
-
-function clang_Stmt_isBreakStmt(S)
-    @ccall libclangex.clang_Stmt_isBreakStmt(S::CXStmt)::Bool
 end
 
 function clang_Stmt_castToAsmStmt(S)
@@ -32887,12 +33649,24 @@ function clang_IndirectGotoStmt_getStarLoc(S)
     @ccall libclangex.clang_IndirectGotoStmt_getStarLoc(S::CXIndirectGotoStmt)::CXSourceLocation_
 end
 
-function clang_ContinueStmt_getContinueLoc(S)
-    @ccall libclangex.clang_ContinueStmt_getContinueLoc(S::CXContinueStmt)::CXSourceLocation_
+function clang_LoopControlStmt_getKwLoc(S)
+    @ccall libclangex.clang_LoopControlStmt_getKwLoc(S::CXLoopControlStmt)::CXSourceLocation_
 end
 
-function clang_BreakStmt_getBreakLoc(S)
-    @ccall libclangex.clang_BreakStmt_getBreakLoc(S::CXBreakStmt)::CXSourceLocation_
+function clang_LoopControlStmt_hasLabelTarget(S)
+    @ccall libclangex.clang_LoopControlStmt_hasLabelTarget(S::CXLoopControlStmt)::Bool
+end
+
+function clang_LoopControlStmt_getLabelLoc(S)
+    @ccall libclangex.clang_LoopControlStmt_getLabelLoc(S::CXLoopControlStmt)::CXSourceLocation_
+end
+
+function clang_LoopControlStmt_getLabelDecl(S)
+    @ccall libclangex.clang_LoopControlStmt_getLabelDecl(S::CXLoopControlStmt)::CXLabelDecl
+end
+
+function clang_LoopControlStmt_getNamedLoopOrSwitch(S)
+    @ccall libclangex.clang_LoopControlStmt_getNamedLoopOrSwitch(S::CXLoopControlStmt)::CXStmt
 end
 
 function clang_ReturnStmt_getReturnLoc(S)
@@ -33096,7 +33870,11 @@ function clang_AsmStmt_getClobber(S, I)
 end
 
 function clang_GCCAsmStmt_getAsmString(S)
-    @ccall libclangex.clang_GCCAsmStmt_getAsmString(S::CXGCCAsmStmt)::CXStringLiteral
+    @ccall libclangex.clang_GCCAsmStmt_getAsmString(S::CXGCCAsmStmt)::CXString
+end
+
+function clang_GCCAsmStmt_getAsmStringExpr(S)
+    @ccall libclangex.clang_GCCAsmStmt_getAsmStringExpr(S::CXGCCAsmStmt)::CXExpr
 end
 
 function clang_GCCAsmStmt_getOutputName(S, I)
@@ -33139,24 +33917,24 @@ function clang_GCCAsmStmt_getOutputIdentifier(S, I)
     @ccall libclangex.clang_GCCAsmStmt_getOutputIdentifier(S::CXGCCAsmStmt, I::Cuint)::CXIdentifierInfo
 end
 
-function clang_GCCAsmStmt_getOutputConstraintLiteral(S, I)
-    @ccall libclangex.clang_GCCAsmStmt_getOutputConstraintLiteral(S::CXGCCAsmStmt, I::Cuint)::CXStringLiteral
+function clang_GCCAsmStmt_getOutputConstraintExpr(S, I)
+    @ccall libclangex.clang_GCCAsmStmt_getOutputConstraintExpr(S::CXGCCAsmStmt, I::Cuint)::CXExpr
 end
 
 function clang_GCCAsmStmt_getInputIdentifier(S, I)
     @ccall libclangex.clang_GCCAsmStmt_getInputIdentifier(S::CXGCCAsmStmt, I::Cuint)::CXIdentifierInfo
 end
 
-function clang_GCCAsmStmt_getInputConstraintLiteral(S, I)
-    @ccall libclangex.clang_GCCAsmStmt_getInputConstraintLiteral(S::CXGCCAsmStmt, I::Cuint)::CXStringLiteral
+function clang_GCCAsmStmt_getInputConstraintExpr(S, I)
+    @ccall libclangex.clang_GCCAsmStmt_getInputConstraintExpr(S::CXGCCAsmStmt, I::Cuint)::CXExpr
 end
 
 function clang_GCCAsmStmt_getLabelIdentifier(S, I)
     @ccall libclangex.clang_GCCAsmStmt_getLabelIdentifier(S::CXGCCAsmStmt, I::Cuint)::CXIdentifierInfo
 end
 
-function clang_GCCAsmStmt_getClobberStringLiteral(S, I)
-    @ccall libclangex.clang_GCCAsmStmt_getClobberStringLiteral(S::CXGCCAsmStmt, I::Cuint)::CXStringLiteral
+function clang_GCCAsmStmt_getClobberExpr(S, I)
+    @ccall libclangex.clang_GCCAsmStmt_getClobberExpr(S::CXGCCAsmStmt, I::Cuint)::CXExpr
 end
 
 function clang_MSAsmStmt_getAsmString(S)
@@ -33173,10 +33951,6 @@ end
 
 function clang_ValueStmt_getExprStmt(S)
     @ccall libclangex.clang_ValueStmt_getExprStmt(S::CXValueStmt)::CXExpr
-end
-
-function clang_CompoundStmt_getStmtExprResult(S)
-    @ccall libclangex.clang_CompoundStmt_getStmtExprResult(S::CXCompoundStmt)::CXStmt
 end
 
 function clang_IndirectGotoStmt_getTarget(S)
@@ -33353,12 +34127,8 @@ function clang_LabelStmt_setSubStmt(S, Sub)
     @ccall libclangex.clang_LabelStmt_setSubStmt(S::CXLabelStmt, Sub::CXStmt)::Cvoid
 end
 
-function clang_ContinueStmt_setContinueLoc(S, Loc)
-    @ccall libclangex.clang_ContinueStmt_setContinueLoc(S::CXContinueStmt, Loc::CXSourceLocation_)::Cvoid
-end
-
-function clang_BreakStmt_setBreakLoc(S, Loc)
-    @ccall libclangex.clang_BreakStmt_setBreakLoc(S::CXBreakStmt, Loc::CXSourceLocation_)::Cvoid
+function clang_LoopControlStmt_setKwLoc(S, Loc)
+    @ccall libclangex.clang_LoopControlStmt_setKwLoc(S::CXLoopControlStmt, Loc::CXSourceLocation_)::Cvoid
 end
 
 function clang_ReturnStmt_setRetValue(S, E)
@@ -33624,8 +34394,8 @@ function clang_Stmt_getProfileHash(S, Ctx, Canonical, ProfileLambdaExpr)
     @ccall libclangex.clang_Stmt_getProfileHash(S::CXStmt, Ctx::CXASTContext, Canonical::Bool, ProfileLambdaExpr::Bool)::Cuint
 end
 
-function clang_GCCAsmStmt_setAsmString(S, E)
-    @ccall libclangex.clang_GCCAsmStmt_setAsmString(S::CXGCCAsmStmt, E::CXStringLiteral)::Cvoid
+function clang_GCCAsmStmt_setAsmStringExpr(S, E)
+    @ccall libclangex.clang_GCCAsmStmt_setAsmStringExpr(S::CXGCCAsmStmt, E::CXExpr)::Cvoid
 end
 
 function clang_MSAsmStmt_getNumAsmToks(S)
@@ -33809,7 +34579,7 @@ function clang_CapturedStmt_CreateDeserialized(Ctx, NumCaptures)
 end
 
 function clang_GCCAsmStmt_Create(Ctx, AsmLoc, IsSimple, IsVolatile, NumOutputs, NumInputs, Names, Constraints, Exprs, AsmStr, NumClobbers, Clobbers, NumLabels, RParenLoc)
-    @ccall libclangex.clang_GCCAsmStmt_Create(Ctx::CXASTContext, AsmLoc::CXSourceLocation_, IsSimple::Bool, IsVolatile::Bool, NumOutputs::Cuint, NumInputs::Cuint, Names::Ptr{CXIdentifierInfo}, Constraints::Ptr{CXStringLiteral}, Exprs::Ptr{CXExpr}, AsmStr::CXStringLiteral, NumClobbers::Cuint, Clobbers::Ptr{CXStringLiteral}, NumLabels::Cuint, RParenLoc::CXSourceLocation_)::CXGCCAsmStmt
+    @ccall libclangex.clang_GCCAsmStmt_Create(Ctx::CXASTContext, AsmLoc::CXSourceLocation_, IsSimple::Bool, IsVolatile::Bool, NumOutputs::Cuint, NumInputs::Cuint, Names::Ptr{CXIdentifierInfo}, Constraints::Ptr{CXExpr}, Exprs::Ptr{CXExpr}, AsmStr::CXExpr, NumClobbers::Cuint, Clobbers::Ptr{CXExpr}, NumLabels::Cuint, RParenLoc::CXSourceLocation_)::CXGCCAsmStmt
 end
 
 function clang_MSAsmStmt_Create(Ctx, AsmLoc, LBraceLoc, IsSimple, IsVolatile, AsmToks, NumAsmToks, NumOutputs, NumInputs, Constraints, Exprs, AsmStr, Clobbers, NumClobbers, EndLoc)
@@ -33818,20 +34588,21 @@ end
 
 @enum CXCFGElementKind::UInt32 begin
     CXCFGElementKind_Initializer = 0
-    CXCFGElementKind_ScopeBegin = 1
-    CXCFGElementKind_ScopeEnd = 2
-    CXCFGElementKind_NewAllocator = 3
-    CXCFGElementKind_LifetimeEnds = 4
-    CXCFGElementKind_LoopExit = 5
-    CXCFGElementKind_Statement = 6
-    CXCFGElementKind_Constructor = 7
-    CXCFGElementKind_CXXRecordTypedCall = 8
-    CXCFGElementKind_AutomaticObjectDtor = 9
-    CXCFGElementKind_DeleteDtor = 10
-    CXCFGElementKind_BaseDtor = 11
-    CXCFGElementKind_MemberDtor = 12
-    CXCFGElementKind_TemporaryDtor = 13
-    CXCFGElementKind_CleanupFunction = 14
+    CXCFGElementKind_NewAllocator = 1
+    CXCFGElementKind_LoopExit = 2
+    CXCFGElementKind_FullExprCleanup = 3
+    CXCFGElementKind_ScopeBegin = 4
+    CXCFGElementKind_ScopeEnd = 5
+    CXCFGElementKind_LifetimeEnds = 6
+    CXCFGElementKind_Statement = 7
+    CXCFGElementKind_Constructor = 8
+    CXCFGElementKind_CXXRecordTypedCall = 9
+    CXCFGElementKind_AutomaticObjectDtor = 10
+    CXCFGElementKind_DeleteDtor = 11
+    CXCFGElementKind_BaseDtor = 12
+    CXCFGElementKind_MemberDtor = 13
+    CXCFGElementKind_TemporaryDtor = 14
+    CXCFGElementKind_CleanupFunction = 15
 end
 
 @enum CXCFGTerminatorKind::UInt32 begin
@@ -34769,10 +35540,6 @@ function clang_UninitVariablesResult_getKind(R, I)
     @ccall libclangex.clang_UninitVariablesResult_getKind(R::CXUninitVariablesResult, I::Cuint)::CXUninitUseKind
 end
 
-function clang_UninitVariablesResult_isConstRefUse(R, I)
-    @ccall libclangex.clang_UninitVariablesResult_isConstRefUse(R::CXUninitVariablesResult, I::Cuint)::Bool
-end
-
 function clang_UninitVariablesResult_getNumBranches(R, I)
     @ccall libclangex.clang_UninitVariablesResult_getNumBranches(R::CXUninitVariablesResult, I::Cuint)::Cuint
 end
@@ -34926,6 +35693,22 @@ function clang_CodeGenOptions_setMainFileName(CGO, Name)
     @ccall libclangex.clang_CodeGenOptions_setMainFileName(CGO::CXCodeGenOptions, Name::Ptr{Cchar})::Cvoid
 end
 
+function clang_CodeGenOptions_hasSjLjExceptions(CGO)
+    @ccall libclangex.clang_CodeGenOptions_hasSjLjExceptions(CGO::CXCodeGenOptions)::Bool
+end
+
+function clang_CodeGenOptions_hasSEHExceptions(CGO)
+    @ccall libclangex.clang_CodeGenOptions_hasSEHExceptions(CGO::CXCodeGenOptions)::Bool
+end
+
+function clang_CodeGenOptions_hasDWARFExceptions(CGO)
+    @ccall libclangex.clang_CodeGenOptions_hasDWARFExceptions(CGO::CXCodeGenOptions)::Bool
+end
+
+function clang_CodeGenOptions_hasWasmExceptions(CGO)
+    @ccall libclangex.clang_CodeGenOptions_hasWasmExceptions(CGO::CXCodeGenOptions)::Bool
+end
+
 @enum CXDiag_Severity::UInt32 begin
     CXDiag_Severity_Ignored = 1
     CXDiag_Severity_Remark = 2
@@ -34947,6 +35730,12 @@ function clang_DiagnosticIDs_dispose(ID)
     @ccall libclangex.clang_DiagnosticIDs_dispose(ID::CXDiagnosticIDs)::Cvoid
 end
 
+@enum CXShowColorsKind::UInt32 begin
+    CXShowColorsKind_Auto = 0x0000000000000000
+    CXShowColorsKind_On = 0x0000000000000001
+    CXShowColorsKind_Off = 0x0000000000000002
+end
+
 @enum CXOverloadsShown::UInt32 begin
     CXOverloadsShown_Ovl_All = 0x0000000000000000
     CXOverloadsShown_Ovl_Best = 0x0000000000000001
@@ -34965,7 +35754,7 @@ function clang_DiagnosticOptions_PrintStats(DO)
 end
 
 function clang_DiagnosticOptions_setShowColors(DO, ShowColors)
-    @ccall libclangex.clang_DiagnosticOptions_setShowColors(DO::CXDiagnosticOptions, ShowColors::Bool)::Cvoid
+    @ccall libclangex.clang_DiagnosticOptions_setShowColors(DO::CXDiagnosticOptions, ShowColors::CXShowColorsKind)::Cvoid
 end
 
 function clang_DiagnosticOptions_setShowPresumedLoc(DO, ShowPresumedLoc)
@@ -34994,10 +35783,6 @@ end
 
 function clang_DiagnosticConsumer_clear(DC)
     @ccall libclangex.clang_DiagnosticConsumer_clear(DC::CXDiagnosticConsumer)::Cvoid
-end
-
-function clang_DiagnosticConsumer_finish(DC)
-    @ccall libclangex.clang_DiagnosticConsumer_finish(DC::CXDiagnosticConsumer)::Cvoid
 end
 
 function clang_DiagnosticConsumer_IncludeInDiagnosticCounts(DC)
@@ -35465,6 +36250,8 @@ end
     CXDiagnosticsEngine_ak_declcontext = 12
     CXDiagnosticsEngine_ak_qualtype_pair = 13
     CXDiagnosticsEngine_ak_attr = 14
+    CXDiagnosticsEngine_ak_expr = 15
+    CXDiagnosticsEngine_ak_attr_info = 16
 end
 
 function clang_DiagnosticBuilder_create(DE, Loc, DiagID)
@@ -35617,10 +36404,6 @@ end
 
 function clang_FileManager_PrintStats(FM)
     @ccall libclangex.clang_FileManager_PrintStats(FM::CXFileManager)::Cvoid
-end
-
-function clang_FileManager_getDirectory(FM, DirName, CacheFailure)
-    @ccall libclangex.clang_FileManager_getDirectory(FM::CXFileManager, DirName::Ptr{Cchar}, CacheFailure::Bool)::CXDirectoryEntry
 end
 
 function clang_FileManager_getFileRef(FM, Filename, OpenFile, CacheFailure)
@@ -35887,8 +36670,8 @@ function clang_Module_getTopLevelModuleName(M)
     @ccall libclangex.clang_Module_getTopLevelModuleName(M::CXModule_)::Ptr{Cchar}
 end
 
-function clang_Module_getASTFile(M)
-    @ccall libclangex.clang_Module_getASTFile(M::CXModule_)::CXFileEntryRef
+function clang_Module_getASTFileName(M)
+    @ccall libclangex.clang_Module_getASTFileName(M::CXModule_)::CXString
 end
 
 function clang_Module_addTopHeaderFilename(M, Filename)
@@ -36139,7 +36922,8 @@ end
     CXABIArgInfo_Ignore = 0x0000000000000004
     CXABIArgInfo_Expand = 0x0000000000000005
     CXABIArgInfo_CoerceAndExpand = 0x0000000000000006
-    CXABIArgInfo_InAlloca = 0x0000000000000007
+    CXABIArgInfo_TargetSpecific = 0x0000000000000007
+    CXABIArgInfo_InAlloca = 0x0000000000000008
 end
 
 function clang_ABIArgInfo_getKind(AI)
@@ -36640,8 +37424,8 @@ function clang_Driver_getTargetTriple(D)
     @ccall libclangex.clang_Driver_getTargetTriple(D::CXDriver)::CXString
 end
 
-function clang_Driver_getClangProgramPath(D)
-    @ccall libclangex.clang_Driver_getClangProgramPath(D::CXDriver)::Ptr{Cchar}
+function clang_Driver_getDriverProgramPath(D)
+    @ccall libclangex.clang_Driver_getDriverProgramPath(D::CXDriver)::Ptr{Cchar}
 end
 
 function clang_Driver_getInstalledDir(D)
@@ -36666,10 +37450,6 @@ end
 
 function clang_Driver_getDefaultImageName(D)
     @ccall libclangex.clang_Driver_getDefaultImageName(D::CXDriver)::Ptr{Cchar}
-end
-
-function clang_Driver_getLTOMode(D, IsOffload)
-    @ccall libclangex.clang_Driver_getLTOMode(D::CXDriver, IsOffload::Bool)::CXLTOKind
 end
 
 function clang_Driver_getNumConfigFiles(D)
@@ -36736,10 +37516,6 @@ function clang_Driver_getModuleHeaderMode(D)
     @ccall libclangex.clang_Driver_getModuleHeaderMode(D::CXDriver)::CXModuleHeaderMode
 end
 
-function clang_Driver_isUsingLTO(D, IsOffload)
-    @ccall libclangex.clang_Driver_isUsingLTO(D::CXDriver, IsOffload::Bool)::Bool
-end
-
 function clang_Driver_BuildCompilation(D, Args, NumArgs)
     @ccall libclangex.clang_Driver_BuildCompilation(D::CXDriver, Args::Ptr{Ptr{Cchar}}, NumArgs::Cuint)::CXCompilation
 end
@@ -36754,14 +37530,6 @@ end
 
 function clang_Driver_GetProgramPath(D, Name, TC)
     @ccall libclangex.clang_Driver_GetProgramPath(D::CXDriver, Name::Ptr{Cchar}, TC::CXToolChain)::CXString
-end
-
-function clang_Driver_GetResourcesPathLength(BinaryPath)
-    @ccall libclangex.clang_Driver_GetResourcesPathLength(BinaryPath::Ptr{Cchar})::Csize_t
-end
-
-function clang_Driver_GetResourcesPath(BinaryPath, ResourcesPath, N)
-    @ccall libclangex.clang_Driver_GetResourcesPath(BinaryPath::Ptr{Cchar}, ResourcesPath::Ptr{Cchar}, N::Csize_t)::Cvoid
 end
 
 function clang_Driver_GetTemporaryPath(D, Prefix, Suffix)
@@ -37004,8 +37772,12 @@ end
     CXClangVisibility_DXCOption = 64
 end
 
-function clang_driver_getDriverOptTable()
-    @ccall libclangex.clang_driver_getDriverOptTable()::CXOptTable
+function clang_getDriverOptTable()
+    @ccall libclangex.clang_getDriverOptTable()::CXOptTable
+end
+
+function clang_GetResourcesPath(BinaryPath)
+    @ccall libclangex.clang_GetResourcesPath(BinaryPath::Ptr{Cchar})::CXString
 end
 
 function clang_OptTable_getNumOptions(T)
@@ -37519,7 +38291,7 @@ function clang_ASTUnit_cached_completion_size(AU)
 end
 
 function clang_ASTUnit_getPCHFile(AU)
-    @ccall libclangex.clang_ASTUnit_getPCHFile(AU::CXASTUnit)::CXFileEntryRef
+    @ccall libclangex.clang_ASTUnit_getPCHFile(AU::CXASTUnit)::CXString
 end
 
 function clang_ASTUnit_isModuleFile(AU)
@@ -37723,8 +38495,8 @@ function clang_PreprocessorOptions_PrintStats(PPO)
     @ccall libclangex.clang_PreprocessorOptions_PrintStats(PPO::CXPreprocessorOptions)::Cvoid
 end
 
-function clang_CompilerInstance_create()
-    @ccall libclangex.clang_CompilerInstance_create()::CXCompilerInstance
+function clang_CompilerInstance_create(CInv)
+    @ccall libclangex.clang_CompilerInstance_create(CInv::CXCompilerInvocation)::CXCompilerInstance
 end
 
 function clang_CompilerInstance_dispose(CI)
@@ -37783,20 +38555,12 @@ function clang_CompilerInstance_setSourceManager(CI, SM)
     @ccall libclangex.clang_CompilerInstance_setSourceManager(CI::CXCompilerInstance, SM::CXSourceManager)::Cvoid
 end
 
-function clang_CompilerInstance_createSourceManager(CI, FileMgr)
-    @ccall libclangex.clang_CompilerInstance_createSourceManager(CI::CXCompilerInstance, FileMgr::CXFileManager)::Cvoid
-end
-
-function clang_CompilerInstance_hasInvocation(CI)
-    @ccall libclangex.clang_CompilerInstance_hasInvocation(CI::CXCompilerInstance)::Bool
+function clang_CompilerInstance_createSourceManager(CI)
+    @ccall libclangex.clang_CompilerInstance_createSourceManager(CI::CXCompilerInstance)::Cvoid
 end
 
 function clang_CompilerInstance_getInvocation(CI)
     @ccall libclangex.clang_CompilerInstance_getInvocation(CI::CXCompilerInstance)::CXCompilerInvocation
-end
-
-function clang_CompilerInstance_setInvocation(CI, CInv)
-    @ccall libclangex.clang_CompilerInstance_setInvocation(CI::CXCompilerInstance, CInv::CXCompilerInvocation)::Cvoid
 end
 
 function clang_CompilerInstance_hasTarget(CI)
@@ -37947,10 +38711,6 @@ function clang_CompilerInstance_hadModuleLoaderFatalFailure(CI)
     @ccall libclangex.clang_CompilerInstance_hadModuleLoaderFatalFailure(CI::CXCompilerInstance)::Bool
 end
 
-function clang_CompilerInstance_getSpecificModuleCachePath(CI)
-    @ccall libclangex.clang_CompilerInstance_getSpecificModuleCachePath(CI::CXCompilerInstance)::CXString
-end
-
 function clang_CompilerInstance_createPCHExternalASTSource(CI, Path, DisableValidation, AllowPCHWithCompilerErrors, DeserializationListener, OwnDeserializationListener)
     @ccall libclangex.clang_CompilerInstance_createPCHExternalASTSource(CI::CXCompilerInstance, Path::Ptr{Cchar}, DisableValidation::CXDisableValidationForModuleKind, AllowPCHWithCompilerErrors::Bool, DeserializationListener::Ptr{Cvoid}, OwnDeserializationListener::Bool)::Cvoid
 end
@@ -38071,8 +38831,8 @@ function clang_CompilerInvocation_getPreprocessorOutputOpts(CI)
     @ccall libclangex.clang_CompilerInvocation_getPreprocessorOutputOpts(CI::CXCompilerInvocation)::CXPreprocessorOutputOptions
 end
 
-function clang_CompilerInvocation_getModuleHash(CI)
-    @ccall libclangex.clang_CompilerInvocation_getModuleHash(CI::CXCompilerInvocation)::CXString
+function clang_CompilerInvocation_computeContextHash(CI)
+    @ccall libclangex.clang_CompilerInvocation_computeContextHash(CI::CXCompilerInvocation)::CXString
 end
 
 function clang_CompilerInvocation_getCodeGenOpts(CI)
@@ -38117,10 +38877,6 @@ end
 
 function clang_CompilerInvocation_CreateFromArgs(Res, Args, NumArgs, Diags, Argv0)
     @ccall libclangex.clang_CompilerInvocation_CreateFromArgs(Res::CXCompilerInvocation, Args::Ptr{Ptr{Cchar}}, NumArgs::Cint, Diags::CXDiagnosticsEngine, Argv0::Ptr{Cchar})::Bool
-end
-
-function clang_CompilerInvocation_GetResourcesPath(Argv0, MainAddr)
-    @ccall libclangex.clang_CompilerInvocation_GetResourcesPath(Argv0::Ptr{Cchar}, MainAddr::Ptr{Cvoid})::CXString
 end
 
 function clang_CompilerInvocation_checkCC1RoundTrip(Args, NumArgs, Diags, Argv0)
@@ -38380,9 +39136,8 @@ end
     CXActionKind_RewriteTest = 32
     CXActionKind_RunAnalysis = 33
     CXActionKind_TemplightDump = 34
-    CXActionKind_MigrateSource = 35
-    CXActionKind_RunPreprocessorOnly = 36
-    CXActionKind_PrintDependencyDirectivesSourceMinimizerOutput = 37
+    CXActionKind_RunPreprocessorOnly = 35
+    CXActionKind_PrintDependencyDirectivesSourceMinimizerOutput = 36
 end
 
 @enum CXInputKind_Format::UInt32 begin
@@ -38598,8 +39353,8 @@ function clang_DependencyCollector_needSystemDependencies(DC)
     @ccall libclangex.clang_DependencyCollector_needSystemDependencies(DC::CXDependencyCollector)::Bool
 end
 
-function clang_DependencyCollector_maybeAddDependency(DC, Filename, FromModule, IsSystem, IsModuleFile, IsMissing)
-    @ccall libclangex.clang_DependencyCollector_maybeAddDependency(DC::CXDependencyCollector, Filename::Ptr{Cchar}, FromModule::Bool, IsSystem::Bool, IsModuleFile::Bool, IsMissing::Bool)::Cvoid
+function clang_DependencyCollector_maybeAddDependency(DC, Filename, FromModule, IsSystem, IsModuleFile, IsDirectModuleImport, IsMissing)
+    @ccall libclangex.clang_DependencyCollector_maybeAddDependency(DC::CXDependencyCollector, Filename::Ptr{Cchar}, FromModule::Bool, IsSystem::Bool, IsModuleFile::Bool, IsDirectModuleImport::Bool, IsMissing::Bool)::Cvoid
 end
 
 function clang_DependencyFileGenerator_create(Opts)
@@ -38652,32 +39407,33 @@ end
     CXSymbolKind_Namespace = 2
     CXSymbolKind_NamespaceAlias = 3
     CXSymbolKind_Macro = 4
-    CXSymbolKind_Enum = 5
-    CXSymbolKind_Struct = 6
-    CXSymbolKind_Class = 7
-    CXSymbolKind_Protocol = 8
-    CXSymbolKind_Extension = 9
-    CXSymbolKind_Union = 10
-    CXSymbolKind_TypeAlias = 11
-    CXSymbolKind_Function = 12
-    CXSymbolKind_Variable = 13
-    CXSymbolKind_Field = 14
-    CXSymbolKind_EnumConstant = 15
-    CXSymbolKind_InstanceMethod = 16
-    CXSymbolKind_ClassMethod = 17
-    CXSymbolKind_StaticMethod = 18
-    CXSymbolKind_InstanceProperty = 19
-    CXSymbolKind_ClassProperty = 20
-    CXSymbolKind_StaticProperty = 21
-    CXSymbolKind_Constructor = 22
-    CXSymbolKind_Destructor = 23
-    CXSymbolKind_ConversionFunction = 24
-    CXSymbolKind_Parameter = 25
-    CXSymbolKind_Using = 26
-    CXSymbolKind_TemplateTypeParm = 27
-    CXSymbolKind_TemplateTemplateParm = 28
-    CXSymbolKind_NonTypeTemplateParm = 29
-    CXSymbolKind_Concept = 30
+    CXSymbolKind_IncludeDirective = 5
+    CXSymbolKind_Enum = 6
+    CXSymbolKind_Struct = 7
+    CXSymbolKind_Class = 8
+    CXSymbolKind_Protocol = 9
+    CXSymbolKind_Extension = 10
+    CXSymbolKind_Union = 11
+    CXSymbolKind_TypeAlias = 12
+    CXSymbolKind_Function = 13
+    CXSymbolKind_Variable = 14
+    CXSymbolKind_Field = 15
+    CXSymbolKind_EnumConstant = 16
+    CXSymbolKind_InstanceMethod = 17
+    CXSymbolKind_ClassMethod = 18
+    CXSymbolKind_StaticMethod = 19
+    CXSymbolKind_InstanceProperty = 20
+    CXSymbolKind_ClassProperty = 21
+    CXSymbolKind_StaticProperty = 22
+    CXSymbolKind_Constructor = 23
+    CXSymbolKind_Destructor = 24
+    CXSymbolKind_ConversionFunction = 25
+    CXSymbolKind_Parameter = 26
+    CXSymbolKind_Using = 27
+    CXSymbolKind_TemplateTypeParm = 28
+    CXSymbolKind_TemplateTemplateParm = 29
+    CXSymbolKind_NonTypeTemplateParm = 30
+    CXSymbolKind_Concept = 31
 end
 
 @enum CXSymbolLanguage::UInt32 begin
@@ -38696,6 +39452,8 @@ end
     CXSymbolSubKind_UsingTypename = 5
     CXSymbolSubKind_UsingValue = 6
     CXSymbolSubKind_UsingEnum = 7
+    CXSymbolSubKind_UsingClass = 8
+    CXSymbolSubKind_UsingStruct = 9
 end
 
 @enum CXSymbolProperty::UInt32 begin
@@ -39997,24 +40755,20 @@ function clang_HeaderSearch_MapHeaderToIncludeAlias(HS, Source)
     @ccall libclangex.clang_HeaderSearch_MapHeaderToIncludeAlias(HS::CXHeaderSearch, Source::Ptr{Cchar})::CXString
 end
 
-function clang_HeaderSearch_setModuleHash(HS, Hash)
-    @ccall libclangex.clang_HeaderSearch_setModuleHash(HS::CXHeaderSearch, Hash::Ptr{Cchar})::Cvoid
+function clang_HeaderSearch_initializeModuleCachePath(HS, ContextHash)
+    @ccall libclangex.clang_HeaderSearch_initializeModuleCachePath(HS::CXHeaderSearch, ContextHash::Ptr{Cchar})::Cvoid
 end
 
-function clang_HeaderSearch_setModuleCachePath(HS, CachePath)
-    @ccall libclangex.clang_HeaderSearch_setModuleCachePath(HS::CXHeaderSearch, CachePath::Ptr{Cchar})::Cvoid
+function clang_HeaderSearch_getContextHash(HS)
+    @ccall libclangex.clang_HeaderSearch_getContextHash(HS::CXHeaderSearch)::CXString
 end
 
-function clang_HeaderSearch_getModuleHash(HS)
-    @ccall libclangex.clang_HeaderSearch_getModuleHash(HS::CXHeaderSearch)::CXString
+function clang_HeaderSearch_getSpecificModuleCachePath(HS)
+    @ccall libclangex.clang_HeaderSearch_getSpecificModuleCachePath(HS::CXHeaderSearch)::CXString
 end
 
-function clang_HeaderSearch_getModuleCachePath(HS)
-    @ccall libclangex.clang_HeaderSearch_getModuleCachePath(HS::CXHeaderSearch)::CXString
-end
-
-function clang_HeaderSearch_setDirectoryHasModuleMap(HS, Dir)
-    @ccall libclangex.clang_HeaderSearch_setDirectoryHasModuleMap(HS::CXHeaderSearch, Dir::CXDirectoryEntry)::Cvoid
+function clang_HeaderSearch_getNormalizedModuleCachePath(HS)
+    @ccall libclangex.clang_HeaderSearch_getNormalizedModuleCachePath(HS::CXHeaderSearch)::CXString
 end
 
 function clang_HeaderSearch_AddSearchPath(HS, Dir, isAngled)
@@ -40117,8 +40871,8 @@ function clang_HeaderSearch_getResolvedModuleForHeader(HS, File, Idx, RoleBits)
     @ccall libclangex.clang_HeaderSearch_getResolvedModuleForHeader(HS::CXHeaderSearch, File::CXFileEntryRef, Idx::Cuint, RoleBits::Ptr{Cuint})::CXModule_
 end
 
-function clang_HeaderSearch_loadModuleMapFile(HS, File, IsSystem)
-    @ccall libclangex.clang_HeaderSearch_loadModuleMapFile(HS::CXHeaderSearch, File::CXFileEntryRef, IsSystem::Bool)::Bool
+function clang_HeaderSearch_parseAndLoadModuleMapFile(HS, File, IsSystem, ImplicitlyDiscovered)
+    @ccall libclangex.clang_HeaderSearch_parseAndLoadModuleMapFile(HS::CXHeaderSearch, File::CXFileEntryRef, IsSystem::Bool, ImplicitlyDiscovered::Bool)::Bool
 end
 
 function clang_HeaderSearch_getNumAllModules(HS)
@@ -40135,10 +40889,6 @@ end
 
 function clang_HeaderSearch_getHeaderMapFileName(HS, Idx)
     @ccall libclangex.clang_HeaderSearch_getHeaderMapFileName(HS::CXHeaderSearch, Idx::Cuint)::CXString
-end
-
-function clang_HeaderSearch_header_file_size(HS)
-    @ccall libclangex.clang_HeaderSearch_header_file_size(HS::CXHeaderSearch)::Cuint
 end
 
 function clang_HeaderSearch_search_dir_size(HS)
@@ -40217,8 +40967,8 @@ function clang_HeaderSearch_copyFileInfo(HS, FE)
     @ccall libclangex.clang_HeaderSearch_copyFileInfo(HS::CXHeaderSearch, FE::CXFileEntryRef)::CXHeaderFileInfo
 end
 
-function clang_HeaderSearch_copyExistingFileInfo(HS, FE, WantExternal)
-    @ccall libclangex.clang_HeaderSearch_copyExistingFileInfo(HS::CXHeaderSearch, FE::CXFileEntryRef, WantExternal::Bool)::CXHeaderFileInfo
+function clang_HeaderSearch_copyExistingFileInfo(HS, FE)
+    @ccall libclangex.clang_HeaderSearch_copyExistingFileInfo(HS::CXHeaderSearch, FE::CXFileEntryRef)::CXHeaderFileInfo
 end
 
 function clang_HeaderFileInfo_dispose(HFI)
@@ -41574,8 +42324,8 @@ function clang_Preprocessor_getLastFPEvalPragmaLocation(PP)
     @ccall libclangex.clang_Preprocessor_getLastFPEvalPragmaLocation(PP::CXPreprocessor)::CXSourceLocation_
 end
 
-function clang_Preprocessor_isInImportingCXXNamedModules(PP)
-    @ccall libclangex.clang_Preprocessor_isInImportingCXXNamedModules(PP::CXPreprocessor)::Bool
+function clang_Preprocessor_isImportingCXXNamedModules(PP)
+    @ccall libclangex.clang_Preprocessor_isImportingCXXNamedModules(PP::CXPreprocessor)::Bool
 end
 
 function clang_Preprocessor_getModuleForLocation(PP, Loc, AllowTextual)
@@ -41985,6 +42735,8 @@ end
     CXTokenFlags_CommaAfterElided = 512
     CXTokenFlags_IsEditorPlaceholder = 1024
     CXTokenFlags_IsReinjected = 2048
+    CXTokenFlags_HasSeenNoTrivialPPDirective = 4096
+    CXTokenFlags_PhysicalStartOfLine = 8192
 end
 
 function clang_Token_getKind(Tok)
@@ -42913,6 +43665,7 @@ end
     CXOverloadCandidateSet_CSK_InitByUserDefinedConversion = 2
     CXOverloadCandidateSet_CSK_InitByConstructor = 3
     CXOverloadCandidateSet_CSK_AddressOfOverloadSet = 4
+    CXOverloadCandidateSet_CSK_CodeCompletion = 5
 end
 
 function clang_OverloadCandidateSet_create(Loc, CSK)
@@ -43116,10 +43869,6 @@ function clang_Scope_containedInPrototypeScope(S)
     @ccall libclangex.clang_Scope_containedInPrototypeScope(S::CXScope)::Bool
 end
 
-function clang_Scope_isConditionVarScope(S)
-    @ccall libclangex.clang_Scope_isConditionVarScope(S::CXScope)::Bool
-end
-
 function clang_Scope_hasUnrecoverableErrorOccurred(S)
     @ccall libclangex.clang_Scope_hasUnrecoverableErrorOccurred(S::CXScope)::Bool
 end
@@ -43262,7 +44011,7 @@ end
     CXScopeFlags_CompoundStmtScope = 4194304
     CXScopeFlags_ClassInheritanceScope = 8388608
     CXScopeFlags_CatchScope = 16777216
-    CXScopeFlags_ConditionVarScope = 33554432
+    CXScopeFlags_ExpansionStmtScope = 33554432
     CXScopeFlags_OpenMPOrderClauseScope = 67108864
     CXScopeFlags_LambdaScope = 134217728
 end
@@ -43277,14 +44026,6 @@ end
 
 function clang_Scope_setFlags(S, F)
     @ccall libclangex.clang_Scope_setFlags(S::CXScope, F::Cuint)::Cvoid
-end
-
-function clang_Scope_AddFlags(S, Flags)
-    @ccall libclangex.clang_Scope_AddFlags(S::CXScope, Flags::Cuint)::Cvoid
-end
-
-function clang_Scope_setIsConditionVarScope(S, InConditionVarScope)
-    @ccall libclangex.clang_Scope_setIsConditionVarScope(S::CXScope, InConditionVarScope::Bool)::Cvoid
 end
 
 function clang_Scope_getNextFunctionPrototypeIndex(S)
@@ -43333,11 +44074,12 @@ end
     CXAPValueKind_ComplexFloat = 6
     CXAPValueKind_LValue = 7
     CXAPValueKind_Vector = 8
-    CXAPValueKind_Array = 9
-    CXAPValueKind_Struct = 10
-    CXAPValueKind_Union = 11
-    CXAPValueKind_MemberPointer = 12
-    CXAPValueKind_AddrLabelDiff = 13
+    CXAPValueKind_Matrix = 9
+    CXAPValueKind_Array = 10
+    CXAPValueKind_Struct = 11
+    CXAPValueKind_Union = 12
+    CXAPValueKind_MemberPointer = 13
+    CXAPValueKind_AddrLabelDiff = 14
 end
 
 function clang_APValue_IndeterminateValue()
@@ -43651,12 +44393,13 @@ end
     CXClassification_CL_Void = 3
     CXClassification_CL_AddressableVoid = 4
     CXClassification_CL_DuplicateVectorComponents = 5
-    CXClassification_CL_MemberFunction = 6
-    CXClassification_CL_SubObjCPropertySetting = 7
-    CXClassification_CL_ClassTemporary = 8
-    CXClassification_CL_ArrayTemporary = 9
-    CXClassification_CL_ObjCMessageRValue = 10
-    CXClassification_CL_PRValue = 11
+    CXClassification_CL_DuplicateMatrixComponents = 6
+    CXClassification_CL_MemberFunction = 7
+    CXClassification_CL_SubObjCPropertySetting = 8
+    CXClassification_CL_ClassTemporary = 9
+    CXClassification_CL_ArrayTemporary = 10
+    CXClassification_CL_ObjCMessageRValue = 11
+    CXClassification_CL_PRValue = 12
 end
 
 @enum CXClassification_ModifiableType::UInt32 begin
@@ -45507,19 +46250,20 @@ end
     CXExpr_MLV_NotObjectType = 1
     CXExpr_MLV_IncompleteVoidType = 2
     CXExpr_MLV_DuplicateVectorComponents = 3
-    CXExpr_MLV_InvalidExpression = 4
-    CXExpr_MLV_LValueCast = 5
-    CXExpr_MLV_IncompleteType = 6
-    CXExpr_MLV_ConstQualified = 7
-    CXExpr_MLV_ConstQualifiedField = 8
-    CXExpr_MLV_ConstAddrSpace = 9
-    CXExpr_MLV_ArrayType = 10
-    CXExpr_MLV_NoSetterProperty = 11
-    CXExpr_MLV_MemberFunction = 12
-    CXExpr_MLV_SubObjCPropertySetting = 13
-    CXExpr_MLV_InvalidMessageExpression = 14
-    CXExpr_MLV_ClassTemporary = 15
-    CXExpr_MLV_ArrayTemporary = 16
+    CXExpr_MLV_DuplicateMatrixComponents = 4
+    CXExpr_MLV_InvalidExpression = 5
+    CXExpr_MLV_LValueCast = 6
+    CXExpr_MLV_IncompleteType = 7
+    CXExpr_MLV_ConstQualified = 8
+    CXExpr_MLV_ConstQualifiedField = 9
+    CXExpr_MLV_ConstAddrSpace = 10
+    CXExpr_MLV_ArrayType = 11
+    CXExpr_MLV_NoSetterProperty = 12
+    CXExpr_MLV_MemberFunction = 13
+    CXExpr_MLV_SubObjCPropertySetting = 14
+    CXExpr_MLV_InvalidMessageExpression = 15
+    CXExpr_MLV_ClassTemporary = 16
+    CXExpr_MLV_ArrayTemporary = 17
 end
 
 function clang_Expr_isModifiableLvalue(E, Ctx)
@@ -45570,8 +46314,8 @@ function clang_ConstantExpr_getStorageKindForType(T, Ctx)
     @ccall libclangex.clang_ConstantExpr_getStorageKindForType(T::CXType_, Ctx::CXASTContext)::CXConstantResultStorageKind
 end
 
-function clang_ShuffleVectorExpr_getShuffleMaskIdx(E, Ctx, N)
-    @ccall libclangex.clang_ShuffleVectorExpr_getShuffleMaskIdx(E::CXShuffleVectorExpr, Ctx::CXASTContext, N::Cuint)::LLVMGenericValueRef
+function clang_ShuffleVectorExpr_getShuffleMaskIdx(E, N)
+    @ccall libclangex.clang_ShuffleVectorExpr_getShuffleMaskIdx(E::CXShuffleVectorExpr, N::Cuint)::LLVMGenericValueRef
 end
 
 function clang_ExtVectorElementExpr_getEncodedElementAccess(E, Elts)
@@ -45814,10 +46558,6 @@ function clang_VAArgExpr_setSubExpr(E, Sub)
     @ccall libclangex.clang_VAArgExpr_setSubExpr(E::CXVAArgExpr, Sub::CXExpr)::Cvoid
 end
 
-function clang_VAArgExpr_setIsMicrosoftABI(E, IsMS)
-    @ccall libclangex.clang_VAArgExpr_setIsMicrosoftABI(E::CXVAArgExpr, IsMS::Bool)::Cvoid
-end
-
 function clang_VAArgExpr_setWrittenTypeInfo(E, TI)
     @ccall libclangex.clang_VAArgExpr_setWrittenTypeInfo(E::CXVAArgExpr, TI::CXTypeSourceInfo)::Cvoid
 end
@@ -45915,12 +46655,13 @@ end
     CXExpr_LV_NotObjectType = 1
     CXExpr_LV_IncompleteVoidType = 2
     CXExpr_LV_DuplicateVectorComponents = 3
-    CXExpr_LV_InvalidExpression = 4
-    CXExpr_LV_InvalidMessageExpression = 5
-    CXExpr_LV_MemberFunction = 6
-    CXExpr_LV_SubObjCPropertySetting = 7
-    CXExpr_LV_ClassTemporary = 8
-    CXExpr_LV_ArrayTemporary = 9
+    CXExpr_LV_DuplicateMatrixComponents = 4
+    CXExpr_LV_InvalidExpression = 5
+    CXExpr_LV_InvalidMessageExpression = 6
+    CXExpr_LV_MemberFunction = 7
+    CXExpr_LV_SubObjCPropertySetting = 8
+    CXExpr_LV_ClassTemporary = 9
+    CXExpr_LV_ArrayTemporary = 10
 end
 
 function clang_Expr_ClassifyLValue(E, Ctx)
@@ -46664,12 +47405,12 @@ end
     CXLookupResultKind_Ambiguous = 5
 end
 
-@enum CXAmbiguityKind::UInt32 begin
-    CXAmbiguityKind_AmbiguousBaseSubobjectTypes = 0
-    CXAmbiguityKind_AmbiguousBaseSubobjects = 1
-    CXAmbiguityKind_AmbiguousReference = 2
-    CXAmbiguityKind_AmbiguousReferenceToPlaceholderVariable = 3
-    CXAmbiguityKind_AmbiguousTagHiding = 4
+@enum CXLookupAmbiguityKind::UInt32 begin
+    CXLookupAmbiguityKind_AmbiguousBaseSubobjectTypes = 0
+    CXLookupAmbiguityKind_AmbiguousBaseSubobjects = 1
+    CXLookupAmbiguityKind_AmbiguousReference = 2
+    CXLookupAmbiguityKind_AmbiguousReferenceToPlaceholderVariable = 3
+    CXLookupAmbiguityKind_AmbiguousTagHiding = 4
 end
 
 function clang_LookupResult_getResultKind(LR)
@@ -46677,7 +47418,7 @@ function clang_LookupResult_getResultKind(LR)
 end
 
 function clang_LookupResult_getAmbiguityKind(LR)
-    @ccall libclangex.clang_LookupResult_getAmbiguityKind(LR::CXLookupResult)::CXAmbiguityKind
+    @ccall libclangex.clang_LookupResult_getAmbiguityKind(LR::CXLookupResult)::CXLookupAmbiguityKind
 end
 
 function clang_LookupResult_getFoundDecl(LR)
@@ -47203,12 +47944,12 @@ function clang_Sema_DeclareGlobalNewDelete(S)
     @ccall libclangex.clang_Sema_DeclareGlobalNewDelete(S::CXSema)::Cvoid
 end
 
-function clang_Sema_FindUsualDeallocationFunction(S, StartLoc, CanProvideSize, Overaligned, Name)
-    @ccall libclangex.clang_Sema_FindUsualDeallocationFunction(S::CXSema, StartLoc::CXSourceLocation_, CanProvideSize::Bool, Overaligned::Bool, Name::CXDeclarationName)::CXFunctionDecl
+function clang_Sema_FindUsualDeallocationFunction(S, StartLoc, CanProvideSize, Overaligned, Name, Diagnose)
+    @ccall libclangex.clang_Sema_FindUsualDeallocationFunction(S::CXSema, StartLoc::CXSourceLocation_, CanProvideSize::Bool, Overaligned::Bool, Name::CXDeclarationName, Diagnose::Bool)::CXFunctionDecl
 end
 
-function clang_Sema_FindDeallocationFunctionForDestructor(S, StartLoc, RD)
-    @ccall libclangex.clang_Sema_FindDeallocationFunctionForDestructor(S::CXSema, StartLoc::CXSourceLocation_, RD::CXCXXRecordDecl)::CXFunctionDecl
+function clang_Sema_FindDeallocationFunctionForDestructor(S, StartLoc, RD, Diagnose, LookForGlobal, Name)
+    @ccall libclangex.clang_Sema_FindDeallocationFunctionForDestructor(S::CXSema, StartLoc::CXSourceLocation_, RD::CXCXXRecordDecl, Diagnose::Bool, LookForGlobal::Bool, Name::CXDeclarationName)::CXFunctionDecl
 end
 
 function clang_Sema_FindFirstQualifierInScope(S, Sp, NNS)
@@ -47347,8 +48088,8 @@ function clang_Sema_BuildExtVectorType(S, T, ArraySize, AttrLoc)
     @ccall libclangex.clang_Sema_BuildExtVectorType(S::CXSema, T::CXQualType, ArraySize::CXExpr, AttrLoc::CXSourceLocation_)::CXQualType
 end
 
-function clang_Sema_BuildMemberPointerType(S, T, Class, Loc, Entity)
-    @ccall libclangex.clang_Sema_BuildMemberPointerType(S::CXSema, T::CXQualType, Class::CXQualType, Loc::CXSourceLocation_, Entity::CXDeclarationName)::CXQualType
+function clang_Sema_BuildMemberPointerType(S, T, SS, Cls, Loc, Entity)
+    @ccall libclangex.clang_Sema_BuildMemberPointerType(S::CXSema, T::CXQualType, SS::CXCXXScopeSpec, Cls::CXCXXRecordDecl, Loc::CXSourceLocation_, Entity::CXDeclarationName)::CXQualType
 end
 
 function clang_Sema_BuildBlockPointerType(S, T, Loc, Entity)
@@ -47439,8 +48180,8 @@ function clang_Sema_CreateBuiltinBinOp(S, OpLoc, Opc, LHSExpr, RHSExpr, IsInvali
     @ccall libclangex.clang_Sema_CreateBuiltinBinOp(S::CXSema, OpLoc::CXSourceLocation_, Opc::CXBinaryOperatorKind, LHSExpr::CXExpr, RHSExpr::CXExpr, IsInvalid::Ptr{Bool})::CXExpr
 end
 
-function clang_Sema_BuildInitList(S, LBraceLoc, InitArgList, NumInits, RBraceLoc, IsInvalid)
-    @ccall libclangex.clang_Sema_BuildInitList(S::CXSema, LBraceLoc::CXSourceLocation_, InitArgList::Ptr{CXExpr}, NumInits::Cuint, RBraceLoc::CXSourceLocation_, IsInvalid::Ptr{Bool})::CXExpr
+function clang_Sema_BuildInitList(S, LBraceLoc, InitArgList, NumInits, RBraceLoc, IsExplicit, IsInvalid)
+    @ccall libclangex.clang_Sema_BuildInitList(S::CXSema, LBraceLoc::CXSourceLocation_, InitArgList::Ptr{CXExpr}, NumInits::Cuint, RBraceLoc::CXSourceLocation_, IsExplicit::Bool, IsInvalid::Ptr{Bool})::CXExpr
 end
 
 function clang_Sema_BuildCXXNoexceptExpr(S, KeyLoc, Operand, RParen, IsInvalid)
@@ -47568,15 +48309,16 @@ function clang_Sema_BuildExpressionFromDeclTemplateArgument(S, Arg, ParamType, L
 end
 
 @enum CXCCEKind::UInt32 begin
-    CXCCEKind_CCEK_CaseValue = 0
-    CXCCEKind_CCEK_Enumerator = 1
-    CXCCEKind_CCEK_TemplateArg = 2
-    CXCCEKind_CCEK_InjectedTTP = 3
-    CXCCEKind_CCEK_ArrayBound = 4
-    CXCCEKind_CCEK_ExplicitBool = 5
-    CXCCEKind_CCEK_Noexcept = 6
-    CXCCEKind_CCEK_StaticAssertMessageSize = 7
-    CXCCEKind_CCEK_StaticAssertMessageData = 8
+    CXCCEKind_CaseValue = 0
+    CXCCEKind_Enumerator = 1
+    CXCCEKind_TemplateArg = 2
+    CXCCEKind_TempArgStrict = 3
+    CXCCEKind_ArrayBound = 4
+    CXCCEKind_ExplicitBool = 5
+    CXCCEKind_Noexcept = 6
+    CXCCEKind_StaticAssertMessageSize = 7
+    CXCCEKind_StaticAssertMessageData = 8
+    CXCCEKind_PackIndex = 9
 end
 
 function clang_Sema_BuildFunctionType(S, T, ParamTypes, NumParams, Loc, Entity, IsVariadic, CC)
@@ -47731,10 +48473,6 @@ function clang_InstantiatingTemplate_isInvalid(Inst)
     @ccall libclangex.clang_InstantiatingTemplate_isInvalid(Inst::CXInstantiatingTemplate)::Bool
 end
 
-function clang_InstantiatingTemplate_isAlreadyInstantiating(Inst)
-    @ccall libclangex.clang_InstantiatingTemplate_isAlreadyInstantiating(Inst::CXInstantiatingTemplate)::Bool
-end
-
 function clang_Sema_SubstTypeSourceInfo(S, T, TemplateArgs, Loc, Entity, AllowDeducedTST)
     @ccall libclangex.clang_Sema_SubstTypeSourceInfo(S::CXSema, T::CXTypeSourceInfo, TemplateArgs::CXMultiLevelTemplateArgumentList, Loc::CXSourceLocation_, Entity::CXDeclarationName, AllowDeducedTST::Bool)::CXTypeSourceInfo
 end
@@ -47885,17 +48623,16 @@ function clang_Sema_PreferredConditionType(S, K)
 end
 
 @enum CXFormatStringType::UInt32 begin
-    CXFormatStringType_FST_Scanf = 0
-    CXFormatStringType_FST_Printf = 1
-    CXFormatStringType_FST_NSString = 2
-    CXFormatStringType_FST_Strftime = 3
-    CXFormatStringType_FST_Strfmon = 4
-    CXFormatStringType_FST_Kprintf = 5
-    CXFormatStringType_FST_FreeBSDKPrintf = 6
-    CXFormatStringType_FST_OSTrace = 7
-    CXFormatStringType_FST_OSLog = 8
-    CXFormatStringType_FST_Syslog = 9
-    CXFormatStringType_FST_Unknown = 10
+    CXFormatStringType_Scanf = 0
+    CXFormatStringType_Printf = 1
+    CXFormatStringType_NSString = 2
+    CXFormatStringType_Strftime = 3
+    CXFormatStringType_Strfmon = 4
+    CXFormatStringType_Kprintf = 5
+    CXFormatStringType_FreeBSDKPrintf = 6
+    CXFormatStringType_OSTrace = 7
+    CXFormatStringType_OSLog = 8
+    CXFormatStringType_Unknown = 9
 end
 
 function clang_Sema_GetFormatStringType(Format)
@@ -47988,28 +48725,32 @@ end
 
 @enum CXAssignConvertType::UInt32 begin
     CXAssignConvertType_Compatible = 0
-    CXAssignConvertType_PointerToInt = 1
-    CXAssignConvertType_IntToPointer = 2
-    CXAssignConvertType_FunctionVoidPointer = 3
-    CXAssignConvertType_IncompatiblePointer = 4
-    CXAssignConvertType_IncompatibleFunctionPointer = 5
-    CXAssignConvertType_IncompatibleFunctionPointerStrict = 6
-    CXAssignConvertType_IncompatiblePointerSign = 7
-    CXAssignConvertType_CompatiblePointerDiscardsQualifiers = 8
-    CXAssignConvertType_IncompatiblePointerDiscardsQualifiers = 9
-    CXAssignConvertType_IncompatibleNestedPointerAddressSpaceMismatch = 10
-    CXAssignConvertType_IncompatibleNestedPointerQualifiers = 11
-    CXAssignConvertType_IncompatibleVectors = 12
-    CXAssignConvertType_IntToBlockPointer = 13
-    CXAssignConvertType_IncompatibleBlockPointer = 14
-    CXAssignConvertType_IncompatibleObjCQualifiedId = 15
-    CXAssignConvertType_IncompatibleObjCWeakRef = 16
-    CXAssignConvertType_Incompatible = 17
+    CXAssignConvertType_CompatibleVoidPtrToNonVoidPtr = 1
+    CXAssignConvertType_PointerToInt = 2
+    CXAssignConvertType_IntToPointer = 3
+    CXAssignConvertType_FunctionVoidPointer = 4
+    CXAssignConvertType_IncompatiblePointer = 5
+    CXAssignConvertType_IncompatibleFunctionPointer = 6
+    CXAssignConvertType_IncompatibleFunctionPointerStrict = 7
+    CXAssignConvertType_IncompatiblePointerSign = 8
+    CXAssignConvertType_CompatiblePointerDiscardsQualifiers = 9
+    CXAssignConvertType_IncompatiblePointerDiscardsQualifiers = 10
+    CXAssignConvertType_IncompatiblePointerDiscardsOverflowBehavior = 11
+    CXAssignConvertType_IncompatibleNestedPointerAddressSpaceMismatch = 12
+    CXAssignConvertType_IncompatibleNestedPointerQualifiers = 13
+    CXAssignConvertType_IncompatibleVectors = 14
+    CXAssignConvertType_IntToBlockPointer = 15
+    CXAssignConvertType_IncompatibleBlockPointer = 16
+    CXAssignConvertType_IncompatibleObjCQualifiedId = 17
+    CXAssignConvertType_IncompatibleObjCWeakRef = 18
+    CXAssignConvertType_IncompatibleOBTKinds = 19
+    CXAssignConvertType_CompatibleOBTDiscards = 20
+    CXAssignConvertType_Incompatible = 21
 end
 
 @enum CXAllowFoldKind::UInt32 begin
-    CXAllowFoldKind_NoFold = 0
-    CXAllowFoldKind_AllowFold = 1
+    CXAllowFoldKind_No = 0
+    CXAllowFoldKind_Allow = 1
 end
 
 function clang_Sema_CheckQualifiedFunctionForTypeId(S, T, Loc)
@@ -48291,8 +49032,7 @@ end
 @enum CXTemplateParameterListEqualKind::UInt32 begin
     CXTemplateParameterListEqualKind_TPL_TemplateMatch = 0
     CXTemplateParameterListEqualKind_TPL_TemplateTemplateParmMatch = 1
-    CXTemplateParameterListEqualKind_TPL_TemplateTemplateArgumentMatch = 2
-    CXTemplateParameterListEqualKind_TPL_TemplateParamsEquivalent = 3
+    CXTemplateParameterListEqualKind_TPL_TemplateParamsEquivalent = 2
 end
 
 function clang_Sema_TemplateParameterListsAreEqual(S, New, Old, Complain, Kind, TemplateArgLoc)
@@ -48373,8 +49113,12 @@ function clang_Sema_IsQualificationConversion(S, FromType, ToType, CStyle, ObjCL
     @ccall libclangex.clang_Sema_IsQualificationConversion(S::CXSema, FromType::CXQualType, ToType::CXQualType, CStyle::Bool, ObjCLifetimeConversion::Ptr{Bool})::Bool
 end
 
-function clang_Sema_IsFunctionConversion(S, FromType, ToType, ResultTy)
-    @ccall libclangex.clang_Sema_IsFunctionConversion(S::CXSema, FromType::CXQualType, ToType::CXQualType, ResultTy::Ptr{CXQualType})::Bool
+function clang_Sema_IsFunctionConversion(S, FromType, ToType)
+    @ccall libclangex.clang_Sema_IsFunctionConversion(S::CXSema, FromType::CXQualType, ToType::CXQualType)::Bool
+end
+
+function clang_Sema_TryFunctionConversion(S, FromType, ToType, ResultTy)
+    @ccall libclangex.clang_Sema_TryFunctionConversion(S::CXSema, FromType::CXQualType, ToType::CXQualType, ResultTy::Ptr{CXQualType})::Bool
 end
 
 function clang_Sema_isSameOrCompatibleFunctionType(S, Param, Arg)
@@ -48398,11 +49142,11 @@ function clang_Sema_getOptimizeOffPragmaLocation(S)
 end
 
 @enum CXVarArgKind::UInt32 begin
-    CXVarArgKind_VAK_Valid = 0
-    CXVarArgKind_VAK_ValidInCXX11 = 1
-    CXVarArgKind_VAK_Undefined = 2
-    CXVarArgKind_VAK_MSVCUndefined = 3
-    CXVarArgKind_VAK_Invalid = 4
+    CXVarArgKind_Valid = 0
+    CXVarArgKind_ValidInCXX11 = 1
+    CXVarArgKind_Undefined = 2
+    CXVarArgKind_MSVCUndefined = 3
+    CXVarArgKind_Invalid = 4
 end
 
 function clang_Sema_isValidVarArgType(S, Ty)
@@ -48478,11 +49222,11 @@ function clang_Sema_TemporaryMaterializationConversion(S, E, IsInvalid)
 end
 
 @enum CXVariadicCallType::UInt32 begin
-    CXVariadicCallType_VariadicFunction = 0
-    CXVariadicCallType_VariadicBlock = 1
-    CXVariadicCallType_VariadicMethod = 2
-    CXVariadicCallType_VariadicConstructor = 3
-    CXVariadicCallType_VariadicDoesNotApply = 4
+    CXVariadicCallType_Function = 0
+    CXVariadicCallType_Block = 1
+    CXVariadicCallType_Method = 2
+    CXVariadicCallType_Constructor = 3
+    CXVariadicCallType_DoesNotApply = 4
 end
 
 function clang_Sema_DefaultVariadicArgumentPromotion(S, E, CT, FDecl, IsInvalid)
@@ -48490,11 +49234,11 @@ function clang_Sema_DefaultVariadicArgumentPromotion(S, E, CT, FDecl, IsInvalid)
 end
 
 @enum CXArithConvKind::UInt32 begin
-    CXArithConvKind_ACK_Arithmetic = 0
-    CXArithConvKind_ACK_BitwiseOp = 1
-    CXArithConvKind_ACK_Comparison = 2
-    CXArithConvKind_ACK_Conditional = 3
-    CXArithConvKind_ACK_CompAssign = 4
+    CXArithConvKind_Arithmetic = 0
+    CXArithConvKind_BitwiseOp = 1
+    CXArithConvKind_Comparison = 2
+    CXArithConvKind_Conditional = 3
+    CXArithConvKind_CompAssign = 4
 end
 
 function clang_Sema_UsualArithmeticConversions(S, LHS, RHS, Loc, ACK, LHSOut, RHSOut)
@@ -48506,8 +49250,8 @@ function clang_Sema_prepareVectorSplat(S, VectorTy, SplattedExpr, IsInvalid)
 end
 
 @enum CXTrivialABIHandling::UInt32 begin
-    CXTrivialABIHandling_TAH_IgnoreTrivialABI = 0
-    CXTrivialABIHandling_TAH_ConsiderTrivialABI = 1
+    CXTrivialABIHandling_IgnoreTrivialABI = 0
+    CXTrivialABIHandling_ConsiderTrivialABI = 1
 end
 
 function clang_Sema_SpecialMemberIsTrivial(S, MD, CSM, TAH, Diagnose)
@@ -48880,7 +49624,8 @@ end
     CXExpressionKind_EK_Decltype = 0
     CXExpressionKind_EK_TemplateArgument = 1
     CXExpressionKind_EK_AttrArgument = 2
-    CXExpressionKind_EK_Other = 3
+    CXExpressionKind_EK_VariableInit = 3
+    CXExpressionKind_EK_Other = 4
 end
 
 function clang_Sema_currentEvaluationContext(S)
@@ -48893,10 +49638,6 @@ end
 
 function clang_ExpressionEvaluationContextRecord_getNumCleanupObjects(Rec)
     @ccall libclangex.clang_ExpressionEvaluationContextRecord_getNumCleanupObjects(Rec::CXExpressionEvaluationContextRecord)::Cuint
-end
-
-function clang_ExpressionEvaluationContextRecord_getNumTypos(Rec)
-    @ccall libclangex.clang_ExpressionEvaluationContextRecord_getNumTypos(Rec::CXExpressionEvaluationContextRecord)::Cuint
 end
 
 function clang_ExpressionEvaluationContextRecord_getManglingContextDecl(Rec)
@@ -48952,9 +49693,9 @@ function clang_Sema_IdentifyCUDAPreference(S, Caller, Callee)
 end
 
 @enum CXAllocationFunctionScope::UInt32 begin
-    CXAllocationFunctionScope_AFS_Global = 0
-    CXAllocationFunctionScope_AFS_Class = 1
-    CXAllocationFunctionScope_AFS_Both = 2
+    CXAllocationFunctionScope_Global = 0
+    CXAllocationFunctionScope_Class = 1
+    CXAllocationFunctionScope_Both = 2
 end
 
 function clang_Sema_FindAllocationFunctions(S, StartLoc, Range_begin, Range_end, NewScope, DeleteScope, AllocType, IsArray, PassAlignment, PlaceArgs, NumPlaceArgs, OperatorNew, OperatorDelete, Diagnose)
@@ -49051,8 +49792,8 @@ function clang_Sema_SubstBaseSpecifiers(S, Instantiation, Pattern, TemplateArgs)
     @ccall libclangex.clang_Sema_SubstBaseSpecifiers(S::CXSema, Instantiation::CXCXXRecordDecl, Pattern::CXCXXRecordDecl, TemplateArgs::CXMultiLevelTemplateArgumentList)::Bool
 end
 
-function clang_Sema_SubstTemplateName(S, QualifierLoc, Name, Loc, TemplateArgs)
-    @ccall libclangex.clang_Sema_SubstTemplateName(S::CXSema, QualifierLoc::CXNestedNameSpecifierLoc, Name::CXTemplateName, Loc::CXSourceLocation_, TemplateArgs::CXMultiLevelTemplateArgumentList)::CXTemplateName
+function clang_Sema_SubstTemplateName(S, TemplateKWLoc, QualifierLoc, Name, NameLoc, TemplateArgs)
+    @ccall libclangex.clang_Sema_SubstTemplateName(S::CXSema, TemplateKWLoc::CXSourceLocation_, QualifierLoc::CXNestedNameSpecifierLoc, Name::CXTemplateName, NameLoc::CXSourceLocation_, TemplateArgs::CXMultiLevelTemplateArgumentList)::CXTemplateName
 end
 
 function clang_Sema_InstantiateInClassInitializer(S, PointOfInstantiation, Instantiation, Pattern, TemplateArgs)
@@ -49071,8 +49812,8 @@ function clang_Sema_PerformDependentDiagnostics(S, Pattern, TemplateArgs)
     @ccall libclangex.clang_Sema_PerformDependentDiagnostics(S::CXSema, Pattern::CXDeclContext, TemplateArgs::CXMultiLevelTemplateArgumentList)::Cvoid
 end
 
-function clang_Sema_CheckMultiplyDivideOperands(S, LHS, RHS, Loc, IsCompAssign, IsDivide)
-    @ccall libclangex.clang_Sema_CheckMultiplyDivideOperands(S::CXSema, LHS::Ptr{CXExpr}, RHS::Ptr{CXExpr}, Loc::CXSourceLocation_, IsCompAssign::Bool, IsDivide::Bool)::CXQualType
+function clang_Sema_CheckMultiplyDivideOperands(S, LHS, RHS, Loc, Opc)
+    @ccall libclangex.clang_Sema_CheckMultiplyDivideOperands(S::CXSema, LHS::Ptr{CXExpr}, RHS::Ptr{CXExpr}, Loc::CXSourceLocation_, Opc::CXBinaryOperatorKind)::CXQualType
 end
 
 function clang_Sema_CheckRemainderOperands(S, LHS, RHS, Loc, IsCompAssign)
@@ -49083,8 +49824,8 @@ function clang_Sema_CheckAdditionOperands(S, LHS, RHS, Loc, Opc, IsCompAssign, C
     @ccall libclangex.clang_Sema_CheckAdditionOperands(S::CXSema, LHS::Ptr{CXExpr}, RHS::Ptr{CXExpr}, Loc::CXSourceLocation_, Opc::CXBinaryOperatorKind, IsCompAssign::Bool, CompLHSTy::Ptr{CXQualType})::CXQualType
 end
 
-function clang_Sema_CheckSubtractionOperands(S, LHS, RHS, Loc, IsCompAssign, CompLHSTy)
-    @ccall libclangex.clang_Sema_CheckSubtractionOperands(S::CXSema, LHS::Ptr{CXExpr}, RHS::Ptr{CXExpr}, Loc::CXSourceLocation_, IsCompAssign::Bool, CompLHSTy::Ptr{CXQualType})::CXQualType
+function clang_Sema_CheckSubtractionOperands(S, LHS, RHS, Loc, Opc, IsCompAssign, CompLHSTy)
+    @ccall libclangex.clang_Sema_CheckSubtractionOperands(S::CXSema, LHS::Ptr{CXExpr}, RHS::Ptr{CXExpr}, Loc::CXSourceLocation_, Opc::CXBinaryOperatorKind, IsCompAssign::Bool, CompLHSTy::Ptr{CXQualType})::CXQualType
 end
 
 function clang_Sema_CheckShiftOperands(S, LHS, RHS, Loc, Opc, IsCompAssign)
@@ -49115,8 +49856,22 @@ function clang_Sema_CheckExtVectorCast(S, R_begin, R_end, DestTy, CastExpr, Kind
     @ccall libclangex.clang_Sema_CheckExtVectorCast(S::CXSema, R_begin::CXSourceLocation_, R_end::CXSourceLocation_, DestTy::CXQualType, CastExpr::CXExpr, Kind::Ptr{CXCastKind}, IsInvalid::Ptr{Bool})::CXExpr
 end
 
-function clang_Sema_CheckMemberPointerConversion(S, From, ToType, Kind, IgnoreBaseAccess)
-    @ccall libclangex.clang_Sema_CheckMemberPointerConversion(S::CXSema, From::CXExpr, ToType::CXQualType, Kind::Ptr{CXCastKind}, IgnoreBaseAccess::Bool)::Bool
+@enum CXMemberPointerConversionResult::UInt32 begin
+    CXMemberPointerConversionResult_Success = 0
+    CXMemberPointerConversionResult_DifferentPointee = 1
+    CXMemberPointerConversionResult_NotDerived = 2
+    CXMemberPointerConversionResult_Ambiguous = 3
+    CXMemberPointerConversionResult_Virtual = 4
+    CXMemberPointerConversionResult_Inaccessible = 5
+end
+
+@enum CXMemberPointerConversionDirection::Int8 begin
+    CXMemberPointerConversionDirection_Downcast = 0
+    CXMemberPointerConversionDirection_Upcast = -1
+end
+
+function clang_Sema_CheckMemberPointerConversion(S, FromType, ToPtrType, Kind, CheckLoc, OpRange_begin, OpRange_end, IgnoreBaseAccess, Direction)
+    @ccall libclangex.clang_Sema_CheckMemberPointerConversion(S::CXSema, FromType::CXQualType, ToPtrType::CXMemberPointerType, Kind::Ptr{CXCastKind}, CheckLoc::CXSourceLocation_, OpRange_begin::CXSourceLocation_, OpRange_end::CXSourceLocation_, IgnoreBaseAccess::Bool, Direction::CXMemberPointerConversionDirection)::CXMemberPointerConversionResult
 end
 
 function clang_Sema_CheckExplicitObjectOverride(S, New, Old)
@@ -49291,8 +50046,13 @@ function clang_Sema_LoadExternalVTableUses(S)
     @ccall libclangex.clang_Sema_LoadExternalVTableUses(S::CXSema)::Cvoid
 end
 
-function clang_Sema_EvaluateStaticAssertMessageAsString(S, Message, Ctx, ErrorOnInvalidMessage, Ok)
-    @ccall libclangex.clang_Sema_EvaluateStaticAssertMessageAsString(S::CXSema, Message::CXExpr, Ctx::CXASTContext, ErrorOnInvalidMessage::Bool, Ok::Ptr{Bool})::CXString
+@enum CXStringEvaluationContext::UInt32 begin
+    CXStringEvaluationContext_StaticAssert = 0
+    CXStringEvaluationContext_Asm = 1
+end
+
+function clang_Sema_EvaluateAsString(S, Message, Ctx, EvalContext, ErrorOnInvalidMessage, Ok)
+    @ccall libclangex.clang_Sema_EvaluateAsString(S::CXSema, Message::CXExpr, Ctx::CXASTContext, EvalContext::CXStringEvaluationContext, ErrorOnInvalidMessage::Bool, Ok::Ptr{Bool})::CXString
 end
 
 function clang_Sema_AreConstraintExpressionsEqual(S, Old, OldConstr, New, NewConstr)
@@ -49413,15 +50173,15 @@ function clang_Sema_getTemplateNameKindForDiagnostics(S, Name)
 end
 
 @enum CXNonTagKind::UInt32 begin
-    CXNonTagKind_NTK_NonStruct = 0
-    CXNonTagKind_NTK_NonClass = 1
-    CXNonTagKind_NTK_NonUnion = 2
-    CXNonTagKind_NTK_NonEnum = 3
-    CXNonTagKind_NTK_Typedef = 4
-    CXNonTagKind_NTK_TypeAlias = 5
-    CXNonTagKind_NTK_Template = 6
-    CXNonTagKind_NTK_TypeAliasTemplate = 7
-    CXNonTagKind_NTK_TemplateTemplateArgument = 8
+    CXNonTagKind_NonStruct = 0
+    CXNonTagKind_NonClass = 1
+    CXNonTagKind_NonUnion = 2
+    CXNonTagKind_NonEnum = 3
+    CXNonTagKind_Typedef = 4
+    CXNonTagKind_TypeAlias = 5
+    CXNonTagKind_Template = 6
+    CXNonTagKind_TypeAliasTemplate = 7
+    CXNonTagKind_TemplateTemplateArgument = 8
 end
 
 function clang_Sema_getNonTagTypeDeclKind(S, D, TTK)
@@ -49629,14 +50389,15 @@ end
     CXFormatArgumentPassingKind_FAPK_Fixed = 0
     CXFormatArgumentPassingKind_FAPK_Variadic = 1
     CXFormatArgumentPassingKind_FAPK_VAList = 2
+    CXFormatArgumentPassingKind_FAPK_Elsewhere = 3
 end
 
 function clang_Sema_getMoreSpecializedTemplate(S, FT1, FT2, Loc, TPOC, NumCallArguments1, RawObj1Ty, RawObj2Ty, Reversed)
     @ccall libclangex.clang_Sema_getMoreSpecializedTemplate(S::CXSema, FT1::CXFunctionTemplateDecl, FT2::CXFunctionTemplateDecl, Loc::CXSourceLocation_, TPOC::CXTPOC, NumCallArguments1::Cuint, RawObj1Ty::CXQualType, RawObj2Ty::CXQualType, Reversed::Bool)::CXFunctionTemplateDecl
 end
 
-function clang_Sema_getFormatStringInfo(Format, IsCXXMember, IsVariadic, FormatIdx, FirstDataArg, ArgPassingKind)
-    @ccall libclangex.clang_Sema_getFormatStringInfo(Format::CXFormatAttr, IsCXXMember::Bool, IsVariadic::Bool, FormatIdx::Ptr{Cuint}, FirstDataArg::Ptr{Cuint}, ArgPassingKind::Ptr{CXFormatArgumentPassingKind})::Bool
+function clang_Sema_getFormatStringInfo(Format, HasImplicitThisParam, IsVariadic, FormatIdx, FirstDataArg, ArgPassingKind)
+    @ccall libclangex.clang_Sema_getFormatStringInfo(Format::CXFormatAttr, HasImplicitThisParam::Bool, IsVariadic::Bool, FormatIdx::Ptr{Cuint}, FirstDataArg::Ptr{Cuint}, ArgPassingKind::Ptr{CXFormatArgumentPassingKind})::Bool
 end
 
 function clang_Sema_DefineDefaultedComparison(S, Loc, FD, DCK)
@@ -49667,8 +50428,8 @@ function clang_Sema_BuildCXXNew(S, Range, UseGlobal, PlacementLParen, PlacementA
     @ccall libclangex.clang_Sema_BuildCXXNew(S::CXSema, Range::CXSourceRange_, UseGlobal::Bool, PlacementLParen::CXSourceLocation_, PlacementArgs::Ptr{CXExpr}, NumPlacementArgs::Cuint, PlacementRParen::CXSourceLocation_, TypeIdParens::CXSourceRange_, AllocType::CXQualType, AllocTypeInfo::CXTypeSourceInfo, HasArraySize::Bool, ArraySize::CXExpr, DirectInitRange::CXSourceRange_, Initializer::CXExpr, IsInvalid::Ptr{Bool})::CXExpr
 end
 
-function clang_Sema_CheckTemplateIdType(S, Template, TemplateLoc, TemplateArgs)
-    @ccall libclangex.clang_Sema_CheckTemplateIdType(S::CXSema, Template::CXTemplateName, TemplateLoc::CXSourceLocation_, TemplateArgs::CXTemplateArgumentListInfo)::CXQualType
+function clang_Sema_CheckTemplateIdType(S, Keyword, Template, TemplateLoc, TemplateArgs, Scp, ForNestedNameSpecifier)
+    @ccall libclangex.clang_Sema_CheckTemplateIdType(S::CXSema, Keyword::CXElaboratedTypeKeyword, Template::CXTemplateName, TemplateLoc::CXSourceLocation_, TemplateArgs::CXTemplateArgumentListInfo, Scp::CXScope, ForNestedNameSpecifier::Bool)::CXQualType
 end
 
 function clang_Sema_ActOnStartOfFunctionDef(S, Scp, D)
@@ -49724,8 +50485,8 @@ function clang_TemplateDeductionInfo_getCallArgIndex(Info)
 end
 
 @enum CXCorrectTypoKind::UInt32 begin
-    CXCorrectTypoKind_CTK_NonError = 0
-    CXCorrectTypoKind_CTK_ErrorRecovery = 1
+    CXCorrectTypoKind_NonError = 0
+    CXCorrectTypoKind_ErrorRecovery = 1
 end
 
 @enum CXCorrectionCandidateCallbackKind::UInt32 begin
@@ -49786,8 +50547,8 @@ function clang_ASTReader_getOriginalSourceFile(ASTFileName, FileMgr, Diags)
     @ccall libclangex.clang_ASTReader_getOriginalSourceFile(ASTFileName::Ptr{Cchar}, FileMgr::CXFileManager, Diags::CXDiagnosticsEngine)::CXString
 end
 
-function clang_ASTReader_isAcceptableASTFile(Filename, FileMgr, LangOpts, TargetOpts, PPOpts, ExistingModuleCachePath, RequireStrictOptionMatches)
-    @ccall libclangex.clang_ASTReader_isAcceptableASTFile(Filename::Ptr{Cchar}, FileMgr::CXFileManager, LangOpts::CXLangOptions, TargetOpts::CXTargetOptions, PPOpts::CXPreprocessorOptions, ExistingModuleCachePath::Ptr{Cchar}, RequireStrictOptionMatches::Bool)::Bool
+function clang_ASTReader_isAcceptableASTFile(Filename, FileMgr, LangOpts, CGOpts, TargetOpts, PPOpts, HSOpts, SpecificModuleCachePath, RequireStrictOptionMatches)
+    @ccall libclangex.clang_ASTReader_isAcceptableASTFile(Filename::Ptr{Cchar}, FileMgr::CXFileManager, LangOpts::CXLangOptions, CGOpts::CXCodeGenOptions, TargetOpts::CXTargetOptions, PPOpts::CXPreprocessorOptions, HSOpts::CXHeaderSearchOptions, SpecificModuleCachePath::Ptr{Cchar}, RequireStrictOptionMatches::Bool)::Bool
 end
 
 @enum CXAnalysisConstraints::UInt32 begin
@@ -50312,23 +51073,19 @@ end
     CXScanningMode_DependencyDirectivesScan = 1
 end
 
-@enum CXScanningOutputFormat::UInt32 begin
-    CXScanningOutputFormat_Make = 0
-    CXScanningOutputFormat_Full = 1
-    CXScanningOutputFormat_P1689 = 2
-end
-
 @enum CXScanningOptimizations::UInt32 begin
     CXScanningOptimizations_None = 0
     CXScanningOptimizations_HeaderSearch = 1
     CXScanningOptimizations_SystemWarnings = 2
     CXScanningOptimizations_VFS = 4
     CXScanningOptimizations_Macros = 8
-    CXScanningOptimizations_All = 15
+    CXScanningOptimizations_IgnoreCWD = 16
+    CXScanningOptimizations_All = 31
+    CXScanningOptimizations_Default = 15
 end
 
-function clang_DependencyScanningService_create(Mode, Format, OptimizeArgs, EagerLoadModules)
-    @ccall libclangex.clang_DependencyScanningService_create(Mode::CXScanningMode, Format::CXScanningOutputFormat, OptimizeArgs::CXScanningOptimizations, EagerLoadModules::Bool)::CXDependencyScanningService
+function clang_DependencyScanningService_create(Mode, OptimizeArgs, EagerLoadModules)
+    @ccall libclangex.clang_DependencyScanningService_create(Mode::CXScanningMode, OptimizeArgs::CXScanningOptimizations, EagerLoadModules::Bool)::CXDependencyScanningService
 end
 
 function clang_DependencyScanningService_dispose(S)
@@ -50337,10 +51094,6 @@ end
 
 function clang_DependencyScanningService_getMode(S)
     @ccall libclangex.clang_DependencyScanningService_getMode(S::CXDependencyScanningService)::CXScanningMode
-end
-
-function clang_DependencyScanningService_getFormat(S)
-    @ccall libclangex.clang_DependencyScanningService_getFormat(S::CXDependencyScanningService)::CXScanningOutputFormat
 end
 
 function clang_DependencyScanningService_getOptimizeArgs(S)

@@ -54,14 +54,6 @@ struct ObjCSubscriptRefExpr <: AbstractObjCSubscriptRefExpr
 end
 
 """
-    struct ObjCStringLiteral <: AbstractObjCStringLiteral
-Hold a pointer to a `clang::ObjCStringLiteral` object.
-"""
-struct ObjCStringLiteral <: AbstractObjCStringLiteral
-    ptr::CXObjCStringLiteral
-end
-
-"""
     struct ObjCSelectorExpr <: AbstractObjCSelectorExpr
 Hold a pointer to a `clang::ObjCSelectorExpr` object.
 """
@@ -83,6 +75,46 @@ Hold a pointer to a `clang::ObjCPropertyRefExpr` object.
 """
 struct ObjCPropertyRefExpr <: AbstractObjCPropertyRefExpr
     ptr::CXObjCPropertyRefExpr
+end
+
+"""
+    struct ObjCObjectLiteral <: AbstractObjCObjectLiteral
+Hold a pointer to a `clang::ObjCObjectLiteral` object.
+"""
+struct ObjCObjectLiteral <: AbstractObjCObjectLiteral
+    ptr::CXObjCObjectLiteral
+end
+
+"""
+    struct ObjCStringLiteral <: AbstractObjCStringLiteral
+Hold a pointer to a `clang::ObjCStringLiteral` object.
+"""
+struct ObjCStringLiteral <: AbstractObjCStringLiteral
+    ptr::CXObjCStringLiteral
+end
+
+"""
+    struct ObjCDictionaryLiteral <: AbstractObjCDictionaryLiteral
+Hold a pointer to a `clang::ObjCDictionaryLiteral` object.
+"""
+struct ObjCDictionaryLiteral <: AbstractObjCDictionaryLiteral
+    ptr::CXObjCDictionaryLiteral
+end
+
+"""
+    struct ObjCBoxedExpr <: AbstractObjCBoxedExpr
+Hold a pointer to a `clang::ObjCBoxedExpr` object.
+"""
+struct ObjCBoxedExpr <: AbstractObjCBoxedExpr
+    ptr::CXObjCBoxedExpr
+end
+
+"""
+    struct ObjCArrayLiteral <: AbstractObjCArrayLiteral
+Hold a pointer to a `clang::ObjCArrayLiteral` object.
+"""
+struct ObjCArrayLiteral <: AbstractObjCArrayLiteral
+    ptr::CXObjCArrayLiteral
 end
 
 """
@@ -126,22 +158,6 @@ struct ObjCEncodeExpr <: AbstractObjCEncodeExpr
 end
 
 """
-    struct ObjCDictionaryLiteral <: AbstractObjCDictionaryLiteral
-Hold a pointer to a `clang::ObjCDictionaryLiteral` object.
-"""
-struct ObjCDictionaryLiteral <: AbstractObjCDictionaryLiteral
-    ptr::CXObjCDictionaryLiteral
-end
-
-"""
-    struct ObjCBoxedExpr <: AbstractObjCBoxedExpr
-Hold a pointer to a `clang::ObjCBoxedExpr` object.
-"""
-struct ObjCBoxedExpr <: AbstractObjCBoxedExpr
-    ptr::CXObjCBoxedExpr
-end
-
-"""
     struct ObjCBoolLiteralExpr <: AbstractObjCBoolLiteralExpr
 Hold a pointer to a `clang::ObjCBoolLiteralExpr` object.
 """
@@ -158,14 +174,6 @@ struct ObjCAvailabilityCheckExpr <: AbstractObjCAvailabilityCheckExpr
 end
 
 """
-    struct ObjCArrayLiteral <: AbstractObjCArrayLiteral
-Hold a pointer to a `clang::ObjCArrayLiteral` object.
-"""
-struct ObjCArrayLiteral <: AbstractObjCArrayLiteral
-    ptr::CXObjCArrayLiteral
-end
-
-"""
     struct OMPIteratorExpr <: AbstractOMPIteratorExpr
 Hold a pointer to a `clang::OMPIteratorExpr` object.
 """
@@ -179,6 +187,22 @@ Hold a pointer to a `clang::OMPArrayShapingExpr` object.
 """
 struct OMPArrayShapingExpr <: AbstractOMPArrayShapingExpr
     ptr::CXOMPArrayShapingExpr
+end
+
+"""
+    struct MatrixSingleSubscriptExpr <: AbstractMatrixSingleSubscriptExpr
+Hold a pointer to a `clang::MatrixSingleSubscriptExpr` object.
+"""
+struct MatrixSingleSubscriptExpr <: AbstractMatrixSingleSubscriptExpr
+    ptr::CXMatrixSingleSubscriptExpr
+end
+
+"""
+    struct MatrixElementExpr <: AbstractMatrixElementExpr
+Hold a pointer to a `clang::MatrixElementExpr` object.
+"""
+struct MatrixElementExpr <: AbstractMatrixElementExpr
+    ptr::CXMatrixElementExpr
 end
 
 """
@@ -230,6 +254,14 @@ struct CStyleCastExpr <: AbstractCStyleCastExpr
 end
 
 """
+    struct CXXReflectExpr <: AbstractCXXReflectExpr
+Hold a pointer to a `clang::CXXReflectExpr` object.
+"""
+struct CXXReflectExpr <: AbstractCXXReflectExpr
+    ptr::CXCXXReflectExpr
+end
+
+"""
     struct CXXParenListInitExpr <: AbstractCXXParenListInitExpr
 Hold a pointer to a `clang::CXXParenListInitExpr` object.
 """
@@ -238,11 +270,27 @@ struct CXXParenListInitExpr <: AbstractCXXParenListInitExpr
 end
 
 """
+    struct CXXExpansionSelectExpr <: AbstractCXXExpansionSelectExpr
+Hold a pointer to a `clang::CXXExpansionSelectExpr` object.
+"""
+struct CXXExpansionSelectExpr <: AbstractCXXExpansionSelectExpr
+    ptr::CXCXXExpansionSelectExpr
+end
+
+"""
     struct ArraySectionExpr <: AbstractArraySectionExpr
 Hold a pointer to a `clang::ArraySectionExpr` object.
 """
 struct ArraySectionExpr <: AbstractArraySectionExpr
     ptr::CXArraySectionExpr
+end
+
+"""
+    struct UnresolvedSYCLKernelCallStmt <: AbstractUnresolvedSYCLKernelCallStmt
+Hold a pointer to a `clang::UnresolvedSYCLKernelCallStmt` object.
+"""
+struct UnresolvedSYCLKernelCallStmt <: AbstractUnresolvedSYCLKernelCallStmt
+    ptr::CXUnresolvedSYCLKernelCallStmt
 end
 
 """
@@ -318,6 +366,14 @@ struct OpenACCEnterDataConstruct <: AbstractOpenACCEnterDataConstruct
 end
 
 """
+    struct OpenACCCacheConstruct <: AbstractOpenACCCacheConstruct
+Hold a pointer to a `clang::OpenACCCacheConstruct` object.
+"""
+struct OpenACCCacheConstruct <: AbstractOpenACCCacheConstruct
+    ptr::CXOpenACCCacheConstruct
+end
+
+"""
     struct OpenACCAssociatedStmtConstruct <: AbstractOpenACCAssociatedStmtConstruct
 Hold a pointer to a `clang::OpenACCAssociatedStmtConstruct` object.
 """
@@ -363,6 +419,14 @@ Hold a pointer to a `clang::OpenACCCombinedConstruct` object.
 """
 struct OpenACCCombinedConstruct <: AbstractOpenACCCombinedConstruct
     ptr::CXOpenACCCombinedConstruct
+end
+
+"""
+    struct OpenACCAtomicConstruct <: AbstractOpenACCAtomicConstruct
+Hold a pointer to a `clang::OpenACCAtomicConstruct` object.
+"""
+struct OpenACCAtomicConstruct <: AbstractOpenACCAtomicConstruct
+    ptr::CXOpenACCAtomicConstruct
 end
 
 """
@@ -646,46 +710,6 @@ struct OMPLoopBasedDirective <: AbstractOMPLoopBasedDirective
 end
 
 """
-    struct OMPLoopTransformationDirective <: AbstractOMPLoopTransformationDirective
-Hold a pointer to a `clang::OMPLoopTransformationDirective` object.
-"""
-struct OMPLoopTransformationDirective <: AbstractOMPLoopTransformationDirective
-    ptr::CXOMPLoopTransformationDirective
-end
-
-"""
-    struct OMPUnrollDirective <: AbstractOMPUnrollDirective
-Hold a pointer to a `clang::OMPUnrollDirective` object.
-"""
-struct OMPUnrollDirective <: AbstractOMPUnrollDirective
-    ptr::CXOMPUnrollDirective
-end
-
-"""
-    struct OMPTileDirective <: AbstractOMPTileDirective
-Hold a pointer to a `clang::OMPTileDirective` object.
-"""
-struct OMPTileDirective <: AbstractOMPTileDirective
-    ptr::CXOMPTileDirective
-end
-
-"""
-    struct OMPReverseDirective <: AbstractOMPReverseDirective
-Hold a pointer to a `clang::OMPReverseDirective` object.
-"""
-struct OMPReverseDirective <: AbstractOMPReverseDirective
-    ptr::CXOMPReverseDirective
-end
-
-"""
-    struct OMPInterchangeDirective <: AbstractOMPInterchangeDirective
-Hold a pointer to a `clang::OMPInterchangeDirective` object.
-"""
-struct OMPInterchangeDirective <: AbstractOMPInterchangeDirective
-    ptr::CXOMPInterchangeDirective
-end
-
-"""
     struct OMPLoopDirective <: AbstractOMPLoopDirective
 Hold a pointer to a `clang::OMPLoopDirective` object.
 """
@@ -966,6 +990,62 @@ struct OMPDistributeDirective <: AbstractOMPDistributeDirective
 end
 
 """
+    struct OMPCanonicalLoopNestTransformationDirective <: AbstractOMPCanonicalLoopNestTransformationDirective
+Hold a pointer to a `clang::OMPCanonicalLoopNestTransformationDirective` object.
+"""
+struct OMPCanonicalLoopNestTransformationDirective <: AbstractOMPCanonicalLoopNestTransformationDirective
+    ptr::CXOMPCanonicalLoopNestTransformationDirective
+end
+
+"""
+    struct OMPUnrollDirective <: AbstractOMPUnrollDirective
+Hold a pointer to a `clang::OMPUnrollDirective` object.
+"""
+struct OMPUnrollDirective <: AbstractOMPUnrollDirective
+    ptr::CXOMPUnrollDirective
+end
+
+"""
+    struct OMPTileDirective <: AbstractOMPTileDirective
+Hold a pointer to a `clang::OMPTileDirective` object.
+"""
+struct OMPTileDirective <: AbstractOMPTileDirective
+    ptr::CXOMPTileDirective
+end
+
+"""
+    struct OMPStripeDirective <: AbstractOMPStripeDirective
+Hold a pointer to a `clang::OMPStripeDirective` object.
+"""
+struct OMPStripeDirective <: AbstractOMPStripeDirective
+    ptr::CXOMPStripeDirective
+end
+
+"""
+    struct OMPSplitDirective <: AbstractOMPSplitDirective
+Hold a pointer to a `clang::OMPSplitDirective` object.
+"""
+struct OMPSplitDirective <: AbstractOMPSplitDirective
+    ptr::CXOMPSplitDirective
+end
+
+"""
+    struct OMPReverseDirective <: AbstractOMPReverseDirective
+Hold a pointer to a `clang::OMPReverseDirective` object.
+"""
+struct OMPReverseDirective <: AbstractOMPReverseDirective
+    ptr::CXOMPReverseDirective
+end
+
+"""
+    struct OMPInterchangeDirective <: AbstractOMPInterchangeDirective
+Hold a pointer to a `clang::OMPInterchangeDirective` object.
+"""
+struct OMPInterchangeDirective <: AbstractOMPInterchangeDirective
+    ptr::CXOMPInterchangeDirective
+end
+
+"""
     struct OMPInteropDirective <: AbstractOMPInteropDirective
 Hold a pointer to a `clang::OMPInteropDirective` object.
 """
@@ -1014,6 +1094,22 @@ struct OMPCriticalDirective <: AbstractOMPCriticalDirective
 end
 
 """
+    struct OMPCanonicalLoopSequenceTransformationDirective <: AbstractOMPCanonicalLoopSequenceTransformationDirective
+Hold a pointer to a `clang::OMPCanonicalLoopSequenceTransformationDirective` object.
+"""
+struct OMPCanonicalLoopSequenceTransformationDirective <: AbstractOMPCanonicalLoopSequenceTransformationDirective
+    ptr::CXOMPCanonicalLoopSequenceTransformationDirective
+end
+
+"""
+    struct OMPFuseDirective <: AbstractOMPFuseDirective
+Hold a pointer to a `clang::OMPFuseDirective` object.
+"""
+struct OMPFuseDirective <: AbstractOMPFuseDirective
+    ptr::CXOMPFuseDirective
+end
+
+"""
     struct OMPCancellationPointDirective <: AbstractOMPCancellationPointDirective
 Hold a pointer to a `clang::OMPCancellationPointDirective` object.
 """
@@ -1059,5 +1155,37 @@ Hold a pointer to a `clang::OMPCanonicalLoop` object.
 """
 struct OMPCanonicalLoop <: AbstractOMPCanonicalLoop
     ptr::CXOMPCanonicalLoop
+end
+
+"""
+    struct LoopControlStmt <: AbstractLoopControlStmt
+Hold a pointer to a `clang::LoopControlStmt` object.
+"""
+struct LoopControlStmt <: AbstractLoopControlStmt
+    ptr::CXLoopControlStmt
+end
+
+"""
+    struct DeferStmt <: AbstractDeferStmt
+Hold a pointer to a `clang::DeferStmt` object.
+"""
+struct DeferStmt <: AbstractDeferStmt
+    ptr::CXDeferStmt
+end
+
+"""
+    struct CXXExpansionStmtPattern <: AbstractCXXExpansionStmtPattern
+Hold a pointer to a `clang::CXXExpansionStmtPattern` object.
+"""
+struct CXXExpansionStmtPattern <: AbstractCXXExpansionStmtPattern
+    ptr::CXCXXExpansionStmtPattern
+end
+
+"""
+    struct CXXExpansionStmtInstantiation <: AbstractCXXExpansionStmtInstantiation
+Hold a pointer to a `clang::CXXExpansionStmtInstantiation` object.
+"""
+struct CXXExpansionStmtInstantiation <: AbstractCXXExpansionStmtInstantiation
+    ptr::CXCXXExpansionStmtInstantiation
 end
 

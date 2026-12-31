@@ -51,7 +51,9 @@ typedef enum CXTokenFlags {
   CXTokenFlags_StringifiedInMacro = 0x100,
   CXTokenFlags_CommaAfterElided = 0x200,
   CXTokenFlags_IsEditorPlaceholder = 0x400,
-  CXTokenFlags_IsReinjected = 0x800
+  CXTokenFlags_IsReinjected = 0x800,
+  CXTokenFlags_HasSeenNoTrivialPPDirective = 0x1000,
+  CXTokenFlags_PhysicalStartOfLine = 0x2000
 } CXTokenFlags;
 
 // The raw `clang::tok::TokenKind` value (the kind enum is deliberately not

@@ -33,6 +33,7 @@ typedef enum CXClassification_Kinds {
   CXClassification_CL_Void,
   CXClassification_CL_AddressableVoid,
   CXClassification_CL_DuplicateVectorComponents,
+  CXClassification_CL_DuplicateMatrixComponents,
   CXClassification_CL_MemberFunction,
   CXClassification_CL_SubObjCPropertySetting,
   CXClassification_CL_ClassTemporary,
@@ -1323,6 +1324,7 @@ typedef enum CXExpr_isModifiableLvalueResult {
   CXExpr_MLV_NotObjectType,
   CXExpr_MLV_IncompleteVoidType,
   CXExpr_MLV_DuplicateVectorComponents,
+  CXExpr_MLV_DuplicateMatrixComponents,
   CXExpr_MLV_InvalidExpression,
   CXExpr_MLV_LValueCast,
   CXExpr_MLV_IncompleteType,
@@ -1398,7 +1400,7 @@ CXConstantResultStorageKind clang_ConstantExpr_getStorageKindForType(CXType_ T,
 // vector operands). The entry crosses as a caller-owned LLVMGenericValueRef (APSInt
 // in GV->IntVal, released via llvm-c). See MARSHALLING.md §1.
 LLVMGenericValueRef clang_ShuffleVectorExpr_getShuffleMaskIdx(CXShuffleVectorExpr E,
-                                                              CXASTContext Ctx, unsigned N);
+                                                              unsigned N);
 
 // ExtVectorElementExpr
 // Count+fill over the selected element indices (MARSHALLING.md §6): the count is
@@ -1613,8 +1615,6 @@ void clang_ChooseExpr_setRParenLoc(CXChooseExpr E, CXSourceLocation_ L);
 // non-null. The dependence bits are not recomputed.
 void clang_VAArgExpr_setSubExpr(CXVAArgExpr E, CXExpr Sub);
 
-void clang_VAArgExpr_setIsMicrosoftABI(CXVAArgExpr E, bool IsMS);
-
 // setWrittenTypeInfo writes the pointer half of a PointerIntPair, leaving the
 // Microsoft-ABI flag that shares the word untouched.
 void clang_VAArgExpr_setWrittenTypeInfo(CXVAArgExpr E, CXTypeSourceInfo TI);
@@ -1700,6 +1700,7 @@ typedef enum CXExpr_LValueClassification {
   CXExpr_LV_NotObjectType,
   CXExpr_LV_IncompleteVoidType,
   CXExpr_LV_DuplicateVectorComponents,
+  CXExpr_LV_DuplicateMatrixComponents,
   CXExpr_LV_InvalidExpression,
   CXExpr_LV_InvalidMessageExpression,
   CXExpr_LV_MemberFunction,

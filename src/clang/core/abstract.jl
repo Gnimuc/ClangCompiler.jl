@@ -57,10 +57,16 @@ Supertype for `LabelDecl`s.
 abstract type AbstractLabelDecl <: AbstractNamedDecl end
 
 """
-    abstract type AbstractNamespaceDecl <: AbstractNamedDecl
+    abstract type AbstractNamespaceBaseDecl <: AbstractNamedDecl
+Supertype for `NamespaceBaseDecl`s.
+"""
+abstract type AbstractNamespaceBaseDecl <: AbstractNamedDecl end
+
+"""
+    abstract type AbstractNamespaceDecl <: AbstractNamespaceBaseDecl
 Supertype for `NamespaceDecl`s.
 """
-abstract type AbstractNamespaceDecl <: AbstractNamedDecl end
+abstract type AbstractNamespaceDecl <: AbstractNamespaceBaseDecl end
 
 """
     abstract type AbstractValueDecl <: AbstractNamedDecl
@@ -355,10 +361,10 @@ Supertype for `UsingDirectiveDecl`s.
 abstract type AbstractUsingDirectiveDecl <: AbstractNamedDecl end
 
 """
-    abstract type AbstractNamespaceAliasDecl <: AbstractNamedDecl
+    abstract type AbstractNamespaceAliasDecl <: AbstractNamespaceBaseDecl
 Supertype for `NamespaceAliasDecl`s.
 """
-abstract type AbstractNamespaceAliasDecl <: AbstractNamedDecl end
+abstract type AbstractNamespaceAliasDecl <: AbstractNamespaceBaseDecl end
 
 """
     abstract type AbstractLifetimeExtendedTemporaryDecl <: AbstractDecl
@@ -671,28 +677,34 @@ Supertype for `FunctionProtoType`s.
 abstract type AbstractFunctionProtoType <: AbstractFunctionType end
 
 """
-    abstract type AbstractUnresolvedUsingType <: AbstractType
+    abstract type AbstractTypeWithKeyword <: AbstractType
+Supertype for `TypeWithKeyword`s.
+"""
+abstract type AbstractTypeWithKeyword <: AbstractType end
+
+"""
+    abstract type AbstractUnresolvedUsingType <: AbstractTypeWithKeyword
 Supertype for `UnresolvedUsingType`s.
 """
-abstract type AbstractUnresolvedUsingType <: AbstractType end
+abstract type AbstractUnresolvedUsingType <: AbstractTypeWithKeyword end
 
 """
-    abstract type AbstractUsingType <: AbstractType
+    abstract type AbstractUsingType <: AbstractTypeWithKeyword
 Supertype for `UsingType`s.
 """
-abstract type AbstractUsingType <: AbstractType end
+abstract type AbstractUsingType <: AbstractTypeWithKeyword end
 
 """
-    abstract type AbstractTypedefType <: AbstractType
+    abstract type AbstractTypedefType <: AbstractTypeWithKeyword
 Supertype for `TypedefType`s.
 """
-abstract type AbstractTypedefType <: AbstractType end
+abstract type AbstractTypedefType <: AbstractTypeWithKeyword end
 
 """
-    abstract type AbstractTagType <: AbstractType
+    abstract type AbstractTagType <: AbstractTypeWithKeyword
 Supertype for `TagType`s.
 """
-abstract type AbstractTagType <: AbstractType end
+abstract type AbstractTagType <: AbstractTypeWithKeyword end
 
 """
     abstract type AbstractRecordType <: AbstractTagType
@@ -707,6 +719,12 @@ Supertype for `EnumType`s.
 abstract type AbstractEnumType <: AbstractTagType end
 
 """
+    abstract type AbstractInjectedClassNameType <: AbstractTagType
+Supertype for `InjectedClassNameType`s.
+"""
+abstract type AbstractInjectedClassNameType <: AbstractTagType end
+
+"""
     abstract type AbstractTemplateTypeParmType <: AbstractType
 Supertype for `TemplateTypeParmType`s.
 """
@@ -719,40 +737,34 @@ Supertype for `SubstTemplateTypeParmType`s.
 abstract type AbstractSubstTemplateTypeParmType <: AbstractType end
 
 """
-    abstract type AbstractSubstTemplateTypeParmPackType <: AbstractType
+    abstract type AbstractSubstPackType <: AbstractType
+Supertype for `SubstPackType`s.
+"""
+abstract type AbstractSubstPackType <: AbstractType end
+
+"""
+    abstract type AbstractSubstBuiltinTemplatePackType <: AbstractSubstPackType
+Supertype for `SubstBuiltinTemplatePackType`s.
+"""
+abstract type AbstractSubstBuiltinTemplatePackType <: AbstractSubstPackType end
+
+"""
+    abstract type AbstractSubstTemplateTypeParmPackType <: AbstractSubstPackType
 Supertype for `SubstTemplateTypeParmPackType`s.
 """
-abstract type AbstractSubstTemplateTypeParmPackType <: AbstractType end
+abstract type AbstractSubstTemplateTypeParmPackType <: AbstractSubstPackType end
 
 """
-    abstract type AbstractTemplateSpecializationType <: AbstractType
+    abstract type AbstractTemplateSpecializationType <: AbstractTypeWithKeyword
 Supertype for `TemplateSpecializationType`s.
 """
-abstract type AbstractTemplateSpecializationType <: AbstractType end
-
-"""
-    abstract type AbstractTypeWithKeyword <: AbstractType
-Supertype for `TypeWithKeyword`s.
-"""
-abstract type AbstractTypeWithKeyword <: AbstractType end
-
-"""
-    abstract type AbstractElaboratedType <: AbstractTypeWithKeyword
-Supertype for `ElaboratedType`s.
-"""
-abstract type AbstractElaboratedType <: AbstractTypeWithKeyword end
+abstract type AbstractTemplateSpecializationType <: AbstractTypeWithKeyword end
 
 """
     abstract type AbstractDependentNameType <: AbstractTypeWithKeyword
 Supertype for `DependentNameType`s.
 """
 abstract type AbstractDependentNameType <: AbstractTypeWithKeyword end
-
-"""
-    abstract type AbstractDependentTemplateSpecializationType <: AbstractTypeWithKeyword
-Supertype for `DependentTemplateSpecializationType`s.
-"""
-abstract type AbstractDependentTemplateSpecializationType <: AbstractTypeWithKeyword end
 
 """
     abstract type AbstractAtomicType <: AbstractType
@@ -771,12 +783,6 @@ abstract type AbstractAdjustedType <: AbstractType end
 Supertype for `DecayedType`s.
 """
 abstract type AbstractDecayedType <: AbstractAdjustedType end
-
-"""
-    abstract type AbstractInjectedClassNameType <: AbstractType
-Supertype for `InjectedClassNameType`s.
-"""
-abstract type AbstractInjectedClassNameType <: AbstractType end
 
 """
     abstract type AbstractMacroQualifiedType <: AbstractType
@@ -865,6 +871,36 @@ Supertype for `TopLevelStmtDecl`s.
 abstract type AbstractTopLevelStmtDecl <: AbstractDecl end
 
 """
+    abstract type AbstractCXXExpansionStmtDecl <: AbstractDecl
+Supertype for `CXXExpansionStmtDecl`s.
+"""
+abstract type AbstractCXXExpansionStmtDecl <: AbstractDecl end
+
+"""
+    abstract type AbstractExplicitInstantiationDecl <: AbstractDecl
+Supertype for `ExplicitInstantiationDecl`s.
+"""
+abstract type AbstractExplicitInstantiationDecl <: AbstractDecl end
+
+"""
+    abstract type AbstractOpenACCDeclareDecl <: AbstractDecl
+Supertype for `OpenACCDeclareDecl`s.
+"""
+abstract type AbstractOpenACCDeclareDecl <: AbstractDecl end
+
+"""
+    abstract type AbstractOpenACCRoutineDecl <: AbstractDecl
+Supertype for `OpenACCRoutineDecl`s.
+"""
+abstract type AbstractOpenACCRoutineDecl <: AbstractDecl end
+
+"""
+    abstract type AbstractOMPGroupPrivateDecl <: AbstractDecl
+Supertype for `OMPGroupPrivateDecl`s.
+"""
+abstract type AbstractOMPGroupPrivateDecl <: AbstractDecl end
+
+"""
     abstract type AbstractOutlinedFunctionDecl <: AbstractDecl
 Supertype for `OutlinedFunctionDecl`s.
 """
@@ -893,6 +929,12 @@ abstract type AbstractPackExpansionType <: AbstractType end
 Supertype for `AutoType`s.
 """
 abstract type AbstractAutoType <: AbstractDeducedType end
+
+"""
+    abstract type AbstractHLSLRootSignatureDecl <: AbstractNamedDecl
+Supertype for `HLSLRootSignatureDecl`s.
+"""
+abstract type AbstractHLSLRootSignatureDecl <: AbstractNamedDecl end
 
 """
     abstract type AbstractHLSLBufferDecl <: AbstractNamedDecl
@@ -1025,6 +1067,24 @@ abstract type AbstractCountAttributedType <: AbstractBoundsAttributedType end
 Supertype for `HLSLAttributedResourceType`s.
 """
 abstract type AbstractHLSLAttributedResourceType <: AbstractType end
+
+"""
+    abstract type AbstractHLSLInlineSpirvType <: AbstractType
+Supertype for `HLSLInlineSpirvType`s.
+"""
+abstract type AbstractHLSLInlineSpirvType <: AbstractType end
+
+"""
+    abstract type AbstractOverflowBehaviorType <: AbstractType
+Supertype for `OverflowBehaviorType`s.
+"""
+abstract type AbstractOverflowBehaviorType <: AbstractType end
+
+"""
+    abstract type AbstractPredefinedSugarType <: AbstractType
+Supertype for `PredefinedSugarType`s.
+"""
+abstract type AbstractPredefinedSugarType <: AbstractType end
 
 """
     abstract type AbstractPackIndexingType <: AbstractType

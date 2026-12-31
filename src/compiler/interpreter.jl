@@ -126,8 +126,7 @@ get_codegen_module(x::CxxInterpreter) = CGM(getCodeGen(x.interp))
     get_parser(x::CxxInterpreter) -> Parser
 The `clang::Parser` behind `x`. Borrowed; same caveat as [`get_instance`](@ref), and one more:
 reaching it goes through clang's private `Interpreter::IncrParser` / `IncrementalParser::P`
-via an access-edited copy of the LLVM 20 headers. `getCodeGen` is a private method on
-`Interpreter` itself in this version, hacked public the same way.
+via an access-edited copy of the LLVM 23 headers.
 """
 get_parser(x::CxxInterpreter) = getParser(x.interp)
 """
@@ -183,6 +182,12 @@ the increment created stay in the AST and stay findable, and can report `isInval
 `false` even though the increment as a whole failed — clang only unlinks the failed unit
 from the lookup map. So neither the counters nor per-declaration validity substitutes for
 the unit: what the unit says is that this increment will not be code-generated or executed.
+
+!!! warning "Some bad input takes the process down"
+    Two faults are clang's own, and its `clang-repl` has both. Code that ends inside an open
+    brace never returns, because clang keeps retrying the same token. And in LLVM 23 a failed
+    increment can segfault while clang unlinks its declarations; large headers cut short by a
+    missing `#include` are where it has been seen.
 """
 function parse(x::CxxInterpreter, code::String)
     ci = get_instance(x)

@@ -57,11 +57,10 @@ end
         write(src, "struct GPAThing { int a; };\nint gpa_value = 3;\n")
         out = joinpath(dir, "gpa_input.pch")
 
-        ci = CC.CompilerInstance()
+        invok = CC.create_invocation(src, ["-std=c++17"])
+        ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
         CC.createDiagnostics(ci)
         diag = CC.getDiagnostics(ci)
-        invok = CC.createFromCommandLine(src, ["-std=c++17"], diag)
-        CC.setInvocation(ci, invok)  # adopted by the instance -- no dispose
 
         feo = CC.getFrontendOpts(ci)
         # -fsyntax-only is what createFromCommandLine asked the driver for, so the driver
@@ -93,12 +92,11 @@ end
         write(bad, "int soa_bad(int x) { return soa_nosuch(x); }\n")
 
         for (src, expected) in ((good, true), (bad, false))
-            ci = CC.CompilerInstance()
+            invok = CC.create_invocation(src, ["-std=c++17"])
+            ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
             CC.createDiagnostics(ci)
             buf = CC.TextDiagnosticBuffer()
             CC.setClient(CC.getDiagnostics(ci), buf, false)
-            invok = CC.createFromCommandLine(src, ["-std=c++17"], CC.getDiagnostics(ci))
-            CC.setInvocation(ci, invok)
 
             act = CC.SyntaxOnlyAction()
             # Semantic analysis really ran: the well-formed file passes and the one with an

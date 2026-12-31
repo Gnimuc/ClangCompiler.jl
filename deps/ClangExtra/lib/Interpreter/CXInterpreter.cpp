@@ -3,11 +3,15 @@
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/GlobalDecl.h"
 #include "clang/Frontend/CompilerInstance.h"
-// hacks: access-specifier edits of clang 20 Interpreter internals so we can
-// reach getCodeGen, CompileDtorCall, IncrParser, and IncrementalParser::P.
+// hacks: access-specifier edits of clang 23 Interpreter internals so we can reach
+// Interpreter::Act, IncrParser and CompileDtorCall, IncrementalParser::P, and
+// OrcIncrementalExecutor::Jit. IncrementalAction.h is verbatim: it is only not installed.
 // #include "clang/Interpreter/Interpreter.h"
+#include "Interpreter/IncrementalAction.h"
 #include "Interpreter/IncrementalParser.h"
 #include "Interpreter/Interpreter.h"
+#include "Interpreter/OrcIncrementalExecutor.h"
+#include "llvm/ExecutionEngine/Orc/LLJIT.h"
 #include "llvm/Support/TargetSelect.h"
 
 #include <list>
@@ -147,8 +151,16 @@ CXCompilerInstance clang_Interpreter_getCompilerInstance(CXInterpreter Interp) {
 }
 
 LLVMOrcLLJITRef clang_Interpreter_getExecutionEngine(CXInterpreter Interp) {
-  return reinterpret_cast<LLVMOrcLLJITRef>(const_cast<llvm::orc::LLJIT *>(
-      &*reinterpret_cast<clang::Interpreter *>(Interp)->getExecutionEngine()));
+  auto EE = reinterpret_cast<clang::Interpreter *>(Interp)->getExecutionEngine();
+  if (auto E = EE.takeError()) {
+    llvm::errs() << "LIBCLANGEX ERROR: " << llvm::toString(std::move(E)) << "\n";
+    return nullptr;
+  }
+  // IncrementalExecutor is an interface with no accessor for the JIT behind it. The
+  // downcast holds because clang_Interpreter_create passes no IncrementalExecutorBuilder:
+  // the one clang then makes builds an OrcIncrementalExecutor on every host but Emscripten.
+  return reinterpret_cast<LLVMOrcLLJITRef>(
+      static_cast<clang::OrcIncrementalExecutor &>(*EE).Jit.get());
 }
 
 CXPartialTranslationUnit clang_Interpreter_Parse(CXInterpreter Interp, const char *Code) {
@@ -238,7 +250,7 @@ clang_Interpreter_getSymbolAddressFromLinkerName(CXInterpreter Interp,
 
 CXCodeGenerator clang_Interpreter_getCodeGen(CXInterpreter Interp) {
   return reinterpret_cast<CXCodeGenerator>(
-      reinterpret_cast<clang::Interpreter *>(Interp)->getCodeGen());
+      reinterpret_cast<clang::Interpreter *>(Interp)->Act->getCodeGen());
 }
 
 CXParser clang_Interpreter_getParser(CXInterpreter Interp) {

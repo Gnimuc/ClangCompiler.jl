@@ -511,7 +511,8 @@ CXSourceLocation_ clang_DeclaratorDecl_getBeginLoc(CXDeclaratorDecl DD) {
 }
 
 CXNestedNameSpecifier clang_DeclaratorDecl_getQualifier(CXDeclaratorDecl DD) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::DeclaratorDecl *>(DD)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::DeclaratorDecl *>(DD)->getQualifier().getAsVoidPointer());
 }
 
 // getQualifierLoc
@@ -524,22 +525,26 @@ CXSourceRange_ clang_DeclaratorDecl_getQualifierRange(CXDeclaratorDecl DD) {
 }
 
 CXExpr clang_DeclaratorDecl_getTrailingRequiresClause(CXDeclaratorDecl DD) {
-  return reinterpret_cast<CXExpr>(reinterpret_cast<clang::DeclaratorDecl *>(DD)->getTrailingRequiresClause());
+  return reinterpret_cast<CXExpr>(
+      const_cast<clang::Expr *>(reinterpret_cast<clang::DeclaratorDecl *>(DD)
+                                    ->getTrailingRequiresClause()
+                                    .ConstraintExpr));
 }
 
 void clang_DeclaratorDecl_setTrailingRequiresClause(CXDeclaratorDecl DD,
                                                     CXExpr TrailingRequiresClause) {
   return reinterpret_cast<clang::DeclaratorDecl *>(DD)->setTrailingRequiresClause(
-      reinterpret_cast<clang::Expr *>(TrailingRequiresClause));
+      clang::AssociatedConstraint(reinterpret_cast<clang::Expr *>(TrailingRequiresClause)));
 }
 
 unsigned clang_DeclaratorDecl_getNumTemplateParameterLists(CXDeclaratorDecl DD) {
-  return reinterpret_cast<clang::DeclaratorDecl *>(DD)->getNumTemplateParameterLists();
+  return reinterpret_cast<clang::DeclaratorDecl *>(DD)->getTemplateParameterLists().size();
 }
 
 CXTemplateParameterList clang_DeclaratorDecl_getTemplateParameterList(CXDeclaratorDecl DD,
                                                                       unsigned index) {
-  return reinterpret_cast<CXTemplateParameterList>(reinterpret_cast<clang::DeclaratorDecl *>(DD)->getTemplateParameterList(index));
+  return reinterpret_cast<CXTemplateParameterList>(
+      reinterpret_cast<clang::DeclaratorDecl *>(DD)->getTemplateParameterLists()[index]);
 }
 
 
@@ -748,12 +753,14 @@ CXEvaluatedStmt clang_VarDecl_getEvaluatedStmt(CXVarDecl VD) {
 }
 
 CXAPValue clang_VarDecl_evaluateValue(CXVarDecl VD) {
-  return reinterpret_cast<CXAPValue>(reinterpret_cast<clang::VarDecl *>(VD)->evaluateValue());
+  return reinterpret_cast<CXAPValue>(const_cast<clang::APValue *>(
+      reinterpret_cast<clang::VarDecl *>(VD)->evaluateValue()));
 }
 
 
 CXAPValue clang_VarDecl_getEvaluatedValue(CXVarDecl VD) {
-  return reinterpret_cast<CXAPValue>(reinterpret_cast<clang::VarDecl *>(VD)->getEvaluatedValue());
+  return reinterpret_cast<CXAPValue>(const_cast<clang::APValue *>(
+      reinterpret_cast<clang::VarDecl *>(VD)->getEvaluatedValue()));
 }
 
 
@@ -1192,12 +1199,12 @@ CXDeclarationNameInfo clang_FunctionDecl_getNameInfo(CXFunctionDecl FD) {
 // helper: isReplaceableGlobalAllocationFunction with its out-params exposed.
 bool clang_FunctionDecl_getReplaceableGlobalAllocationFunctionInfo(
     CXFunctionDecl FD, bool *HasAlignmentParam, unsigned *AlignmentParam, bool *IsNothrow) {
-  std::optional<unsigned> Alignment;
+  clang::UnsignedOrNone Alignment = std::nullopt;
   bool Nothrow = false;
   bool Replaceable = reinterpret_cast<clang::FunctionDecl *>(FD)
                          ->isReplaceableGlobalAllocationFunction(&Alignment, &Nothrow);
-  *HasAlignmentParam = Alignment.has_value();
-  *AlignmentParam = Alignment.value_or(0);
+  *HasAlignmentParam = static_cast<bool>(Alignment);
+  *AlignmentParam = Alignment ? *Alignment : 0;
   *IsNothrow = Nothrow;
   return Replaceable;
 }
@@ -1336,7 +1343,7 @@ void clang_FunctionDecl_setDefaultedFunctionInfo(
 CXFunctionDecl_DefaultedFunctionInfo
 clang_FunctionDecl_getDefaultedFunctionInfo(CXFunctionDecl FD) {
   return reinterpret_cast<CXFunctionDecl_DefaultedFunctionInfo>(
-      reinterpret_cast<clang::FunctionDecl *>(FD)->getDefalutedOrDeletedInfo());
+      reinterpret_cast<clang::FunctionDecl *>(FD)->getDefaultedOrDeletedInfo());
 }
 
 // FunctionDecl::DefaultedOrDeletedFunctionInfo (C name kept as DefaultedFunctionInfo)
@@ -1350,7 +1357,7 @@ CXFunctionDecl_DefaultedFunctionInfo clang_FunctionDecl_DefaultedFunctionInfo_Cr
                                     static_cast<clang::AccessSpecifier>(Accesses[I])));
   return reinterpret_cast<CXFunctionDecl_DefaultedFunctionInfo>(
       clang::FunctionDecl::DefaultedOrDeletedFunctionInfo::Create(
-          *reinterpret_cast<clang::ASTContext *>(C), Lookups));
+          *reinterpret_cast<clang::ASTContext *>(C), Lookups, clang::FPOptionsOverride()));
 }
 
 unsigned clang_FunctionDecl_DefaultedFunctionInfo_getNumUnqualifiedLookups(
@@ -1612,16 +1619,16 @@ bool clang_FunctionDecl_isTargetMultiVersion(CXFunctionDecl FD) {
 // getAssociatedConstraints
 
 unsigned clang_FunctionDecl_getNumAssociatedConstraints(CXFunctionDecl FD) {
-  llvm::SmallVector<const clang::Expr *, 4> AC;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> AC;
   reinterpret_cast<clang::FunctionDecl *>(FD)->getAssociatedConstraints(AC);
   return AC.size();
 }
 
 void clang_FunctionDecl_getAssociatedConstraints(CXFunctionDecl FD, CXExpr *Buf) {
-  llvm::SmallVector<const clang::Expr *, 4> AC;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> AC;
   reinterpret_cast<clang::FunctionDecl *>(FD)->getAssociatedConstraints(AC);
   for (unsigned I = 0; I < AC.size(); ++I)
-    Buf[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(AC[I]));
+    Buf[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(AC[I].ConstraintExpr));
 }
 
 void clang_FunctionDecl_setPreviousDeclaration(CXFunctionDecl FD, CXFunctionDecl PrevDecl) {
@@ -2379,10 +2386,6 @@ void clang_TagDecl_setFreeStanding(CXTagDecl TD, bool isFreeStanding) {
   reinterpret_cast<clang::TagDecl *>(TD)->setFreeStanding(isFreeStanding);
 }
 
-bool clang_TagDecl_mayHaveOutOfDateDef(CXTagDecl TD) {
-  return reinterpret_cast<clang::TagDecl *>(TD)->mayHaveOutOfDateDef();
-}
-
 bool clang_TagDecl_isDependentType(CXTagDecl TD) {
   return reinterpret_cast<clang::TagDecl *>(TD)->isDependentType();
 }
@@ -2441,7 +2444,8 @@ void clang_TagDecl_setTypedefNameForAnonDecl(CXTagDecl TD, CXTypedefNameDecl TDD
 }
 
 CXNestedNameSpecifier clang_TagDecl_getQualifier(CXTagDecl TD) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::TagDecl *>(TD)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::TagDecl *>(TD)->getQualifier().getAsVoidPointer());
 }
 
 // getQualifierLoc
@@ -2454,11 +2458,12 @@ CXSourceRange_ clang_TagDecl_getQualifierRange(CXTagDecl TD) {
 }
 
 unsigned clang_TagDecl_getNumTemplateParameterLists(CXTagDecl TD) {
-  return reinterpret_cast<clang::TagDecl *>(TD)->getNumTemplateParameterLists();
+  return reinterpret_cast<clang::TagDecl *>(TD)->getTemplateParameterLists().size();
 }
 
 CXTemplateParameterList clang_TagDecl_getTemplateParameterList(CXTagDecl TD, unsigned i) {
-  return reinterpret_cast<CXTemplateParameterList>(reinterpret_cast<clang::TagDecl *>(TD)->getTemplateParameterList(i));
+  return reinterpret_cast<CXTemplateParameterList>(
+      reinterpret_cast<clang::TagDecl *>(TD)->getTemplateParameterLists()[i]);
 }
 
 
@@ -2826,10 +2831,6 @@ void clang_RecordDecl_setParamDestroyedInCallee(CXRecordDecl RD, bool V) {
   reinterpret_cast<clang::RecordDecl *>(RD)->setParamDestroyedInCallee(V);
 }
 
-bool clang_RecordDecl_isInjectedClassName(CXRecordDecl RD) {
-  return reinterpret_cast<clang::RecordDecl *>(RD)->isInjectedClassName();
-}
-
 bool clang_RecordDecl_isLambda(CXRecordDecl RD) {
   return reinterpret_cast<clang::RecordDecl *>(RD)->isLambda();
 }
@@ -2942,8 +2943,14 @@ CXSourceRange_ clang_FileScopeAsmDecl_getSourceRange(CXFileScopeAsmDecl FSAD) {
   return CXSourceRange_{B, E};
 }
 
-CXStringLiteral clang_FileScopeAsmDecl_getAsmString(CXFileScopeAsmDecl FSAD) {
-  return reinterpret_cast<CXStringLiteral>(reinterpret_cast<clang::FileScopeAsmDecl *>(FSAD)->getAsmString());
+CXString clang_FileScopeAsmDecl_getAsmString(CXFileScopeAsmDecl FSAD) {
+  return extra::makeCXString(
+      reinterpret_cast<clang::FileScopeAsmDecl *>(FSAD)->getAsmString());
+}
+
+CXExpr clang_FileScopeAsmDecl_getAsmStringExpr(CXFileScopeAsmDecl FSAD) {
+  return reinterpret_cast<CXExpr>(
+      reinterpret_cast<clang::FileScopeAsmDecl *>(FSAD)->getAsmStringExpr());
 }
 
 void clang_FileScopeAsmDecl_setAsmString(CXFileScopeAsmDecl FSAD, CXStringLiteral Asm) {

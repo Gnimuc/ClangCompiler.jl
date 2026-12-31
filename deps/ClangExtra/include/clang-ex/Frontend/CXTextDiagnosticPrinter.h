@@ -7,6 +7,7 @@
 
 LLVM_CLANG_C_EXTERN_C_BEGIN
 
+// Opts is borrowed by reference and must outlive the printer.
 CXDiagnosticConsumer clang_TextDiagnosticPrinter_create(CXDiagnosticOptions Opts);
 
 LLVM_CLANG_C_EXTERN_C_END

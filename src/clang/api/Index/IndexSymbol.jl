@@ -70,7 +70,7 @@ Return clang's own spelling of a symbol sub-kind. Same range precondition as
 [`getSymbolKindString`](@ref).
 """
 function getSymbolSubKindString(k::CXSymbolSubKind)
-    @assert CXSymbolSubKind_None ≤ k ≤ CXSymbolSubKind_UsingEnum "unknown CXSymbolSubKind $k."
+    @assert CXSymbolSubKind_None ≤ k ≤ CXSymbolSubKind_UsingStruct "unknown CXSymbolSubKind $k."
     return get_string(clang_index_getSymbolSubKindString(k))
 end
 

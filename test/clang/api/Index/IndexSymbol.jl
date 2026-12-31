@@ -27,7 +27,10 @@ const ISYM = CC.LibClangEx
 
     # Every kind, sub-kind and language has its own spelling: clang switches over the
     # enumerator, so two enumerators sharing a string would mean the mirror is misaligned.
-    kinds = [CC.getSymbolKindString(k) for k in instances(ISYM.CXSymbolKind)]
+    # The one exception is clang's own: an include directive is spelled like an unknown kind.
+    include_kind = CC.getSymbolKindString(ISYM.CXSymbolKind_IncludeDirective)
+    @test include_kind == CC.getSymbolKindString(ISYM.CXSymbolKind_Unknown)
+    kinds = [CC.getSymbolKindString(k) for k in instances(ISYM.CXSymbolKind) if k != ISYM.CXSymbolKind_IncludeDirective]
     @test all(!isempty, kinds)
     @test length(unique(kinds)) == length(kinds)
 

@@ -4,6 +4,7 @@
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Frontend/CompilerInvocation.h"
 #include "clang/Frontend/DependencyOutputOptions.h"
+#include "clang/Driver/CreateInvocationFromArgs.h"
 #include "clang/Frontend/Utils.h"
 #include "clang/Lex/Preprocessor.h"
 
@@ -41,9 +42,11 @@ bool clang_DependencyCollector_needSystemDependencies(CXDependencyCollector DC) 
 void clang_DependencyCollector_maybeAddDependency(CXDependencyCollector DC,
                                                   const char *Filename, bool FromModule,
                                                   bool IsSystem, bool IsModuleFile,
+                                                  bool IsDirectModuleImport,
                                                   bool IsMissing) {
   reinterpret_cast<clang::DependencyCollector *>(DC)->maybeAddDependency(
-      llvm::StringRef(Filename), FromModule, IsSystem, IsModuleFile, IsMissing);
+      llvm::StringRef(Filename), FromModule, IsSystem, IsModuleFile, IsDirectModuleImport,
+      IsMissing);
 }
 
 // DependencyFileGenerator

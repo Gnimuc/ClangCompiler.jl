@@ -456,14 +456,29 @@ CXSourceLocation_ clang_IndirectGotoStmt_getStarLoc(CXIndirectGotoStmt S) {
   return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::IndirectGotoStmt *>(S)->getStarLoc().getPtrEncoding());
 }
 
-// ContinueStmt
-CXSourceLocation_ clang_ContinueStmt_getContinueLoc(CXContinueStmt S) {
-  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::ContinueStmt *>(S)->getContinueLoc().getPtrEncoding());
+// LoopControlStmt
+CXSourceLocation_ clang_LoopControlStmt_getKwLoc(CXLoopControlStmt S) {
+  return reinterpret_cast<CXSourceLocation_>(
+      reinterpret_cast<clang::LoopControlStmt *>(S)->getKwLoc().getPtrEncoding());
 }
 
-// BreakStmt
-CXSourceLocation_ clang_BreakStmt_getBreakLoc(CXBreakStmt S) {
-  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::BreakStmt *>(S)->getBreakLoc().getPtrEncoding());
+bool clang_LoopControlStmt_hasLabelTarget(CXLoopControlStmt S) {
+  return reinterpret_cast<clang::LoopControlStmt *>(S)->hasLabelTarget();
+}
+
+CXSourceLocation_ clang_LoopControlStmt_getLabelLoc(CXLoopControlStmt S) {
+  return reinterpret_cast<CXSourceLocation_>(
+      reinterpret_cast<clang::LoopControlStmt *>(S)->getLabelLoc().getPtrEncoding());
+}
+
+CXLabelDecl clang_LoopControlStmt_getLabelDecl(CXLoopControlStmt S) {
+  return reinterpret_cast<CXLabelDecl>(
+      reinterpret_cast<clang::LoopControlStmt *>(S)->getLabelDecl());
+}
+
+CXStmt clang_LoopControlStmt_getNamedLoopOrSwitch(CXLoopControlStmt S) {
+  return reinterpret_cast<CXStmt>(const_cast<clang::Stmt *>(
+      reinterpret_cast<clang::LoopControlStmt *>(S)->getNamedLoopOrSwitch()));
 }
 
 // ReturnStmt
@@ -649,8 +664,7 @@ unsigned clang_AsmStmt_getNumOutputs(CXAsmStmt S) {
 }
 
 CXString clang_AsmStmt_getOutputConstraint(CXAsmStmt S, unsigned I) {
-  return extra::makeCXString(
-      reinterpret_cast<clang::AsmStmt *>(S)->getOutputConstraint(I).str());
+  return extra::makeCXString(reinterpret_cast<clang::AsmStmt *>(S)->getOutputConstraint(I));
 }
 
 CXExpr clang_AsmStmt_getOutputExpr(CXAsmStmt S, unsigned I) {
@@ -671,8 +685,7 @@ unsigned clang_AsmStmt_getNumInputs(CXAsmStmt S) {
 }
 
 CXString clang_AsmStmt_getInputConstraint(CXAsmStmt S, unsigned I) {
-  return extra::makeCXString(
-      reinterpret_cast<clang::AsmStmt *>(S)->getInputConstraint(I).str());
+  return extra::makeCXString(reinterpret_cast<clang::AsmStmt *>(S)->getInputConstraint(I));
 }
 
 CXExpr clang_AsmStmt_getInputExpr(CXAsmStmt S, unsigned I) {
@@ -685,13 +698,17 @@ unsigned clang_AsmStmt_getNumClobbers(CXAsmStmt S) {
 }
 
 CXString clang_AsmStmt_getClobber(CXAsmStmt S, unsigned I) {
-  return extra::makeCXString(
-      reinterpret_cast<clang::AsmStmt *>(S)->getClobber(I).str());
+  return extra::makeCXString(reinterpret_cast<clang::AsmStmt *>(S)->getClobber(I));
 }
 
 // GCCAsmStmt
-CXStringLiteral clang_GCCAsmStmt_getAsmString(CXGCCAsmStmt S) {
-  return reinterpret_cast<CXStringLiteral>(reinterpret_cast<clang::GCCAsmStmt *>(S)->getAsmString());
+CXString clang_GCCAsmStmt_getAsmString(CXGCCAsmStmt S) {
+  return extra::makeCXString(reinterpret_cast<clang::GCCAsmStmt *>(S)->getAsmString());
+}
+
+CXExpr clang_GCCAsmStmt_getAsmStringExpr(CXGCCAsmStmt S) {
+  return reinterpret_cast<CXExpr>(
+      reinterpret_cast<clang::GCCAsmStmt *>(S)->getAsmStringExpr());
 }
 
 CXString clang_GCCAsmStmt_getOutputName(CXGCCAsmStmt S, unsigned I) {
@@ -716,24 +733,27 @@ CXIdentifierInfo clang_GCCAsmStmt_getOutputIdentifier(CXGCCAsmStmt S, unsigned I
   return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::GCCAsmStmt *>(S)->getOutputIdentifier(I));
 }
 
-CXStringLiteral clang_GCCAsmStmt_getOutputConstraintLiteral(CXGCCAsmStmt S, unsigned I) {
-  return reinterpret_cast<CXStringLiteral>(reinterpret_cast<clang::GCCAsmStmt *>(S)->getOutputConstraintLiteral(I));
+CXExpr clang_GCCAsmStmt_getOutputConstraintExpr(CXGCCAsmStmt S, unsigned I) {
+  return reinterpret_cast<CXExpr>(
+      reinterpret_cast<clang::GCCAsmStmt *>(S)->getOutputConstraintExpr(I));
 }
 
 CXIdentifierInfo clang_GCCAsmStmt_getInputIdentifier(CXGCCAsmStmt S, unsigned I) {
   return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::GCCAsmStmt *>(S)->getInputIdentifier(I));
 }
 
-CXStringLiteral clang_GCCAsmStmt_getInputConstraintLiteral(CXGCCAsmStmt S, unsigned I) {
-  return reinterpret_cast<CXStringLiteral>(reinterpret_cast<clang::GCCAsmStmt *>(S)->getInputConstraintLiteral(I));
+CXExpr clang_GCCAsmStmt_getInputConstraintExpr(CXGCCAsmStmt S, unsigned I) {
+  return reinterpret_cast<CXExpr>(
+      reinterpret_cast<clang::GCCAsmStmt *>(S)->getInputConstraintExpr(I));
 }
 
 CXIdentifierInfo clang_GCCAsmStmt_getLabelIdentifier(CXGCCAsmStmt S, unsigned I) {
   return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::GCCAsmStmt *>(S)->getLabelIdentifier(I));
 }
 
-CXStringLiteral clang_GCCAsmStmt_getClobberStringLiteral(CXGCCAsmStmt S, unsigned I) {
-  return reinterpret_cast<CXStringLiteral>(reinterpret_cast<clang::GCCAsmStmt *>(S)->getClobberStringLiteral(I));
+CXExpr clang_GCCAsmStmt_getClobberExpr(CXGCCAsmStmt S, unsigned I) {
+  return reinterpret_cast<CXExpr>(
+      reinterpret_cast<clang::GCCAsmStmt *>(S)->getClobberExpr(I));
 }
 
 // MSAsmStmt
@@ -756,9 +776,6 @@ CXExpr clang_ValueStmt_getExprStmt(CXValueStmt S) {
 }
 
 // CompoundStmt
-CXStmt clang_CompoundStmt_getStmtExprResult(CXCompoundStmt S) {
-  return reinterpret_cast<CXStmt>(reinterpret_cast<clang::CompoundStmt *>(S)->getStmtExprResult());
-}
 
 // IndirectGotoStmt
 CXExpr clang_IndirectGotoStmt_getTarget(CXIndirectGotoStmt S) {
@@ -978,15 +995,9 @@ void clang_LabelStmt_setSubStmt(CXLabelStmt S, CXStmt Sub) {
   reinterpret_cast<clang::LabelStmt *>(S)->setSubStmt(reinterpret_cast<clang::Stmt *>(Sub));
 }
 
-// ContinueStmt
-void clang_ContinueStmt_setContinueLoc(CXContinueStmt S, CXSourceLocation_ Loc) {
-  reinterpret_cast<clang::ContinueStmt *>(S)->setContinueLoc(
-      clang::SourceLocation::getFromPtrEncoding(Loc));
-}
-
-// BreakStmt
-void clang_BreakStmt_setBreakLoc(CXBreakStmt S, CXSourceLocation_ Loc) {
-  reinterpret_cast<clang::BreakStmt *>(S)->setBreakLoc(
+// LoopControlStmt
+void clang_LoopControlStmt_setKwLoc(CXLoopControlStmt S, CXSourceLocation_ Loc) {
+  reinterpret_cast<clang::LoopControlStmt *>(S)->setKwLoc(
       clang::SourceLocation::getFromPtrEncoding(Loc));
 }
 
@@ -1324,8 +1335,9 @@ unsigned clang_Stmt_getProfileHash(CXStmt S, CXASTContext Ctx, bool Canonical,
 }
 
 // GCCAsmStmt
-void clang_GCCAsmStmt_setAsmString(CXGCCAsmStmt S, CXStringLiteral E) {
-  reinterpret_cast<clang::GCCAsmStmt *>(S)->setAsmString(reinterpret_cast<clang::StringLiteral *>(E));
+void clang_GCCAsmStmt_setAsmStringExpr(CXGCCAsmStmt S, CXExpr E) {
+  reinterpret_cast<clang::GCCAsmStmt *>(S)->setAsmStringExpr(
+      reinterpret_cast<clang::Expr *>(E));
 }
 
 // MSAsmStmt
@@ -1652,16 +1664,16 @@ CXCapturedStmt clang_CapturedStmt_CreateDeserialized(CXASTContext Ctx,
 CXGCCAsmStmt clang_GCCAsmStmt_Create(CXASTContext Ctx, CXSourceLocation_ AsmLoc,
                                      bool IsSimple, bool IsVolatile, unsigned NumOutputs,
                                      unsigned NumInputs, const CXIdentifierInfo *Names,
-                                     const CXStringLiteral *Constraints,
-                                     const CXExpr *Exprs, CXStringLiteral AsmStr,
-                                     unsigned NumClobbers, const CXStringLiteral *Clobbers,
-                                     unsigned NumLabels, CXSourceLocation_ RParenLoc) {
+                                     const CXExpr *Constraints, const CXExpr *Exprs,
+                                     CXExpr AsmStr, unsigned NumClobbers,
+                                     const CXExpr *Clobbers, unsigned NumLabels,
+                                     CXSourceLocation_ RParenLoc) {
   const unsigned NumExprs = NumOutputs + NumInputs + NumLabels;
   const unsigned NumConstraints = NumOutputs + NumInputs;
   llvm::SmallVector<clang::IdentifierInfo *, 4> Ns;
   llvm::SmallVector<clang::Expr *, 4> Es;
-  llvm::SmallVector<clang::StringLiteral *, 4> Cs;
-  llvm::SmallVector<clang::StringLiteral *, 4> Cls;
+  llvm::SmallVector<clang::Expr *, 4> Cs;
+  llvm::SmallVector<clang::Expr *, 4> Cls;
   Ns.reserve(NumExprs);
   Es.reserve(NumExprs);
   for (unsigned I = 0; I < NumExprs; ++I) {
@@ -1670,15 +1682,15 @@ CXGCCAsmStmt clang_GCCAsmStmt_Create(CXASTContext Ctx, CXSourceLocation_ AsmLoc,
   }
   Cs.reserve(NumConstraints);
   for (unsigned I = 0; I < NumConstraints; ++I)
-    Cs.push_back(reinterpret_cast<clang::StringLiteral *>(Constraints[I]));
+    Cs.push_back(reinterpret_cast<clang::Expr *>(Constraints[I]));
   Cls.reserve(NumClobbers);
   for (unsigned I = 0; I < NumClobbers; ++I)
-    Cls.push_back(reinterpret_cast<clang::StringLiteral *>(Clobbers[I]));
+    Cls.push_back(reinterpret_cast<clang::Expr *>(Clobbers[I]));
   clang::ASTContext &C = *reinterpret_cast<clang::ASTContext *>(Ctx);
   return reinterpret_cast<CXGCCAsmStmt>(new (C) clang::GCCAsmStmt(
       C, clang::SourceLocation::getFromPtrEncoding(AsmLoc), IsSimple, IsVolatile,
       NumOutputs, NumInputs, Ns.data(), Cs.data(), Es.data(),
-      reinterpret_cast<clang::StringLiteral *>(AsmStr), NumClobbers, Cls.data(), NumLabels,
+      reinterpret_cast<clang::Expr *>(AsmStr), NumClobbers, Cls.data(), NumLabels,
       clang::SourceLocation::getFromPtrEncoding(RParenLoc)));
 }
 

@@ -7,27 +7,18 @@
 #include <memory>
 
 CXDiagnosticOptions clang_DiagnosticOptions_create(void) {
-  auto DO = std::make_unique<clang::DiagnosticOptions>();
-  // DiagnosticOptions is a RefCountedBase, so hand it back already holding the caller's own
-  // reference rather than at a count of zero. Every consumer that takes it borrows it
-  // through an IntrusiveRefCntPtr -- a TextDiagnosticPrinter parks one in a member, a
-  // DiagnosticsEngine does the same, the serialized-diagnostics writer keeps one in its
-  // shared state, and ToolInvocation::run builds a printer and an engine on the stack for
-  // the length of a single run -- and a borrow that starts from zero goes 0 -> 1 -> 0 and
-  // deletes the options when the consumer goes out of scope, leaving the caller with a
-  // dangling handle. Starting at one turns every such borrow into 1 -> 2 -> 1, which is why
-  // clang_ToolInvocation_setDiagnosticOptions no longer pins the object itself.
-  DO->Retain();
-  return reinterpret_cast<CXDiagnosticOptions>(DO.release());
+  return reinterpret_cast<CXDiagnosticOptions>(
+      std::make_unique<clang::DiagnosticOptions>().release());
 }
 
 void clang_DiagnosticOptions_dispose(CXDiagnosticOptions DO) {
-  // Balances the Retain in clang_DiagnosticOptions_create; the last Release deletes.
-  reinterpret_cast<clang::DiagnosticOptions *>(DO)->Release();
+  delete reinterpret_cast<clang::DiagnosticOptions *>(DO);
 }
 
-void clang_DiagnosticOptions_setShowColors(CXDiagnosticOptions DO, bool ShowColors) {
-  reinterpret_cast<clang::DiagnosticOptions *>(DO)->ShowColors = ShowColors;
+void clang_DiagnosticOptions_setShowColors(CXDiagnosticOptions DO,
+                                           CXShowColorsKind ShowColors) {
+  reinterpret_cast<clang::DiagnosticOptions *>(DO)->setShowColors(
+      static_cast<clang::ShowColorsKind>(ShowColors));
 }
 
 void clang_DiagnosticOptions_setShowPresumedLoc(CXDiagnosticOptions DO,
@@ -59,7 +50,8 @@ void clang_DiagnosticOptions_PrintStats(CXDiagnosticOptions DO) {
     llvm::errs() << "    " << VP << "\n";
 
   llvm::errs() << "  Options: \n";
-  llvm::errs() << "    ShowColors: " << Opts->ShowColors << "\n";
+  llvm::errs() << "    ShowColors: " << static_cast<unsigned>(Opts->getShowColors())
+               << "\n";
   llvm::errs() << "    ShowPresumedLoc: " << Opts->ShowPresumedLoc << "\n";
 }
 

@@ -171,47 +171,22 @@ function getQualifier(x::AbstractDependentTemplateName)
 end
 
 """
-    isIdentifier(x::AbstractDependentTemplateName) -> Bool
-Return whether the name payload is an identifier rather than an overloaded operator. This
-is the discriminator of the union [`getIdentifier`](@ref) and [`getOperator`](@ref) read.
-"""
-function isIdentifier(x::AbstractDependentTemplateName)
-    @check_ptrs x
-    return clang_DependentTemplateName_isIdentifier(x)
-end
-
-"""
     getIdentifier(x::AbstractDependentTemplateName) -> IdentifierInfo
-Return the identifier this dependent template name refers to.
-
-`x` must be an identifier name: `DependentTemplateName::getIdentifier` asserts
-`isIdentifier()` and otherwise reads the overloaded-operator arm of the same union.
+Return the identifier this dependent template name refers to; a NULL handle when it names an
+overloaded operator, see [`getOperator`](@ref).
 """
 function getIdentifier(x::AbstractDependentTemplateName)
     @check_ptrs x
-    @assert isIdentifier(x) "dependent template name must refer to an identifier"
     return IdentifierInfo(clang_DependentTemplateName_getIdentifier(x))
 end
 
 """
-    isOverloadedOperator(x::AbstractDependentTemplateName) -> Bool
-Return whether the name payload is an overloaded operator rather than an identifier.
-"""
-function isOverloadedOperator(x::AbstractDependentTemplateName)
-    @check_ptrs x
-    return clang_DependentTemplateName_isOverloadedOperator(x)
-end
-
-"""
     getOperator(x::AbstractDependentTemplateName) -> CXOverloadedOperatorKind
-Return the overloaded operator this dependent template name refers to.
-
-`x` must be an overloaded-operator name: `DependentTemplateName::getOperator` asserts
-`isOverloadedOperator()` and otherwise reads the identifier arm of the same union.
+Return the overloaded operator this dependent template name refers to; `OO_None` when it names
+an identifier, see [`getIdentifier`](@ref).
 """
 function getOperator(x::AbstractDependentTemplateName)
     @check_ptrs x
-    @assert isOverloadedOperator(x) "dependent template name must refer to an overloaded operator"
     return clang_DependentTemplateName_getOperator(x)
 end
 

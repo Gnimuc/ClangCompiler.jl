@@ -614,14 +614,38 @@ end
 
 # TypeTraitExpr
 """
-    getValue(x::AbstractTypeTraitExpr) -> Bool
-Return the value the type trait evaluated to. Valid only when the expression is
-not value-dependent, which Clang asserts on.
+    isStoredAsBoolean(x::AbstractTypeTraitExpr) -> Bool
+Return whether the trait's result is a `bool`, read by [`getBoolValue`](@ref). A trait such as
+`__builtin_structured_binding_size` stores another constant, read by [`getAPValue`](@ref).
 """
-function getValue(x::AbstractTypeTraitExpr)
+function isStoredAsBoolean(x::AbstractTypeTraitExpr)
+    @check_ptrs x
+    return clang_TypeTraitExpr_isStoredAsBoolean(x)
+end
+
+"""
+    getBoolValue(x::AbstractTypeTraitExpr) -> Bool
+Return the value the type trait evaluated to. Valid only when the expression is not
+value-dependent and [`isStoredAsBoolean`](@ref), both of which Clang asserts on.
+"""
+function getBoolValue(x::AbstractTypeTraitExpr)
     @check_ptrs x
     @assert !isValueDependent(x) "type trait expression must not be value-dependent"
-    return clang_TypeTraitExpr_getValue(x)
+    @assert isStoredAsBoolean(x) "the type trait's value is not a boolean"
+    return clang_TypeTraitExpr_getBoolValue(x)
+end
+
+"""
+    getAPValue(x::AbstractTypeTraitExpr) -> APValue
+Return the constant the type trait evaluated to, borrowed from the node: never dispose it.
+Valid only when the expression is neither value-dependent nor [`isStoredAsBoolean`](@ref),
+both of which Clang asserts on.
+"""
+function getAPValue(x::AbstractTypeTraitExpr)
+    @check_ptrs x
+    @assert !isValueDependent(x) "type trait expression must not be value-dependent"
+    @assert !isStoredAsBoolean(x) "the type trait's value is a boolean"
+    return APValue(clang_TypeTraitExpr_getAPValue(x))
 end
 
 function getNumArgs(x::AbstractTypeTraitExpr)
@@ -1487,24 +1511,13 @@ function getParameter(x::AbstractSubstNonTypeTemplateParmExpr)
 end
 
 """
-    isReferenceParameter(x::AbstractSubstNonTypeTemplateParmExpr) -> Bool
-Whether the replaced parameter was a reference parameter. For a class-typed
-non-type parameter the value category alone cannot tell, so the flag is stored.
+    getParameterType(x::AbstractSubstNonTypeTemplateParmExpr) -> QualType
+Return the substituted type of the replaced template parameter: a reference type when the
+parameter was one, otherwise the unqualified expression type.
 """
-function isReferenceParameter(x::AbstractSubstNonTypeTemplateParmExpr)
+function getParameterType(x::AbstractSubstNonTypeTemplateParmExpr)
     @check_ptrs x
-    return clang_SubstNonTypeTemplateParmExpr_isReferenceParameter(x)
-end
-
-"""
-    getParameterType(x::AbstractSubstNonTypeTemplateParmExpr, ctx::ASTContext) -> QualType
-Return the substituted type of the replaced template parameter: an lvalue reference
-to the expression type when [`isReferenceParameter`](@ref) holds, otherwise the
-unqualified expression type.
-"""
-function getParameterType(x::AbstractSubstNonTypeTemplateParmExpr, ctx::ASTContext)
-    @check_ptrs x ctx
-    return QualType(clang_SubstNonTypeTemplateParmExpr_getParameterType(x, ctx))
+    return QualType(clang_SubstNonTypeTemplateParmExpr_getParameterType(x))
 end
 
 # CXXOperatorCallExpr
@@ -2748,27 +2761,27 @@ end
 
 # FunctionParmPackExpr
 """
-    FunctionParmPackExpr(ctx::ASTContext, ty::QualType, param_pack::AbstractVarDecl,
-                         name_loc::SourceLocation, params::Vector{<:AbstractVarDecl})
+    FunctionParmPackExpr(ctx::ASTContext, ty::QualType, param_pack::AbstractValueDecl,
+                         name_loc::SourceLocation, params::Vector{<:AbstractValueDecl})
 Build the reference to `param_pack` — a function parameter pack or init-capture pack that has been
 substituted but not yet expanded — of type `ty` at `name_loc`, in `ctx`'s arena. The handles in
 `params` are copied into the node's trailing storage, so `params` need not outlive the call and may be
 empty. The node is arena-allocated: there is no `dispose`.
 """
-function FunctionParmPackExpr(ctx::ASTContext, ty::QualType, param_pack::AbstractVarDecl, name_loc::SourceLocation, params::Vector{<:AbstractVarDecl})
+function FunctionParmPackExpr(ctx::ASTContext, ty::QualType, param_pack::AbstractValueDecl, name_loc::SourceLocation, params::Vector{<:AbstractValueDecl})
     @check_ptrs ctx ty param_pack
     @assert all(p -> p.ptr != C_NULL, params) "a parameter pack expansion holds no null slot"
-    buf = CXVarDecl[Base.unsafe_convert(CXVarDecl, p) for p in params]
+    buf = CXValueDecl[Base.unsafe_convert(CXValueDecl, p) for p in params]
     return FunctionParmPackExpr(clang_FunctionParmPackExpr_Create(ctx, ty, param_pack, name_loc, buf, length(buf)))
 end
 
 """
-    getParameterPack(x::AbstractFunctionParmPackExpr) -> VarDecl
+    getParameterPack(x::AbstractFunctionParmPackExpr) -> ValueDecl
 The parameter pack this expression refers to.
 """
 function getParameterPack(x::AbstractFunctionParmPackExpr)
     @check_ptrs x
-    return VarDecl(clang_FunctionParmPackExpr_getParameterPack(x))
+    return ValueDecl(clang_FunctionParmPackExpr_getParameterPack(x))
 end
 
 """
@@ -2791,33 +2804,34 @@ function getNumExpansions(x::AbstractFunctionParmPackExpr)
 end
 
 """
-    getExpansion(x::AbstractFunctionParmPackExpr, i::Integer) -> VarDecl
+    getExpansion(x::AbstractFunctionParmPackExpr, i::Integer) -> ValueDecl
 Return the `i`-th parameter the pack expanded into (0-based, following the C++ API). The shim indexes
 the trailing array unchecked, so `i < getNumExpansions(x)`.
 """
 function getExpansion(x::AbstractFunctionParmPackExpr, i::Integer)
     @check_ptrs x
     @assert 0 <= i < getNumExpansions(x) "parameter pack expansion index out of range"
-    return VarDecl(clang_FunctionParmPackExpr_getExpansion(x, i))
+    return ValueDecl(clang_FunctionParmPackExpr_getExpansion(x, i))
 end
 
 # SubstNonTypeTemplateParmPackExpr
 """
     SubstNonTypeTemplateParmPackExpr(ctx::ASTContext, ty::QualType, vk::CXExprValueKind,
                                      name_loc::SourceLocation, args::Vector{TemplateArgument},
-                                     assoc::AbstractDecl, index::Integer)
+                                     assoc::AbstractDecl, index::Integer, final::Bool=false)
 Build the reference to a non-type template parameter pack that has been substituted with the
 argument pack `args` but not yet expanded, of type `ty` and value kind `vk`, at `name_loc`, in `ctx`'s
 arena. `assoc` is the template-like entity that owns the pattern being substituted and `index` the
-position of the replaced parameter in its parameter list. The handles in `args` are copied into `ctx`
+position of the replaced parameter in its parameter list; `final` marks a substitution
+that is not to be redone. The handles in `args` are copied into `ctx`
 with `TemplateArgument::CreatePackCopy`, so `args` keeps its own boxes and may be empty. The node is
 arena-allocated: there is no `dispose`.
 """
-function SubstNonTypeTemplateParmPackExpr(ctx::ASTContext, ty::QualType, vk::CXExprValueKind, name_loc::SourceLocation, args::Vector{TemplateArgument}, assoc::AbstractDecl, index::Integer)
+function SubstNonTypeTemplateParmPackExpr(ctx::ASTContext, ty::QualType, vk::CXExprValueKind, name_loc::SourceLocation, args::Vector{TemplateArgument}, assoc::AbstractDecl, index::Integer, final::Bool=false)
     @check_ptrs ctx ty assoc
     @assert all(a -> a.ptr != C_NULL, args) "a substituted argument pack holds no null slot"
     buf = CXTemplateArgument[Base.unsafe_convert(CXTemplateArgument, a) for a in args]
-    p = clang_SubstNonTypeTemplateParmPackExpr_Create(ctx, ty, vk, name_loc, buf, length(buf), assoc, index)
+    p = clang_SubstNonTypeTemplateParmPackExpr_Create(ctx, ty, vk, name_loc, buf, length(buf), assoc, index, final)
     return SubstNonTypeTemplateParmPackExpr(p)
 end
 
@@ -3376,7 +3390,7 @@ end
 Build the type-trait expression `kind(args...)` of type `ty` at `loc` in `ctx`'s arena, with `rparen`
 the closing parenthesis and `value` the already-evaluated result. The handles in `args` are copied
 into the node's trailing storage, so `args` need not outlive the call. Only a node built from
-non-dependent arguments answers `getValue`, which asserts `!isValueDependent()`. The node is
+non-dependent arguments answers `getBoolValue`, which asserts `!isValueDependent()`. The node is
 arena-allocated: there is no `dispose`.
 """
 function TypeTraitExpr(ctx::ASTContext, ty::QualType, loc::SourceLocation, kind::CXTypeTrait, args::Vector{<:AbstractTypeSourceInfo}, rparen::SourceLocation, value::Bool)
@@ -3387,13 +3401,13 @@ function TypeTraitExpr(ctx::ASTContext, ty::QualType, loc::SourceLocation, kind:
 end
 
 """
-    TypeTraitExpr(ctx::ASTContext, num_args::Integer)
+    TypeTraitExpr(ctx::ASTContext, is_stored_as_bool::Bool, num_args::Integer)
 Build the empty type-trait shell clang deserializes into; the `num_args` argument slots and the trait
 kind behind them are left uninitialized.
 """
-function TypeTraitExpr(ctx::ASTContext, num_args::Integer)
+function TypeTraitExpr(ctx::ASTContext, is_stored_as_bool::Bool, num_args::Integer)
     @check_ptrs ctx
-    return TypeTraitExpr(clang_TypeTraitExpr_CreateDeserialized(ctx, num_args))
+    return TypeTraitExpr(clang_TypeTraitExpr_CreateDeserialized(ctx, is_stored_as_bool, num_args))
 end
 
 # SizeOfPackExpr (cont.)

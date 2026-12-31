@@ -48,6 +48,14 @@ struct LabelDecl <: AbstractLabelDecl
 end
 
 """
+    struct NamespaceBaseDecl <: AbstractNamespaceBaseDecl
+Hold a pointer to a `clang::NamespaceBaseDecl` object.
+"""
+struct NamespaceBaseDecl <: AbstractNamespaceBaseDecl
+    ptr::CXNamespaceBaseDecl
+end
+
+"""
     struct NamespaceDecl <: AbstractNamespaceDecl
 Hold a pointer to a `clang::NamespaceDecl` object.
 """
@@ -251,11 +259,59 @@ struct TopLevelStmtDecl <: AbstractTopLevelStmtDecl
 end
 
 """
+    struct CXXExpansionStmtDecl <: AbstractCXXExpansionStmtDecl
+Hold a pointer to a `clang::CXXExpansionStmtDecl` object.
+"""
+struct CXXExpansionStmtDecl <: AbstractCXXExpansionStmtDecl
+    ptr::CXCXXExpansionStmtDecl
+end
+
+"""
+    struct OpenACCDeclareDecl <: AbstractOpenACCDeclareDecl
+Hold a pointer to a `clang::OpenACCDeclareDecl` object.
+"""
+struct OpenACCDeclareDecl <: AbstractOpenACCDeclareDecl
+    ptr::CXOpenACCDeclareDecl
+end
+
+"""
+    struct OpenACCRoutineDecl <: AbstractOpenACCRoutineDecl
+Hold a pointer to a `clang::OpenACCRoutineDecl` object.
+"""
+struct OpenACCRoutineDecl <: AbstractOpenACCRoutineDecl
+    ptr::CXOpenACCRoutineDecl
+end
+
+"""
+    struct OMPGroupPrivateDecl <: AbstractOMPGroupPrivateDecl
+Hold a pointer to a `clang::OMPGroupPrivateDecl` object.
+"""
+struct OMPGroupPrivateDecl <: AbstractOMPGroupPrivateDecl
+    ptr::CXOMPGroupPrivateDecl
+end
+
+"""
+    struct ExplicitInstantiationDecl <: AbstractExplicitInstantiationDecl
+Hold a pointer to a `clang::ExplicitInstantiationDecl` object.
+"""
+struct ExplicitInstantiationDecl <: AbstractExplicitInstantiationDecl
+    ptr::CXExplicitInstantiationDecl
+end
+
+"""
     struct OutlinedFunctionDecl <: AbstractOutlinedFunctionDecl
 Hold a pointer to a `clang::OutlinedFunctionDecl` object.
 """
 struct OutlinedFunctionDecl <: AbstractOutlinedFunctionDecl
     ptr::CXOutlinedFunctionDecl
+end
+
+"""
+    struct HLSLRootSignatureDecl <: AbstractHLSLRootSignatureDecl
+Hold a pointer to a `clang::HLSLRootSignatureDecl` object.
+"""
+struct HLSLRootSignatureDecl <: AbstractHLSLRootSignatureDecl
+    ptr::CXHLSLRootSignatureDecl
 end
 
 """

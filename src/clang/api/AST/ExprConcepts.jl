@@ -85,7 +85,7 @@ end
 
 function getNamedConcept(x::AbstractConceptReference)
     @check_ptrs x
-    return ConceptDecl(clang_ConceptReference_getNamedConcept(x))
+    return TemplateDecl(clang_ConceptReference_getNamedConcept(x))
 end
 
 """

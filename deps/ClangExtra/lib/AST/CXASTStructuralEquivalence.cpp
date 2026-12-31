@@ -24,12 +24,13 @@ struct StructuralEquivalenceBox {
   clang::StructuralEquivalenceContext Context;
 
   StructuralEquivalenceBox(clang::ASTContext &FromCtx, clang::ASTContext &ToCtx,
-                           clang::StructuralEquivalenceKind EqKind,
-                           bool StrictTypeSpelling, bool Complain,
-                           bool ErrorOnTagTypeMismatch, bool IgnoreTemplateParmDepth)
+                           clang::StructuralEquivalenceKind EqKind, bool StrictTypeSpelling,
+                           bool Complain, bool ErrorOnTagTypeMismatch,
+                           bool IgnoreTemplateParmDepth)
       : NonEquivalentDecls(),
-        Context(FromCtx, ToCtx, NonEquivalentDecls, EqKind, StrictTypeSpelling, Complain,
-                ErrorOnTagTypeMismatch, IgnoreTemplateParmDepth) {}
+        Context(ToCtx.getLangOpts(), FromCtx, ToCtx, NonEquivalentDecls, EqKind,
+                StrictTypeSpelling, Complain, ErrorOnTagTypeMismatch,
+                IgnoreTemplateParmDepth) {}
 };
 
 StructuralEquivalenceBox *box(CXStructuralEquivalenceContext Ctx) {
@@ -89,11 +90,11 @@ bool clang_StructuralEquivalenceContext_IsEquivalentStmt(CXStructuralEquivalence
 
 unsigned clang_StructuralEquivalenceContext_findUntaggedStructOrUnionIndex(
     CXRecordDecl Anon, bool *HasIndex) {
-  std::optional<unsigned> Index =
+  clang::UnsignedOrNone Index =
       clang::StructuralEquivalenceContext::findUntaggedStructOrUnionIndex(
           reinterpret_cast<clang::RecordDecl *>(Anon));
-  *HasIndex = Index.has_value();
-  return Index.value_or(0U);
+  *HasIndex = static_cast<bool>(Index);
+  return Index ? *Index : 0U;
 }
 
 // getApplicableDiagnostic

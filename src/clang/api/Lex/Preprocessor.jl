@@ -610,9 +610,15 @@ function getLastFPEvalPragmaLocation(x::AbstractPreprocessor)
     return SourceLocation(clang_Preprocessor_getLastFPEvalPragmaLocation(x))
 end
 
-function isInImportingCXXNamedModules(x::AbstractPreprocessor)
+"""
+    isImportingCXXNamedModules(x::AbstractPreprocessor) -> Bool
+Whether the preprocessor is importing a C++20 named module. The language options must have C++
+modules enabled, which clang asserts.
+"""
+function isImportingCXXNamedModules(x::AbstractPreprocessor)
     @check_ptrs x
-    return clang_Preprocessor_isInImportingCXXNamedModules(x)
+    @assert getCPlusPlusModules(getLangOpts(x)) "importing a named module needs C++ modules"
+    return clang_Preprocessor_isImportingCXXNamedModules(x)
 end
 
 """

@@ -6,7 +6,7 @@ const CC = ClangCompiler
 @testset "CompilerInstance | SubModule" begin
     instance = CC.CompilerInstance()
     @test CC.hasDiagnostics(instance) == false
-    @test CC.hasInvocation(instance) == true
+    @test CC.getInvocation(instance).ptr != C_NULL
     @test CC.hasFileManager(instance) == false
     @test CC.hasSourceManager(instance) == false
     @test CC.hasPreprocessor(instance) == false
@@ -20,14 +20,14 @@ const CC = ClangCompiler
     @test CC.hasFileManager(instance) == true
     @test CC.hasSourceManager(instance) == false
 
-    CC.createSourceManager(instance, CC.getFileManager(instance))
+    CC.createSourceManager(instance)
     @test CC.hasSourceManager(instance) == true
     @test CC.hasPreprocessor(instance) == false
 
     diag = CC.getDiagnostics(instance)
     target_opts = CC.TargetOptions()
     CC.setTriple(target_opts, "x86_64-apple-darwin11.1.0")
-    target = CC.TargetInfo(target_opts, diag)  # absorbs target_opts
+    target = CC.TargetInfo(target_opts, diag)  # borrows target_opts
     CC.setTarget(instance, target)
 
     CC.createPreprocessor(instance)
@@ -43,6 +43,8 @@ const CC = ClangCompiler
     @test CC.hasASTConsumer(instance) == false
 
     CC.dispose(instance)
+    CC.dispose(target)
+    CC.dispose(target_opts)
 end
 
 @testset "CompilerInstance | SetMainFile" begin
@@ -50,12 +52,11 @@ end
     args = CC.get_default_args()
     push!(args, "-std=c++11")
 
-    instance = CC.CompilerInstance()
+    invok = CC.create_invocation(src, args)
+    instance = CC.CompilerInstance(invok)  # adopts invok -- no dispose
     CC.createDiagnostics(instance)
     diag = CC.getDiagnostics(instance)
 
-    invok = CC.create_compiler_invocation_from_cmd(src, args, diag)
-    CC.setInvocation(instance, invok)  # adopts invok — no dispose
     CC.setTargetAndLangOpts(instance)
 
     CC.createFileManager(instance)

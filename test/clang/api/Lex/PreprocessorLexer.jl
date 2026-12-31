@@ -12,10 +12,10 @@ using Test
     ci = CC.CompilerInstance()
     CC.createDiagnostics(ci)
     CC.createFileManager(ci)
-    CC.createSourceManager(ci, CC.getFileManager(ci))
+    CC.createSourceManager(ci)
     topts = CC.TargetOptions()
     CC.setTriple(topts, "x86_64-unknown-linux-gnu")
-    CC.setTarget(ci, CC.TargetInfo(topts, CC.getDiagnostics(ci)))  # absorbs topts
+    CC.setTarget(ci, CC.TargetInfo(topts, CC.getDiagnostics(ci)))  # borrows topts
     CC.createPreprocessor(ci)
 
     pp = CC.getPreprocessor(ci)
@@ -58,4 +58,5 @@ using Test
 
     dispose(fid)
     dispose(ci)
+    dispose(topts)
 end

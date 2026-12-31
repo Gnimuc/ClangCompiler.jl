@@ -7,31 +7,25 @@
 
 LLVM_CLANG_C_EXTERN_C_BEGIN
 
-// Mirror of `clang::tooling::dependencies::ScanningMode`
-// (clang/Tooling/DependencyScanning/DependencyScanningService.h).
+// Mirror of `clang::dependencies::ScanningMode`
+// (clang/DependencyScanning/DependencyScanningService.h).
 typedef enum CXScanningMode {
   CXScanningMode_CanonicalPreprocessing,
   CXScanningMode_DependencyDirectivesScan
 } CXScanningMode;
 
-// Mirror of `clang::tooling::dependencies::ScanningOutputFormat`.
-typedef enum CXScanningOutputFormat {
-  CXScanningOutputFormat_Make,
-  CXScanningOutputFormat_Full,
-  CXScanningOutputFormat_P1689
-} CXScanningOutputFormat;
-
-// Mirror of `clang::tooling::dependencies::ScanningOptimizations`, a bitmask enum. clang's
-// `Default` is an alias of `All` and `LLVM_BITMASK_LARGEST_ENUMERATOR` an alias of
-// `SystemWarnings`; neither is mirrored, because a duplicate value is what Julia's `@enum`
-// refuses.
+// Mirror of `clang::dependencies::ScanningOptimizations`, a bitmask enum.
+// `LLVM_BITMASK_LARGEST_ENUMERATOR`, an alias of `IgnoreCWD`, is not mirrored, because a
+// duplicate value is what Julia's `@enum` refuses.
 typedef enum CXScanningOptimizations {
   CXScanningOptimizations_None = 0,
   CXScanningOptimizations_HeaderSearch = 1,
   CXScanningOptimizations_SystemWarnings = 2,
   CXScanningOptimizations_VFS = 4,
   CXScanningOptimizations_Macros = 8,
-  CXScanningOptimizations_All = 15
+  CXScanningOptimizations_IgnoreCWD = 16,
+  CXScanningOptimizations_All = 31,
+  CXScanningOptimizations_Default = 15
 } CXScanningOptimizations;
 
 // DependencyScanningService
@@ -42,18 +36,13 @@ typedef enum CXScanningOptimizations {
 
 /// Caller-owned: pair with clang_DependencyScanningService_dispose. OptimizeArgs and
 /// EagerLoadModules are clang's defaulted parameters -- pass
-/// CXScanningOptimizations_All and false for clang's own defaults.
-CXDependencyScanningService
-clang_DependencyScanningService_create(CXScanningMode Mode, CXScanningOutputFormat Format,
-                                       CXScanningOptimizations OptimizeArgs,
-                                       bool EagerLoadModules);
+/// CXScanningOptimizations_Default and false for clang's own defaults.
+CXDependencyScanningService clang_DependencyScanningService_create(
+    CXScanningMode Mode, CXScanningOptimizations OptimizeArgs, bool EagerLoadModules);
 
 void clang_DependencyScanningService_dispose(CXDependencyScanningService S);
 
 CXScanningMode clang_DependencyScanningService_getMode(CXDependencyScanningService S);
-
-CXScanningOutputFormat
-clang_DependencyScanningService_getFormat(CXDependencyScanningService S);
 
 CXScanningOptimizations
 clang_DependencyScanningService_getOptimizeArgs(CXDependencyScanningService S);

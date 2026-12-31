@@ -25,10 +25,10 @@ void clang_DependencyScanningTool_dispose(CXDependencyScanningTool T);
 
 /// Scans the translation unit named by a full clang driver command line -- CommandLine[0]
 /// is the driver name, as in a compilation database entry -- and returns its header
-/// dependencies in the format the service was configured for (Make by default, i.e. what
-/// -MD writes). CWD is the directory the command line's relative paths resolve against.
+/// dependencies in Make format, i.e. what -MD writes. CWD is the directory the command
+/// line's relative paths resolve against.
 ///
-/// clang returns llvm::Expected<std::string>; the shim flattens it: on success the CXString
+/// clang returns std::optional<std::string>; the shim flattens it: on success the CXString
 /// is the dependency file and *OutSuccess is true, on failure it is the diagnostic output
 /// clang produced and *OutSuccess is false. Caller-owned either way. OutSuccess may be
 /// NULL.

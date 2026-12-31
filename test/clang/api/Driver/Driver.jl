@@ -11,7 +11,6 @@ using Test
 
 @testset "Driver resources path" begin
     path = CC.GetResourcesPath(Libdl.dlpath(CC.libclangex))
-    @test !isempty(path)
     @test occursin("clang", path)
 end
 
@@ -23,11 +22,11 @@ end
     drv = CC.Driver(exe, triple, diags)
 
     # Nothing here is host-decided: the triple and the executable path are the two the
-    # driver was constructed with, and every derived path follows from them. LLVM 20
-    # dropped the separate InstalledDir override, so Dir and InstalledDir are the same
+    # driver was constructed with, and every derived path follows from them. clang
+    # has no the separate InstalledDir override, so Dir and InstalledDir are the same
     # member -- both the dirname of the executable, until setInstalledDir moves it.
     @test CC.getTargetTriple(drv) == triple
-    @test CC.getClangProgramPath(drv) == exe
+    @test CC.getDriverProgramPath(drv) == exe
     @test CC.getInstalledDir(drv) == dirname(exe)
     @test CC.getDir(drv) == dirname(exe)
     @test occursin("clang", CC.getResourceDir(drv))
@@ -129,33 +128,12 @@ end
     CC.dispose(diags)
 end
 
-@testset "Driver: temporaries, LTO usage and version parsing" begin
+@testset "Driver: temporaries and version parsing" begin
     diags = CC.DiagnosticsEngine()
     drv = CC.Driver(joinpath("usr", "bin", "clang"), "x86_64-unknown-linux-gnu", diags)
 
-    # isUsingLTO reads Driver::LTOMode, which BuildCompilation is what initialises. Asked
-    # of a driver that never processed arguments it is a comparison against uninitialised
-    # memory: a valid Bool, but not an answer, and pinning it would only make the reading
-    # look trustworthy. Processing arguments first is what gives the two calls a meaning,
-    # and -flto is what separates them -- a predicate stuck at either answer fails here.
     CC.setCheckInputsExist(drv, false)
-    syn_comp = CC.BuildCompilation(drv, ["clang", "-fsyntax-only", "lto-probe.cpp"])
-    @test CC.isUsingLTO(drv) == false
-
-    lto_diags = CC.DiagnosticsEngine()
-    lto_drv = CC.Driver(joinpath("usr", "bin", "clang"), "x86_64-unknown-linux-gnu", lto_diags)
-    CC.setCheckInputsExist(lto_drv, false)
-    lto_comp = CC.BuildCompilation(lto_drv, ["clang", "-flto", "-c", "lto-probe.cpp"])
-    @test CC.isUsingLTO(lto_drv) == true
-    # plain `-flto` is full LTO; `-flto=thin` would be the other kind, so a shim
-    # that only flipped the "using LTO" bit without recording the kind fails here
-    @test CC.getLTOMode(lto_drv) == CC.CXLTOKind_LTOK_Full
-    # the offload query reads a separate mode that -flto alone does not set
-    @test CC.isUsingLTO(lto_drv, true) == false
-    @test CC.getLTOMode(lto_drv, true) == CC.CXLTOKind_LTOK_None
-    CC.dispose(lto_comp)
-    CC.dispose(lto_drv)
-    CC.dispose(lto_diags)
+    syn_comp = CC.BuildCompilation(drv, ["clang", "-fsyntax-only", "drv-probe.cpp"])
 
     # `-save-temps` and `-fembed-bitcode` are the true polarities of the constructor
     # defaults asserted in the flags testset: a predicate stuck at false fails here.
@@ -163,7 +141,7 @@ end
     save_drv = CC.Driver(joinpath("usr", "bin", "clang"), "x86_64-unknown-linux-gnu", save_diags)
     CC.setCheckInputsExist(save_drv, false)
     save_comp = CC.BuildCompilation(save_drv,
-                                    ["clang", "-save-temps", "-fembed-bitcode", "-c", "lto-probe.cpp"])
+                                    ["clang", "-save-temps", "-fembed-bitcode", "-c", "drv-probe.cpp"])
     @test CC.isSaveTempsEnabled(save_drv)
     @test !CC.isSaveTempsObj(save_drv)
     @test CC.embedBitcodeEnabled(save_drv)
@@ -212,9 +190,8 @@ end
 end
 
 @testset "Driver: a Compilation and the toolchain it selects" begin
-    # Building a compilation is what assigns the Driver members that have no in-class
-    # initializer, so this is the only place getLTOMode is well-defined. Diagnostics are
-    # swallowed: the input file is phony and only argument processing is exercised.
+    # Building a compilation is what processes a command line. Diagnostics are swallowed:
+    # the input file is phony and only argument processing is exercised.
     diags = CC.DiagnosticsEngine(CC.DiagnosticIDs(), CC.DiagnosticOptions(), CC.IgnoringDiagConsumer(), true)
     drv = CC.Driver(joinpath("usr", "bin", "clang"), "x86_64-unknown-linux-gnu", diags)
     CC.setCheckInputsExist(drv, false)
@@ -256,12 +233,7 @@ end
     banner = CC.PrintVersion(drv, comp)
     @test occursin("clang", banner)
 
-    # Arguments have now been processed, so the accessors reading Driver::LTOMode and the
-    # config-file list are defined -- on a driver that never built a compilation
-    # getLTOMode has been observed returning a value outside its own enum. `-fsyntax-only`
-    # leaves both modes at none; the `-flto` compilation above is the other half.
-    @test CC.getLTOMode(drv) == CC.CXLTOKind_LTOK_None
-    @test CC.getLTOMode(drv, true) == CC.CXLTOKind_LTOK_None
+    # Arguments have now been processed, which is what fills the config-file list.
     @test isempty(CC.getConfigFiles(drv))
 
     # A compile-and-link line plans an intermediate object file, which the driver registers

@@ -36,11 +36,13 @@ CXCodeGenerator clang_CreateLLVMCodeGen(CXCompilerInstance CI, const char *Modul
                     "generator\n";
     return nullptr;
   }
-  return reinterpret_cast<CXCodeGenerator>(clang::CreateLLVMCodeGen(
-      Compiler->getDiagnostics(), llvm::StringRef(ModuleName),
-      Compiler->getFileManager().getVirtualFileSystemPtr(), Compiler->getHeaderSearchOpts(),
-      Compiler->getPreprocessorOpts(), Compiler->getCodeGenOpts(), *llvm::unwrap(LLVMCtx),
-      nullptr));
+  return reinterpret_cast<CXCodeGenerator>(
+      clang::CreateLLVMCodeGen(Compiler->getDiagnostics(), llvm::StringRef(ModuleName),
+                               Compiler->getFileManager().getVirtualFileSystemPtr(),
+                               Compiler->getHeaderSearchOpts(),
+                               Compiler->getPreprocessorOpts(), Compiler->getCodeGenOpts(),
+                               *llvm::unwrap(LLVMCtx), nullptr)
+          .release());
 }
 
 void clang_CodeGenerator_dispose(CXCodeGenerator CG) {
@@ -56,7 +58,7 @@ LLVMModuleRef clang_CodeGenerator_GetModule(CXCodeGenerator CG) {
 }
 
 LLVMModuleRef clang_CodeGenerator_ReleaseModule(CXCodeGenerator CG) {
-  return llvm::wrap(unwrapCodeGen(CG)->ReleaseModule());
+  return llvm::wrap(unwrapCodeGen(CG)->ReleaseModule().release());
 }
 
 CXDecl clang_CodeGenerator_GetDeclForMangledName(CXCodeGenerator CG,

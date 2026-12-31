@@ -126,3 +126,19 @@ CXString clang_CodeGenOptions_getMainFileName(CXCodeGenOptions CGO) {
 void clang_CodeGenOptions_setMainFileName(CXCodeGenOptions CGO, const char *Name) {
   reinterpret_cast<clang::CodeGenOptions *>(CGO)->MainFileName = std::string(Name);
 }
+
+bool clang_CodeGenOptions_hasSjLjExceptions(CXCodeGenOptions CGO) {
+  return reinterpret_cast<clang::CodeGenOptions *>(CGO)->hasSjLjExceptions();
+}
+
+bool clang_CodeGenOptions_hasSEHExceptions(CXCodeGenOptions CGO) {
+  return reinterpret_cast<clang::CodeGenOptions *>(CGO)->hasSEHExceptions();
+}
+
+bool clang_CodeGenOptions_hasDWARFExceptions(CXCodeGenOptions CGO) {
+  return reinterpret_cast<clang::CodeGenOptions *>(CGO)->hasDWARFExceptions();
+}
+
+bool clang_CodeGenOptions_hasWasmExceptions(CXCodeGenOptions CGO) {
+  return reinterpret_cast<clang::CodeGenOptions *>(CGO)->hasWasmExceptions();
+}

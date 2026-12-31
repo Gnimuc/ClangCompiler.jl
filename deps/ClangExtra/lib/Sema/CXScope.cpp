@@ -99,10 +99,6 @@ unsigned clang_Scope_getDepth(CXScope S) {
   return reinterpret_cast<clang::Scope *>(S)->getDepth();
 }
 
-bool clang_Scope_isConditionVarScope(CXScope S) {
-  return reinterpret_cast<clang::Scope *>(S)->isConditionVarScope();
-}
-
 bool clang_Scope_hasUnrecoverableErrorOccurred(CXScope S) {
   return reinterpret_cast<clang::Scope *>(S)->hasUnrecoverableErrorOccurred();
 }
@@ -236,10 +232,6 @@ void clang_Scope_setFlags(CXScope S, unsigned F) {
   reinterpret_cast<clang::Scope *>(S)->setFlags(F);
 }
 
-void clang_Scope_setIsConditionVarScope(CXScope S, bool InConditionVarScope) {
-  reinterpret_cast<clang::Scope *>(S)->setIsConditionVarScope(InConditionVarScope);
-}
-
 unsigned clang_Scope_getNextFunctionPrototypeIndex(CXScope S) {
   return reinterpret_cast<clang::Scope *>(S)->getNextFunctionPrototypeIndex();
 }
@@ -277,6 +269,3 @@ void clang_Scope_Init(CXScope S, CXScope Parent, unsigned ScopeFlags) {
   reinterpret_cast<clang::Scope *>(S)->Init(reinterpret_cast<clang::Scope *>(Parent), ScopeFlags);
 }
 
-void clang_Scope_AddFlags(CXScope S, unsigned Flags) {
-  reinterpret_cast<clang::Scope *>(S)->AddFlags(Flags);
-}

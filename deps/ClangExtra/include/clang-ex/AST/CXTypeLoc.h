@@ -56,6 +56,10 @@ CXTypeLocClass clang_TypeLoc_getTypeLocClass(CXTypeLoc TL);
 // clang_TypeLoc_dispose.
 CXTypeLoc clang_TypeLoc_getUnqualifiedLoc(CXTypeLoc TL);
 
+// The written nested-name-specifier in front of this type, as a NEW box to release with
+// clang_NestedNameSpecifierLoc_dispose; an empty box when the type is unqualified.
+CXNestedNameSpecifierLoc clang_TypeLoc_getPrefix(CXTypeLoc TL);
+
 // Skips past a ParenTypeLoc, if any; the result is a NEW heap box, release it
 // with clang_TypeLoc_dispose.
 CXTypeLoc clang_TypeLoc_IgnoreParens(CXTypeLoc TL);
@@ -116,15 +120,42 @@ CXSourceLocation_ clang_TemplateSpecializationTypeLoc_getLAngleLoc(CXTypeLoc TL)
 CXSourceLocation_ clang_TemplateSpecializationTypeLoc_getRAngleLoc(CXTypeLoc TL);
 unsigned clang_TemplateSpecializationTypeLoc_getNumArgs(CXTypeLoc TL);
 
-// ElaboratedTypeLoc
-CXSourceLocation_ clang_ElaboratedTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL);
+// The written elaborated-type-keyword (`struct`, `typename`, ...) belongs to each TypeLoc
+// that can carry one; invalid when none was written. TagTypeLoc is the payload-bearing
+// base of Record, Enum and InjectedClassName.
+// TagTypeLoc
+CXSourceLocation_ clang_TagTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL);
+CXSourceLocation_ clang_TagTypeLoc_getNameLoc(CXTypeLoc TL);
+
+// TypedefTypeLoc
+CXSourceLocation_ clang_TypedefTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL);
+CXSourceLocation_ clang_TypedefTypeLoc_getNameLoc(CXTypeLoc TL);
+
+// UsingTypeLoc
+CXSourceLocation_ clang_UsingTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL);
+CXSourceLocation_ clang_UsingTypeLoc_getNameLoc(CXTypeLoc TL);
+
+// UnresolvedUsingTypeLoc
+CXSourceLocation_ clang_UnresolvedUsingTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL);
+CXSourceLocation_ clang_UnresolvedUsingTypeLoc_getNameLoc(CXTypeLoc TL);
+
+// DependentNameTypeLoc
+CXSourceLocation_ clang_DependentNameTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL);
+CXSourceLocation_ clang_DependentNameTypeLoc_getNameLoc(CXTypeLoc TL);
+
+// TemplateSpecializationTypeLoc
+CXSourceLocation_ clang_TemplateSpecializationTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL);
+
+// DeducedTemplateSpecializationTypeLoc
+CXSourceLocation_
+clang_DeducedTemplateSpecializationTypeLoc_getElaboratedKeywordLoc(CXTypeLoc TL);
 
 // TypeLoc Cast — TypeLoc casting is value-based (TypeLoc::getAs, not
 // dyn_cast): nullptr when the TypeLoc is not of the requested class, otherwise
 // a NEW heap box (release with clang_TypeLoc_dispose). One stamped cast per
 // concrete Type class, plus hand-written casts for the TypeLoc-only classes
 // with no concrete TypeNodes.inc counterpart: Qualified, and the
-// payload-bearing intermediates TypeSpec/Function/Array.
+// payload-bearing intermediates TypeSpec/Function/Array/Tag.
 #define TYPE(Class, Base) CX##Class##TypeLoc clang_TypeLoc_castTo##Class##TypeLoc(CXTypeLoc TL);
 #define ABSTRACT_TYPE(Class, Base)
 #include "clang-ex/AST/TypeNodes.inc"
@@ -133,6 +164,7 @@ CXQualifiedTypeLoc clang_TypeLoc_castToQualifiedTypeLoc(CXTypeLoc TL);
 CXTypeSpecTypeLoc clang_TypeLoc_castToTypeSpecTypeLoc(CXTypeLoc TL);
 CXFunctionTypeLoc clang_TypeLoc_castToFunctionTypeLoc(CXTypeLoc TL);
 CXArrayTypeLoc clang_TypeLoc_castToArrayTypeLoc(CXTypeLoc TL);
+CXTagTypeLoc clang_TypeLoc_castToTagTypeLoc(CXTypeLoc TL);
 
 LLVM_CLANG_C_EXTERN_C_END
 

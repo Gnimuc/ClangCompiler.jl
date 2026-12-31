@@ -50,6 +50,7 @@ bool clang_DependencyCollector_needSystemDependencies(CXDependencyCollector DC);
 void clang_DependencyCollector_maybeAddDependency(CXDependencyCollector DC,
                                                   const char *Filename, bool FromModule,
                                                   bool IsSystem, bool IsModuleFile,
+                                                  bool IsDirectModuleImport,
                                                   bool IsMissing);
 
 // attachToASTReader

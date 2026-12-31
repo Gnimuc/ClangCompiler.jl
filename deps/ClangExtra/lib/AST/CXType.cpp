@@ -35,6 +35,11 @@ CXTypeClass clang_Type_getTypeClass(CXType_ T) {
   return static_cast<CXTypeClass>(reinterpret_cast<clang::Type *>(T)->getTypeClass());
 }
 
+CXNestedNameSpecifier clang_Type_getPrefix(CXType_ T) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::Type *>(T)->getPrefix().getAsVoidPointer());
+}
+
 // Qualifiers
 unsigned clang_Qualifiers_removeCommonQualifiers(unsigned *L, unsigned *R) {
   clang::Qualifiers LQ = clang::Qualifiers::fromOpaqueValue(*L);
@@ -695,11 +700,6 @@ bool clang_QualType_isTriviallyCopyableType(CXQualType OpaquePtr, CXASTContext C
 bool clang_QualType_isTriviallyCopyConstructibleType(CXQualType OpaquePtr,
                                                      CXASTContext Ctx) {
   return clang::QualType::getFromOpaquePtr(OpaquePtr).isTriviallyCopyConstructibleType(
-      *reinterpret_cast<clang::ASTContext *>(Ctx));
-}
-
-bool clang_QualType_isTriviallyRelocatableType(CXQualType OpaquePtr, CXASTContext Ctx) {
-  return clang::QualType::getFromOpaquePtr(OpaquePtr).isTriviallyRelocatableType(
       *reinterpret_cast<clang::ASTContext *>(Ctx));
 }
 
@@ -1820,17 +1820,8 @@ bool clang_isa_TemplateSpecializationType(CXType_ T) {
   return llvm::isa<clang::TemplateSpecializationType>(reinterpret_cast<clang::Type *>(T));
 }
 
-bool clang_isa_ElaboratedType(CXType_ T) {
-  return llvm::isa<clang::ElaboratedType>(reinterpret_cast<clang::Type *>(T));
-}
-
 bool clang_isa_DependentNameType(CXType_ T) {
   return llvm::isa<clang::DependentNameType>(reinterpret_cast<clang::Type *>(T));
-}
-
-bool clang_isa_DependentTemplateSpecializationType(CXType_ T) {
-  return llvm::isa<clang::DependentTemplateSpecializationType>(
-      reinterpret_cast<clang::Type *>(T));
 }
 
 bool clang_isa_AtomicType(CXType_ T) {
@@ -2173,8 +2164,9 @@ bool clang_MemberPointerType_isMemberDataPointer(CXMemberPointerType T) {
   return reinterpret_cast<clang::MemberPointerType *>(T)->isMemberDataPointer();
 }
 
-CXType_ clang_MemberPointerType_getClass(CXMemberPointerType T) {
-  return reinterpret_cast<CXType_>(const_cast<clang::Type *>(reinterpret_cast<clang::MemberPointerType *>(T)->getClass()));
+CXNestedNameSpecifier clang_MemberPointerType_getQualifier(CXMemberPointerType T) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::MemberPointerType *>(T)->getQualifier().getAsVoidPointer());
 }
 
 CXCXXRecordDecl clang_MemberPointerType_getMostRecentCXXRecordDecl(CXMemberPointerType T) {
@@ -2250,20 +2242,7 @@ CXQualType clang_IncompleteArrayType_desugar(CXIncompleteArrayType T) {
 }
 
 // VariableArrayType
-CXSourceRange_ clang_VariableArrayType_getBracketsRange(CXVariableArrayType T) {
-  auto rng = reinterpret_cast<clang::VariableArrayType *>(T)->getBracketsRange();
-  CXSourceLocation_ B = reinterpret_cast<CXSourceLocation_>(rng.getBegin().getPtrEncoding());
-  CXSourceLocation_ E = reinterpret_cast<CXSourceLocation_>(rng.getEnd().getPtrEncoding());
-  return CXSourceRange_{B, E};
-}
 
-CXSourceLocation_ clang_VariableArrayType_getLBracketLoc(CXVariableArrayType T) {
-  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::VariableArrayType *>(T)->getLBracketLoc().getPtrEncoding());
-}
-
-CXSourceLocation_ clang_VariableArrayType_getRBracketLoc(CXVariableArrayType T) {
-  return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::VariableArrayType *>(T)->getRBracketLoc().getPtrEncoding());
-}
 CXExpr clang_VariableArrayType_getSizeExpr(CXVariableArrayType T) {
   return reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(
       reinterpret_cast<clang::VariableArrayType *>(T)->getSizeExpr()));
@@ -2278,25 +2257,7 @@ CXQualType clang_VariableArrayType_desugar(CXVariableArrayType T) {
 }
 
 // DependentSizedArrayType
-CXSourceRange_
-clang_DependentSizedArrayType_getBracketsRange(CXDependentSizedArrayType T) {
-  auto rng = reinterpret_cast<clang::DependentSizedArrayType *>(T)->getBracketsRange();
-  CXSourceLocation_ B = reinterpret_cast<CXSourceLocation_>(rng.getBegin().getPtrEncoding());
-  CXSourceLocation_ E = reinterpret_cast<CXSourceLocation_>(rng.getEnd().getPtrEncoding());
-  return CXSourceRange_{B, E};
-}
 
-CXSourceLocation_
-clang_DependentSizedArrayType_getLBracketLoc(CXDependentSizedArrayType T) {
-  auto Loc = reinterpret_cast<clang::DependentSizedArrayType *>(T)->getLBracketLoc();
-  return reinterpret_cast<CXSourceLocation_>(Loc.getPtrEncoding());
-}
-
-CXSourceLocation_
-clang_DependentSizedArrayType_getRBracketLoc(CXDependentSizedArrayType T) {
-  auto Loc = reinterpret_cast<clang::DependentSizedArrayType *>(T)->getRBracketLoc();
-  return reinterpret_cast<CXSourceLocation_>(Loc.getPtrEncoding());
-}
 CXExpr clang_DependentSizedArrayType_getSizeExpr(CXDependentSizedArrayType T) {
   return reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(
       reinterpret_cast<clang::DependentSizedArrayType *>(T)->getSizeExpr()));
@@ -2441,8 +2402,9 @@ CXQualType clang_ExtVectorType_desugar(CXExtVectorType T) {
 }
 
 // MatrixType
-bool clang_MatrixType_isValidElementType(CXQualType T) {
-  return clang::MatrixType::isValidElementType(clang::QualType::getFromOpaquePtr(T));
+bool clang_MatrixType_isValidElementType(CXQualType T, CXLangOptions LO) {
+  return clang::MatrixType::isValidElementType(clang::QualType::getFromOpaquePtr(T),
+                                               *reinterpret_cast<clang::LangOptions *>(LO));
 }
 
 CXQualType clang_MatrixType_getElementType(CXMatrixType T) {
@@ -2458,13 +2420,6 @@ CXQualType clang_MatrixType_desugar(CXMatrixType T) {
 }
 
 // ConstantMatrixType
-unsigned clang_ConstantMatrixType_getMaxElementsPerDimension(void) {
-  return clang::ConstantMatrixType::getMaxElementsPerDimension();
-}
-
-bool clang_ConstantMatrixType_isDimensionValid(size_t NumElements) {
-  return clang::ConstantMatrixType::isDimensionValid(NumElements);
-}
 
 unsigned clang_ConstantMatrixType_getNumRows(CXConstantMatrixType T) {
   return reinterpret_cast<clang::ConstantMatrixType *>(T)->getNumRows();
@@ -2776,12 +2731,14 @@ CXQualType clang_UnresolvedUsingType_desugar(CXUnresolvedUsingType T) {
 }
 
 // UsingType
-CXUsingShadowDecl clang_UsingType_getFoundDecl(CXUsingType T) {
-  return reinterpret_cast<CXUsingShadowDecl>(reinterpret_cast<clang::UsingType *>(T)->getFoundDecl());
+CXUsingShadowDecl clang_UsingType_getDecl(CXUsingType T) {
+  return reinterpret_cast<CXUsingShadowDecl>(
+      reinterpret_cast<clang::UsingType *>(T)->getDecl());
 }
 
-CXQualType clang_UsingType_getUnderlyingType(CXUsingType T) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::UsingType *>(T)->getUnderlyingType().getAsOpaquePtr());
+CXNestedNameSpecifier clang_UsingType_getQualifier(CXUsingType T) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::UsingType *>(T)->getQualifier().getAsVoidPointer());
 }
 
 bool clang_UsingType_isSugared(CXUsingType T) {
@@ -2792,13 +2749,14 @@ CXQualType clang_UsingType_desugar(CXUsingType T) {
   return reinterpret_cast<CXQualType>(reinterpret_cast<clang::UsingType *>(T)->desugar().getAsOpaquePtr());
 }
 
-bool clang_UsingType_typeMatchesDecl(CXUsingType T) {
-  return reinterpret_cast<clang::UsingType *>(T)->typeMatchesDecl();
-}
-
 // TypedefType
 CXTypedefNameDecl clang_TypedefType_getDecl(CXTypedefType T) {
   return reinterpret_cast<CXTypedefNameDecl>(reinterpret_cast<clang::TypedefType *>(T)->getDecl());
+}
+
+CXNestedNameSpecifier clang_TypedefType_getQualifier(CXTypedefType T) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::TypedefType *>(T)->getQualifier().getAsVoidPointer());
 }
 
 bool clang_TypedefType_isSugared(CXTypedefType T) {
@@ -2915,11 +2873,33 @@ CXUTTKind clang_UnaryTransformType_getUTTKind(CXUnaryTransformType T) {
 // DependentUnaryTransformType
 
 // TagType
-bool clang_TagType_isBeingDefined(CXTagType T) {
-  return reinterpret_cast<clang::TagType *>(T)->isBeingDefined();
-}
 CXTagDecl clang_TagType_getDecl(CXTagType T) {
   return reinterpret_cast<CXTagDecl>(reinterpret_cast<clang::TagType *>(T)->getDecl());
+}
+
+CXNestedNameSpecifier clang_TagType_getQualifier(CXTagType T) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::TagType *>(T)->getQualifier().getAsVoidPointer());
+}
+
+bool clang_TagType_isTagOwned(CXTagType T) {
+  return reinterpret_cast<clang::TagType *>(T)->isTagOwned();
+}
+
+bool clang_TagType_isInjected(CXTagType T) {
+  return reinterpret_cast<clang::TagType *>(T)->isInjected();
+}
+
+CXClassTemplateDecl clang_TagType_getTemplateDecl(CXTagType T) {
+  return reinterpret_cast<CXClassTemplateDecl>(
+      reinterpret_cast<clang::TagType *>(T)->getTemplateDecl());
+}
+
+CXTemplateName clang_TagType_getTemplateName(CXTagType T, CXASTContext Ctx) {
+  return reinterpret_cast<CXTemplateName>(
+      reinterpret_cast<clang::TagType *>(T)
+          ->getTemplateName(*reinterpret_cast<clang::ASTContext *>(Ctx))
+          .getAsVoidPointer());
 }
 
 // RecordType
@@ -3155,8 +3135,9 @@ CXArrayRef clang_AutoType_getTypeConstraintArguments(CXAutoType T) {
   auto arr = reinterpret_cast<clang::AutoType *>(T)->getTypeConstraintArguments();
   return {arr.data(), arr.size()};
 }
-CXConceptDecl clang_AutoType_getTypeConstraintConcept(CXAutoType T) {
-  return reinterpret_cast<CXConceptDecl>(reinterpret_cast<clang::AutoType *>(T)->getTypeConstraintConcept());
+CXTemplateDecl clang_AutoType_getTypeConstraintConcept(CXAutoType T) {
+  return reinterpret_cast<CXTemplateDecl>(
+      reinterpret_cast<clang::AutoType *>(T)->getTypeConstraintConcept());
 }
 
 bool clang_AutoType_isConstrained(CXAutoType T) {
@@ -3233,24 +3214,6 @@ CXQualType clang_TemplateSpecializationType_desugar(CXTemplateSpecializationType
 }
 
 // InjectedClassNameType
-CXQualType
-clang_InjectedClassNameType_getInjectedSpecializationType(CXInjectedClassNameType T) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::InjectedClassNameType *>(T)
-      ->getInjectedSpecializationType()
-      .getAsOpaquePtr());
-}
-
-CXTemplateSpecializationType
-clang_InjectedClassNameType_getInjectedTST(CXInjectedClassNameType T) {
-  return reinterpret_cast<CXTemplateSpecializationType>(const_cast<clang::TemplateSpecializationType *>(
-      reinterpret_cast<clang::InjectedClassNameType *>(T)->getInjectedTST()));
-}
-
-CXTemplateName clang_InjectedClassNameType_getTemplateName(CXInjectedClassNameType T) {
-  return reinterpret_cast<CXTemplateName>(reinterpret_cast<clang::InjectedClassNameType *>(T)
-      ->getTemplateName()
-      .getAsVoidPointer());
-}
 
 CXCXXRecordDecl clang_InjectedClassNameType_getDecl(CXInjectedClassNameType T) {
   return reinterpret_cast<CXCXXRecordDecl>(reinterpret_cast<clang::InjectedClassNameType *>(T)->getDecl());
@@ -3264,32 +3227,27 @@ CXQualType clang_InjectedClassNameType_desugar(CXInjectedClassNameType T) {
   return reinterpret_cast<CXQualType>(reinterpret_cast<clang::InjectedClassNameType *>(T)->desugar().getAsOpaquePtr());
 }
 
+// PredefinedSugarType
+bool clang_PredefinedSugarType_isSugared(CXPredefinedSugarType T) {
+  return reinterpret_cast<clang::PredefinedSugarType *>(T)->isSugared();
+}
+
+CXQualType clang_PredefinedSugarType_desugar(CXPredefinedSugarType T) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::PredefinedSugarType *>(T)->desugar().getAsOpaquePtr());
+}
+
+CXIdentifierInfo clang_PredefinedSugarType_getIdentifier(CXPredefinedSugarType T) {
+  return reinterpret_cast<CXIdentifierInfo>(const_cast<clang::IdentifierInfo *>(
+      reinterpret_cast<clang::PredefinedSugarType *>(T)->getIdentifier()));
+}
+
 // TypeWithKeyword
-
-// ElaboratedType
-CXNestedNameSpecifier clang_ElaboratedType_getQualifier(CXElaboratedType T) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::ElaboratedType *>(T)->getQualifier());
-}
-
-CXQualType clang_ElaboratedType_getNamedType(CXElaboratedType T) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ElaboratedType *>(T)->getNamedType().getAsOpaquePtr());
-}
-
-CXQualType clang_ElaboratedType_desugar(CXElaboratedType T) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ElaboratedType *>(T)->desugar().getAsOpaquePtr());
-}
-
-bool clang_ElaboratedType_isSugared(CXElaboratedType T) {
-  return reinterpret_cast<clang::ElaboratedType *>(T)->isSugared();
-}
-
-CXTagDecl clang_ElaboratedType_getOwnedTagDecl(CXElaboratedType T) {
-  return reinterpret_cast<CXTagDecl>(reinterpret_cast<clang::ElaboratedType *>(T)->getOwnedTagDecl());
-}
 
 // DependentNameType
 CXNestedNameSpecifier clang_DependentNameType_getQualifier(CXDependentNameType T) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::DependentNameType *>(T)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::DependentNameType *>(T)->getQualifier().getAsVoidPointer());
 }
 
 CXIdentifierInfo clang_DependentNameType_getIdentifier(CXDependentNameType T) {
@@ -3303,37 +3261,6 @@ bool clang_DependentNameType_isSugared(CXDependentNameType T) {
 
 CXQualType clang_DependentNameType_desugar(CXDependentNameType T) {
   return reinterpret_cast<CXQualType>(reinterpret_cast<clang::DependentNameType *>(T)->desugar().getAsOpaquePtr());
-}
-
-// DependentTemplateSpecializationType
-CXNestedNameSpecifier clang_DependentTemplateSpecializationType_getQualifier(
-    CXDependentTemplateSpecializationType T) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::DependentTemplateSpecializationType *>(T)->getQualifier());
-}
-
-CXIdentifierInfo clang_DependentTemplateSpecializationType_getIdentifier(
-    CXDependentTemplateSpecializationType T) {
-  return reinterpret_cast<CXIdentifierInfo>(const_cast<clang::IdentifierInfo *>(
-      reinterpret_cast<clang::DependentTemplateSpecializationType *>(T)->getIdentifier()));
-}
-
-CXArrayRef clang_DependentTemplateSpecializationType_template_arguments(
-    CXDependentTemplateSpecializationType T) {
-  auto arr =
-      reinterpret_cast<clang::DependentTemplateSpecializationType *>(T)->template_arguments();
-  return {arr.data(), arr.size()};
-}
-
-bool clang_DependentTemplateSpecializationType_isSugared(
-    CXDependentTemplateSpecializationType T) {
-  return reinterpret_cast<clang::DependentTemplateSpecializationType *>(T)->isSugared();
-}
-
-CXQualType
-clang_DependentTemplateSpecializationType_desugar(CXDependentTemplateSpecializationType T) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::DependentTemplateSpecializationType *>(T)
-      ->desugar()
-      .getAsOpaquePtr());
 }
 
 // PackExpansionType

@@ -406,14 +406,6 @@ struct AtomicExpr <: AbstractAtomicExpr
 end
 
 """
-    struct TypoExpr <: AbstractTypoExpr
-Hold a pointer to a `clang::TypoExpr` object.
-"""
-struct TypoExpr <: AbstractTypoExpr
-    ptr::CXTypoExpr
-end
-
-"""
     struct RecoveryExpr <: AbstractRecoveryExpr
 Hold a pointer to a `clang::RecoveryExpr` object.
 """

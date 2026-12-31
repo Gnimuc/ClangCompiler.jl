@@ -205,8 +205,17 @@ bool clang_ExprWithCleanups_cleanupsHaveSideEffects(CXExprWithCleanups E) {
 }
 
 // TypeTraitExpr
-bool clang_TypeTraitExpr_getValue(CXTypeTraitExpr E) {
-  return reinterpret_cast<clang::TypeTraitExpr *>(E)->getValue();
+bool clang_TypeTraitExpr_isStoredAsBoolean(CXTypeTraitExpr E) {
+  return reinterpret_cast<clang::TypeTraitExpr *>(E)->isStoredAsBoolean();
+}
+
+bool clang_TypeTraitExpr_getBoolValue(CXTypeTraitExpr E) {
+  return reinterpret_cast<clang::TypeTraitExpr *>(E)->getBoolValue();
+}
+
+CXAPValue clang_TypeTraitExpr_getAPValue(CXTypeTraitExpr E) {
+  return reinterpret_cast<CXAPValue>(const_cast<clang::APValue *>(
+      &reinterpret_cast<clang::TypeTraitExpr *>(E)->getAPValue()));
 }
 
 unsigned clang_TypeTraitExpr_getNumArgs(CXTypeTraitExpr E) {
@@ -335,7 +344,10 @@ CXTemplateParameterList clang_LambdaExpr_getTemplateParameterList(CXLambdaExpr L
 }
 
 CXExpr clang_LambdaExpr_getTrailingRequiresClause(CXLambdaExpr LE) {
-  return reinterpret_cast<CXExpr>(reinterpret_cast<clang::LambdaExpr *>(LE)->getTrailingRequiresClause());
+  return reinterpret_cast<CXExpr>(
+      const_cast<clang::Expr *>(reinterpret_cast<clang::LambdaExpr *>(LE)
+                                    ->getTrailingRequiresClause()
+                                    .ConstraintExpr));
 }
 
 // CXXConstructExpr
@@ -675,7 +687,10 @@ bool clang_CXXPseudoDestructorExpr_hasQualifier(CXCXXPseudoDestructorExpr E) {
 
 CXNestedNameSpecifier
 clang_CXXPseudoDestructorExpr_getQualifier(CXCXXPseudoDestructorExpr E) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::CXXPseudoDestructorExpr *>(E)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::CXXPseudoDestructorExpr *>(E)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 bool clang_CXXPseudoDestructorExpr_isArrow(CXCXXPseudoDestructorExpr E) {
@@ -827,7 +842,8 @@ CXSourceLocation_ clang_OverloadExpr_getNameLoc(CXOverloadExpr E) {
 }
 
 CXNestedNameSpecifier clang_OverloadExpr_getQualifier(CXOverloadExpr E) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::OverloadExpr *>(E)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::OverloadExpr *>(E)->getQualifier().getAsVoidPointer());
 }
 
 CXSourceLocation_ clang_OverloadExpr_getTemplateKeywordLoc(CXOverloadExpr E) {
@@ -1017,17 +1033,12 @@ clang_SubstNonTypeTemplateParmExpr_getParameter(CXSubstNonTypeTemplateParmExpr E
   return reinterpret_cast<CXNonTypeTemplateParmDecl>(reinterpret_cast<clang::SubstNonTypeTemplateParmExpr *>(E)->getParameter());
 }
 
-bool clang_SubstNonTypeTemplateParmExpr_isReferenceParameter(
-    CXSubstNonTypeTemplateParmExpr E) {
-  return reinterpret_cast<clang::SubstNonTypeTemplateParmExpr *>(E)->isReferenceParameter();
-}
-
 CXQualType
-clang_SubstNonTypeTemplateParmExpr_getParameterType(CXSubstNonTypeTemplateParmExpr E,
-                                                    CXASTContext Ctx) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::SubstNonTypeTemplateParmExpr *>(E)
-      ->getParameterType(*reinterpret_cast<clang::ASTContext *>(Ctx))
-      .getAsOpaquePtr());
+clang_SubstNonTypeTemplateParmExpr_getParameterType(CXSubstNonTypeTemplateParmExpr E) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::SubstNonTypeTemplateParmExpr *>(E)
+          ->getParameterType()
+          .getAsOpaquePtr());
 }
 
 // CXXOperatorCallExpr
@@ -1170,7 +1181,10 @@ clang_CXXDependentScopeMemberExpr_getOperatorLoc(CXCXXDependentScopeMemberExpr E
 
 CXNestedNameSpecifier
 clang_CXXDependentScopeMemberExpr_getQualifier(CXCXXDependentScopeMemberExpr E) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::CXXDependentScopeMemberExpr *>(E)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::CXXDependentScopeMemberExpr *>(E)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 CXNamedDecl clang_CXXDependentScopeMemberExpr_getFirstQualifierFoundInScope(
@@ -1234,7 +1248,10 @@ clang_DependentScopeDeclRefExpr_getDeclName(CXDependentScopeDeclRefExpr E) {
 
 CXNestedNameSpecifier
 clang_DependentScopeDeclRefExpr_getQualifier(CXDependentScopeDeclRefExpr E) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::DependentScopeDeclRefExpr *>(E)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::DependentScopeDeclRefExpr *>(E)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 CXSourceLocation_
@@ -1829,22 +1846,23 @@ CXCXXFunctionalCastExpr clang_CXXFunctionalCastExpr_CreateEmpty(CXASTContext Con
 
 // FunctionParmPackExpr
 CXFunctionParmPackExpr clang_FunctionParmPackExpr_Create(CXASTContext Context, CXQualType T,
-                                                         CXVarDecl ParamPack,
+                                                         CXValueDecl ParamPack,
                                                          CXSourceLocation_ NameLoc,
-                                                         const CXVarDecl *Params,
+                                                         const CXValueDecl *Params,
                                                          unsigned NumParams) {
-  llvm::SmallVector<clang::VarDecl *, 8> Expansions;
+  llvm::SmallVector<clang::ValueDecl *, 8> Expansions;
   Expansions.reserve(NumParams);
   for (unsigned I = 0; I < NumParams; ++I)
-    Expansions.push_back(reinterpret_cast<clang::VarDecl *>(Params[I]));
+    Expansions.push_back(reinterpret_cast<clang::ValueDecl *>(Params[I]));
   return reinterpret_cast<CXFunctionParmPackExpr>(clang::FunctionParmPackExpr::Create(
       *reinterpret_cast<clang::ASTContext *>(Context), clang::QualType::getFromOpaquePtr(T),
-      reinterpret_cast<clang::VarDecl *>(ParamPack),
+      reinterpret_cast<clang::ValueDecl *>(ParamPack),
       clang::SourceLocation::getFromPtrEncoding(NameLoc), Expansions));
 }
 
-CXVarDecl clang_FunctionParmPackExpr_getParameterPack(CXFunctionParmPackExpr E) {
-  return reinterpret_cast<CXVarDecl>(reinterpret_cast<clang::FunctionParmPackExpr *>(E)->getParameterPack());
+CXValueDecl clang_FunctionParmPackExpr_getParameterPack(CXFunctionParmPackExpr E) {
+  return reinterpret_cast<CXValueDecl>(
+      reinterpret_cast<clang::FunctionParmPackExpr *>(E)->getParameterPack());
 }
 
 CXSourceLocation_
@@ -1858,25 +1876,28 @@ unsigned clang_FunctionParmPackExpr_getNumExpansions(CXFunctionParmPackExpr E) {
   return reinterpret_cast<clang::FunctionParmPackExpr *>(E)->getNumExpansions();
 }
 
-CXVarDecl clang_FunctionParmPackExpr_getExpansion(CXFunctionParmPackExpr E, unsigned I) {
-  return reinterpret_cast<CXVarDecl>(reinterpret_cast<clang::FunctionParmPackExpr *>(E)->getExpansion(I));
+CXValueDecl clang_FunctionParmPackExpr_getExpansion(CXFunctionParmPackExpr E, unsigned I) {
+  return reinterpret_cast<CXValueDecl>(
+      reinterpret_cast<clang::FunctionParmPackExpr *>(E)->getExpansion(I));
 }
 
 // SubstNonTypeTemplateParmPackExpr
 CXSubstNonTypeTemplateParmPackExpr clang_SubstNonTypeTemplateParmPackExpr_Create(
     CXASTContext Context, CXQualType T, CXExprValueKind ValueKind,
     CXSourceLocation_ NameLoc, const CXTemplateArgument *Args, unsigned NumArgs,
-    CXDecl AssociatedDecl, unsigned Index) {
+    CXDecl AssociatedDecl, unsigned Index, bool Final) {
   auto &Ctx = *reinterpret_cast<clang::ASTContext *>(Context);
   llvm::SmallVector<clang::TemplateArgument, 8> Pack;
   Pack.reserve(NumArgs);
   for (unsigned I = 0; I < NumArgs; ++I)
     Pack.push_back(*reinterpret_cast<clang::TemplateArgument *>(Args[I]));
   clang::TemplateArgument ArgPack = clang::TemplateArgument::CreatePackCopy(Ctx, Pack);
-  return reinterpret_cast<CXSubstNonTypeTemplateParmPackExpr>(new (Ctx) clang::SubstNonTypeTemplateParmPackExpr(
-      clang::QualType::getFromOpaquePtr(T), static_cast<clang::ExprValueKind>(ValueKind),
-      clang::SourceLocation::getFromPtrEncoding(NameLoc), ArgPack,
-      reinterpret_cast<clang::Decl *>(AssociatedDecl), Index));
+  return reinterpret_cast<CXSubstNonTypeTemplateParmPackExpr>(
+      new (Ctx) clang::SubstNonTypeTemplateParmPackExpr(
+          clang::QualType::getFromOpaquePtr(T),
+          static_cast<clang::ExprValueKind>(ValueKind),
+          clang::SourceLocation::getFromPtrEncoding(NameLoc), ArgPack,
+          reinterpret_cast<clang::Decl *>(AssociatedDecl), Index, Final));
 }
 
 CXDecl clang_SubstNonTypeTemplateParmPackExpr_getAssociatedDecl(
@@ -2229,7 +2250,9 @@ CXCXXNewExpr clang_CXXNewExpr_Create(
   return reinterpret_cast<CXCXXNewExpr>(clang::CXXNewExpr::Create(
       *reinterpret_cast<clang::ASTContext *>(Ctx), IsGlobalNew,
       reinterpret_cast<clang::FunctionDecl *>(OperatorNew),
-      reinterpret_cast<clang::FunctionDecl *>(OperatorDelete), ShouldPassAlignment,
+      reinterpret_cast<clang::FunctionDecl *>(OperatorDelete),
+      clang::ImplicitAllocationParameters(
+          clang::alignedAllocationModeFromBool(ShouldPassAlignment)),
       UsualArrayDeleteWantsSize, Placement,
       clang::SourceRange(clang::SourceLocation::getFromPtrEncoding(TypeIdParens.B),
                          clang::SourceLocation::getFromPtrEncoding(TypeIdParens.E)),
@@ -2263,9 +2286,10 @@ CXTypeTraitExpr clang_TypeTraitExpr_Create(CXASTContext C, CXQualType T,
       Infos, clang::SourceLocation::getFromPtrEncoding(RParenLoc), Value));
 }
 
-CXTypeTraitExpr clang_TypeTraitExpr_CreateDeserialized(CXASTContext C, unsigned NumArgs) {
-  return reinterpret_cast<CXTypeTraitExpr>(clang::TypeTraitExpr::CreateDeserialized(*reinterpret_cast<clang::ASTContext *>(C),
-                                                  NumArgs));
+CXTypeTraitExpr clang_TypeTraitExpr_CreateDeserialized(CXASTContext C, bool IsStoredAsBool,
+                                                       unsigned NumArgs) {
+  return reinterpret_cast<CXTypeTraitExpr>(clang::TypeTraitExpr::CreateDeserialized(
+      *reinterpret_cast<clang::ASTContext *>(C), IsStoredAsBool, NumArgs));
 }
 
 // SizeOfPackExpr (cont.)
@@ -2277,7 +2301,7 @@ CXSizeOfPackExpr clang_SizeOfPackExpr_Create(
   Args.reserve(NumPartialArgs);
   for (unsigned I = 0; I < NumPartialArgs; ++I)
     Args.push_back(*reinterpret_cast<clang::TemplateArgument *>(PartialArgs[I]));
-  std::optional<unsigned> PackLength;
+  clang::UnsignedOrNone PackLength = std::nullopt;
   if (HasLength)
     PackLength = Length;
   return reinterpret_cast<CXSizeOfPackExpr>(clang::SizeOfPackExpr::Create(

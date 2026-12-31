@@ -33,12 +33,6 @@ Supertype for `UnaryExprOrTypeTraitExpr`s.
 abstract type AbstractUnaryExprOrTypeTraitExpr <: AbstractExpr end
 
 """
-    abstract type AbstractTypoExpr <: AbstractExpr
-Supertype for `TypoExpr`s.
-"""
-abstract type AbstractTypoExpr <: AbstractExpr end
-
-"""
     abstract type AbstractTypeTraitExpr <: AbstractExpr
 Supertype for `TypeTraitExpr`s.
 """
@@ -177,12 +171,6 @@ Supertype for `ObjCSubscriptRefExpr`s.
 abstract type AbstractObjCSubscriptRefExpr <: AbstractExpr end
 
 """
-    abstract type AbstractObjCStringLiteral <: AbstractExpr
-Supertype for `ObjCStringLiteral`s.
-"""
-abstract type AbstractObjCStringLiteral <: AbstractExpr end
-
-"""
     abstract type AbstractObjCSelectorExpr <: AbstractExpr
 Supertype for `ObjCSelectorExpr`s.
 """
@@ -199,6 +187,36 @@ abstract type AbstractObjCProtocolExpr <: AbstractExpr end
 Supertype for `ObjCPropertyRefExpr`s.
 """
 abstract type AbstractObjCPropertyRefExpr <: AbstractExpr end
+
+"""
+    abstract type AbstractObjCObjectLiteral <: AbstractExpr
+Supertype for `ObjCObjectLiteral`s.
+"""
+abstract type AbstractObjCObjectLiteral <: AbstractExpr end
+
+"""
+    abstract type AbstractObjCStringLiteral <: AbstractObjCObjectLiteral
+Supertype for `ObjCStringLiteral`s.
+"""
+abstract type AbstractObjCStringLiteral <: AbstractObjCObjectLiteral end
+
+"""
+    abstract type AbstractObjCDictionaryLiteral <: AbstractObjCObjectLiteral
+Supertype for `ObjCDictionaryLiteral`s.
+"""
+abstract type AbstractObjCDictionaryLiteral <: AbstractObjCObjectLiteral end
+
+"""
+    abstract type AbstractObjCBoxedExpr <: AbstractObjCObjectLiteral
+Supertype for `ObjCBoxedExpr`s.
+"""
+abstract type AbstractObjCBoxedExpr <: AbstractObjCObjectLiteral end
+
+"""
+    abstract type AbstractObjCArrayLiteral <: AbstractObjCObjectLiteral
+Supertype for `ObjCArrayLiteral`s.
+"""
+abstract type AbstractObjCArrayLiteral <: AbstractObjCObjectLiteral end
 
 """
     abstract type AbstractObjCMessageExpr <: AbstractExpr
@@ -231,18 +249,6 @@ Supertype for `ObjCEncodeExpr`s.
 abstract type AbstractObjCEncodeExpr <: AbstractExpr end
 
 """
-    abstract type AbstractObjCDictionaryLiteral <: AbstractExpr
-Supertype for `ObjCDictionaryLiteral`s.
-"""
-abstract type AbstractObjCDictionaryLiteral <: AbstractExpr end
-
-"""
-    abstract type AbstractObjCBoxedExpr <: AbstractExpr
-Supertype for `ObjCBoxedExpr`s.
-"""
-abstract type AbstractObjCBoxedExpr <: AbstractExpr end
-
-"""
     abstract type AbstractObjCBoolLiteralExpr <: AbstractExpr
 Supertype for `ObjCBoolLiteralExpr`s.
 """
@@ -253,12 +259,6 @@ abstract type AbstractObjCBoolLiteralExpr <: AbstractExpr end
 Supertype for `ObjCAvailabilityCheckExpr`s.
 """
 abstract type AbstractObjCAvailabilityCheckExpr <: AbstractExpr end
-
-"""
-    abstract type AbstractObjCArrayLiteral <: AbstractExpr
-Supertype for `ObjCArrayLiteral`s.
-"""
-abstract type AbstractObjCArrayLiteral <: AbstractExpr end
 
 """
     abstract type AbstractOMPIteratorExpr <: AbstractExpr
@@ -289,6 +289,18 @@ abstract type AbstractMemberExpr <: AbstractExpr end
 Supertype for `MatrixSubscriptExpr`s.
 """
 abstract type AbstractMatrixSubscriptExpr <: AbstractExpr end
+
+"""
+    abstract type AbstractMatrixSingleSubscriptExpr <: AbstractExpr
+Supertype for `MatrixSingleSubscriptExpr`s.
+"""
+abstract type AbstractMatrixSingleSubscriptExpr <: AbstractExpr end
+
+"""
+    abstract type AbstractMatrixElementExpr <: AbstractExpr
+Supertype for `MatrixElementExpr`s.
+"""
+abstract type AbstractMatrixElementExpr <: AbstractExpr end
 
 """
     abstract type AbstractMaterializeTemporaryExpr <: AbstractExpr
@@ -615,6 +627,12 @@ Supertype for `CXXRewrittenBinaryOperator`s.
 abstract type AbstractCXXRewrittenBinaryOperator <: AbstractExpr end
 
 """
+    abstract type AbstractCXXReflectExpr <: AbstractExpr
+Supertype for `CXXReflectExpr`s.
+"""
+abstract type AbstractCXXReflectExpr <: AbstractExpr end
+
+"""
     abstract type AbstractCXXPseudoDestructorExpr <: AbstractExpr
 Supertype for `CXXPseudoDestructorExpr`s.
 """
@@ -655,6 +673,12 @@ abstract type AbstractCXXInheritedCtorInitExpr <: AbstractExpr end
 Supertype for `CXXFoldExpr`s.
 """
 abstract type AbstractCXXFoldExpr <: AbstractExpr end
+
+"""
+    abstract type AbstractCXXExpansionSelectExpr <: AbstractExpr
+Supertype for `CXXExpansionSelectExpr`s.
+"""
+abstract type AbstractCXXExpansionSelectExpr <: AbstractExpr end
 
 """
     abstract type AbstractCXXDependentScopeMemberExpr <: AbstractExpr
@@ -777,6 +801,12 @@ Supertype for `AttributedStmt`s.
 abstract type AbstractAttributedStmt <: AbstractValueStmt end
 
 """
+    abstract type AbstractUnresolvedSYCLKernelCallStmt <: AbstractStmt
+Supertype for `UnresolvedSYCLKernelCallStmt`s.
+"""
+abstract type AbstractUnresolvedSYCLKernelCallStmt <: AbstractStmt end
+
+"""
     abstract type AbstractSwitchStmt <: AbstractStmt
 Supertype for `SwitchStmt`s.
 """
@@ -879,6 +909,12 @@ Supertype for `OpenACCEnterDataConstruct`s.
 abstract type AbstractOpenACCEnterDataConstruct <: AbstractOpenACCConstructStmt end
 
 """
+    abstract type AbstractOpenACCCacheConstruct <: AbstractOpenACCConstructStmt
+Supertype for `OpenACCCacheConstruct`s.
+"""
+abstract type AbstractOpenACCCacheConstruct <: AbstractOpenACCConstructStmt end
+
+"""
     abstract type AbstractOpenACCAssociatedStmtConstruct <: AbstractOpenACCConstructStmt
 Supertype for `OpenACCAssociatedStmtConstruct`s.
 """
@@ -913,6 +949,12 @@ abstract type AbstractOpenACCComputeConstruct <: AbstractOpenACCAssociatedStmtCo
 Supertype for `OpenACCCombinedConstruct`s.
 """
 abstract type AbstractOpenACCCombinedConstruct <: AbstractOpenACCAssociatedStmtConstruct end
+
+"""
+    abstract type AbstractOpenACCAtomicConstruct <: AbstractOpenACCAssociatedStmtConstruct
+Supertype for `OpenACCAtomicConstruct`s.
+"""
+abstract type AbstractOpenACCAtomicConstruct <: AbstractOpenACCAssociatedStmtConstruct end
 
 """
     abstract type AbstractObjCForCollectionStmt <: AbstractStmt
@@ -1125,36 +1167,6 @@ Supertype for `OMPLoopBasedDirective`s.
 abstract type AbstractOMPLoopBasedDirective <: AbstractOMPExecutableDirective end
 
 """
-    abstract type AbstractOMPLoopTransformationDirective <: AbstractOMPLoopBasedDirective
-Supertype for `OMPLoopTransformationDirective`s.
-"""
-abstract type AbstractOMPLoopTransformationDirective <: AbstractOMPLoopBasedDirective end
-
-"""
-    abstract type AbstractOMPUnrollDirective <: AbstractOMPLoopTransformationDirective
-Supertype for `OMPUnrollDirective`s.
-"""
-abstract type AbstractOMPUnrollDirective <: AbstractOMPLoopTransformationDirective end
-
-"""
-    abstract type AbstractOMPTileDirective <: AbstractOMPLoopTransformationDirective
-Supertype for `OMPTileDirective`s.
-"""
-abstract type AbstractOMPTileDirective <: AbstractOMPLoopTransformationDirective end
-
-"""
-    abstract type AbstractOMPReverseDirective <: AbstractOMPLoopTransformationDirective
-Supertype for `OMPReverseDirective`s.
-"""
-abstract type AbstractOMPReverseDirective <: AbstractOMPLoopTransformationDirective end
-
-"""
-    abstract type AbstractOMPInterchangeDirective <: AbstractOMPLoopTransformationDirective
-Supertype for `OMPInterchangeDirective`s.
-"""
-abstract type AbstractOMPInterchangeDirective <: AbstractOMPLoopTransformationDirective end
-
-"""
     abstract type AbstractOMPLoopDirective <: AbstractOMPLoopBasedDirective
 Supertype for `OMPLoopDirective`s.
 """
@@ -1365,6 +1377,48 @@ Supertype for `OMPDistributeDirective`s.
 abstract type AbstractOMPDistributeDirective <: AbstractOMPLoopDirective end
 
 """
+    abstract type AbstractOMPCanonicalLoopNestTransformationDirective <: AbstractOMPLoopBasedDirective
+Supertype for `OMPCanonicalLoopNestTransformationDirective`s.
+"""
+abstract type AbstractOMPCanonicalLoopNestTransformationDirective <: AbstractOMPLoopBasedDirective end
+
+"""
+    abstract type AbstractOMPUnrollDirective <: AbstractOMPCanonicalLoopNestTransformationDirective
+Supertype for `OMPUnrollDirective`s.
+"""
+abstract type AbstractOMPUnrollDirective <: AbstractOMPCanonicalLoopNestTransformationDirective end
+
+"""
+    abstract type AbstractOMPTileDirective <: AbstractOMPCanonicalLoopNestTransformationDirective
+Supertype for `OMPTileDirective`s.
+"""
+abstract type AbstractOMPTileDirective <: AbstractOMPCanonicalLoopNestTransformationDirective end
+
+"""
+    abstract type AbstractOMPStripeDirective <: AbstractOMPCanonicalLoopNestTransformationDirective
+Supertype for `OMPStripeDirective`s.
+"""
+abstract type AbstractOMPStripeDirective <: AbstractOMPCanonicalLoopNestTransformationDirective end
+
+"""
+    abstract type AbstractOMPSplitDirective <: AbstractOMPCanonicalLoopNestTransformationDirective
+Supertype for `OMPSplitDirective`s.
+"""
+abstract type AbstractOMPSplitDirective <: AbstractOMPCanonicalLoopNestTransformationDirective end
+
+"""
+    abstract type AbstractOMPReverseDirective <: AbstractOMPCanonicalLoopNestTransformationDirective
+Supertype for `OMPReverseDirective`s.
+"""
+abstract type AbstractOMPReverseDirective <: AbstractOMPCanonicalLoopNestTransformationDirective end
+
+"""
+    abstract type AbstractOMPInterchangeDirective <: AbstractOMPCanonicalLoopNestTransformationDirective
+Supertype for `OMPInterchangeDirective`s.
+"""
+abstract type AbstractOMPInterchangeDirective <: AbstractOMPCanonicalLoopNestTransformationDirective end
+
+"""
     abstract type AbstractOMPInteropDirective <: AbstractOMPExecutableDirective
 Supertype for `OMPInteropDirective`s.
 """
@@ -1399,6 +1453,18 @@ abstract type AbstractOMPDepobjDirective <: AbstractOMPExecutableDirective end
 Supertype for `OMPCriticalDirective`s.
 """
 abstract type AbstractOMPCriticalDirective <: AbstractOMPExecutableDirective end
+
+"""
+    abstract type AbstractOMPCanonicalLoopSequenceTransformationDirective <: AbstractOMPExecutableDirective
+Supertype for `OMPCanonicalLoopSequenceTransformationDirective`s.
+"""
+abstract type AbstractOMPCanonicalLoopSequenceTransformationDirective <: AbstractOMPExecutableDirective end
+
+"""
+    abstract type AbstractOMPFuseDirective <: AbstractOMPCanonicalLoopSequenceTransformationDirective
+Supertype for `OMPFuseDirective`s.
+"""
+abstract type AbstractOMPFuseDirective <: AbstractOMPCanonicalLoopSequenceTransformationDirective end
 
 """
     abstract type AbstractOMPCancellationPointDirective <: AbstractOMPExecutableDirective
@@ -1449,6 +1515,24 @@ Supertype for `MSDependentExistsStmt`s.
 abstract type AbstractMSDependentExistsStmt <: AbstractStmt end
 
 """
+    abstract type AbstractLoopControlStmt <: AbstractStmt
+Supertype for `LoopControlStmt`s.
+"""
+abstract type AbstractLoopControlStmt <: AbstractStmt end
+
+"""
+    abstract type AbstractContinueStmt <: AbstractLoopControlStmt
+Supertype for `ContinueStmt`s.
+"""
+abstract type AbstractContinueStmt <: AbstractLoopControlStmt end
+
+"""
+    abstract type AbstractBreakStmt <: AbstractLoopControlStmt
+Supertype for `BreakStmt`s.
+"""
+abstract type AbstractBreakStmt <: AbstractLoopControlStmt end
+
+"""
     abstract type AbstractIndirectGotoStmt <: AbstractStmt
 Supertype for `IndirectGotoStmt`s.
 """
@@ -1479,6 +1563,12 @@ Supertype for `DoStmt`s.
 abstract type AbstractDoStmt <: AbstractStmt end
 
 """
+    abstract type AbstractDeferStmt <: AbstractStmt
+Supertype for `DeferStmt`s.
+"""
+abstract type AbstractDeferStmt <: AbstractStmt end
+
+"""
     abstract type AbstractDeclStmt <: AbstractStmt
 Supertype for `DeclStmt`s.
 """
@@ -1495,12 +1585,6 @@ abstract type AbstractCoroutineBodyStmt <: AbstractStmt end
 Supertype for `CoreturnStmt`s.
 """
 abstract type AbstractCoreturnStmt <: AbstractStmt end
-
-"""
-    abstract type AbstractContinueStmt <: AbstractStmt
-Supertype for `ContinueStmt`s.
-"""
-abstract type AbstractContinueStmt <: AbstractStmt end
 
 """
     abstract type AbstractCompoundStmt <: AbstractStmt
@@ -1527,16 +1611,22 @@ Supertype for `CXXForRangeStmt`s.
 abstract type AbstractCXXForRangeStmt <: AbstractStmt end
 
 """
+    abstract type AbstractCXXExpansionStmtPattern <: AbstractStmt
+Supertype for `CXXExpansionStmtPattern`s.
+"""
+abstract type AbstractCXXExpansionStmtPattern <: AbstractStmt end
+
+"""
+    abstract type AbstractCXXExpansionStmtInstantiation <: AbstractStmt
+Supertype for `CXXExpansionStmtInstantiation`s.
+"""
+abstract type AbstractCXXExpansionStmtInstantiation <: AbstractStmt end
+
+"""
     abstract type AbstractCXXCatchStmt <: AbstractStmt
 Supertype for `CXXCatchStmt`s.
 """
 abstract type AbstractCXXCatchStmt <: AbstractStmt end
-
-"""
-    abstract type AbstractBreakStmt <: AbstractStmt
-Supertype for `BreakStmt`s.
-"""
-abstract type AbstractBreakStmt <: AbstractStmt end
 
 """
     abstract type AbstractMSAsmStmt <: AbstractAsmStmt

@@ -8,74 +8,98 @@
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/TypeLoc.h"
 
-CXNestedNameSpecifier clang_NestedNameSpecifier_getPrefix(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->getPrefix());
-}
-
+// clang::NestedNameSpecifier is a one-word tagged value, so it crosses as its opaque
+// encoding -- the getAsVoidPointer/getFromVoidPointer pair -- rather than by address.
 CXNestedNameSpecifierKind clang_NestedNameSpecifier_getKind(CXNestedNameSpecifier NNS) {
   return static_cast<CXNestedNameSpecifierKind>(
-      reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->getKind());
+      clang::NestedNameSpecifier::getFromVoidPointer(NNS).getKind());
 }
 
-CXIdentifierInfo clang_NestedNameSpecifier_getAsIdentifier(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->getAsIdentifier());
+CXNamespaceBaseDecl
+clang_NestedNameSpecifier_getAsNamespaceAndPrefix(CXNestedNameSpecifier NNS,
+                                                  CXNestedNameSpecifier *Prefix) {
+  clang::NamespaceAndPrefix NP =
+      clang::NestedNameSpecifier::getFromVoidPointer(NNS).getAsNamespaceAndPrefix();
+  *Prefix = reinterpret_cast<CXNestedNameSpecifier>(NP.Prefix.getAsVoidPointer());
+  return reinterpret_cast<CXNamespaceBaseDecl>(
+      const_cast<clang::NamespaceBaseDecl *>(NP.Namespace));
 }
 
-CXNamespaceDecl clang_NestedNameSpecifier_getAsNamespace(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<CXNamespaceDecl>(reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->getAsNamespace());
-}
-
-CXNamespaceAliasDecl clang_NestedNameSpecifier_getAsNamespaceAlias(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<CXNamespaceAliasDecl>(reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->getAsNamespaceAlias());
+CXCXXRecordDecl clang_NestedNameSpecifier_getAsMicrosoftSuper(CXNestedNameSpecifier NNS) {
+  return reinterpret_cast<CXCXXRecordDecl>(
+      clang::NestedNameSpecifier::getFromVoidPointer(NNS).getAsMicrosoftSuper());
 }
 
 CXCXXRecordDecl clang_NestedNameSpecifier_getAsRecordDecl(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<CXCXXRecordDecl>(reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->getAsRecordDecl());
+  return reinterpret_cast<CXCXXRecordDecl>(
+      clang::NestedNameSpecifier::getFromVoidPointer(NNS).getAsRecordDecl());
 }
 
 CXType_ clang_NestedNameSpecifier_getAsType(CXNestedNameSpecifier NNS) {
   return reinterpret_cast<CXType_>(const_cast<clang::Type *>(
-      reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->getAsType()));
+      clang::NestedNameSpecifier::getFromVoidPointer(NNS).getAsType()));
+}
+
+CXNestedNameSpecifier clang_NestedNameSpecifier_getCanonical(CXNestedNameSpecifier NNS) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      clang::NestedNameSpecifier::getFromVoidPointer(NNS)
+          .getCanonical()
+          .getAsVoidPointer());
+}
+
+bool clang_NestedNameSpecifier_isCanonical(CXNestedNameSpecifier NNS) {
+  return clang::NestedNameSpecifier::getFromVoidPointer(NNS).isCanonical();
+}
+
+bool clang_NestedNameSpecifier_isFullyQualified(CXNestedNameSpecifier NNS) {
+  return clang::NestedNameSpecifier::getFromVoidPointer(NNS).isFullyQualified();
 }
 
 bool clang_NestedNameSpecifier_isDependent(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->isDependent();
+  return clang::NestedNameSpecifier::getFromVoidPointer(NNS).isDependent();
 }
 
 bool clang_NestedNameSpecifier_isInstantiationDependent(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->isInstantiationDependent();
+  return clang::NestedNameSpecifier::getFromVoidPointer(NNS).isInstantiationDependent();
 }
 
 bool clang_NestedNameSpecifier_containsUnexpandedParameterPack(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->containsUnexpandedParameterPack();
+  return clang::NestedNameSpecifier::getFromVoidPointer(NNS)
+      .containsUnexpandedParameterPack();
 }
 
 bool clang_NestedNameSpecifier_containsErrors(CXNestedNameSpecifier NNS) {
-  return reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->containsErrors();
+  return clang::NestedNameSpecifier::getFromVoidPointer(NNS).containsErrors();
 }
 
 void clang_NestedNameSpecifier_dump(CXNestedNameSpecifier NNS) {
-  reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->dump();
+  clang::NestedNameSpecifier::getFromVoidPointer(NNS).dump();
 }
 
-CXNestedNameSpecifier clang_NestedNameSpecifier_Create(CXASTContext Ctx,
-                                                       CXNestedNameSpecifier Prefix,
-                                                       CXIdentifierInfo II) {
-  return reinterpret_cast<CXNestedNameSpecifier>(clang::NestedNameSpecifier::Create(
-      *reinterpret_cast<clang::ASTContext *>(Ctx),
-      reinterpret_cast<clang::NestedNameSpecifier *>(Prefix),
-      reinterpret_cast<clang::IdentifierInfo *>(II)));
+CXNestedNameSpecifier clang_NestedNameSpecifier_getGlobal(void) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      clang::NestedNameSpecifier::getGlobal().getAsVoidPointer());
 }
 
-CXNestedNameSpecifier clang_NestedNameSpecifier_GlobalSpecifier(CXASTContext Ctx) {
-  return reinterpret_cast<CXNestedNameSpecifier>(clang::NestedNameSpecifier::GlobalSpecifier(
-      *reinterpret_cast<clang::ASTContext *>(Ctx)));
+CXNestedNameSpecifier clang_NestedNameSpecifier_createFromType(CXType_ T) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      clang::NestedNameSpecifier(reinterpret_cast<clang::Type *>(T)).getAsVoidPointer());
 }
 
-CXNestedNameSpecifier clang_NestedNameSpecifier_SuperSpecifier(CXASTContext Ctx,
-                                                               CXCXXRecordDecl RD) {
-  return reinterpret_cast<CXNestedNameSpecifier>(clang::NestedNameSpecifier::SuperSpecifier(
-      *reinterpret_cast<clang::ASTContext *>(Ctx), reinterpret_cast<clang::CXXRecordDecl *>(RD)));
+CXNestedNameSpecifier clang_NestedNameSpecifier_createFromNamespace(
+    CXASTContext Ctx, CXNamespaceBaseDecl Namespace, CXNestedNameSpecifier Prefix) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      clang::NestedNameSpecifier(*reinterpret_cast<clang::ASTContext *>(Ctx),
+                                 reinterpret_cast<clang::NamespaceBaseDecl *>(Namespace),
+                                 clang::NestedNameSpecifier::getFromVoidPointer(Prefix))
+          .getAsVoidPointer());
+}
+
+CXNestedNameSpecifier
+clang_NestedNameSpecifier_createFromMicrosoftSuper(CXCXXRecordDecl RD) {
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      clang::NestedNameSpecifier(reinterpret_cast<clang::CXXRecordDecl *>(RD))
+          .getAsVoidPointer());
 }
 
 CXString clang_NestedNameSpecifier_getName(CXNestedNameSpecifier NNS) {
@@ -83,9 +107,10 @@ CXString clang_NestedNameSpecifier_getName(CXNestedNameSpecifier NNS) {
   llvm::raw_string_ostream OS(Str);
   clang::LangOptions LO;
   clang::PrintingPolicy Policy(LO);
-  reinterpret_cast<clang::NestedNameSpecifier *>(NNS)->print(OS, Policy);
+  clang::NestedNameSpecifier::getFromVoidPointer(NNS).print(OS, Policy);
   return extra::makeCXString(Str);
 }
+
 // NestedNameSpecifierLoc
 bool clang_NestedNameSpecifierLoc_hasQualifier(CXNestedNameSpecifierLoc NNSL) {
   auto *L = reinterpret_cast<clang::NestedNameSpecifierLoc *>(NNSL);
@@ -95,7 +120,8 @@ bool clang_NestedNameSpecifierLoc_hasQualifier(CXNestedNameSpecifierLoc NNSL) {
 CXNestedNameSpecifier
 clang_NestedNameSpecifierLoc_getNestedNameSpecifier(CXNestedNameSpecifierLoc NNSL) {
   auto *L = reinterpret_cast<clang::NestedNameSpecifierLoc *>(NNSL);
-  return reinterpret_cast<CXNestedNameSpecifier>(L->getNestedNameSpecifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      L->getNestedNameSpecifier().getAsVoidPointer());
 }
 
 CXSourceRange_ clang_NestedNameSpecifierLoc_getSourceRange(CXNestedNameSpecifierLoc NNSL) {
@@ -133,15 +159,21 @@ clang_NestedNameSpecifierLoc_getLocalEndLoc(CXNestedNameSpecifierLoc NNSL) {
   return reinterpret_cast<CXSourceLocation_>(L->getLocalEndLoc().getPtrEncoding());
 }
 
-CXNestedNameSpecifierLoc
-clang_NestedNameSpecifierLoc_getPrefix(CXNestedNameSpecifierLoc NNSL) {
+CXNamespaceBaseDecl
+clang_NestedNameSpecifierLoc_castAsNamespaceAndPrefix(CXNestedNameSpecifierLoc NNSL,
+                                                      CXNestedNameSpecifierLoc *Prefix) {
   auto *L = reinterpret_cast<clang::NestedNameSpecifierLoc *>(NNSL);
-  return reinterpret_cast<CXNestedNameSpecifierLoc>(new clang::NestedNameSpecifierLoc(L->getPrefix())); // NOLINT(*-owning-memory)
+  clang::NamespaceAndPrefixLoc NP = L->castAsNamespaceAndPrefix();
+  *Prefix = reinterpret_cast<CXNestedNameSpecifierLoc>(
+      new clang::NestedNameSpecifierLoc(NP.Prefix)); // NOLINT(*-owning-memory)
+  return reinterpret_cast<CXNamespaceBaseDecl>(
+      const_cast<clang::NamespaceBaseDecl *>(NP.Namespace));
 }
 
-CXTypeLoc clang_NestedNameSpecifierLoc_getTypeLoc(CXNestedNameSpecifierLoc NNSL) {
+CXTypeLoc clang_NestedNameSpecifierLoc_castAsTypeLoc(CXNestedNameSpecifierLoc NNSL) {
   auto *L = reinterpret_cast<clang::NestedNameSpecifierLoc *>(NNSL);
-  return reinterpret_cast<CXTypeLoc>(new clang::TypeLoc(L->getTypeLoc())); // NOLINT(*-owning-memory)
+  return reinterpret_cast<CXTypeLoc>(
+      new clang::TypeLoc(L->castAsTypeLoc())); // NOLINT(*-owning-memory)
 }
 
 void clang_NestedNameSpecifierLoc_dispose(CXNestedNameSpecifierLoc NNSL) {

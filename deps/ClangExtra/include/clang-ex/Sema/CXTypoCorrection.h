@@ -9,11 +9,11 @@
 
 LLVM_CLANG_C_EXTERN_C_BEGIN
 
-// clang/Sema/Sema.h: enum Sema::CorrectTypoKind. Declared here rather than in CXSema.h for
+// clang/Sema/Sema.h: enum class CorrectTypoKind. Declared here rather than in CXSema.h for
 // the same reason CXRedeclarationKind is in CXLookup.h: CXSema.h includes this header.
 typedef enum CXCorrectTypoKind {
-  CXCorrectTypoKind_CTK_NonError,
-  CXCorrectTypoKind_CTK_ErrorRecovery
+  CXCorrectTypoKind_NonError,
+  CXCorrectTypoKind_ErrorRecovery
 } CXCorrectTypoKind;
 
 // Which of clang's concrete CorrectionCandidateCallback filters to build. The callback is

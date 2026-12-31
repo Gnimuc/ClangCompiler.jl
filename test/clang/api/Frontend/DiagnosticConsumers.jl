@@ -30,12 +30,7 @@ const LXB_DC = CC.LibClangEx
     end
     @test occursin("cdc_nosuch", CC.getMessage(kept, LXB_DC.CXTextDiagnosticBuffer_Error, 0))
 
-    # Hand the engine a client it owns outright before the chain goes. Building a
-    # TextDiagnosticPrinter here instead would pull in getDiagnosticOptions, whose
-    # IntrusiveRefCntPtr<DiagnosticOptions> is borrowed from the engine: the printer takes
-    # a reference to it and the teardown order then destroys the options while that
-    # reference is still live, which aborts on LLVM's
-    # "Destruction occurred when there are still references to this" assertion.
+    # Hand the engine a client it owns outright before the chain goes.
     CC.setClient(de, CC.TextDiagnosticBuffer(), true)
     dispose(chain)   # takes `kept` with it -- adopted at construction
     dispose(seen)
@@ -53,7 +48,8 @@ end
         write(mismatching, "int vdc_mismatch(int x) { return vdc_z; } // expected-warning {{undeclared identifier}}\n")
 
         for (src, should_be_clean) in ((matching, true), (mismatching, false))
-            ci = CC.CompilerInstance()
+            invok = CC.create_invocation(src, ["-std=c++17"])
+            ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
             CC.createDiagnostics(ci)
             de = CC.getDiagnostics(ci)
 
@@ -72,8 +68,6 @@ end
             CC.setClient(de, verifier, false)
             @test CC.getClient(de).ptr == verifier.ptr
 
-            invok = CC.createFromCommandLine(src, ["-std=c++17"], de)
-            CC.setInvocation(ci, invok)
             act = CC.SyntaxOnlyAction()
             CC.ExecuteAction(ci, act)
             dispose(act)
@@ -103,20 +97,15 @@ end
 
         dc = CC.SerializedDiagnosticPrinter(dia, opts)
         @test dc.ptr != C_NULL
-        # The bytes are buffered until finish(); nothing exists on disk before it.
+        # The bytes are buffered for as long as the consumer lives; its destructor writes them.
         @test !isfile(dia)
-        CC.finish(dc)
+        dispose(dc)
         @test isfile(dia)
         # A serialized diagnostics file is an LLVM bitstream with clang's own four-byte
         # magic, so this says a .dia was written rather than an empty file created.
         @test read(dia, 4) == b"DIAG"
 
-        dispose(dc)
-        # `opts` stays ours. The writer keeps them in its shared state through an
-        # IntrusiveRefCntPtr for exactly as long as it lives, and they were handed back
-        # already holding our reference, so that borrow ran 1 -> 2 -> 1 and this is the
-        # dispose that frees. Before the refcount conversion the writer's release took
-        # count-zero options straight to deletion and this call was a double free.
+        # `opts` stays ours: the writer borrowed them for as long as it lived.
         dispose(opts)
     end
 end

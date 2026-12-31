@@ -1535,14 +1535,23 @@ function getSourceRange(x::AbstractEnumConstantDecl)
 end
 
 # TypeDecl
+"""
+    getTypeForDecl(x::AbstractTypeDecl) -> Type_
+Return the type clang has cached on `x`, a NULL handle until something has asked for it;
+[`getTypeDeclType`](@ref) builds it on demand.
+
+A class or an enum caches none, and clang asserts on one: ask [`getCanonicalTagType`](@ref).
+"""
 function getTypeForDecl(x::AbstractTypeDecl)
     @check_ptrs x
+    @assert !isTagDecl(x) "a tag declaration caches no type; use `getCanonicalTagType`"
     return Type_(clang_TypeDecl_getTypeForDecl(x))
 end
 getTypeForDecl(x::NamedDecl) = getTypeForDecl(TypeDecl(x))
 
 function setTypeForDecl(x::AbstractTypeDecl, ty::AbstractType)
     @check_ptrs x ty
+    @assert !isTagDecl(x) "a tag declaration caches no type"
     return clang_TypeDecl_setTypeForDecl(x, ty)
 end
 setTypeForDecl(x::AbstractTypeDecl, ty::QualType) = setTypeForDecl(x, get_type_ptr(ty))
@@ -1727,11 +1736,6 @@ function isEmbeddedInDeclarator(x::AbstractTagDecl)
     return clang_TagDecl_isEmbeddedInDeclarator(x)
 end
 
-function mayHaveOutOfDateDef(x::AbstractTagDecl)
-    @check_ptrs x
-    return clang_TagDecl_mayHaveOutOfDateDef(x)
-end
-
 # EnumDecl
 function getCanonicalDecl(x::EnumDecl)
     @check_ptrs x
@@ -1881,11 +1885,6 @@ end
 function isAnonymousStructOrUnion(x::AbstractRecordDecl)
     @check_ptrs x
     return clang_RecordDecl_isAnonymousStructOrUnion(x)
-end
-
-function isInjectedClassName(x::AbstractRecordDecl)
-    @check_ptrs x
-    return clang_RecordDecl_isInjectedClassName(x)
 end
 
 function isLambda(x::AbstractRecordDecl)
@@ -2207,9 +2206,23 @@ function getAsmLoc(x::AbstractFileScopeAsmDecl)
     return SourceLocation(clang_FileScopeAsmDecl_getAsmLoc(x))
 end
 
+"""
+    getAsmString(x::AbstractFileScopeAsmDecl) -> String
+Return the assembly text. [`getAsmStringExpr`](@ref) answers the expression it was written as.
+"""
 function getAsmString(x::AbstractFileScopeAsmDecl)
     @check_ptrs x
-    return StringLiteral(clang_FileScopeAsmDecl_getAsmString(x))
+    return get_string(clang_FileScopeAsmDecl_getAsmString(x))
+end
+
+"""
+    getAsmStringExpr(x::AbstractFileScopeAsmDecl) -> Expr_
+Return the assembly operand as written: a `StringLiteral`, or the parenthesised constant
+expression C++26 also allows.
+"""
+function getAsmStringExpr(x::AbstractFileScopeAsmDecl)
+    @check_ptrs x
+    return Expr_(clang_FileScopeAsmDecl_getAsmStringExpr(x))
 end
 
 function getRParenLoc(x::AbstractFileScopeAsmDecl)

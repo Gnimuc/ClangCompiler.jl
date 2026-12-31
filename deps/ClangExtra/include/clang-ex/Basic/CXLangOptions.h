@@ -11,7 +11,6 @@ LLVM_CLANG_C_EXTERN_C_BEGIN
 
 // Mirror of `clang::LangOptions::FPEvalMethodKind` (clang/Basic/LangOptions.h).
 typedef enum CXFPEvalMethodKind {
-  CXFPEvalMethodKind_FEM_Indeterminable = -1,
   CXFPEvalMethodKind_FEM_Source = 0,
   CXFPEvalMethodKind_FEM_Double = 1,
   CXFPEvalMethodKind_FEM_Extended = 2,
@@ -46,6 +45,7 @@ typedef enum CXMSVCMajorVersion {
   CXMSVCMajorVersion_MSVC2017 = 1910,
   CXMSVCMajorVersion_MSVC2017_5 = 1912,
   CXMSVCMajorVersion_MSVC2017_7 = 1914,
+  CXMSVCMajorVersion_MSVC2017_8 = 1915,
   CXMSVCMajorVersion_MSVC2019 = 1920,
   CXMSVCMajorVersion_MSVC2019_5 = 1925,
   CXMSVCMajorVersion_MSVC2019_8 = 1928,
@@ -129,6 +129,10 @@ bool clang_LangOptions_getCPlusPlus(CXLangOptions LO);
 // operator new form and this is off - see clang_Sema_DeclareGlobalAllocationFunction.
 bool clang_LangOptions_getCPlusPlus11(CXLangOptions LO);
 
+// Whether C++20 named modules are enabled. Exported as a gate:
+// Preprocessor::isImportingCXXNamedModules asserts on it.
+bool clang_LangOptions_getCPlusPlusModules(CXLangOptions LO);
+
 // helper: whether a language standard has been selected, i.e. LangStd is not
 // LangStandard::lang_unspecified. Exported as a gate: CompilerInvocation::getCC1CommandLine
 // calls getLangStandardForKind, which report_fatal_error's on the unspecified kind, and a
@@ -172,14 +176,6 @@ bool clang_LangOptions_hasSignReturnAddress(CXLangOptions LO);
 bool clang_LangOptions_isSignReturnAddressWithAKey(CXLangOptions LO);
 
 bool clang_LangOptions_isSignReturnAddressScopeAll(CXLangOptions LO);
-
-bool clang_LangOptions_hasSjLjExceptions(CXLangOptions LO);
-
-bool clang_LangOptions_hasSEHExceptions(CXLangOptions LO);
-
-bool clang_LangOptions_hasDWARFExceptions(CXLangOptions LO);
-
-bool clang_LangOptions_hasWasmExceptions(CXLangOptions LO);
 
 bool clang_LangOptions_isSYCL(CXLangOptions LO);
 

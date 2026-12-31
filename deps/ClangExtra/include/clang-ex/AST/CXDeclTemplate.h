@@ -7,6 +7,7 @@
 #include "clang-c/Platform.h"
 #include "clang-c/CXString.h"
 #include "clang-ex/Basic/CXBuiltins.h"
+#include "clang-ex/Basic/CXTemplateKinds.h"
 
 LLVM_CLANG_C_EXTERN_C_BEGIN
 
@@ -109,10 +110,9 @@ CXQualType clang_TemplateTypeParmDecl_getDefaultArgument(CXTemplateTypeParmDecl 
 
 bool clang_TemplateTypeParmDecl_defaultArgumentWasInherited(CXTemplateTypeParmDecl D);
 
-bool clang_TemplateTypeParmDecl_isExpandedParameterPack(CXTemplateTypeParmDecl D);
-
-// Precondition: isExpandedParameterPack().
-unsigned clang_TemplateTypeParmDecl_getNumExpansionParameters(CXTemplateTypeParmDecl D);
+// The size of an expanded parameter pack; *HasValue is false for any other parameter.
+unsigned clang_TemplateTypeParmDecl_getNumExpansionParameters(CXTemplateTypeParmDecl D,
+                                                              bool *HasValue);
 
 bool clang_TemplateTypeParmDecl_hasTypeConstraint(CXTemplateTypeParmDecl D);
 unsigned clang_TemplateTypeParmDecl_getDepth(CXTemplateTypeParmDecl D);
@@ -413,10 +413,9 @@ CXASTTemplateArgumentListInfo
 clang_ClassTemplatePartialSpecializationDecl_getTemplateArgsAsWritten(
     CXClassTemplatePartialSpecializationDecl D);
 
-// Precondition: getTypeForDecl() is set and is an InjectedClassNameType — the
-// body asserts the former and reaches the latter through an unchecked cast.
-CXQualType clang_ClassTemplatePartialSpecializationDecl_getInjectedSpecializationType(
-    CXClassTemplatePartialSpecializationDecl D);
+CXQualType
+clang_ClassTemplatePartialSpecializationDecl_getCanonicalInjectedSpecializationType(
+    CXClassTemplatePartialSpecializationDecl D, CXASTContext Ctx);
 
 // ClassTemplateDecl
 // Count for the getPartialSpecializations fill below; the count is exact and no
@@ -432,7 +431,8 @@ CXClassTemplatePartialSpecializationDecl
 clang_ClassTemplateDecl_findPartialSpecialization(CXClassTemplateDecl CTD, CXQualType T);
 
 CXQualType
-clang_ClassTemplateDecl_getInjectedClassNameSpecialization(CXClassTemplateDecl CTD);
+clang_ClassTemplateDecl_getCanonicalInjectedSpecializationType(CXClassTemplateDecl CTD,
+                                                               CXASTContext Ctx);
 
 // TypeAliasTemplateDecl
 CXTypeAliasTemplateDecl
@@ -1061,7 +1061,10 @@ bool clang_TemplateTypeParmDecl_hasInitializedTypeConstraint(CXTemplateTypeParmD
 // The parameter's constraining concept, reached through TypeConstraint's
 // ConceptReference. PARTIAL: precondition
 // clang_TemplateTypeParmDecl_hasInitializedTypeConstraint. // helper
-CXConceptDecl clang_TemplateTypeParmDecl_getTypeConstraintConcept(CXTemplateTypeParmDecl D);
+// A ConceptDecl, or a TemplateTemplateParmDecl where a concept
+// template parameter is named.
+CXTemplateDecl
+clang_TemplateTypeParmDecl_getTypeConstraintConcept(CXTemplateTypeParmDecl D);
 
 // The immediately-declared constraint expression. Same precondition. // helper
 CXExpr clang_TemplateTypeParmDecl_getTypeConstraintImmediatelyDeclaredConstraint(
@@ -1095,11 +1098,14 @@ void clang_NonTypeTemplateParmDecl_setPosition(CXNonTypeTemplateParmDecl D,
 
 // TemplateTemplateParmDecl
 // The declaration is NOT added to DC; Params becomes the parameter's own list. Id may be
-// NULL. Same 20-bit depth / 12-bit position bounds as NonTypeTemplateParmDecl.
+// NULL. ParameterKind says what the parameter accepts: TNK_Type_template for `template
+// <...> class`, or the C++26 variable-template and concept forms. Same 20-bit depth /
+// 12-bit position bounds as NonTypeTemplateParmDecl.
 CXTemplateTemplateParmDecl
 clang_TemplateTemplateParmDecl_Create(CXASTContext C, CXDeclContext DC, CXSourceLocation_ L,
                                       unsigned D, unsigned P, bool ParameterPack,
-                                      CXIdentifierInfo Id, CXTemplateParameterList Params);
+                                      CXIdentifierInfo Id, CXTemplateNameKind ParameterKind,
+                                      CXTemplateParameterList Params);
 
 // Same bit-field bounds as the NonTypeTemplateParmDecl pair above.
 void clang_TemplateTemplateParmDecl_setDepth(CXTemplateTemplateParmDecl D, unsigned Depth);

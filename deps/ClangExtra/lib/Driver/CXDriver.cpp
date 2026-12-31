@@ -79,8 +79,8 @@ CXString clang_Driver_getTargetTriple(CXDriver D) {
   return extra::makeCXString(reinterpret_cast<clang::driver::Driver *>(D)->getTargetTriple());
 }
 
-const char *clang_Driver_getClangProgramPath(CXDriver D) {
-  return reinterpret_cast<clang::driver::Driver *>(D)->getClangProgramPath();
+const char *clang_Driver_getDriverProgramPath(CXDriver D) {
+  return reinterpret_cast<clang::driver::Driver *>(D)->getDriverProgramPath();
 }
 
 const char *clang_Driver_getInstalledDir(CXDriver D) {
@@ -106,12 +106,6 @@ const char *clang_Driver_getDyldPrefix(CXDriver D) {
 
 const char *clang_Driver_getDefaultImageName(CXDriver D) {
   return reinterpret_cast<clang::driver::Driver *>(D)->getDefaultImageName();
-}
-
-CXLTOKind clang_Driver_getLTOMode(CXDriver D, bool IsOffload) {
-  auto *Drv = reinterpret_cast<clang::driver::Driver *>(D);
-  // LLVM 20 split the IsOffload argument into getOffloadLTOMode().
-  return static_cast<CXLTOKind>(IsOffload ? Drv->getOffloadLTOMode() : Drv->getLTOMode());
 }
 
 unsigned clang_Driver_getNumConfigFiles(CXDriver D) {
@@ -181,12 +175,6 @@ CXModuleHeaderMode clang_Driver_getModuleHeaderMode(CXDriver D) {
       reinterpret_cast<clang::driver::Driver *>(D)->getModuleHeaderMode());
 }
 
-bool clang_Driver_isUsingLTO(CXDriver D, bool IsOffload) {
-  auto *Drv = reinterpret_cast<clang::driver::Driver *>(D);
-  // LLVM 20 split the IsOffload argument into isUsingOffloadLTO().
-  return IsOffload ? Drv->isUsingOffloadLTO() : Drv->isUsingLTO();
-}
-
 CXCompilation clang_Driver_BuildCompilation(CXDriver D, const char **Args,
                                             unsigned NumArgs) {
   return reinterpret_cast<CXCompilation>(reinterpret_cast<clang::driver::Driver *>(D)->BuildCompilation(
@@ -211,14 +199,6 @@ CXString clang_Driver_GetProgramPath(CXDriver D, const char *Name, CXToolChain T
       llvm::StringRef(Name), *reinterpret_cast<clang::driver::ToolChain *>(TC)));
 }
 
-size_t clang_Driver_GetResourcesPathLength(const char *BinaryPath) {
-  return clang::driver::Driver::GetResourcesPath(BinaryPath).size();
-}
-
-void clang_Driver_GetResourcesPath(const char *BinaryPath, char *ResourcesPath, size_t N) {
-  auto s = clang::driver::Driver::GetResourcesPath(BinaryPath);
-  std::copy_n(s.begin(), N, ResourcesPath);
-}
 CXString clang_Driver_GetTemporaryPath(CXDriver D, const char *Prefix, const char *Suffix) {
   return extra::makeCXString(reinterpret_cast<clang::driver::Driver *>(D)->GetTemporaryPath(
       llvm::StringRef(Prefix), llvm::StringRef(Suffix)));

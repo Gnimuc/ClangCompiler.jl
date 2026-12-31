@@ -129,26 +129,6 @@ function isImplicitIntAllowed(x::AbstractLangOptions)
     return clang_LangOptions_isImplicitIntAllowed(x)
 end
 
-function hasSjLjExceptions(x::AbstractLangOptions)
-    @check_ptrs x
-    return clang_LangOptions_hasSjLjExceptions(x)
-end
-
-function hasSEHExceptions(x::AbstractLangOptions)
-    @check_ptrs x
-    return clang_LangOptions_hasSEHExceptions(x)
-end
-
-function hasDWARFExceptions(x::AbstractLangOptions)
-    @check_ptrs x
-    return clang_LangOptions_hasDWARFExceptions(x)
-end
-
-function hasWasmExceptions(x::AbstractLangOptions)
-    @check_ptrs x
-    return clang_LangOptions_hasWasmExceptions(x)
-end
-
 function isSYCL(x::AbstractLangOptions)
     @check_ptrs x
     return clang_LangOptions_isSYCL(x)
@@ -316,6 +296,15 @@ Exposed as a gate: declaring an `operator new` form before C++11 makes Sema reac
 function getCPlusPlus11(x::AbstractLangOptions)
     @check_ptrs x
     return clang_LangOptions_getCPlusPlus11(x)
+end
+
+"""
+    getCPlusPlusModules(x::AbstractLangOptions) -> Bool
+Whether C++20 named modules are enabled. This gates [`isImportingCXXNamedModules`](@ref).
+"""
+function getCPlusPlusModules(x::AbstractLangOptions)
+    @check_ptrs x
+    return clang_LangOptions_getCPlusPlusModules(x)
 end
 
 """
