@@ -102,6 +102,18 @@ function CapturedDecl(x::AbstractDecl)
     return CapturedDecl(p)
 end
 
+function isCXXExpansionStmtDecl(x::AbstractDecl)
+    @check_ptrs x
+    return clang_Decl_isCXXExpansionStmtDecl(x)
+end
+
+function CXXExpansionStmtDecl(x::AbstractDecl)
+    @check_ptrs x
+    p = clang_Decl_castToCXXExpansionStmtDecl(x)
+    p == C_NULL && _cast_failed(CXXExpansionStmtDecl, x)
+    return CXXExpansionStmtDecl(p)
+end
+
 function isBlockDecl(x::AbstractDecl)
     @check_ptrs x
     return clang_Decl_isBlockDecl(x)
@@ -150,6 +162,30 @@ function PragmaCommentDecl(x::AbstractDecl)
     return PragmaCommentDecl(p)
 end
 
+function isOpenACCRoutineDecl(x::AbstractDecl)
+    @check_ptrs x
+    return clang_Decl_isOpenACCRoutineDecl(x)
+end
+
+function OpenACCRoutineDecl(x::AbstractDecl)
+    @check_ptrs x
+    p = clang_Decl_castToOpenACCRoutineDecl(x)
+    p == C_NULL && _cast_failed(OpenACCRoutineDecl, x)
+    return OpenACCRoutineDecl(p)
+end
+
+function isOpenACCDeclareDecl(x::AbstractDecl)
+    @check_ptrs x
+    return clang_Decl_isOpenACCDeclareDecl(x)
+end
+
+function OpenACCDeclareDecl(x::AbstractDecl)
+    @check_ptrs x
+    p = clang_Decl_castToOpenACCDeclareDecl(x)
+    p == C_NULL && _cast_failed(OpenACCDeclareDecl, x)
+    return OpenACCDeclareDecl(p)
+end
+
 function isObjCPropertyImplDecl(x::AbstractDecl)
     @check_ptrs x
     return clang_Decl_isObjCPropertyImplDecl(x)
@@ -160,6 +196,18 @@ function ObjCPropertyImplDecl(x::AbstractDecl)
     p = clang_Decl_castToObjCPropertyImplDecl(x)
     p == C_NULL && _cast_failed(ObjCPropertyImplDecl, x)
     return ObjCPropertyImplDecl(p)
+end
+
+function isOMPGroupPrivateDecl(x::AbstractDecl)
+    @check_ptrs x
+    return clang_Decl_isOMPGroupPrivateDecl(x)
+end
+
+function OMPGroupPrivateDecl(x::AbstractDecl)
+    @check_ptrs x
+    p = clang_Decl_castToOMPGroupPrivateDecl(x)
+    p == C_NULL && _cast_failed(OMPGroupPrivateDecl, x)
+    return OMPGroupPrivateDecl(p)
 end
 
 function isNamedDecl(x::AbstractDecl)
@@ -268,18 +316,6 @@ function ObjCCategoryDecl(x::AbstractDecl)
     p = clang_Decl_castToObjCCategoryDecl(x)
     p == C_NULL && _cast_failed(ObjCCategoryDecl, x)
     return ObjCCategoryDecl(p)
-end
-
-function isNamespaceDecl(x::AbstractDecl)
-    @check_ptrs x
-    return clang_Decl_isNamespaceDecl(x)
-end
-
-function NamespaceDecl(x::AbstractDecl)
-    @check_ptrs x
-    p = clang_Decl_castToNamespaceDecl(x)
-    p == C_NULL && _cast_failed(NamespaceDecl, x)
-    return NamespaceDecl(p)
 end
 
 function isHLSLBufferDecl(x::AbstractDecl)
@@ -954,6 +990,30 @@ function ObjCCompatibleAliasDecl(x::AbstractDecl)
     return ObjCCompatibleAliasDecl(p)
 end
 
+function isNamespaceBaseDecl(x::AbstractDecl)
+    @check_ptrs x
+    return clang_Decl_isNamespaceBaseDecl(x)
+end
+
+function NamespaceBaseDecl(x::AbstractDecl)
+    @check_ptrs x
+    p = clang_Decl_castToNamespaceBaseDecl(x)
+    p == C_NULL && _cast_failed(NamespaceBaseDecl, x)
+    return NamespaceBaseDecl(p)
+end
+
+function isNamespaceDecl(x::AbstractDecl)
+    @check_ptrs x
+    return clang_Decl_isNamespaceDecl(x)
+end
+
+function NamespaceDecl(x::AbstractDecl)
+    @check_ptrs x
+    p = clang_Decl_castToNamespaceDecl(x)
+    p == C_NULL && _cast_failed(NamespaceDecl, x)
+    return NamespaceDecl(p)
+end
+
 function isNamespaceAliasDecl(x::AbstractDecl)
     @check_ptrs x
     return clang_Decl_isNamespaceAliasDecl(x)
@@ -976,6 +1036,18 @@ function LabelDecl(x::AbstractDecl)
     p = clang_Decl_castToLabelDecl(x)
     p == C_NULL && _cast_failed(LabelDecl, x)
     return LabelDecl(p)
+end
+
+function isHLSLRootSignatureDecl(x::AbstractDecl)
+    @check_ptrs x
+    return clang_Decl_isHLSLRootSignatureDecl(x)
+end
+
+function HLSLRootSignatureDecl(x::AbstractDecl)
+    @check_ptrs x
+    p = clang_Decl_castToHLSLRootSignatureDecl(x)
+    p == C_NULL && _cast_failed(HLSLRootSignatureDecl, x)
+    return HLSLRootSignatureDecl(p)
 end
 
 function isBaseUsingDecl(x::AbstractDecl)
@@ -1084,6 +1156,18 @@ function FileScopeAsmDecl(x::AbstractDecl)
     p = clang_Decl_castToFileScopeAsmDecl(x)
     p == C_NULL && _cast_failed(FileScopeAsmDecl, x)
     return FileScopeAsmDecl(p)
+end
+
+function isExplicitInstantiationDecl(x::AbstractDecl)
+    @check_ptrs x
+    return clang_Decl_isExplicitInstantiationDecl(x)
+end
+
+function ExplicitInstantiationDecl(x::AbstractDecl)
+    @check_ptrs x
+    p = clang_Decl_castToExplicitInstantiationDecl(x)
+    p == C_NULL && _cast_failed(ExplicitInstantiationDecl, x)
+    return ExplicitInstantiationDecl(p)
 end
 
 function isEmptyDecl(x::AbstractDecl)

@@ -320,13 +320,12 @@ bool clang_TemplateTypeParmDecl_defaultArgumentWasInherited(CXTemplateTypeParmDe
   return reinterpret_cast<clang::TemplateTypeParmDecl *>(D)->defaultArgumentWasInherited();
 }
 
-bool clang_TemplateTypeParmDecl_isExpandedParameterPack(CXTemplateTypeParmDecl D) {
-  return reinterpret_cast<clang::TemplateTypeParmDecl *>(D)->isExpandedParameterPack();
-}
-
-// Precondition: isExpandedParameterPack().
-unsigned clang_TemplateTypeParmDecl_getNumExpansionParameters(CXTemplateTypeParmDecl D) {
-  return reinterpret_cast<clang::TemplateTypeParmDecl *>(D)->getNumExpansionParameters();
+unsigned clang_TemplateTypeParmDecl_getNumExpansionParameters(CXTemplateTypeParmDecl D,
+                                                              bool *HasValue) {
+  clang::UnsignedOrNone N =
+      reinterpret_cast<clang::TemplateTypeParmDecl *>(D)->getNumExpansionParameters();
+  *HasValue = static_cast<bool>(N);
+  return N ? *N : 0U;
 }
 
 bool clang_TemplateTypeParmDecl_hasTypeConstraint(CXTemplateTypeParmDecl D) {
@@ -855,11 +854,14 @@ clang_ClassTemplatePartialSpecializationDecl_getTemplateArgsAsWritten(
           ->getTemplateArgsAsWritten()));
 }
 
-CXQualType clang_ClassTemplatePartialSpecializationDecl_getInjectedSpecializationType(
-    CXClassTemplatePartialSpecializationDecl D) {
-  return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ClassTemplatePartialSpecializationDecl *>(D)
-      ->getInjectedSpecializationType()
-      .getAsOpaquePtr());
+CXQualType
+clang_ClassTemplatePartialSpecializationDecl_getCanonicalInjectedSpecializationType(
+    CXClassTemplatePartialSpecializationDecl D, CXASTContext Ctx) {
+  return reinterpret_cast<CXQualType>(
+      reinterpret_cast<clang::ClassTemplatePartialSpecializationDecl *>(D)
+          ->getCanonicalInjectedSpecializationType(
+              *reinterpret_cast<clang::ASTContext *>(Ctx))
+          .getAsOpaquePtr());
 }
 
 // ClassTemplateDecl
@@ -885,10 +887,12 @@ clang_ClassTemplateDecl_findPartialSpecialization(CXClassTemplateDecl CTD, CXQua
 }
 
 CXQualType
-clang_ClassTemplateDecl_getInjectedClassNameSpecialization(CXClassTemplateDecl CTD) {
+clang_ClassTemplateDecl_getCanonicalInjectedSpecializationType(CXClassTemplateDecl CTD,
+                                                               CXASTContext Ctx) {
   return reinterpret_cast<CXQualType>(reinterpret_cast<clang::ClassTemplateDecl *>(CTD)
-      ->getInjectedClassNameSpecialization()
-      .getAsOpaquePtr());
+                                          ->getCanonicalInjectedSpecializationType(
+                                              *reinterpret_cast<clang::ASTContext *>(Ctx))
+                                          .getAsOpaquePtr());
 }
 
 // TypeAliasTemplateDecl
@@ -959,31 +963,31 @@ bool clang_TemplateParameterList_containsUnexpandedParameterPack(
 
 unsigned
 clang_TemplateParameterList_getNumAssociatedConstraints(CXTemplateParameterList TPL) {
-  llvm::SmallVector<const clang::Expr *, 4> AC;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> AC;
   reinterpret_cast<clang::TemplateParameterList *>(TPL)->getAssociatedConstraints(AC);
   return static_cast<unsigned>(AC.size());
 }
 
 void clang_TemplateParameterList_getAssociatedConstraints(CXTemplateParameterList TPL,
                                                           CXExpr *AC) {
-  llvm::SmallVector<const clang::Expr *, 4> V;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> V;
   reinterpret_cast<clang::TemplateParameterList *>(TPL)->getAssociatedConstraints(V);
   for (unsigned I = 0; I < V.size(); ++I)
-    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I]));
+    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I].ConstraintExpr));
 }
 
 // TemplateDecl
 unsigned clang_TemplateDecl_getNumAssociatedConstraints(CXTemplateDecl TD) {
-  llvm::SmallVector<const clang::Expr *, 4> AC;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> AC;
   reinterpret_cast<clang::TemplateDecl *>(TD)->getAssociatedConstraints(AC);
   return static_cast<unsigned>(AC.size());
 }
 
 void clang_TemplateDecl_getAssociatedConstraints(CXTemplateDecl TD, CXExpr *AC) {
-  llvm::SmallVector<const clang::Expr *, 4> V;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> V;
   reinterpret_cast<clang::TemplateDecl *>(TD)->getAssociatedConstraints(V);
   for (unsigned I = 0; I < V.size(); ++I)
-    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I]));
+    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I].ConstraintExpr));
 }
 
 // RedeclarableTemplateDecl
@@ -1250,7 +1254,7 @@ void clang_TemplateTypeParmDecl_removeDefaultArgument(CXTemplateTypeParmDecl D) 
 void clang_NonTypeTemplateParmDecl_setDefaultArgument(CXNonTypeTemplateParmDecl D,
                                                       CXExpr DefArg) {
   auto *E = reinterpret_cast<clang::Expr *>(DefArg);
-  clang::TemplateArgument Arg(E);
+  clang::TemplateArgument Arg(E, /*IsCanonical=*/false);
   clang::TemplateArgumentLoc Loc(Arg, E);
   auto *Parm = reinterpret_cast<clang::NonTypeTemplateParmDecl *>(D);
   Parm->setDefaultArgument(Parm->getASTContext(), Loc);
@@ -1355,17 +1359,17 @@ void clang_RedeclarableTemplateDecl_setInstantiatedFromMemberTemplate(
 
 // TemplateTypeParmDecl
 unsigned clang_TemplateTypeParmDecl_getNumAssociatedConstraints(CXTemplateTypeParmDecl D) {
-  llvm::SmallVector<const clang::Expr *, 4> AC;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> AC;
   reinterpret_cast<clang::TemplateTypeParmDecl *>(D)->getAssociatedConstraints(AC);
   return static_cast<unsigned>(AC.size());
 }
 
 void clang_TemplateTypeParmDecl_getAssociatedConstraints(CXTemplateTypeParmDecl D,
                                                          CXExpr *AC) {
-  llvm::SmallVector<const clang::Expr *, 4> V;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> V;
   reinterpret_cast<clang::TemplateTypeParmDecl *>(D)->getAssociatedConstraints(V);
   for (unsigned I = 0; I < V.size(); ++I)
-    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I]));
+    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I].ConstraintExpr));
 }
 
 CXSourceRange_ clang_TemplateTypeParmDecl_getSourceRange(CXTemplateTypeParmDecl D) {
@@ -1378,17 +1382,17 @@ CXSourceRange_ clang_TemplateTypeParmDecl_getSourceRange(CXTemplateTypeParmDecl 
 // NonTypeTemplateParmDecl
 unsigned
 clang_NonTypeTemplateParmDecl_getNumAssociatedConstraints(CXNonTypeTemplateParmDecl D) {
-  llvm::SmallVector<const clang::Expr *, 4> AC;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> AC;
   reinterpret_cast<clang::NonTypeTemplateParmDecl *>(D)->getAssociatedConstraints(AC);
   return static_cast<unsigned>(AC.size());
 }
 
 void clang_NonTypeTemplateParmDecl_getAssociatedConstraints(CXNonTypeTemplateParmDecl D,
                                                             CXExpr *AC) {
-  llvm::SmallVector<const clang::Expr *, 4> V;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> V;
   reinterpret_cast<clang::NonTypeTemplateParmDecl *>(D)->getAssociatedConstraints(V);
   for (unsigned I = 0; I < V.size(); ++I)
-    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I]));
+    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I].ConstraintExpr));
 }
 
 CXSourceRange_ clang_NonTypeTemplateParmDecl_getSourceRange(CXNonTypeTemplateParmDecl D) {
@@ -1420,7 +1424,7 @@ CXSourceRange_ clang_BuiltinTemplateDecl_getSourceRange(CXBuiltinTemplateDecl D)
 // ClassTemplatePartialSpecializationDecl
 unsigned clang_ClassTemplatePartialSpecializationDecl_getNumAssociatedConstraints(
     CXClassTemplatePartialSpecializationDecl D) {
-  llvm::SmallVector<const clang::Expr *, 4> AC;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> AC;
   reinterpret_cast<clang::ClassTemplatePartialSpecializationDecl *>(D)->getAssociatedConstraints(
       AC);
   return static_cast<unsigned>(AC.size());
@@ -1428,11 +1432,11 @@ unsigned clang_ClassTemplatePartialSpecializationDecl_getNumAssociatedConstraint
 
 void clang_ClassTemplatePartialSpecializationDecl_getAssociatedConstraints(
     CXClassTemplatePartialSpecializationDecl D, CXExpr *AC) {
-  llvm::SmallVector<const clang::Expr *, 4> V;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> V;
   reinterpret_cast<clang::ClassTemplatePartialSpecializationDecl *>(D)->getAssociatedConstraints(
       V);
   for (unsigned I = 0; I < V.size(); ++I)
-    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I]));
+    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I].ConstraintExpr));
 }
 
 void clang_ClassTemplatePartialSpecializationDecl_setInstantiatedFromMember(
@@ -1464,7 +1468,7 @@ clang_ClassTemplateDecl_findPartialSpecInstantiatedFromMember(
 // VarTemplatePartialSpecializationDecl
 unsigned clang_VarTemplatePartialSpecializationDecl_getNumAssociatedConstraints(
     CXVarTemplatePartialSpecializationDecl D) {
-  llvm::SmallVector<const clang::Expr *, 4> AC;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> AC;
   reinterpret_cast<clang::VarTemplatePartialSpecializationDecl *>(D)->getAssociatedConstraints(
       AC);
   return static_cast<unsigned>(AC.size());
@@ -1472,11 +1476,11 @@ unsigned clang_VarTemplatePartialSpecializationDecl_getNumAssociatedConstraints(
 
 void clang_VarTemplatePartialSpecializationDecl_getAssociatedConstraints(
     CXVarTemplatePartialSpecializationDecl D, CXExpr *AC) {
-  llvm::SmallVector<const clang::Expr *, 4> V;
+  llvm::SmallVector<clang::AssociatedConstraint, 4> V;
   reinterpret_cast<clang::VarTemplatePartialSpecializationDecl *>(D)->getAssociatedConstraints(
       V);
   for (unsigned I = 0; I < V.size(); ++I)
-    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I]));
+    AC[I] = reinterpret_cast<CXExpr>(const_cast<clang::Expr *>(V[I].ConstraintExpr));
 }
 
 void clang_VarTemplatePartialSpecializationDecl_setInstantiatedFromMember(
@@ -1706,19 +1710,20 @@ CXTemplateTypeParmDecl clang_TemplateTypeParmDecl_Create(
       *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::DeclContext *>(DC),
       clang::SourceLocation::getFromPtrEncoding(KeyLoc),
       clang::SourceLocation::getFromPtrEncoding(NameLoc), D, P,
-      reinterpret_cast<clang::IdentifierInfo *>(Id), Typename, ParameterPack, HasTypeConstraint,
-      HasNumExpanded ? std::optional<unsigned>(NumExpanded) : std::nullopt));
+      reinterpret_cast<clang::IdentifierInfo *>(Id), Typename, ParameterPack,
+      HasTypeConstraint,
+      HasNumExpanded ? clang::UnsignedOrNone(NumExpanded) : std::nullopt));
 }
 
 bool clang_TemplateTypeParmDecl_hasInitializedTypeConstraint(CXTemplateTypeParmDecl D) {
   return reinterpret_cast<clang::TemplateTypeParmDecl *>(D)->getTypeConstraint() != nullptr;
 }
 
-CXConceptDecl
+CXTemplateDecl
 clang_TemplateTypeParmDecl_getTypeConstraintConcept(CXTemplateTypeParmDecl D) {
-  return reinterpret_cast<CXConceptDecl>(reinterpret_cast<clang::TemplateTypeParmDecl *>(D)
-      ->getTypeConstraint()
-      ->getNamedConcept());
+  return reinterpret_cast<CXTemplateDecl>(reinterpret_cast<clang::TemplateTypeParmDecl *>(D)
+                                              ->getTypeConstraint()
+                                              ->getNamedConcept());
 }
 
 CXExpr clang_TemplateTypeParmDecl_getTypeConstraintImmediatelyDeclaredConstraint(
@@ -1771,12 +1776,16 @@ void clang_NonTypeTemplateParmDecl_setPosition(CXNonTypeTemplateParmDecl D,
 CXTemplateTemplateParmDecl
 clang_TemplateTemplateParmDecl_Create(CXASTContext C, CXDeclContext DC, CXSourceLocation_ L,
                                       unsigned D, unsigned P, bool ParameterPack,
-                                      CXIdentifierInfo Id, CXTemplateParameterList Params) {
-  return reinterpret_cast<CXTemplateTemplateParmDecl>(clang::TemplateTemplateParmDecl::Create(
-      *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::DeclContext *>(DC),
-      clang::SourceLocation::getFromPtrEncoding(L), D, P, ParameterPack,
-      reinterpret_cast<clang::IdentifierInfo *>(Id), /*Typename=*/false,
-      reinterpret_cast<clang::TemplateParameterList *>(Params)));
+                                      CXIdentifierInfo Id, CXTemplateNameKind ParameterKind,
+                                      CXTemplateParameterList Params) {
+  return reinterpret_cast<CXTemplateTemplateParmDecl>(
+      clang::TemplateTemplateParmDecl::Create(
+          *reinterpret_cast<clang::ASTContext *>(C),
+          reinterpret_cast<clang::DeclContext *>(DC),
+          clang::SourceLocation::getFromPtrEncoding(L), D, P, ParameterPack,
+          reinterpret_cast<clang::IdentifierInfo *>(Id),
+          static_cast<clang::TemplateNameKind>(ParameterKind), /*Typename=*/false,
+          reinterpret_cast<clang::TemplateParameterList *>(Params)));
 }
 
 void clang_TemplateTemplateParmDecl_setDepth(CXTemplateTemplateParmDecl D, unsigned Depth) {

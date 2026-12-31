@@ -4,18 +4,16 @@ using ClangCompiler: dispose
 using Test
 
 @testset "DependencyScanningService | the configuration the workers share" begin
-    svc = CC.DependencyScanningService(CC.CXScanningMode_DependencyDirectivesScan, CC.CXScanningOutputFormat_Make)
+    svc = CC.DependencyScanningService(CC.CXScanningMode_DependencyDirectivesScan)
     # the defaulted parameters are Clang's own
     @test CC.getMode(svc) == CC.CXScanningMode_DependencyDirectivesScan
-    @test CC.getFormat(svc) == CC.CXScanningOutputFormat_Make
-    @test CC.getOptimizeArgs(svc) == CC.CXScanningOptimizations_All
+    @test CC.getOptimizeArgs(svc) == CC.CXScanningOptimizations_Default
     @test !CC.shouldEagerLoadModules(svc)
     dispose(svc)
 
-    other = CC.DependencyScanningService(CC.CXScanningMode_CanonicalPreprocessing, CC.CXScanningOutputFormat_Full,
-                                         CC.CXScanningOptimizations_None, true)
+    other = CC.DependencyScanningService(CC.CXScanningMode_CanonicalPreprocessing, CC.CXScanningOptimizations_None,
+                                         true)
     @test CC.getMode(other) == CC.CXScanningMode_CanonicalPreprocessing
-    @test CC.getFormat(other) == CC.CXScanningOutputFormat_Full
     @test CC.getOptimizeArgs(other) == CC.CXScanningOptimizations_None
     @test CC.shouldEagerLoadModules(other)
     dispose(other)
@@ -32,7 +30,7 @@ end
     src = joinpath(dir, "ccdeps_main.c")
     write(src, "#include <ccdeps_header.h>\nint ccdeps_main_marker;\n")
 
-    svc = CC.DependencyScanningService(CC.CXScanningMode_DependencyDirectivesScan, CC.CXScanningOutputFormat_Make)
+    svc = CC.DependencyScanningService(CC.CXScanningMode_DependencyDirectivesScan)
     tool = CC.DependencyScanningTool(svc)
 
     # `--target` takes the toolchain choice away from the host's default triple, and

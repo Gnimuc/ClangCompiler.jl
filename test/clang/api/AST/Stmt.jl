@@ -405,9 +405,11 @@ end
 
     # ================= ContinueStmt / BreakStmt =================
     cont = first(pick(CC.ContinueStmt))
-    @test !CC.is_null_handle(CC.getContinueLoc(cont))
+    @test CC.isValid(CC.getKwLoc(cont))
+    @test !CC.hasLabelTarget(cont)
     brk = first(pick(CC.BreakStmt))
-    @test !CC.is_null_handle(CC.getBreakLoc(brk))
+    @test CC.isValid(CC.getKwLoc(brk))
+    @test !CC.hasLabelTarget(brk)
 
     # ================= ReturnStmt =================
     rs = first(pick(CC.ReturnStmt))
@@ -586,7 +588,7 @@ end
     dispose(I)
 end
 
-@testset "Stmt subclass tail: getExprStmt / getStmtExprResult / NRVO" begin
+@testset "Stmt subclass tail: getExprStmt / NRVO" begin
     I = CC.create_interpreter()
     CC.compile(I, """
                   int stmt_tail_probe(int n) {
@@ -609,11 +611,6 @@ end
         push!(nodes, node)
         append!(stack, CC.children(node))
     end
-
-    # CompoundStmt::getStmtExprResult -- last non-null child of the body
-    res = CC.getStmtExprResult(bodyc)
-    @test res isa CC.AbstractStmt
-    @test res.ptr == CC.body_back(bodyc).ptr
 
     # ReturnStmt::getNRVOCandidate -- shape only (host decides whether NRVO storage exists)
     rs = only(filter(n -> n isa CC.ReturnStmt, nodes))
@@ -704,18 +701,18 @@ end
     @test CC.isVolatile(a) == vol
     @test CC.isOutputPlusConstraint(a, 0)
     @test CC.getNumPlusOperands(a) == 1
-    @test CC.getOutputConstraintLiteral(a, 0).ptr != C_NULL
+    @test CC.getOutputConstraintExpr(a, 0).ptr != C_NULL
     @test CC.getOutputIdentifier(a, 0).ptr == C_NULL              # output has no [name]
     @test CC.getNumInputs(a) == 1
     @test CC.getInputIdentifier(a, 0).ptr != C_NULL               # named [in]
-    @test CC.getInputConstraintLiteral(a, 0).ptr != C_NULL
+    @test CC.getInputConstraintExpr(a, 0).ptr != C_NULL
     @test CC.getNamedOperand(a, "in") == 1                        # outputs are numbered first
     @test CC.getNamedOperand(a, "nosuchoperand") == -1
     e = CC.getInputExpr(a, 0)
     CC.setInputExpr(a, 0, e)
     @test CC.getInputExpr(a, 0).ptr == e.ptr
     @test CC.getNumClobbers(a) == 1
-    @test CC.getClobberStringLiteral(a, 0).ptr != C_NULL
+    @test CC.getClobberExpr(a, 0).ptr != C_NULL
     @test CC.getNumLabels(a) == 0
     asmloc = CC.getAsmLoc(a)
     CC.setAsmLoc(a, asmloc)
@@ -858,14 +855,14 @@ end
     @test CC.getSemiLoc(ns).ptr == sl.ptr
 
     bs = only(pick(CC.BreakStmt))
-    bl = CC.getBreakLoc(bs)
-    CC.setBreakLoc(bs, bl)
-    @test CC.getBreakLoc(bs).ptr == bl.ptr
+    bl = CC.getKwLoc(bs)
+    CC.setKwLoc(bs, bl)
+    @test CC.getKwLoc(bs).ptr == bl.ptr
 
     cont = only(pick(CC.ContinueStmt))
-    cll = CC.getContinueLoc(cont)
-    CC.setContinueLoc(cont, cll)
-    @test CC.getContinueLoc(cont).ptr == cll.ptr
+    cll = CC.getKwLoc(cont)
+    CC.setKwLoc(cont, cll)
+    @test CC.getKwLoc(cont).ptr == cll.ptr
 
     rv = CC.getRetValue(ret)
     @test rv.ptr != C_NULL
@@ -1595,10 +1592,10 @@ end
     CC.parse(I, "void stmtJAsm(int a) { asm(\"\" : : \"r\"(a)); }")
     gasm = findasm("stmtJAsm", CC.GCCAsmStmt)
     @test gasm isa CC.GCCAsmStmt
-    lit = CC.getAsmString(gasm)
-    @test CC.getLength(lit) == 0                          # the fixture's asm text is ""
-    CC.setAsmString(gasm, lit)                            # identity write-back
-    @test CC.getAsmString(gasm).ptr == lit.ptr
+    lit = CC.getAsmStringExpr(gasm)
+    @test CC.getAsmString(gasm) == ""                     # the fixture's asm text is ""
+    CC.setAsmStringExpr(gasm, lit)                        # identity write-back
+    @test CC.getAsmStringExpr(gasm).ptr == lit.ptr
 
     # MSAsmStmt is deliberately NOT exercised. Parsing `__asm { ... }` through the
     # interpreter fails on this toolchain (no MC asm parser for the host), so the node is
@@ -1944,15 +1941,16 @@ end
     @test CC.getNumClobbers(g) == 1
     @test CC.getNumLabels(g) == 0
     @test !CC.isAsmGoto(g)
-    @test CC.getAsmString(g).ptr == asmstr.ptr
+    @test CC.getAsmStringExpr(g).ptr == asmstr.ptr
+    @test CC.getAsmString(g) == "nop"
     @test CC.getOutputConstraint(g, 0) == "=r"
     @test CC.getInputConstraint(g, 0) == "r"
     @test CC.getClobber(g, 0) == "memory"
     @test CC.getOutputExpr(g, 0).ptr == operand.ptr
     @test CC.getInputExpr(g, 0).ptr == operand.ptr
-    @test CC.getOutputConstraintLiteral(g, 0).ptr == outc.ptr
-    @test CC.getInputConstraintLiteral(g, 0).ptr == inc.ptr
-    @test CC.getClobberStringLiteral(g, 0).ptr == clob.ptr
+    @test CC.getOutputConstraintExpr(g, 0).ptr == outc.ptr
+    @test CC.getInputConstraintExpr(g, 0).ptr == inc.ptr
+    @test CC.getClobberExpr(g, 0).ptr == clob.ptr
     # the name slots we passed are null, so no operand carries a symbolic [name]
     @test CC.getOutputIdentifier(g, 0).ptr == C_NULL
     @test CC.getInputIdentifier(g, 0).ptr == C_NULL
@@ -2027,4 +2025,28 @@ end
 
     dispose(f)
     dispose(I)
+end
+
+@testset "LoopControlStmt | the loop a labelled break names" begin
+    P = CC.create_parser(["-std=c2y"]; language=:c)
+    CC.parse(P, """
+             void lc_f(int n) {
+                 outer: for (;;) { while (n) { if (n > 1) break outer; if (n > 2) continue outer; break; } }
+             }
+             """)
+    body = CC.getBody(CC.FunctionDecl(CC.find_decl(P, "lc_f")))
+    named_break, plain = [n for n in CC.subtree(body) if n isa CC.BreakStmt]
+    named_continue = only(n for n in CC.subtree(body) if n isa CC.ContinueStmt)
+    outer = only(n for n in CC.subtree(body) if n isa CC.ForStmt)
+    for s in (named_break, named_continue)
+        @test CC.hasLabelTarget(s)
+        @test CC.getName(CC.getLabelDecl(s)) == "outer"
+        @test CC.getRawEncoding(CC.getLabelLoc(s)) > CC.getRawEncoding(CC.getKwLoc(s))
+        @test CC.getNamedLoopOrSwitch(s).ptr == outer.ptr
+    end
+    @test !CC.hasLabelTarget(plain)
+    @test CC.is_null_handle(CC.getLabelDecl(plain))
+    @test !CC.isValid(CC.getLabelLoc(plain))
+    @test CC.is_null_handle(CC.getNamedLoopOrSwitch(plain))
+    dispose(P)
 end

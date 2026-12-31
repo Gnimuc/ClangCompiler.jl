@@ -104,6 +104,18 @@ function getUnqualifiedLoc(x::AnyTypeLoc)
 end
 
 """
+    getPrefix(x::AbstractTypeLoc) -> NestedNameSpecifierLoc
+Return the written nested-name-specifier in front of the type; an empty one when the type is
+unqualified. This function allocates and one should call `dispose` to release the resources
+after using this object.
+"""
+function getPrefix(x::AbstractTypeLoc)
+    @check_ptrs x
+    @assert !isNull(x) "a null TypeLoc has no prefix"
+    return NestedNameSpecifierLoc(clang_TypeLoc_getPrefix(x))
+end
+
+"""
     IgnoreParens(x::AnyTypeLoc) -> TypeLoc
 Skip past a paren location, if any. This function allocates and one should call
 `dispose` to release the resources after using this object.
@@ -221,12 +233,52 @@ function TemplateSpecializationTypeLoc(x::AnyTypeLoc)
     return TemplateSpecializationTypeLoc(p)
 end
 
-function ElaboratedTypeLoc(x::AnyTypeLoc)
+function TagTypeLoc(x::AnyTypeLoc)
     @check_ptrs x
     @assert !isNull(x) "cannot cast a null TypeLoc"
-    p = clang_TypeLoc_castToElaboratedTypeLoc(x)
-    p == C_NULL && _cast_failed(ElaboratedTypeLoc, x)
-    return ElaboratedTypeLoc(p)
+    p = clang_TypeLoc_castToTagTypeLoc(x)
+    p == C_NULL && _cast_failed(TagTypeLoc, x)
+    return TagTypeLoc(p)
+end
+
+function TypedefTypeLoc(x::AnyTypeLoc)
+    @check_ptrs x
+    @assert !isNull(x) "cannot cast a null TypeLoc"
+    p = clang_TypeLoc_castToTypedefTypeLoc(x)
+    p == C_NULL && _cast_failed(TypedefTypeLoc, x)
+    return TypedefTypeLoc(p)
+end
+
+function UsingTypeLoc(x::AnyTypeLoc)
+    @check_ptrs x
+    @assert !isNull(x) "cannot cast a null TypeLoc"
+    p = clang_TypeLoc_castToUsingTypeLoc(x)
+    p == C_NULL && _cast_failed(UsingTypeLoc, x)
+    return UsingTypeLoc(p)
+end
+
+function UnresolvedUsingTypeLoc(x::AnyTypeLoc)
+    @check_ptrs x
+    @assert !isNull(x) "cannot cast a null TypeLoc"
+    p = clang_TypeLoc_castToUnresolvedUsingTypeLoc(x)
+    p == C_NULL && _cast_failed(UnresolvedUsingTypeLoc, x)
+    return UnresolvedUsingTypeLoc(p)
+end
+
+function DependentNameTypeLoc(x::AnyTypeLoc)
+    @check_ptrs x
+    @assert !isNull(x) "cannot cast a null TypeLoc"
+    p = clang_TypeLoc_castToDependentNameTypeLoc(x)
+    p == C_NULL && _cast_failed(DependentNameTypeLoc, x)
+    return DependentNameTypeLoc(p)
+end
+
+function DeducedTemplateSpecializationTypeLoc(x::AnyTypeLoc)
+    @check_ptrs x
+    @assert !isNull(x) "cannot cast a null TypeLoc"
+    p = clang_TypeLoc_castToDeducedTemplateSpecializationTypeLoc(x)
+    p == C_NULL && _cast_failed(DeducedTemplateSpecializationTypeLoc, x)
+    return DeducedTemplateSpecializationTypeLoc(p)
 end
 
 # QualifiedTypeLoc
@@ -395,8 +447,71 @@ function getNumArgs(x::AbstractTemplateSpecializationTypeLoc)
     return clang_TemplateSpecializationTypeLoc_getNumArgs(x)
 end
 
-# ElaboratedTypeLoc
-function getElaboratedKeywordLoc(x::AbstractElaboratedTypeLoc)
+# The written elaborated-type-keyword (`struct`, `typename`, ...) belongs to each location that
+# can carry one; it is invalid when none was written.
+# TagTypeLoc
+function getElaboratedKeywordLoc(x::AbstractTagTypeLoc)
     @check_ptrs x
-    return SourceLocation(clang_ElaboratedTypeLoc_getElaboratedKeywordLoc(x))
+    return SourceLocation(clang_TagTypeLoc_getElaboratedKeywordLoc(x))
+end
+
+function getNameLoc(x::AbstractTagTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_TagTypeLoc_getNameLoc(x))
+end
+
+# TypedefTypeLoc
+function getElaboratedKeywordLoc(x::AbstractTypedefTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_TypedefTypeLoc_getElaboratedKeywordLoc(x))
+end
+
+function getNameLoc(x::AbstractTypedefTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_TypedefTypeLoc_getNameLoc(x))
+end
+
+# UsingTypeLoc
+function getElaboratedKeywordLoc(x::AbstractUsingTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_UsingTypeLoc_getElaboratedKeywordLoc(x))
+end
+
+function getNameLoc(x::AbstractUsingTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_UsingTypeLoc_getNameLoc(x))
+end
+
+# UnresolvedUsingTypeLoc
+function getElaboratedKeywordLoc(x::AbstractUnresolvedUsingTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_UnresolvedUsingTypeLoc_getElaboratedKeywordLoc(x))
+end
+
+function getNameLoc(x::AbstractUnresolvedUsingTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_UnresolvedUsingTypeLoc_getNameLoc(x))
+end
+
+# DependentNameTypeLoc
+function getElaboratedKeywordLoc(x::AbstractDependentNameTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_DependentNameTypeLoc_getElaboratedKeywordLoc(x))
+end
+
+function getNameLoc(x::AbstractDependentNameTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_DependentNameTypeLoc_getNameLoc(x))
+end
+
+# TemplateSpecializationTypeLoc
+function getElaboratedKeywordLoc(x::AbstractTemplateSpecializationTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_TemplateSpecializationTypeLoc_getElaboratedKeywordLoc(x))
+end
+
+# DeducedTemplateSpecializationTypeLoc
+function getElaboratedKeywordLoc(x::AbstractDeducedTemplateSpecializationTypeLoc)
+    @check_ptrs x
+    return SourceLocation(clang_DeducedTemplateSpecializationTypeLoc_getElaboratedKeywordLoc(x))
 end

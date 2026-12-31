@@ -18,7 +18,8 @@
 #include <vector>
 
 CXHeaderSearchOptions clang_HeaderSearch_getHeaderSearchOpts(CXHeaderSearch HS) {
-  return reinterpret_cast<CXHeaderSearchOptions>(&reinterpret_cast<clang::HeaderSearch *>(HS)->getHeaderSearchOpts());
+  return reinterpret_cast<CXHeaderSearchOptions>(const_cast<clang::HeaderSearchOptions *>(
+      &reinterpret_cast<clang::HeaderSearch *>(HS)->getHeaderSearchOpts()));
 }
 
 CXFileManager clang_HeaderSearch_getFileMgr(CXHeaderSearch HS) {
@@ -45,27 +46,25 @@ CXString clang_HeaderSearch_MapHeaderToIncludeAlias(CXHeaderSearch HS, const cha
   return extra::makeCXString(Alias.str());
 }
 
-void clang_HeaderSearch_setModuleHash(CXHeaderSearch HS, const char *Hash) {
-  reinterpret_cast<clang::HeaderSearch *>(HS)->setModuleHash(llvm::StringRef(Hash));
+void clang_HeaderSearch_initializeModuleCachePath(CXHeaderSearch HS,
+                                                  const char *ContextHash) {
+  reinterpret_cast<clang::HeaderSearch *>(HS)->initializeModuleCachePath(
+      std::string(ContextHash));
 }
 
-void clang_HeaderSearch_setModuleCachePath(CXHeaderSearch HS, const char *CachePath) {
-  reinterpret_cast<clang::HeaderSearch *>(HS)->setModuleCachePath(llvm::StringRef(CachePath));
-}
-
-CXString clang_HeaderSearch_getModuleHash(CXHeaderSearch HS) {
+CXString clang_HeaderSearch_getContextHash(CXHeaderSearch HS) {
   return extra::makeCXString(
-      std::string(reinterpret_cast<clang::HeaderSearch *>(HS)->getModuleHash()));
+      reinterpret_cast<clang::HeaderSearch *>(HS)->getContextHash().str());
 }
 
-CXString clang_HeaderSearch_getModuleCachePath(CXHeaderSearch HS) {
+CXString clang_HeaderSearch_getSpecificModuleCachePath(CXHeaderSearch HS) {
   return extra::makeCXString(
-      std::string(reinterpret_cast<clang::HeaderSearch *>(HS)->getModuleCachePath()));
+      reinterpret_cast<clang::HeaderSearch *>(HS)->getSpecificModuleCachePath().str());
 }
 
-void clang_HeaderSearch_setDirectoryHasModuleMap(CXHeaderSearch HS, CXDirectoryEntry Dir) {
-  reinterpret_cast<clang::HeaderSearch *>(HS)->setDirectoryHasModuleMap(
-      reinterpret_cast<const clang::DirectoryEntry *>(Dir));
+CXString clang_HeaderSearch_getNormalizedModuleCachePath(CXHeaderSearch HS) {
+  return extra::makeCXString(
+      reinterpret_cast<clang::HeaderSearch *>(HS)->getNormalizedModuleCachePath().str());
 }
 
 void clang_HeaderSearch_ClearFileInfo(CXHeaderSearch HS) {
@@ -144,8 +143,10 @@ CXString clang_HeaderSearch_getPrebuiltModuleFileName(CXHeaderSearch HS,
                                                       const char *ModuleName,
                                                       bool FileMapOnly) {
   return extra::makeCXString(
-      reinterpret_cast<clang::HeaderSearch *>(HS)->getPrebuiltModuleFileName(
-          llvm::StringRef(ModuleName), FileMapOnly));
+      reinterpret_cast<clang::HeaderSearch *>(HS)
+          ->getPrebuiltModuleFileName(llvm::StringRef(ModuleName), FileMapOnly)
+          .str()
+          .str());
 }
 
 CXModule_ clang_HeaderSearch_lookupModule(CXHeaderSearch HS, const char *ModuleName,
@@ -194,10 +195,11 @@ CXModule_ clang_HeaderSearch_getResolvedModuleForHeader(CXHeaderSearch HS,
   return reinterpret_cast<CXModule_>(KHs[Idx].getModule());
 }
 
-bool clang_HeaderSearch_loadModuleMapFile(CXHeaderSearch HS, CXFileEntryRef File,
-                                          bool IsSystem) {
-  return reinterpret_cast<clang::HeaderSearch *>(HS)->loadModuleMapFile(
-      *reinterpret_cast<clang::FileEntryRef *>(File), IsSystem);
+bool clang_HeaderSearch_parseAndLoadModuleMapFile(CXHeaderSearch HS, CXFileEntryRef File,
+                                                  bool IsSystem,
+                                                  bool ImplicitlyDiscovered) {
+  return reinterpret_cast<clang::HeaderSearch *>(HS)->parseAndLoadModuleMapFile(
+      *reinterpret_cast<clang::FileEntryRef *>(File), IsSystem, ImplicitlyDiscovered);
 }
 
 unsigned clang_HeaderSearch_getNumAllModules(CXHeaderSearch HS) {
@@ -223,10 +225,6 @@ CXString clang_HeaderSearch_getHeaderMapFileName(CXHeaderSearch HS, unsigned Idx
   llvm::SmallVector<std::string, 4> Names;
   reinterpret_cast<clang::HeaderSearch *>(HS)->getHeaderMapFileNames(Names);
   return extra::makeCXString(Names[Idx]);
-}
-
-unsigned clang_HeaderSearch_header_file_size(CXHeaderSearch HS) {
-  return reinterpret_cast<clang::HeaderSearch *>(HS)->header_file_size();
 }
 
 unsigned clang_HeaderSearch_search_dir_size(CXHeaderSearch HS) {
@@ -344,14 +342,10 @@ CXHeaderFileInfo clang_HeaderSearch_copyFileInfo(CXHeaderSearch HS, CXFileEntryR
 }
 
 CXHeaderFileInfo clang_HeaderSearch_copyExistingFileInfo(CXHeaderSearch HS,
-                                                         CXFileEntryRef FE,
-                                                         bool WantExternal) {
-  // LLVM 20 split the old WantExternal argument into two methods.
-  auto *Search = reinterpret_cast<clang::HeaderSearch *>(HS);
-  auto &File = *reinterpret_cast<clang::FileEntryRef *>(FE);
-  const clang::HeaderFileInfo *HFI = WantExternal
-                                         ? Search->getExistingFileInfo(File)
-                                         : Search->getExistingLocalFileInfo(File);
+                                                         CXFileEntryRef FE) {
+  const clang::HeaderFileInfo *HFI =
+      reinterpret_cast<clang::HeaderSearch *>(HS)->getExistingFileInfo(
+          *reinterpret_cast<clang::FileEntryRef *>(FE));
   return reinterpret_cast<CXHeaderFileInfo>(HFI ? new clang::HeaderFileInfo(*HFI)
                                                 : nullptr);
 }
@@ -380,8 +374,11 @@ CXHeaderMap clang_HeaderSearch_CreateHeaderMap(CXHeaderSearch HS, CXFileEntryRef
 CXString clang_HeaderSearch_getCachedModuleFileName(CXHeaderSearch HS,
                                                     const char *ModuleName,
                                                     const char *ModuleMapPath) {
-  return extra::makeCXString(reinterpret_cast<clang::HeaderSearch *>(HS)->getCachedModuleFileName(
-      llvm::StringRef(ModuleName), llvm::StringRef(ModuleMapPath)));
+  return extra::makeCXString(reinterpret_cast<clang::HeaderSearch *>(HS)
+                                 ->getCachedModuleFileName(llvm::StringRef(ModuleName),
+                                                           llvm::StringRef(ModuleMapPath))
+                                 .str()
+                                 .str());
 }
 
 CXFileEntryRef clang_HeaderSearch_LookupFile(CXHeaderSearch HS, const char *Filename,

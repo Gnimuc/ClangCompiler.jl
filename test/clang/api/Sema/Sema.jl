@@ -475,7 +475,10 @@ end
     @test extvecty.ptr != C_NULL
     @test CC.isExtVectorType(CC.getTypePtr(extvecty))
 
-    memptr = CC.BuildMemberPointerType(sema, intty, recty, loc)
+    # an empty scope spec: the class alone says which member pointer this is
+    mp_ss = CC.CXXScopeSpec()
+    memptr = CC.BuildMemberPointerType(sema, intty, mp_ss, CC.getAsCXXRecordDecl(CC.getTypePtr(recty)), loc)
+    dispose(mp_ss)
     @test memptr.ptr != C_NULL
     @test CC.isMemberPointerType(CC.getTypePtr(memptr))
 
@@ -604,12 +607,13 @@ end
     del_name = CC.getCXXOperatorName(CC.getDeclarationNames(ctx), CC.CXOverloadedOperatorKind_OO_Delete)
     usual_del = CC.FindUsualDeallocationFunction(sema, loc, false, false, del_name)
     @test usual_del isa CC.FunctionDecl
-    @test !CC.is_null_handle(CC.FindDeallocationFunctionForDestructor(sema, loc, plain))
+    @test !CC.is_null_handle(CC.FindDeallocationFunctionForDestructor(sema, loc, plain, del_name))
 
     # the leading identifier of a nested-name-specifier, looked up in the current scope
     scope = CC.getCurScope(CC.get_parser(I))
-    nns = CC.NestedNameSpecifier(ctx, CC.NestedNameSpecifier(C_NULL), CC.getIdentifierInfo(pp, "SemaChkNS"))
-    @test nns isa CC.NestedNameSpecifier
+    chk_ii = CC.getIdentifierInfo(pp, "SemaChkNS")
+    chk_ty = CC.getDependentNameType(ctx, CC.CXElaboratedTypeKeyword_None, CC.NestedNameSpecifier(C_NULL), chk_ii)
+    nns = CC.NestedNameSpecifier(CC.getTypePtr(chk_ty))
     @test !CC.is_null_handle(CC.FindFirstQualifierInScope(sema, scope, nns))
 
     # derived-to-base conversion over an unambiguous public base
@@ -1014,7 +1018,7 @@ end
     @test CC.CheckForConstantInitializer(sema, eight, int_ty) == false
     @test CC.CheckBooleanCondition(sema, loc, eight) isa CC.Expr_
     @test CC.VerifyIntegerConstantExpression(sema, eight) isa CC.Expr_
-    folded = CC.VerifyIntegerConstantExpression(sema, eight, CC.CXAllowFoldKind_AllowFold)
+    folded = CC.VerifyIntegerConstantExpression(sema, eight, CC.CXAllowFoldKind_Allow)
     @test folded isa CC.Expr_
 
     dispose(f)
@@ -1481,7 +1485,7 @@ end
     @test lifetime_c == false
     @test CC.IsQualificationConversion(sema, const_int_ptr, int_ptr)[1] == false
 
-    okf, resf = CC.IsFunctionConversion(sema, int_ty, int_ty)
+    okf, resf = CC.TryFunctionConversion(sema, int_ty, int_ty)
     @test okf == false
     @test resf.ptr == C_NULL
     @test f(I, "sema_q3_noexcept")
@@ -1489,10 +1493,11 @@ end
     @test f(I, "sema_q3_throwing")
     th_ty = CC.getType(CC.FunctionDecl(get_decl(f)))
     # dropping noexcept is a function conversion; adding it is not
-    okf_drop, resf_drop = CC.IsFunctionConversion(sema, ne_ty, th_ty)
+    okf_drop, resf_drop = CC.TryFunctionConversion(sema, ne_ty, th_ty)
     @test okf_drop
     @test resf_drop.ptr != C_NULL
-    @test CC.IsFunctionConversion(sema, th_ty, ne_ty)[1] == false
+    @test CC.IsFunctionConversion(sema, th_ty, ne_ty) == false
+    @test CC.IsFunctionConversion(sema, ne_ty, th_ty)
 
     # two prototypes spelled the same have the same canonical function type
     @test f(I, "sema_q3_two")
@@ -1521,7 +1526,7 @@ end
     @test CC.is_null_handle(CC.getOptimizeOffPragmaLocation(sema))
 
     # int is a POD, hence always valid through an ellipsis
-    @test CC.isValidVarArgType(sema, int_ty) == CC.CXVarArgKind_VAK_Valid
+    @test CC.isValidVarArgType(sema, int_ty) == CC.CXVarArgKind_Valid
 
     # an integer literal has no c_str member
     @test CC.hasCStrMethod(sema, init) == false
@@ -1589,7 +1594,7 @@ end
     @test isempty(no_params)
 
     # --- a converted constant expression in a template-argument context ---
-    cce = CC.BuildConvertedConstantExpression(sema, eight, int_ty, CC.CXCCEKind_CCEK_TemplateArg)
+    cce = CC.BuildConvertedConstantExpression(sema, eight, int_ty, CC.CXCCEKind_TemplateArg)
     @test CC.isIntegerType(CC.getTypePtr(CC.getType(cce)))
 
     # --- __builtin_offsetof(SemaB3Rec, b) ---
@@ -2032,7 +2037,7 @@ end
     # --- Format-attribute queries (static members, no Sema receiver) ---
     @assert f(I, "semaXfLog") "lookup failed: semaXfLog"
     fmt = first(a for a in (CC.resolve(a) for a in CC.getAttrs(get_decl(f))) if a isa CC.FormatAttr)
-    @test CC.GetFormatStringType(fmt) == CC.CXFormatStringType_FST_Printf
+    @test CC.GetFormatStringType(fmt) == CC.CXFormatStringType_Printf
     ns_idx = CC.GetFormatNSStringIdx(fmt)
     @test ns_idx === nothing  # printf is not an NSString format
 
@@ -2474,7 +2479,6 @@ end
     @test inst isa CC.InstantiatingTemplate
     @test inst.ptr != C_NULL
     @test CC.isInvalid(inst) == false
-    @test !(CC.isAlreadyInstantiating(inst))
     @test CC.getNumCodeSynthesisContexts(sema) == base + 1
     @test CC.inTemplateInstantiation(sema)
 
@@ -2828,17 +2832,17 @@ end
     materialized = CC.TemporaryMaterializationConversion(sema, int_prvalue)
     @test CC.getType(materialized).ptr != C_NULL
 
-    va_promoted = CC.DefaultVariadicArgumentPromotion(sema, int_ref, CC.CXVariadicCallType_VariadicFunction, varargs_fn)
+    va_promoted = CC.DefaultVariadicArgumentPromotion(sema, int_ref, CC.CXVariadicCallType_Function, varargs_fn)
     @test CC.isIntegerType(CC.getTypePtr(CC.getType(va_promoted)))
-    @test CC.DefaultVariadicArgumentPromotion(sema, int_ref, CC.CXVariadicCallType_VariadicDoesNotApply) isa CC.Expr_
+    @test CC.DefaultVariadicArgumentPromotion(sema, int_ref, CC.CXVariadicCallType_DoesNotApply) isa CC.Expr_
 
-    uac = CC.UsualArithmeticConversions(sema, int_ref, dbl_ref, loc, CC.CXArithConvKind_ACK_Arithmetic)
+    uac = CC.UsualArithmeticConversions(sema, int_ref, dbl_ref, loc, CC.CXArithConvKind_Arithmetic)
     @test uac !== nothing
     common_qt, uac_lhs, uac_rhs = uac
     @test common_qt.ptr != C_NULL
     @test uac_lhs isa CC.Expr_
     @test uac_rhs isa CC.Expr_
-    @test CC.UsualArithmeticConversions(sema, int_ref, dbl_ref, loc, CC.CXArithConvKind_ACK_Comparison) !== nothing
+    @test CC.UsualArithmeticConversions(sema, int_ref, dbl_ref, loc, CC.CXArithConvKind_Comparison) !== nothing
 
     splat = CC.prepareVectorSplat(sema, vec_qt, int_prvalue)
     @test CC.getType(splat).ptr != C_NULL
@@ -2852,7 +2856,7 @@ end
     # the class is trivial by construction, so clang's answer is known rather than merely Bool
     @test CC.SpecialMemberIsTrivial(sema, ctor, CC.CXCXXSpecialMember_CXXDefaultConstructor) == true
     @test CC.SpecialMemberIsTrivial(sema, ctor, CC.CXCXXSpecialMember_CXXDefaultConstructor,
-                                    CC.CXTrivialABIHandling_TAH_ConsiderTrivialABI) == true
+                                    CC.CXTrivialABIHandling_ConsiderTrivialABI) == true
     @test_throws AssertionError CC.SpecialMemberIsTrivial(sema, ctor, CC.CXCXXSpecialMember_CXXInvalid)
 
     dispose(f)
@@ -3128,13 +3132,13 @@ end
     @test CC.isIntegerType(CC.getTypePtr(int_qt))
 
     # --- Arithmetic, shift and comparison operands ------------------------------------
-    mul = CC.CheckMultiplyDivideOperands(sema, eight, two, loc)
+    mul = CC.CheckMultiplyDivideOperands(sema, eight, two, loc, CC.CXBinaryOperatorKind_BO_Mul)
     @test mul !== nothing
     mul_ty, mul_l, mul_r = mul
     @test CC.isIntegerType(CC.getTypePtr(mul_ty))
     @test mul_l isa CC.Expr_
     @test mul_r isa CC.Expr_
-    @test CC.CheckMultiplyDivideOperands(sema, eight, two, loc, false, true) !== nothing
+    @test CC.CheckMultiplyDivideOperands(sema, eight, two, loc, CC.CXBinaryOperatorKind_BO_Div) !== nothing
 
     rem = CC.CheckRemainderOperands(sema, eight, two, loc)
     @test rem !== nothing
@@ -3152,11 +3156,11 @@ end
     @test add_ca !== nothing
     @test add_ca[4].ptr != C_NULL
 
-    sub = CC.CheckSubtractionOperands(sema, eight, two, loc)
+    sub = CC.CheckSubtractionOperands(sema, eight, two, loc, CC.CXBinaryOperatorKind_BO_Sub)
     @test sub !== nothing
     @test CC.isIntegerType(CC.getTypePtr(sub[1]))
     @test sub[4] === nothing
-    sub_ca = CC.CheckSubtractionOperands(sema, eight, two, loc, true)
+    sub_ca = CC.CheckSubtractionOperands(sema, eight, two, loc, CC.CXBinaryOperatorKind_BO_SubAssign, true)
     @test sub_ca !== nothing
     @test sub_ca[4].ptr != C_NULL
 
@@ -3229,10 +3233,20 @@ end
     pm_to = CC.getType(pm_vd)
     pm_from = first(n for n in CC.subtree(CC.getInit(pm_vd)) if n isa CC.UnaryOperator)
     @test CC.isMemberPointerType(CC.getTypePtr(CC.getType(pm_from)))
-    pm_failed, pm_kind = CC.CheckMemberPointerConversion(sema, pm_from, pm_to)
-    @test !pm_failed
+    pm_to_ty = CC.resolve(CC.getTypePtr(CC.getCanonicalType(ctx, pm_to)))
+    pm_from_qt = CC.getType(pm_from)
+    pm_from_ty = CC.resolve(CC.getTypePtr(CC.getCanonicalType(ctx, pm_from_qt)))
+    down, up = CC.CXMemberPointerConversionDirection_Downcast, CC.CXMemberPointerConversionDirection_Upcast
+    pm_check(from, to, dir) = CC.CheckMemberPointerConversion(sema, from, to, loc, rng, dir)
+    pm_result, pm_kind = pm_check(pm_from_qt, pm_to_ty, down)
+    @test pm_result == CC.CXMemberPointerConversionResult_Success
     @test pm_kind == CC.LibClangEx.CXCastKind_CK_BaseToDerivedMemberPointer
-    @test_throws AssertionError CC.CheckMemberPointerConversion(sema, pm_from, int_qt)
+    # the direction has to arrive: the same pair of types is refused the other way round, and
+    # the way back succeeds only as an upcast
+    @test pm_check(pm_from_qt, pm_to_ty, up)[1] == CC.CXMemberPointerConversionResult_NotDerived
+    pm_result, pm_kind = pm_check(pm_to, pm_from_ty, up)
+    @test pm_result == CC.CXMemberPointerConversionResult_Success
+    @test pm_kind == CC.LibClangEx.CXCastKind_CK_DerivedToBaseMemberPointer
 
     # --- Declaration-level checks -----------------------------------------------------
     @test f(I, "SemaChkVBase")
@@ -3349,13 +3363,7 @@ end
     @test CC.getDeclKindName(substituted_decl) == "Typedef"
 
     boxed = first(fd for fd in CC.getFields(rd) if CC.getName(fd) == "boxed")
-    # A template-id written in source carries an ElaboratedType wrapper, so peel the sugar
-    # off before asking for the specialization underneath.
-    boxed_ty = CC.resolve(CC.getTypePtr(CC.getType(boxed)))
-    if boxed_ty isa CC.ElaboratedType
-        boxed_ty = CC.resolve(CC.getTypePtr(CC.getNamedType(boxed_ty)))
-    end
-    tst = boxed_ty
+    tst = CC.resolve(CC.getTypePtr(CC.getType(boxed)))
     @test tst isa CC.TemplateSpecializationType
     subst_name = CC.SubstTemplateName(sema, CC.getTemplateName(tst), loc, ml)
     @test CC.isNull(subst_name) == false
@@ -3423,8 +3431,8 @@ end
 
     # --- operator new / operator delete for `new int` and `new int[]` ---
     failed, pass_align, opnew, opdel = CC.FindAllocationFunctions(sema, loc, rng,
-                                                                  CC.CXAllocationFunctionScope_AFS_Global,
-                                                                  CC.CXAllocationFunctionScope_AFS_Global, int_ty)
+                                                                  CC.CXAllocationFunctionScope_Global,
+                                                                  CC.CXAllocationFunctionScope_Global, int_ty)
     @test !failed
     @test !pass_align  # `int` is not over-aligned
     @test opnew isa CC.FunctionDecl
@@ -3433,8 +3441,8 @@ end
     @test occursin("operator new", CC.getNameAsString(opnew))
 
     failed2, pass_align2, opnew2, _ = CC.FindAllocationFunctions(sema, loc, rng,
-                                                                 CC.CXAllocationFunctionScope_AFS_Global,
-                                                                 CC.CXAllocationFunctionScope_AFS_Global, int_ty;
+                                                                 CC.CXAllocationFunctionScope_Global,
+                                                                 CC.CXAllocationFunctionScope_Global, int_ty;
                                                                  is_array=true)
     @test !failed2
     @test !pass_align2
@@ -3590,7 +3598,6 @@ end
     @test ctx_kind isa CC.CXExpressionEvaluationContext
     @test CC.getExprContext(rec) isa CC.CXExpressionKind
     @test CC.getNumCleanupObjects(rec) == 0
-    @test CC.getNumTypos(rec) == 0
     @test CC.is_null_handle(CC.getManglingContextDecl(rec))
     @test !(CC.isDiscardedStatementContext(rec))
     # The Sema-level predicate reads this very record, so the two must agree whatever the
@@ -3661,8 +3668,6 @@ end
     @test f(I, "semaQ6Var")
     var_decl = CC.VarDecl(get_decl(f))
     written = CC.resolve(CC.getTypePtr(CC.getType(var_decl)))
-    # a type written in source carries an ElaboratedType wrapper, so peel it first
-    written isa CC.ElaboratedType && (written = CC.resolve(CC.getTypePtr(CC.getNamedType(written))))
     @test written isa CC.TemplateSpecializationType
     @test CC.getTemplateNameKindForDiagnostics(sema, CC.getTemplateName(written)) ==
           CC.CXTemplateNameKindForDiagnostics_ClassTemplate
@@ -3670,7 +3675,7 @@ end
     # --- how a non-tag declaration introduces its type name ---
     @test f(I, "SemaQ6Typedef")
     typedef_decl = get_decl(f)
-    @test CC.getNonTagTypeDeclKind(sema, typedef_decl, CC.CXTagTypeKind_Struct) == CC.CXNonTagKind_NTK_Typedef
+    @test CC.getNonTagTypeDeclKind(sema, typedef_decl, CC.CXTagTypeKind_Struct) == CC.CXNonTagKind_Typedef
     @test CC.getNonTagTypeDeclKind(sema, typedef_decl, CC.CXTagTypeKind_Enum) isa CC.CXNonTagKind
 
     # --- the field the self-assignment warning would point at ---
@@ -4419,9 +4424,9 @@ end
     @test_throws AssertionError CC.expr_type_ptr(msg)
     @test_throws AssertionError CC.getBestDynamicClassType(msg)
     @test_throws AssertionError CC.CheckVecStepExpr(sema, msg)
-    @test CC.EvaluateStaticAssertMessageAsString(sema, msg, ctx) == "int is at least two bytes"
+    @test CC.EvaluateAsString(sema, msg, ctx) == "int is at least two bytes"
     # an integer literal is neither a string literal nor a class object
-    @test_throws AssertionError CC.EvaluateStaticAssertMessageAsString(sema, lit, ctx)
+    @test_throws AssertionError CC.EvaluateAsString(sema, lit, ctx)
 
     # --- Constraint-expression equality, which profiles the two expressions ---
     @test CC.AreConstraintExpressionsEqual(sema, nothing, lit, nothing, lit)
@@ -5000,5 +5005,35 @@ end
     @test !accepts(template_named("SemaTTTwo"))
 
     dispose(f)
+    dispose(I)
+end
+
+@testset "Sema | CheckTemplateIdType makes a specialization on demand" begin
+    I = create_interpreter(String[])
+    CC.parse(I, """
+             template <class T> struct CtiA {};
+             template <class T> struct CtiB {};
+             template <template <class> class X> struct CtiBox {};
+             template <template <class> class X = CtiA, template <class> class Y = CtiB> struct CtiArgs;
+             CtiBox<CtiA> cti_v;
+             """)
+    ctx, sema = CC.get_ast_context(I), CC.get_sema(I)
+    v = CC.VarDecl(CC.find_decl(I, "cti_v"))
+    loc = CC.getLocation(v)
+    name = CC.getCanonicalTemplateName(ctx, CC.getTemplateName(CC.resolve(CC.getTypePtr(CC.getType(v)))))
+    # the two parameters' defaults serve as template arguments already written in source
+    params = CC.getTemplateParameters(CC.ClassTemplateDecl(CC.find_decl(I, "CtiArgs")))
+    function specialize(i)
+        list = CC.TemplateArgumentListInfo(loc, loc)
+        CC.addArgument(list, CC.getDefaultArgument(CC.TemplateTemplateParmDecl(CC.getParam(params, i))))
+        ty = CC.CheckTemplateIdType(sema, CC.CXElaboratedTypeKeyword_None, name, loc, list)
+        dispose(list)
+        return ty
+    end
+    # an existing specialization is found again, a new argument makes another one
+    @test CC.hasSameType(ctx, specialize(0), CC.getType(v))
+    made = specialize(1)
+    @test CC.get_name(made) == "CtiBox<CtiB>"
+    @test !CC.hasSameType(ctx, made, CC.getType(v))
     dispose(I)
 end

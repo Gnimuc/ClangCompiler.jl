@@ -251,7 +251,7 @@ end
     @test CC.getCanonicalDecl(baseRD) isa CC.CXXRecordDecl
     @test CC.getPreviousDecl(baseRD) isa CC.CXXRecordDecl
     @test CC.getMostRecentDecl(baseRD) isa CC.CXXRecordDecl
-    @test !CC.is_null_handle(CC.getMostRecentNonInjectedDecl(baseRD))
+    @test CC.getMostRecentDecl(baseRD).ptr == baseRD.ptr
     @test CC.getDefinition(baseRD) isa CC.CXXRecordDecl
 
     # Polarities, not `in (true, false)`: `Plain` is the negative side of a predicate
@@ -1562,7 +1562,7 @@ end
         @test !CC.is_null_handle(CC.UsingPackDecl(ctx, UInt(1), UInt(0)))
 
         # ---- BindingDecl / MSPropertyDecl factories ----
-        bd = CC.BindingDecl(ctx, dc, loc_a, id_a)
+        bd = CC.BindingDecl(ctx, dc, loc_a, id_a, CC.getType(vj_a))
         @test bd isa CC.BindingDecl
         @test CC.getNameAsString(bd) == "vj_a"
         @test !CC.is_null_handle(CC.BindingDecl(ctx, UInt(1)))
@@ -1845,9 +1845,9 @@ end
     @test_throws AssertionError CC.LifetimeExtendedTemporaryDecl(CC.Expr_(C_NULL), la, 1)
 
     # ---- DecompositionDecl::Create: (buffer, count) of BindingDecl handles ----
-    b0 = CC.BindingDecl(ctx, dc, loc, id)
-    b1 = CC.BindingDecl(ctx, dc, loc, id)
-    dcmp = CC.DecompositionDecl(ctx, dc, loc, loc, ity, itsi, LX.CXStorageClass_SC_None, [b0, b1])
+    b0 = CC.BindingDecl(ctx, dc, loc, id, ity)
+    b1 = CC.BindingDecl(ctx, dc, loc, id, ity)
+    dcmp = CC.DecompositionDecl(ctx, dc, loc, loc, loc, ity, itsi, LX.CXStorageClass_SC_None, [b0, b1])
     @test dcmp isa CC.DecompositionDecl
     @test CC.getNumBindings(dcmp) == 2
     @test CC.getBinding(dcmp, 0).ptr == b0.ptr
@@ -2020,7 +2020,8 @@ end
     lam = CC.CXXRecordDecl(ctx, dc, tsi, loc, LCE.CXLambdaDependencyKind_Unknown, false,
                            LCE.CXLambdaCaptureDefault_LCD_None)
     @test CC.isLambda(lam)
-    CC.setLambdaNumbering(lam, mdmv, 3, 7, 5, true)
+    CC.setLambdaNumbering(lam, 3, 7, 5, true)
+    CC.setLambdaContextDecl(lam, mdmv)
     @test CC.getLambdaIndexInContext(lam) == 3
     @test CC.getLambdaManglingNumber(lam) == 7
     @test CC.getLambdaContextDecl(lam).ptr == mdmv.ptr
@@ -2032,7 +2033,8 @@ end
     @test CC.isGenericLambda(lam) == false
     # both lambda setters reject a class that is not a closure type
     @test_throws AssertionError CC.setLambdaIsGeneric(mdm0, true)
-    @test_throws AssertionError CC.setLambdaNumbering(mdm0, mdmv, 0, 0, 0, false)
+    @test_throws AssertionError CC.setLambdaNumbering(mdm0, 0, 0, 0, false)
+    @test_throws AssertionError CC.setLambdaContextDecl(mdm0, mdmv)
 
     # ---- CXXDestructorDecl: setOperatorDelete ----
     CC.parse(I, "struct MDM6 { ~MDM6(); void operator delete(void*); };")
@@ -2179,7 +2181,7 @@ end
     dispose(I)
 end
 
-@testset "CXXRecordDecl: closure capture fields, imprecise base lookup, Microsoft ABI queries" begin
+@testset "CXXRecordDecl: closure capture fields, Microsoft ABI queries" begin
     LCE = CC.LibClangEx
     I = create_interpreter(String[])
     ctx = CC.get_ast_context(I)
@@ -2196,9 +2198,6 @@ end
     auto CapVar = caphostobj.capmk();
     auto CapNone = [] { return 7; };
     struct LdnBase { int ldnprobe; };
-    struct LdnDerived : LdnBase { };
-    int ldnprobe = 0;
-    int ldnstranger = 0;
     """)
 
     # ---- CXXRecordDecl: which closure field holds which capture ----
@@ -2245,43 +2244,13 @@ end
     @test_throws AssertionError CC.getNumCaptureFields(caphost)
     @test_throws AssertionError CC.getCaptureFields(caphost)
 
-    # ---- CXXRecordDecl: the imprecise lookup, in the class and through a base ----
-    # DeclarationNames are uniqued per ASTContext, so the global `ldnprobe`'s name is the
-    # member's name too.
-    @test f(I, "ldnprobe")
-    probe = CC.VarDecl(get_decl(f))
-    nprobe = CC.getDeclName(probe)
-    @test f(I, "ldnstranger")
-    nstranger = CC.getDeclName(CC.VarDecl(get_decl(f)))
-    @test f(I, "LdnBase")
-    ldnbase = CC.CXXRecordDecl(get_decl(f))
-    @test f(I, "LdnDerived")
-    ldnderived = CC.CXXRecordDecl(get_decl(f))
-
-    @test CC.getNumDependentNameLookupResults(ldnbase, nprobe) == 1
-    direct = CC.lookupDependentName(ldnbase, nprobe)
-    @test length(direct) == 1
-    @test CC.getName(direct[1]) == "ldnprobe"
-    # the derived class declares no member of that name, so the base classes are searched
-    @test CC.getNumDependentNameLookupResults(ldnderived, nprobe) == 1
-    inherited = CC.lookupDependentName(ldnderived, nprobe)
-    @test length(inherited) == 1
-    @test CC.getName(inherited[1]) == "ldnprobe"
-    @test CC.getNumDependentNameLookupResults(ldnderived, nstranger) == 0
-    @test isempty(CC.lookupDependentName(ldnderived, nstranger))
-
-    # both halves reach the definition data the base walk reads
-    loc = CC.getLocation(probe)
-    fresh = CC.CXXRecordDecl(ctx, LCE.CXTagTypeKind_Struct, dc, loc, loc, CC.getIdentifier(probe))
-    @test CC.hasDefinition(fresh) == false
-    @test_throws AssertionError CC.getNumDependentNameLookupResults(fresh, nprobe)
-    @test_throws AssertionError CC.lookupDependentName(fresh, nprobe)
-
     # ---- CXXRecordDecl: the two Microsoft C++ ABI record queries ----
     # getMSInheritanceModel dereferences an MSInheritanceAttr only the Microsoft C++ ABI
     # attaches, and a vtordisp is an MS-ABI construct. CI runs no Microsoft-ABI host, so
     # what is asserted here is that the ABI guard rejects the call.
     @test CC.getCXXABIKind(ctx) != CC.CXTargetCXXABI_Microsoft
+    @test f(I, "LdnBase")
+    ldnbase = CC.CXXRecordDecl(get_decl(f))
     @test CC.hasAttrOfKind(ldnbase, LCE.CXAttrKind_MSInheritance) == false
     @test_throws AssertionError CC.getMSInheritanceModel(ldnbase)
     @test_throws AssertionError CC.getMSVtorDispMode(ldnbase)
@@ -2351,7 +2320,8 @@ end
             # `using namespace NSQOuter::NSQInner;` writes `NSQOuter::` as the qualifier —
             # NSQInner is the namespace being nominated, not part of the qualifier — so the
             # one component present has an empty prefix.
-            prefix = CC.getPrefix(qual_q)
+            outer_ns, prefix = CC.castAsNamespaceAndPrefix(qual_q)
+            @test CC.getName(outer_ns) == "NSQOuter"
             try
                 @test prefix isa CC.NestedNameSpecifierLoc
                 @test !CC.hasQualifier(prefix)

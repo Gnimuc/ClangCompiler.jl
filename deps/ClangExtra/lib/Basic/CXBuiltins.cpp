@@ -15,22 +15,25 @@ namespace {
 template <typename Tag, typename Tag::type Member> struct StealMember {
   friend typename Tag::type get(Tag) { return Member; }
 };
-struct TSRecordsMember {
-  using type = llvm::ArrayRef<clang::Builtin::Info> clang::Builtin::Context::*;
-  friend type get(TSRecordsMember);
+struct NumTargetBuiltinsMember {
+  using type = unsigned clang::Builtin::Context::*;
+  friend type get(NumTargetBuiltinsMember);
 };
-struct AuxTSRecordsMember {
-  using type = llvm::ArrayRef<clang::Builtin::Info> clang::Builtin::Context::*;
-  friend type get(AuxTSRecordsMember);
+struct NumAuxTargetBuiltinsMember {
+  using type = unsigned clang::Builtin::Context::*;
+  friend type get(NumAuxTargetBuiltinsMember);
 };
-template struct StealMember<TSRecordsMember, &clang::Builtin::Context::TSRecords>;
-template struct StealMember<AuxTSRecordsMember, &clang::Builtin::Context::AuxTSRecords>;
+template struct StealMember<NumTargetBuiltinsMember,
+                            &clang::Builtin::Context::NumTargetBuiltins>;
+template struct StealMember<NumAuxTargetBuiltinsMember,
+                            &clang::Builtin::Context::NumAuxTargetBuiltins>;
 } // namespace
 
 unsigned clang_BuiltinContext_getNumBuiltins(CXBuiltinContext C) {
   const clang::Builtin::Context *BC = unwrapBC(C);
-  return static_cast<unsigned>(clang::Builtin::FirstTSBuiltin + (BC->*get(TSRecordsMember())).size() +
-                               (BC->*get(AuxTSRecordsMember())).size());
+  return static_cast<unsigned>(clang::Builtin::FirstTSBuiltin +
+                               BC->*get(NumTargetBuiltinsMember()) +
+                               BC->*get(NumAuxTargetBuiltinsMember()));
 }
 
 unsigned clang_Builtin_getFirstTSBuiltinID(void) {
@@ -38,7 +41,7 @@ unsigned clang_Builtin_getFirstTSBuiltinID(void) {
 }
 
 CXString clang_BuiltinContext_getName(CXBuiltinContext C, unsigned ID) {
-  return extra::makeCXString(unwrapBC(C)->getName(ID).str());
+  return extra::makeCXString(unwrapBC(C)->getName(ID));
 }
 
 CXString clang_BuiltinContext_getTypeString(CXBuiltinContext C, unsigned ID) {

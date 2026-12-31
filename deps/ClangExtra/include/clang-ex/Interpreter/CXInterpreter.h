@@ -45,6 +45,8 @@ CXCompilerInstance clang_Interpreter_getCompilerInstance(CXInterpreter Interp);
 // which is what clang's own body does.
 CXASTContext clang_Interpreter_getASTContext(CXInterpreter Interp);
 
+// The ORC LLJIT behind the interpreter's IncrementalExecutor, borrowed. Null when the executor
+// is not the ORC one, as in a WebAssembly build of clang.
 LLVMOrcLLJITRef clang_Interpreter_getExecutionEngine(CXInterpreter Interp);
 
 CXPartialTranslationUnit clang_Interpreter_Parse(CXInterpreter Interp, const char *Code);

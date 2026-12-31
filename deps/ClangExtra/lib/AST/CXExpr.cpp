@@ -3,6 +3,7 @@
 #include "clang/AST/APValue.h"
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/Attr.h"
 #include "clang/AST/Expr.h"
 #include "clang/Basic/LangOptions.h"
 #include "llvm/ExecutionEngine/GenericValue.h"
@@ -377,13 +378,19 @@ CXAPValue clang_Expr_EvaluateAsConstantExpr(CXExpr E, CXASTContext Ctx,
 
 bool clang_Expr_tryEvaluateObjectSize(CXExpr E, CXASTContext Ctx, unsigned Type,
                                       uint64_t *Result) {
-  return reinterpret_cast<clang::Expr *>(E)->tryEvaluateObjectSize(
-      *Result, *reinterpret_cast<clang::ASTContext *>(Ctx), Type);
+  std::optional<uint64_t> Size = reinterpret_cast<clang::Expr *>(E)->tryEvaluateObjectSize(
+      *reinterpret_cast<clang::ASTContext *>(Ctx), Type);
+  if (Size)
+    *Result = *Size;
+  return Size.has_value();
 }
 
 bool clang_Expr_tryEvaluateStrLen(CXExpr E, CXASTContext Ctx, uint64_t *Result) {
-  return reinterpret_cast<clang::Expr *>(E)->tryEvaluateStrLen(
-      *Result, *reinterpret_cast<clang::ASTContext *>(Ctx));
+  std::optional<uint64_t> Len = reinterpret_cast<clang::Expr *>(E)->tryEvaluateStrLen(
+      *reinterpret_cast<clang::ASTContext *>(Ctx));
+  if (Len)
+    *Result = *Len;
+  return Len.has_value();
 }
 
 // BinaryOperator
@@ -512,10 +519,11 @@ CXQualType clang_CallExpr_getCallReturnType(CXCallExpr CE, CXASTContext Ctx) {
 }
 
 CXAttr clang_CallExpr_getUnusedResultAttr(CXCallExpr CE, CXASTContext Ctx) {
-  return reinterpret_cast<CXAttr>(const_cast<clang::Attr *>(
+  const clang::Attr *A =
       reinterpret_cast<clang::CallExpr *>(CE)
           ->getUnusedResultAttr(*reinterpret_cast<clang::ASTContext *>(Ctx))
-          .second));
+          .second;
+  return reinterpret_cast<CXAttr>(const_cast<clang::Attr *>(A));
 }
 
 bool clang_CallExpr_hasUnusedResultAttr(CXCallExpr CE, CXASTContext Ctx) {
@@ -1578,7 +1586,8 @@ CXExpr clang_UnaryExprOrTypeTraitExpr_getArgumentExpr(CXUnaryExprOrTypeTraitExpr
 
 // MemberExpr
 CXNestedNameSpecifier clang_MemberExpr_getQualifier(CXMemberExpr E) {
-  return reinterpret_cast<CXNestedNameSpecifier>(const_cast<clang::NestedNameSpecifier *>(reinterpret_cast<clang::MemberExpr *>(E)->getQualifier()));
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::MemberExpr *>(E)->getQualifier().getAsVoidPointer());
 }
 
 // InitListExpr
@@ -1596,7 +1605,8 @@ CXInitListExpr clang_InitListExpr_getSemanticForm(CXInitListExpr E) {
 
 // DeclRefExpr
 CXNestedNameSpecifier clang_DeclRefExpr_getQualifier(CXDeclRefExpr E) {
-  return reinterpret_cast<CXNestedNameSpecifier>(const_cast<clang::NestedNameSpecifier *>(reinterpret_cast<clang::DeclRefExpr *>(E)->getQualifier()));
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::DeclRefExpr *>(E)->getQualifier().getAsVoidPointer());
 }
 
 // CastExpr
@@ -1928,7 +1938,8 @@ CXFieldDecl clang_OffsetOfNode_getField(CXOffsetOfNode N) {
 }
 
 CXIdentifierInfo clang_OffsetOfNode_getFieldName(CXOffsetOfNode N) {
-  return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::OffsetOfNode *>(N)->getFieldName());
+  return reinterpret_cast<CXIdentifierInfo>(const_cast<clang::IdentifierInfo *>(
+      reinterpret_cast<clang::OffsetOfNode *>(N)->getFieldName()));
 }
 
 CXCXXBaseSpecifier clang_OffsetOfNode_getBase(CXOffsetOfNode N) {
@@ -2178,11 +2189,9 @@ CXConstantResultStorageKind clang_ConstantExpr_getStorageKindForType(CXType_ T,
 
 // ShuffleVectorExpr
 LLVMGenericValueRef clang_ShuffleVectorExpr_getShuffleMaskIdx(CXShuffleVectorExpr E,
-                                                              CXASTContext Ctx,
                                                               unsigned N) {
   auto *GV = new llvm::GenericValue; // NOLINT(*-owning-memory)
-  GV->IntVal = reinterpret_cast<clang::ShuffleVectorExpr *>(E)->getShuffleMaskIdx(
-      *reinterpret_cast<clang::ASTContext *>(Ctx), N);
+  GV->IntVal = reinterpret_cast<clang::ShuffleVectorExpr *>(E)->getShuffleMaskIdx(N);
   return reinterpret_cast<LLVMGenericValueRef>(GV);
 }
 
@@ -2495,10 +2504,6 @@ void clang_VAArgExpr_setSubExpr(CXVAArgExpr E, CXExpr Sub) {
   reinterpret_cast<clang::VAArgExpr *>(E)->setSubExpr(reinterpret_cast<clang::Expr *>(Sub));
 }
 
-void clang_VAArgExpr_setIsMicrosoftABI(CXVAArgExpr E, bool IsMS) {
-  reinterpret_cast<clang::VAArgExpr *>(E)->setIsMicrosoftABI(IsMS);
-}
-
 void clang_VAArgExpr_setWrittenTypeInfo(CXVAArgExpr E, CXTypeSourceInfo TI) {
   reinterpret_cast<clang::VAArgExpr *>(E)->setWrittenTypeInfo(
       reinterpret_cast<clang::TypeSourceInfo *>(TI));
@@ -2643,13 +2648,15 @@ bool clang_Expr_isPotentialConstantExprUnevaluated(CXExpr E, CXFunctionDecl FD) 
 
 CXAPValue clang_Expr_EvaluateAsInitializer(CXExpr E, CXASTContext Ctx, CXVarDecl VD,
                                            bool IsConstantInitializer) {
-  clang::APValue Value;
+  clang::Expr::EvalResult Result;
   llvm::SmallVector<clang::PartialDiagnosticAt, 8> Notes;
+  Result.Diag = &Notes;
   if (!reinterpret_cast<clang::Expr *>(E)->EvaluateAsInitializer(
-          Value, *reinterpret_cast<clang::ASTContext *>(Ctx), reinterpret_cast<clang::VarDecl *>(VD),
-          Notes, IsConstantInitializer))
+          *reinterpret_cast<clang::ASTContext *>(Ctx),
+          reinterpret_cast<clang::VarDecl *>(VD), Result, IsConstantInitializer))
     return nullptr;
-  return reinterpret_cast<CXAPValue>(new clang::APValue(Value)); // NOLINT(*-owning-memory)
+  return reinterpret_cast<CXAPValue>(
+      new clang::APValue(Result.Val)); // NOLINT(*-owning-memory)
 }
 
 CXAPValue clang_Expr_EvaluateWithSubstitution(CXExpr E, CXASTContext Ctx,
@@ -3047,7 +3054,7 @@ CXStringLiteral clang_StringLiteral_Create(CXASTContext Ctx, const char *Str, si
   return reinterpret_cast<CXStringLiteral>(clang::StringLiteral::Create(
       *reinterpret_cast<clang::ASTContext *>(Ctx), llvm::StringRef(Str, StrLen),
       static_cast<clang::StringLiteralKind>(Kind), Pascal,
-      clang::QualType::getFromOpaquePtr(Ty), Ls.data(), NumConcatenated));
+      clang::QualType::getFromOpaquePtr(Ty), Ls));
 }
 
 CXStringLiteral clang_StringLiteral_CreateEmpty(CXASTContext Ctx, unsigned NumConcatenated,

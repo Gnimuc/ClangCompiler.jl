@@ -29,15 +29,18 @@ void clang_HeaderSearch_AddIncludeAlias(CXHeaderSearch HS, const char *Source,
 // Source has no alias.
 CXString clang_HeaderSearch_MapHeaderToIncludeAlias(CXHeaderSearch HS, const char *Source);
 
-void clang_HeaderSearch_setModuleHash(CXHeaderSearch HS, const char *Hash);
+// Derives the specific module cache path from HeaderSearchOptions::ModuleCachePath and
+// ContextHash, which clang_CompilerInvocation_computeContextHash computes.
+void clang_HeaderSearch_initializeModuleCachePath(CXHeaderSearch HS,
+                                                  const char *ContextHash);
 
-void clang_HeaderSearch_setModuleCachePath(CXHeaderSearch HS, const char *CachePath);
+CXString clang_HeaderSearch_getContextHash(CXHeaderSearch HS);
 
-CXString clang_HeaderSearch_getModuleHash(CXHeaderSearch HS);
+// The normalized module cache path plus the context hash (unless suppressed); empty until
+// clang_HeaderSearch_initializeModuleCachePath has run.
+CXString clang_HeaderSearch_getSpecificModuleCachePath(CXHeaderSearch HS);
 
-CXString clang_HeaderSearch_getModuleCachePath(CXHeaderSearch HS);
-
-void clang_HeaderSearch_setDirectoryHasModuleMap(CXHeaderSearch HS, CXDirectoryEntry Dir);
+CXString clang_HeaderSearch_getNormalizedModuleCachePath(CXHeaderSearch HS);
 
 // SetSearchPaths
 // SetSystemHeaderPrefixes
@@ -184,8 +187,8 @@ CXString clang_HeaderSearch_getPrebuiltModuleFileName(CXHeaderSearch HS,
 // above, so they add no capability a caller of those lacks.
 
 // The module named ModuleName, or NULL when none is known. Consults the search's ModuleMap
-// first, so a module registered by clang_HeaderSearch_loadModuleMapFile is found regardless
-// of configuration; only the fallback directory search is gated on
+// first, so a module registered by clang_HeaderSearch_parseAndLoadModuleMapFile is found
+// regardless of configuration; only the fallback directory search is gated on
 // HeaderSearchOptions::ImplicitModuleMaps, and AllowSearch = false skips it entirely.
 // ImportLoc is only used to locate diagnostics from that fallback search and may be an
 // invalid location. The result is BORROWED -- it is owned by the search's ModuleMap, so it
@@ -247,8 +250,8 @@ CXModule_ clang_HeaderSearch_getResolvedModuleForHeader(CXHeaderSearch HS,
 // HeaderSearch constructor stays unwrapped. Side effects: the map is entered into the
 // SourceManager as a new FileID, and parse errors are reported through the search's
 // DiagnosticsEngine.
-bool clang_HeaderSearch_loadModuleMapFile(CXHeaderSearch HS, CXFileEntryRef File,
-                                          bool IsSystem);
+bool clang_HeaderSearch_parseAndLoadModuleMapFile(CXHeaderSearch HS, CXFileEntryRef File,
+                                                  bool IsSystem, bool ImplicitlyDiscovered);
 
 // helper: number of top-level modules clang::HeaderSearch::collectAllModules reports.
 unsigned clang_HeaderSearch_getNumAllModules(CXHeaderSearch HS);
@@ -273,8 +276,6 @@ unsigned clang_HeaderSearch_getNumHeaderMapFileNames(CXHeaderSearch HS);
 // PRECONDITION: Idx < clang_HeaderSearch_getNumHeaderMapFileNames(HS) — the shim
 // indexes the vector unchecked.
 CXString clang_HeaderSearch_getHeaderMapFileName(CXHeaderSearch HS, unsigned Idx);
-
-unsigned clang_HeaderSearch_header_file_size(CXHeaderSearch HS);
 
 unsigned clang_HeaderSearch_search_dir_size(CXHeaderSearch HS);
 
@@ -377,12 +378,10 @@ CXString clang_HeaderFileInfo_getFramework(CXHeaderFileInfo HFI);
 // same side effect the borrowing form has). Release with clang_HeaderFileInfo_dispose.
 CXHeaderFileInfo clang_HeaderSearch_copyFileInfo(CXHeaderSearch HS, CXFileEntryRef FE);
 
-// The record for File if one has ever been filled in, or NULL when none has. WantExternal
-// selects getExistingFileInfo (true) vs getExistingLocalFileInfo (false). Release a
-// non-NULL result with clang_HeaderFileInfo_dispose.
+// The record for File if one has ever been filled in, locally or by an external source, or
+// NULL when none has. Release a non-NULL result with clang_HeaderFileInfo_dispose.
 CXHeaderFileInfo clang_HeaderSearch_copyExistingFileInfo(CXHeaderSearch HS,
-                                                         CXFileEntryRef FE,
-                                                         bool WantExternal);
+                                                         CXFileEntryRef FE);
 
 // Release a record obtained from either copy function. This is a plain delete, so it must
 // only ever see a pointer one of those two returned.

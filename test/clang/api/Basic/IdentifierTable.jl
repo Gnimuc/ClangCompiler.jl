@@ -27,12 +27,6 @@ using Test
     @test CC.hasAtExit(lo) == true
     @test CC.isImplicitIntRequired(lo) == false
     @test CC.isImplicitIntAllowed(lo) == false
-    @test !(CC.hasSjLjExceptions(lo))
-    # structured exception handling is a Windows construct, so the default this
-    # LangOptions carries follows the target the interpreter was built for
-    @test CC.hasSEHExceptions(lo) isa Bool  # shape-only: the target decides it
-    @test !(CC.hasDWARFExceptions(lo))
-    @test !(CC.hasWasmExceptions(lo))
     @test CC.isSYCL(lo) == false
 
     # ---- IdentifierInfo predicates and IDs ----
@@ -237,12 +231,12 @@ end
     CC.setOutOfDate(ii, false)
     @test CC.isOutOfDate(ii) == false
 
-    @test CC.isModulesImport(ii) == false
-    CC.setModulesImport(ii, true)
-    @test CC.isModulesImport(ii) == true
+    @test CC.isImportKeyword(ii) == false
+    CC.setKeywordImport(ii, true)
+    @test CC.isImportKeyword(ii) == true
     @test CC.isHandleIdentifierCase(ii) == true
-    CC.setModulesImport(ii, false)
-    @test CC.isModulesImport(ii) == false
+    CC.setKeywordImport(ii, false)
+    @test CC.isImportKeyword(ii) == false
     @test CC.isHandleIdentifierCase(ii) == false
 
     CC.dispose(it)
@@ -402,16 +396,6 @@ end
     @test CC.getStringFormatFamily(multi) isa CC.CXObjCStringFormatFamily
     @test CC.getInstTypeMethodFamily(nullary) == CC.CXObjCInstanceTypeFamily_OIT_None
     @test CC.getInstTypeMethodFamily(multi) isa CC.CXObjCInstanceTypeFamily
-
-    # ---- the DenseMap sentinels are distinct non-null encodings; only isNull is defined
-    #      on them, since every other accessor would read through the sentinel bits ----
-    empty_marker = CC.getEmptyMarker()
-    tombstone = CC.getTombstoneMarker()
-    @test empty_marker isa CC.Selector
-    @test tombstone isa CC.Selector
-    @test empty_marker.ptr != tombstone.ptr
-    @test CC.isNull(empty_marker) == false
-    @test CC.isNull(tombstone) == false
 
     # ---- setter-name round trip ----
     @test CC.constructSetterName("width") == "setWidth"

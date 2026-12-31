@@ -17,4 +17,9 @@ abstract type AbstractRValueReferenceTypeLoc <: AbstractTypeLoc end
 abstract type AbstractFunctionTypeLoc <: AbstractTypeLoc end
 abstract type AbstractArrayTypeLoc <: AbstractTypeLoc end
 abstract type AbstractTemplateSpecializationTypeLoc <: AbstractTypeLoc end
-abstract type AbstractElaboratedTypeLoc <: AbstractTypeLoc end
+abstract type AbstractTagTypeLoc <: AbstractTypeLoc end
+abstract type AbstractTypedefTypeLoc <: AbstractTypeLoc end
+abstract type AbstractUsingTypeLoc <: AbstractTypeLoc end
+abstract type AbstractUnresolvedUsingTypeLoc <: AbstractTypeLoc end
+abstract type AbstractDependentNameTypeLoc <: AbstractTypeLoc end
+abstract type AbstractDeducedTemplateSpecializationTypeLoc <: AbstractTypeLoc end

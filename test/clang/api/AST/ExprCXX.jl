@@ -193,7 +193,7 @@ end
     tt = find_node(CC.TypeTraitExpr, fn_body("cc_trait"))
     @test tt isa CC.TypeTraitExpr
     @test CC.getNumArgs(tt) == 1
-    @test CC.getValue(tt) == true
+    @test CC.getBoolValue(tt) == true
     arg = CC.getArg(tt, 0)
     @test arg.ptr != C_NULL
     @test CC.getAsString(CC.getType(arg)) == "int"
@@ -204,7 +204,7 @@ end
     tt2 = find_node(CC.TypeTraitExpr, fn_body("cc_same"))
     @test tt2 isa CC.TypeTraitExpr
     @test CC.getNumArgs(tt2) == 2
-    @test CC.getValue(tt2) == false
+    @test CC.getBoolValue(tt2) == false
     @test CC.getAsString(CC.getType(CC.getArg(tt2, 0))) == "int"
     @test CC.getAsString(CC.getType(CC.getArg(tt2, 1))) == "double"
     @test_throws AssertionError CC.getArg(tt2, 2)
@@ -766,9 +766,7 @@ end
         @test CC.getIndex(s) == 0            # the sole template parameter
         @test !CC.is_null_handle(CC.getParameter(s))
         @test CC.getParameter(s).ptr != C_NULL
-        @test CC.isReferenceParameter(s) == false
-        @test !CC.is_null_handle(CC.getParameterType(s, ctx))
-        @test CC.getParameterType(s, ctx).ptr != C_NULL
+        @test CC.get_name(CC.getParameterType(s)) == "int"
     end
     # `template <int N>` is not a pack, so its substitution carries no pack index
     @test CC.getPackIndex(seen["nttp_one"]) === nothing
@@ -1645,8 +1643,10 @@ end
     ni3 = CC.getMemberNameInfo(dme)
     @test CC.getAsString(ni3) == "v"
     dispose(ni3)
+    # `LLEq` stands alone in front of the member, and clang starts a dependent name's range at
+    # what qualifies it, so only the end of this one is a location
     qr3 = CC.getQualifierRange(dme)
-    @test qr3.begin_loc.ptr != C_NULL
+    @test CC.isValid(qr3.end_loc)
 
     dispose(f)
     dispose(I)
@@ -2050,7 +2050,7 @@ end
     @test CC.getTrait(tte) == CC.CXTypeTrait_UTT_IsConst
     @test CC.getNumArgs(tte) == 1
     @test CC.getArg(tte, 0).ptr == tsi_int.ptr
-    @test CC.getValue(tte) == false
+    @test CC.getBoolValue(tte) == false
 
     # ---- SizeOfPackExpr::Create, in both its known-length and partial forms ---------
     @test f(I, "FacPack")
@@ -2078,7 +2078,7 @@ end
     dispose(ta)
 
     # ---- the deserialization shells: only the statement class is initialized --------
-    shells = [(CC.LambdaExpr(ctx, 1), "LambdaExpr"), (CC.TypeTraitExpr(ctx, 2), "TypeTraitExpr"),
+    shells = [(CC.LambdaExpr(ctx, 1), "LambdaExpr"), (CC.TypeTraitExpr(ctx, true, 2), "TypeTraitExpr"),
               (CC.SizeOfPackExpr(ctx, 1), "SizeOfPackExpr"),
               (CC.CUDAKernelCallExpr(ctx, 1, false), "CUDAKernelCallExpr"),
               (CC.DependentScopeDeclRefExpr(ctx, false, 0), "DependentScopeDeclRefExpr"),
@@ -2209,27 +2209,28 @@ end
     @test CC.hasQualifier(ql) == true
     nns = CC.getNestedNameSpecifier(ql)
     @test nns.ptr == CC.getQualifier(dsme).ptr   # the same specifier, now with locations
+    # `NQBase` was not looked up here, so it is a DependentNameType with neither a keyword nor
+    # a prefix, and clang starts that TypeLoc at one of those two: the range has an end only
     let sr = CC.getSourceRange(ql)
-        @test CC.isValid(sr)
-        @test sr.begin_loc.ptr != C_NULL
+        @test sr.begin_loc.ptr == C_NULL
         @test sr.end_loc.ptr != C_NULL
     end
     let lsr = CC.getLocalSourceRange(ql)
-        @test CC.isValid(lsr)
-        @test lsr.begin_loc.ptr != C_NULL
+        @test lsr.begin_loc.ptr == C_NULL
         @test lsr.end_loc.ptr != C_NULL
     end
-    @test !CC.is_null_handle(CC.getBeginLoc(ql))
     @test CC.getBeginLoc(ql).ptr == CC.getSourceRange(ql).begin_loc.ptr
     @test !CC.is_null_handle(CC.getEndLoc(ql))
     @test CC.getEndLoc(ql).ptr == CC.getSourceRange(ql).end_loc.ptr
-    @test !CC.is_null_handle(CC.getLocalBeginLoc(ql))
     @test CC.getLocalBeginLoc(ql).ptr == CC.getLocalSourceRange(ql).begin_loc.ptr
     @test !CC.is_null_handle(CC.getLocalEndLoc(ql))
     @test CC.getLocalEndLoc(ql).ptr == CC.getLocalSourceRange(ql).end_loc.ptr
 
     # `NQBase` is written at global scope, so this one component has an empty prefix
-    pre = CC.getPrefix(ql)
+    @test_throws AssertionError CC.castAsNamespaceAndPrefix(ql)     # it is a class
+    qtl = CC.castAsTypeLoc(ql)
+    pre = CC.getPrefix(qtl)
+    CC.dispose(qtl)
     @test pre isa CC.NestedNameSpecifierLoc
     @test CC.hasQualifier(pre) == false
     @test CC.getNestedNameSpecifier(pre).ptr == C_NULL
@@ -2238,19 +2239,18 @@ end
     @test !CC.isValid(CC.getSourceRange(pre).begin_loc)
     CC.dispose(pre)
 
-    # In an uninstantiated template, `NQBase::` is recorded as Identifier, so
-    # getTypeLoc's type-naming gate rejects it. A resolved `t.NQBase::qm` records
-    # TypeSpec on the specifier itself.
-    kq = CC.getKind(nns)
-    @test kq == CC.LibClangEx.CXNestedNameSpecifierKind_Identifier
-    @test_throws AssertionError CC.getTypeLoc(ql)
+    # In an uninstantiated template `NQBase::` names a type nobody has looked up; a resolved
+    # `t.NQBase::qm` names the class itself. Both are of kind Type.
+    @test CC.getKind(nns) == CC.LibClangEx.CXNestedNameSpecifierKind_Type
+    @test CC.resolve(CC.getAsType(nns)) isa CC.DependentNameType
     CC.dispose(ql)
 
     @test f(I, "nq_qual")
     me = _find_node(CC.MemberExpr, CC.resolve(CC.getBody(CC.FunctionDecl(get_decl(f)))))
     @test me isa CC.MemberExpr
     @test CC.hasQualifier(me)
-    @test CC.getKind(CC.getQualifier(me)) == CC.LibClangEx.CXNestedNameSpecifierKind_TypeSpec
+    @test CC.getKind(CC.getQualifier(me)) == CC.LibClangEx.CXNestedNameSpecifierKind_Type
+    @test CC.resolve(CC.getAsType(CC.getQualifier(me))) isa CC.RecordType
 
     # ---- a dependent `T::` qualifier is always written ----
     ds = _find_node(CC.DependentScopeDeclRefExpr, tpl_body("nq_dsdref"))
@@ -2264,25 +2264,23 @@ end
     end
     CC.dispose(dql)
 
-    # ---- a namespace qualifier names no type, so getTypeLoc rejects it ----
+    # ---- a namespace qualifier names no type, so castAsTypeLoc rejects it ----
     ule = _find_node(CC.UnresolvedLookupExpr, tpl_body("nq_ule"))
     @test ule isa CC.UnresolvedLookupExpr
     # the OverloadExpr-declared accessor, reached from the subclass carrier
     uql = CC.getQualifierLoc(ule)
     @test CC.hasQualifier(uql) == true
-    ku = CC.getKind(CC.getNestedNameSpecifier(uql))
-    @test ku != CC.LibClangEx.CXNestedNameSpecifierKind_TypeSpec
-    @test ku != CC.LibClangEx.CXNestedNameSpecifierKind_TypeSpecWithTemplate
-    @test_throws AssertionError CC.getTypeLoc(uql)
+    @test CC.getKind(CC.getNestedNameSpecifier(uql)) == CC.LibClangEx.CXNestedNameSpecifierKind_Namespace
+    @test_throws AssertionError CC.castAsTypeLoc(uql)
     CC.dispose(uql)
 
-    # ---- a class qualifier names a type, so getTypeLoc answers: `NQOv::of(t)` ----
+    # ---- a class qualifier names a type, so castAsTypeLoc answers: `NQOv::of(t)` ----
     tsov = _find_node(CC.UnresolvedLookupExpr, tpl_body("nq_tsov"))
     @test tsov isa CC.UnresolvedLookupExpr
     tql = CC.getQualifierLoc(tsov)
     tnns = CC.getNestedNameSpecifier(tql)
-    @test CC.getKind(tnns) == CC.LibClangEx.CXNestedNameSpecifierKind_TypeSpec
-    tl = CC.getTypeLoc(tql)
+    @test CC.getKind(tnns) == CC.LibClangEx.CXNestedNameSpecifierKind_Type
+    tl = CC.castAsTypeLoc(tql)
     @test !CC.isNull(tl)
     # the written type is the one the specifier names, and that type is `NQOv`
     written = CC.getTypePtr(CC.getType(tl))
@@ -2335,10 +2333,8 @@ end
     @test CC.is_null_handle(CC.getEndLoc(mql))
     @test_throws AssertionError CC.getLocalBeginLoc(mql)
     @test_throws AssertionError CC.getLocalEndLoc(mql)
-    @test_throws AssertionError CC.getTypeLoc(mql)
-    mpre = CC.getPrefix(mql)                     # an empty prefix walk terminates
-    @test CC.hasQualifier(mpre) == false
-    CC.dispose(mpre)
+    @test_throws AssertionError CC.castAsTypeLoc(mql)
+    @test_throws AssertionError CC.castAsNamespaceAndPrefix(mql)
     CC.dispose(mql)
 
     dispose(fms)
@@ -2514,5 +2510,25 @@ end
     @test [c.ptr for c in vcat(CC.explicit_captures(le), CC.implicit_captures(le))] == [c.ptr for c in CC.captures(le)]
 
     dispose(f)
+    dispose(I)
+end
+
+@testset "TypeTraitExpr | a trait whose value is not a boolean" begin
+    I = create_interpreter(["-std=c++20"])
+    CC.parse(I, """
+             struct TtThree { int a, b, c; };
+             auto tt_count = __builtin_structured_binding_size(TtThree);
+             bool tt_same = __is_same(int, int);
+             """)
+    trait(name) = only(n for n in CC.subtree(CC.getInit(CC.VarDecl(CC.find_decl(I, name)))) if n isa CC.TypeTraitExpr)
+    count, same = trait("tt_count"), trait("tt_same")
+    @test !CC.isStoredAsBoolean(count)
+    value = CC.getAPValue(count)
+    @test CC.getKind(value) == CC.CXAPValueKind_Int
+    @test CC.getAsString(value, CC.get_ast_context(I), CC.getType(count)) == "3"
+    @test_throws AssertionError CC.getBoolValue(count)
+    @test CC.isStoredAsBoolean(same)
+    @test CC.getBoolValue(same)
+    @test_throws AssertionError CC.getAPValue(same)
     dispose(I)
 end

@@ -158,6 +158,30 @@ function BlockingAttr(x::AbstractAttr)
     return BlockingAttr(p)
 end
 
+function isCFISaltAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isCFISaltAttr(x)
+end
+
+function CFISaltAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToCFISaltAttr(x)
+    p == C_NULL && _cast_failed(CFISaltAttr, x)
+    return CFISaltAttr(p)
+end
+
+function isCFIUncheckedCalleeAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isCFIUncheckedCalleeAttr(x)
+end
+
+function CFIUncheckedCalleeAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToCFIUncheckedCalleeAttr(x)
+    p == C_NULL && _cast_failed(CFIUncheckedCalleeAttr, x)
+    return CFIUncheckedCalleeAttr(p)
+end
+
 function isCmseNSCallAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isCmseNSCallAttr(x)
@@ -168,6 +192,30 @@ function CmseNSCallAttr(x::AbstractAttr)
     p = clang_Attr_castToCmseNSCallAttr(x)
     p == C_NULL && _cast_failed(CmseNSCallAttr, x)
     return CmseNSCallAttr(p)
+end
+
+function isExtVectorTypeAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isExtVectorTypeAttr(x)
+end
+
+function ExtVectorTypeAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToExtVectorTypeAttr(x)
+    p == C_NULL && _cast_failed(ExtVectorTypeAttr, x)
+    return ExtVectorTypeAttr(p)
+end
+
+function isHLSLColumnMajorAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLColumnMajorAttr(x)
+end
+
+function HLSLColumnMajorAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLColumnMajorAttr(x)
+    p == C_NULL && _cast_failed(HLSLColumnMajorAttr, x)
+    return HLSLColumnMajorAttr(p)
 end
 
 function isHLSLContainedTypeAttr(x::AbstractAttr)
@@ -192,6 +240,30 @@ function HLSLGroupSharedAddressSpaceAttr(x::AbstractAttr)
     p = clang_Attr_castToHLSLGroupSharedAddressSpaceAttr(x)
     p == C_NULL && _cast_failed(HLSLGroupSharedAddressSpaceAttr, x)
     return HLSLGroupSharedAddressSpaceAttr(p)
+end
+
+function isHLSLIsArrayAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLIsArrayAttr(x)
+end
+
+function HLSLIsArrayAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLIsArrayAttr(x)
+    p == C_NULL && _cast_failed(HLSLIsArrayAttr, x)
+    return HLSLIsArrayAttr(p)
+end
+
+function isHLSLIsCounterAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLIsCounterAttr(x)
+end
+
+function HLSLIsCounterAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLIsCounterAttr(x)
+    p == C_NULL && _cast_failed(HLSLIsCounterAttr, x)
+    return HLSLIsCounterAttr(p)
 end
 
 function isHLSLROVAttr(x::AbstractAttr)
@@ -228,6 +300,30 @@ function HLSLResourceClassAttr(x::AbstractAttr)
     p = clang_Attr_castToHLSLResourceClassAttr(x)
     p == C_NULL && _cast_failed(HLSLResourceClassAttr, x)
     return HLSLResourceClassAttr(p)
+end
+
+function isHLSLResourceDimensionAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLResourceDimensionAttr(x)
+end
+
+function HLSLResourceDimensionAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLResourceDimensionAttr(x)
+    p == C_NULL && _cast_failed(HLSLResourceDimensionAttr, x)
+    return HLSLResourceDimensionAttr(p)
+end
+
+function isHLSLRowMajorAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLRowMajorAttr(x)
+end
+
+function HLSLRowMajorAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLRowMajorAttr(x)
+    p == C_NULL && _cast_failed(HLSLRowMajorAttr, x)
+    return HLSLRowMajorAttr(p)
 end
 
 function isNoDerefAttr(x::AbstractAttr)
@@ -386,6 +482,30 @@ function OpenCLPrivateAddressSpaceAttr(x::AbstractAttr)
     return OpenCLPrivateAddressSpaceAttr(p)
 end
 
+function isOverflowBehaviorAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isOverflowBehaviorAttr(x)
+end
+
+function OverflowBehaviorAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToOverflowBehaviorAttr(x)
+    p == C_NULL && _cast_failed(OverflowBehaviorAttr, x)
+    return OverflowBehaviorAttr(p)
+end
+
+function isPointerAuthAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isPointerAuthAttr(x)
+end
+
+function PointerAuthAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToPointerAuthAttr(x)
+    p == C_NULL && _cast_failed(PointerAuthAttr, x)
+    return PointerAuthAttr(p)
+end
+
 function isPtr32Attr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isPtr32Attr(x)
@@ -480,6 +600,18 @@ function WebAssemblyFuncrefAttr(x::AbstractAttr)
     p = clang_Attr_castToWebAssemblyFuncrefAttr(x)
     p == C_NULL && _cast_failed(WebAssemblyFuncrefAttr, x)
     return WebAssemblyFuncrefAttr(p)
+end
+
+function isAtomicAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isAtomicAttr(x)
+end
+
+function AtomicAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToAtomicAttr(x)
+    p == C_NULL && _cast_failed(AtomicAttr, x)
+    return AtomicAttr(p)
 end
 
 function isCXXAssumeAttr(x::AbstractAttr)
@@ -626,6 +758,18 @@ function NoMergeAttr(x::AbstractAttr)
     return NoMergeAttr(p)
 end
 
+function isNoOutlineAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isNoOutlineAttr(x)
+end
+
+function NoOutlineAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToNoOutlineAttr(x)
+    p == C_NULL && _cast_failed(NoOutlineAttr, x)
+    return NoOutlineAttr(p)
+end
+
 function isSuppressAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isSuppressAttr(x)
@@ -660,18 +804,6 @@ function AArch64VectorPcsAttr(x::AbstractAttr)
     p = clang_Attr_castToAArch64VectorPcsAttr(x)
     p == C_NULL && _cast_failed(AArch64VectorPcsAttr, x)
     return AArch64VectorPcsAttr(p)
-end
-
-function isAMDGPUKernelCallAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isAMDGPUKernelCallAttr(x)
-end
-
-function AMDGPUKernelCallAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToAMDGPUKernelCallAttr(x)
-    p == C_NULL && _cast_failed(AMDGPUKernelCallAttr, x)
-    return AMDGPUKernelCallAttr(p)
 end
 
 function isAcquireHandleAttr(x::AbstractAttr)
@@ -818,6 +950,18 @@ function NSReturnsRetainedAttr(x::AbstractAttr)
     return NSReturnsRetainedAttr(p)
 end
 
+function isNoFieldProtectionAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isNoFieldProtectionAttr(x)
+end
+
+function NoFieldProtectionAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToNoFieldProtectionAttr(x)
+    p == C_NULL && _cast_failed(NoFieldProtectionAttr, x)
+    return NoFieldProtectionAttr(p)
+end
+
 function isObjCOwnershipAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isObjCOwnershipAttr(x)
@@ -854,6 +998,18 @@ function PcsAttr(x::AbstractAttr)
     return PcsAttr(p)
 end
 
+function isPointerFieldProtectionAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isPointerFieldProtectionAttr(x)
+end
+
+function PointerFieldProtectionAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToPointerFieldProtectionAttr(x)
+    p == C_NULL && _cast_failed(PointerFieldProtectionAttr, x)
+    return PointerFieldProtectionAttr(p)
+end
+
 function isPreserveAllAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isPreserveAllAttr(x)
@@ -888,6 +1044,18 @@ function PreserveNoneAttr(x::AbstractAttr)
     p = clang_Attr_castToPreserveNoneAttr(x)
     p == C_NULL && _cast_failed(PreserveNoneAttr, x)
     return PreserveNoneAttr(p)
+end
+
+function isRISCVVLSCCAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isRISCVVLSCCAttr(x)
+end
+
+function RISCVVLSCCAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToRISCVVLSCCAttr(x)
+    p == C_NULL && _cast_failed(RISCVVLSCCAttr, x)
+    return RISCVVLSCCAttr(p)
 end
 
 function isRISCVVectorCCAttr(x::AbstractAttr)
@@ -1202,6 +1370,30 @@ function UseHandleAttr(x::AbstractAttr)
     return UseHandleAttr(p)
 end
 
+function isHLSLAppliedSemanticAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLAppliedSemanticAttr(x)
+end
+
+function HLSLAppliedSemanticAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLAppliedSemanticAttr(x)
+    p == C_NULL && _cast_failed(HLSLAppliedSemanticAttr, x)
+    return HLSLAppliedSemanticAttr(p)
+end
+
+function isHLSLParsedSemanticAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLParsedSemanticAttr(x)
+end
+
+function HLSLParsedSemanticAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLParsedSemanticAttr(x)
+    p == C_NULL && _cast_failed(HLSLParsedSemanticAttr, x)
+    return HLSLParsedSemanticAttr(p)
+end
+
 function isHLSLPackOffsetAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isHLSLPackOffsetAttr(x)
@@ -1214,52 +1406,28 @@ function HLSLPackOffsetAttr(x::AbstractAttr)
     return HLSLPackOffsetAttr(p)
 end
 
-function isHLSLSV_DispatchThreadIDAttr(x::AbstractAttr)
+function isHLSLUnparsedSemanticAttr(x::AbstractAttr)
     @check_ptrs x
-    return clang_Attr_isHLSLSV_DispatchThreadIDAttr(x)
+    return clang_Attr_isHLSLUnparsedSemanticAttr(x)
 end
 
-function HLSLSV_DispatchThreadIDAttr(x::AbstractAttr)
+function HLSLUnparsedSemanticAttr(x::AbstractAttr)
     @check_ptrs x
-    p = clang_Attr_castToHLSLSV_DispatchThreadIDAttr(x)
-    p == C_NULL && _cast_failed(HLSLSV_DispatchThreadIDAttr, x)
-    return HLSLSV_DispatchThreadIDAttr(p)
+    p = clang_Attr_castToHLSLUnparsedSemanticAttr(x)
+    p == C_NULL && _cast_failed(HLSLUnparsedSemanticAttr, x)
+    return HLSLUnparsedSemanticAttr(p)
 end
 
-function isHLSLSV_GroupIDAttr(x::AbstractAttr)
+function isHLSLVkLocationAttr(x::AbstractAttr)
     @check_ptrs x
-    return clang_Attr_isHLSLSV_GroupIDAttr(x)
+    return clang_Attr_isHLSLVkLocationAttr(x)
 end
 
-function HLSLSV_GroupIDAttr(x::AbstractAttr)
+function HLSLVkLocationAttr(x::AbstractAttr)
     @check_ptrs x
-    p = clang_Attr_castToHLSLSV_GroupIDAttr(x)
-    p == C_NULL && _cast_failed(HLSLSV_GroupIDAttr, x)
-    return HLSLSV_GroupIDAttr(p)
-end
-
-function isHLSLSV_GroupIndexAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isHLSLSV_GroupIndexAttr(x)
-end
-
-function HLSLSV_GroupIndexAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToHLSLSV_GroupIndexAttr(x)
-    p == C_NULL && _cast_failed(HLSLSV_GroupIndexAttr, x)
-    return HLSLSV_GroupIndexAttr(p)
-end
-
-function isHLSLSV_GroupThreadIDAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isHLSLSV_GroupThreadIDAttr(x)
-end
-
-function HLSLSV_GroupThreadIDAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToHLSLSV_GroupThreadIDAttr(x)
-    p == C_NULL && _cast_failed(HLSLSV_GroupThreadIDAttr, x)
-    return HLSLSV_GroupThreadIDAttr(p)
+    p = clang_Attr_castToHLSLVkLocationAttr(x)
+    p == C_NULL && _cast_failed(HLSLVkLocationAttr, x)
+    return HLSLVkLocationAttr(p)
 end
 
 function isAMDGPUFlatWorkGroupSizeAttr(x::AbstractAttr)
@@ -1332,6 +1500,30 @@ function ARMInterruptAttr(x::AbstractAttr)
     p = clang_Attr_castToARMInterruptAttr(x)
     p == C_NULL && _cast_failed(ARMInterruptAttr, x)
     return ARMInterruptAttr(p)
+end
+
+function isARMInterruptSaveFPAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isARMInterruptSaveFPAttr(x)
+end
+
+function ARMInterruptSaveFPAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToARMInterruptSaveFPAttr(x)
+    p == C_NULL && _cast_failed(ARMInterruptSaveFPAttr, x)
+    return ARMInterruptSaveFPAttr(p)
+end
+
+function isARMSaveFPAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isARMSaveFPAttr(x)
+end
+
+function ARMSaveFPAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToARMSaveFPAttr(x)
+    p == C_NULL && _cast_failed(ARMSaveFPAttr, x)
+    return ARMSaveFPAttr(p)
 end
 
 function isAVRInterruptAttr(x::AbstractAttr)
@@ -1598,30 +1790,6 @@ function AssertCapabilityAttr(x::AbstractAttr)
     return AssertCapabilityAttr(p)
 end
 
-function isAssertExclusiveLockAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isAssertExclusiveLockAttr(x)
-end
-
-function AssertExclusiveLockAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToAssertExclusiveLockAttr(x)
-    p == C_NULL && _cast_failed(AssertExclusiveLockAttr, x)
-    return AssertExclusiveLockAttr(p)
-end
-
-function isAssertSharedLockAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isAssertSharedLockAttr(x)
-end
-
-function AssertSharedLockAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToAssertSharedLockAttr(x)
-    p == C_NULL && _cast_failed(AssertSharedLockAttr, x)
-    return AssertSharedLockAttr(p)
-end
-
 function isAssumeAlignedAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isAssumeAlignedAttr(x)
@@ -1838,6 +2006,18 @@ function CPUSpecificAttr(x::AbstractAttr)
     return CPUSpecificAttr(p)
 end
 
+function isCUDAClusterDimsAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isCUDAClusterDimsAttr(x)
+end
+
+function CUDAClusterDimsAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToCUDAClusterDimsAttr(x)
+    p == C_NULL && _cast_failed(CUDAClusterDimsAttr, x)
+    return CUDAClusterDimsAttr(p)
+end
+
 function isCUDAConstantAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isCUDAConstantAttr(x)
@@ -1944,6 +2124,18 @@ function CUDALaunchBoundsAttr(x::AbstractAttr)
     p = clang_Attr_castToCUDALaunchBoundsAttr(x)
     p == C_NULL && _cast_failed(CUDALaunchBoundsAttr, x)
     return CUDALaunchBoundsAttr(p)
+end
+
+function isCUDANoClusterAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isCUDANoClusterAttr(x)
+end
+
+function CUDANoClusterAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToCUDANoClusterAttr(x)
+    p == C_NULL && _cast_failed(CUDANoClusterAttr, x)
+    return CUDANoClusterAttr(p)
 end
 
 function isCUDASharedAttr(x::AbstractAttr)
@@ -2282,6 +2474,18 @@ function DLLExportAttr(x::AbstractAttr)
     return DLLExportAttr(p)
 end
 
+function isDLLExportOnDeclAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isDLLExportOnDeclAttr(x)
+end
+
+function DLLExportOnDeclAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToDLLExportOnDeclAttr(x)
+    p == C_NULL && _cast_failed(DLLExportOnDeclAttr, x)
+    return DLLExportOnDeclAttr(p)
+end
+
 function isDLLExportStaticLocalAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isDLLExportStaticLocalAttr(x)
@@ -2340,6 +2544,18 @@ function DestructorAttr(x::AbstractAttr)
     p = clang_Attr_castToDestructorAttr(x)
     p == C_NULL && _cast_failed(DestructorAttr, x)
     return DestructorAttr(p)
+end
+
+function isDeviceKernelAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isDeviceKernelAttr(x)
+end
+
+function DeviceKernelAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToDeviceKernelAttr(x)
+    p == C_NULL && _cast_failed(DeviceKernelAttr, x)
+    return DeviceKernelAttr(p)
 end
 
 function isDiagnoseAsBuiltinAttr(x::AbstractAttr)
@@ -2474,18 +2690,6 @@ function ExcludeFromExplicitInstantiationAttr(x::AbstractAttr)
     return ExcludeFromExplicitInstantiationAttr(p)
 end
 
-function isExclusiveTrylockFunctionAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isExclusiveTrylockFunctionAttr(x)
-end
-
-function ExclusiveTrylockFunctionAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToExclusiveTrylockFunctionAttr(x)
-    p == C_NULL && _cast_failed(ExclusiveTrylockFunctionAttr, x)
-    return ExclusiveTrylockFunctionAttr(p)
-end
-
 function isExplicitInitAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isExplicitInitAttr(x)
@@ -2570,6 +2774,18 @@ function FormatArgAttr(x::AbstractAttr)
     return FormatArgAttr(p)
 end
 
+function isFormatMatchesAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isFormatMatchesAttr(x)
+end
+
+function FormatMatchesAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToFormatMatchesAttr(x)
+    p == C_NULL && _cast_failed(FormatMatchesAttr, x)
+    return FormatMatchesAttr(p)
+end
+
 function isFunctionReturnThunksAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isFunctionReturnThunksAttr(x)
@@ -2580,6 +2796,18 @@ function FunctionReturnThunksAttr(x::AbstractAttr)
     p = clang_Attr_castToFunctionReturnThunksAttr(x)
     p == C_NULL && _cast_failed(FunctionReturnThunksAttr, x)
     return FunctionReturnThunksAttr(p)
+end
+
+function isGCCStructAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isGCCStructAttr(x)
+end
+
+function GCCStructAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToGCCStructAttr(x)
+    p == C_NULL && _cast_failed(GCCStructAttr, x)
+    return GCCStructAttr(p)
 end
 
 function isGNUInlineAttr(x::AbstractAttr)
@@ -2630,6 +2858,18 @@ function HIPManagedAttr(x::AbstractAttr)
     return HIPManagedAttr(p)
 end
 
+function isHLSLAssociatedResourceDeclAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLAssociatedResourceDeclAttr(x)
+end
+
+function HLSLAssociatedResourceDeclAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLAssociatedResourceDeclAttr(x)
+    p == C_NULL && _cast_failed(HLSLAssociatedResourceDeclAttr, x)
+    return HLSLAssociatedResourceDeclAttr(p)
+end
+
 function isHLSLNumThreadsAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isHLSLNumThreadsAttr(x)
@@ -2640,18 +2880,6 @@ function HLSLNumThreadsAttr(x::AbstractAttr)
     p = clang_Attr_castToHLSLNumThreadsAttr(x)
     p == C_NULL && _cast_failed(HLSLNumThreadsAttr, x)
     return HLSLNumThreadsAttr(p)
-end
-
-function isHLSLResourceAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isHLSLResourceAttr(x)
-end
-
-function HLSLResourceAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToHLSLResourceAttr(x)
-    p == C_NULL && _cast_failed(HLSLResourceAttr, x)
-    return HLSLResourceAttr(p)
 end
 
 function isHLSLResourceBindingAttr(x::AbstractAttr)
@@ -2676,6 +2904,66 @@ function HLSLShaderAttr(x::AbstractAttr)
     p = clang_Attr_castToHLSLShaderAttr(x)
     p == C_NULL && _cast_failed(HLSLShaderAttr, x)
     return HLSLShaderAttr(p)
+end
+
+function isHLSLVkBindingAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLVkBindingAttr(x)
+end
+
+function HLSLVkBindingAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLVkBindingAttr(x)
+    p == C_NULL && _cast_failed(HLSLVkBindingAttr, x)
+    return HLSLVkBindingAttr(p)
+end
+
+function isHLSLVkConstantIdAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLVkConstantIdAttr(x)
+end
+
+function HLSLVkConstantIdAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLVkConstantIdAttr(x)
+    p == C_NULL && _cast_failed(HLSLVkConstantIdAttr, x)
+    return HLSLVkConstantIdAttr(p)
+end
+
+function isHLSLVkExtBuiltinInputAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLVkExtBuiltinInputAttr(x)
+end
+
+function HLSLVkExtBuiltinInputAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLVkExtBuiltinInputAttr(x)
+    p == C_NULL && _cast_failed(HLSLVkExtBuiltinInputAttr, x)
+    return HLSLVkExtBuiltinInputAttr(p)
+end
+
+function isHLSLVkExtBuiltinOutputAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLVkExtBuiltinOutputAttr(x)
+end
+
+function HLSLVkExtBuiltinOutputAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLVkExtBuiltinOutputAttr(x)
+    p == C_NULL && _cast_failed(HLSLVkExtBuiltinOutputAttr, x)
+    return HLSLVkExtBuiltinOutputAttr(p)
+end
+
+function isHLSLVkPushConstantAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isHLSLVkPushConstantAttr(x)
+end
+
+function HLSLVkPushConstantAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToHLSLVkPushConstantAttr(x)
+    p == C_NULL && _cast_failed(HLSLVkPushConstantAttr, x)
+    return HLSLVkPushConstantAttr(p)
 end
 
 function isHLSLWaveSizeAttr(x::AbstractAttr)
@@ -2748,6 +3036,18 @@ function IBOutletCollectionAttr(x::AbstractAttr)
     p = clang_Attr_castToIBOutletCollectionAttr(x)
     p == C_NULL && _cast_failed(IBOutletCollectionAttr, x)
     return IBOutletCollectionAttr(p)
+end
+
+function isInferredNoReturnAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isInferredNoReturnAttr(x)
+end
+
+function InferredNoReturnAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToInferredNoReturnAttr(x)
+    p == C_NULL && _cast_failed(InferredNoReturnAttr, x)
+    return InferredNoReturnAttr(p)
 end
 
 function isInitPriorityAttr(x::AbstractAttr)
@@ -2942,6 +3242,18 @@ function MSVtorDispAttr(x::AbstractAttr)
     return MSVtorDispAttr(p)
 end
 
+function isMallocSpanAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isMallocSpanAttr(x)
+end
+
+function MallocSpanAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToMallocSpanAttr(x)
+    p == C_NULL && _cast_failed(MallocSpanAttr, x)
+    return MallocSpanAttr(p)
+end
+
 function isMaxFieldAlignmentAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isMaxFieldAlignmentAttr(x)
@@ -3062,6 +3374,18 @@ function MipsShortCallAttr(x::AbstractAttr)
     return MipsShortCallAttr(p)
 end
 
+function isModularFormatAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isModularFormatAttr(x)
+end
+
+function ModularFormatAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToModularFormatAttr(x)
+    p == C_NULL && _cast_failed(ModularFormatAttr, x)
+    return ModularFormatAttr(p)
+end
+
 function isNSConsumesSelfAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isNSConsumesSelfAttr(x)
@@ -3108,18 +3432,6 @@ function NSReturnsNotRetainedAttr(x::AbstractAttr)
     p = clang_Attr_castToNSReturnsNotRetainedAttr(x)
     p == C_NULL && _cast_failed(NSReturnsNotRetainedAttr, x)
     return NSReturnsNotRetainedAttr(p)
-end
-
-function isNVPTXKernelAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isNVPTXKernelAttr(x)
-end
-
-function NVPTXKernelAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToNVPTXKernelAttr(x)
-    p == C_NULL && _cast_failed(NVPTXKernelAttr, x)
-    return NVPTXKernelAttr(p)
 end
 
 function isNakedAttr(x::AbstractAttr)
@@ -3398,6 +3710,18 @@ function NoUwtableAttr(x::AbstractAttr)
     return NoUwtableAttr(p)
 end
 
+function isNonStringAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isNonStringAttr(x)
+end
+
+function NonStringAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToNonStringAttr(x)
+    p == C_NULL && _cast_failed(NonStringAttr, x)
+    return NonStringAttr(p)
+end
+
 function isNotTailCalledAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isNotTailCalledAttr(x)
@@ -3468,6 +3792,30 @@ function OMPDeclareVariantAttr(x::AbstractAttr)
     p = clang_Attr_castToOMPDeclareVariantAttr(x)
     p == C_NULL && _cast_failed(OMPDeclareVariantAttr, x)
     return OMPDeclareVariantAttr(p)
+end
+
+function isOMPGroupPrivateDeclAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isOMPGroupPrivateDeclAttr(x)
+end
+
+function OMPGroupPrivateDeclAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToOMPGroupPrivateDeclAttr(x)
+    p == C_NULL && _cast_failed(OMPGroupPrivateDeclAttr, x)
+    return OMPGroupPrivateDeclAttr(p)
+end
+
+function isOMPTargetIndirectCallAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isOMPTargetIndirectCallAttr(x)
+end
+
+function OMPTargetIndirectCallAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToOMPTargetIndirectCallAttr(x)
+    p == C_NULL && _cast_failed(OMPTargetIndirectCallAttr, x)
+    return OMPTargetIndirectCallAttr(p)
 end
 
 function isOMPThreadPrivateDeclAttr(x::AbstractAttr)
@@ -3722,6 +4070,30 @@ function ObjCSubclassingRestrictedAttr(x::AbstractAttr)
     return ObjCSubclassingRestrictedAttr(p)
 end
 
+function isOpenACCRoutineAnnotAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isOpenACCRoutineAnnotAttr(x)
+end
+
+function OpenACCRoutineAnnotAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToOpenACCRoutineAnnotAttr(x)
+    p == C_NULL && _cast_failed(OpenACCRoutineAnnotAttr, x)
+    return OpenACCRoutineAnnotAttr(p)
+end
+
+function isOpenACCRoutineDeclAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isOpenACCRoutineDeclAttr(x)
+end
+
+function OpenACCRoutineDeclAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToOpenACCRoutineDeclAttr(x)
+    p == C_NULL && _cast_failed(OpenACCRoutineDeclAttr, x)
+    return OpenACCRoutineDeclAttr(p)
+end
+
 function isOpenCLIntelReqdSubGroupSizeAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isOpenCLIntelReqdSubGroupSizeAttr(x)
@@ -3732,18 +4104,6 @@ function OpenCLIntelReqdSubGroupSizeAttr(x::AbstractAttr)
     p = clang_Attr_castToOpenCLIntelReqdSubGroupSizeAttr(x)
     p == C_NULL && _cast_failed(OpenCLIntelReqdSubGroupSizeAttr, x)
     return OpenCLIntelReqdSubGroupSizeAttr(p)
-end
-
-function isOpenCLKernelAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isOpenCLKernelAttr(x)
-end
-
-function OpenCLKernelAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToOpenCLKernelAttr(x)
-    p == C_NULL && _cast_failed(OpenCLKernelAttr, x)
-    return OpenCLKernelAttr(p)
 end
 
 function isOptimizeNoneAttr(x::AbstractAttr)
@@ -3828,6 +4188,18 @@ function PatchableFunctionEntryAttr(x::AbstractAttr)
     p = clang_Attr_castToPatchableFunctionEntryAttr(x)
     p == C_NULL && _cast_failed(PatchableFunctionEntryAttr, x)
     return PatchableFunctionEntryAttr(p)
+end
+
+function isPersonalityAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isPersonalityAttr(x)
+end
+
+function PersonalityAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToPersonalityAttr(x)
+    p == C_NULL && _cast_failed(PersonalityAttr, x)
+    return PersonalityAttr(p)
 end
 
 function isPointerAttr(x::AbstractAttr)
@@ -3998,6 +4370,18 @@ function ReadOnlyPlacementAttr(x::AbstractAttr)
     return ReadOnlyPlacementAttr(p)
 end
 
+function isReentrantCapabilityAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isReentrantCapabilityAttr(x)
+end
+
+function ReentrantCapabilityAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToReentrantCapabilityAttr(x)
+    p == C_NULL && _cast_failed(ReentrantCapabilityAttr, x)
+    return ReentrantCapabilityAttr(p)
+end
+
 function isReinitializesAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isReinitializesAttr(x)
@@ -4106,6 +4490,18 @@ function ReturnsTwiceAttr(x::AbstractAttr)
     return ReturnsTwiceAttr(p)
 end
 
+function isSYCLExternalAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isSYCLExternalAttr(x)
+end
+
+function SYCLExternalAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToSYCLExternalAttr(x)
+    p == C_NULL && _cast_failed(SYCLExternalAttr, x)
+    return SYCLExternalAttr(p)
+end
+
 function isSYCLKernelAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isSYCLKernelAttr(x)
@@ -4202,18 +4598,6 @@ function SetTypestateAttr(x::AbstractAttr)
     return SetTypestateAttr(p)
 end
 
-function isSharedTrylockFunctionAttr(x::AbstractAttr)
-    @check_ptrs x
-    return clang_Attr_isSharedTrylockFunctionAttr(x)
-end
-
-function SharedTrylockFunctionAttr(x::AbstractAttr)
-    @check_ptrs x
-    p = clang_Attr_castToSharedTrylockFunctionAttr(x)
-    p == C_NULL && _cast_failed(SharedTrylockFunctionAttr, x)
-    return SharedTrylockFunctionAttr(p)
-end
-
 function isSpeculativeLoadHardeningAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isSpeculativeLoadHardeningAttr(x)
@@ -4224,6 +4608,18 @@ function SpeculativeLoadHardeningAttr(x::AbstractAttr)
     p = clang_Attr_castToSpeculativeLoadHardeningAttr(x)
     p == C_NULL && _cast_failed(SpeculativeLoadHardeningAttr, x)
     return SpeculativeLoadHardeningAttr(p)
+end
+
+function isStackProtectorIgnoreAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isStackProtectorIgnoreAttr(x)
+end
+
+function StackProtectorIgnoreAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToStackProtectorIgnoreAttr(x)
+    p == C_NULL && _cast_failed(StackProtectorIgnoreAttr, x)
+    return StackProtectorIgnoreAttr(p)
 end
 
 function isStandaloneDebugAttr(x::AbstractAttr)
@@ -5114,6 +5510,30 @@ function OverloadableAttr(x::AbstractAttr)
     return OverloadableAttr(p)
 end
 
+function isRootSignatureAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isRootSignatureAttr(x)
+end
+
+function RootSignatureAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToRootSignatureAttr(x)
+    p == C_NULL && _cast_failed(RootSignatureAttr, x)
+    return RootSignatureAttr(p)
+end
+
+function isSwiftNullabilityAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isSwiftNullabilityAttr(x)
+end
+
+function SwiftNullabilityAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToSwiftNullabilityAttr(x)
+    p == C_NULL && _cast_failed(SwiftNullabilityAttr, x)
+    return SwiftNullabilityAttr(p)
+end
+
 function isSwiftObjCMembersAttr(x::AbstractAttr)
     @check_ptrs x
     return clang_Attr_isSwiftObjCMembersAttr(x)
@@ -5124,6 +5544,18 @@ function SwiftObjCMembersAttr(x::AbstractAttr)
     p = clang_Attr_castToSwiftObjCMembersAttr(x)
     p == C_NULL && _cast_failed(SwiftObjCMembersAttr, x)
     return SwiftObjCMembersAttr(p)
+end
+
+function isSwiftTypeAttr(x::AbstractAttr)
+    @check_ptrs x
+    return clang_Attr_isSwiftTypeAttr(x)
+end
+
+function SwiftTypeAttr(x::AbstractAttr)
+    @check_ptrs x
+    p = clang_Attr_castToSwiftTypeAttr(x)
+    p == C_NULL && _cast_failed(SwiftTypeAttr, x)
+    return SwiftTypeAttr(p)
 end
 
 function isSwiftVersionedAdditionAttr(x::AbstractAttr)

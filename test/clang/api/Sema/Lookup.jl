@@ -96,7 +96,6 @@ end
     # the driver has left set there is host-decided, so only the shape is asserted.
     sc = CC.getCurScope(CC.get_parser(I))
     @test sc isa CC.Scope
-    @test !(CC.isConditionVarScope(sc))
     @test !(CC.hasUnrecoverableErrorOccurred(sc))
     @test !(CC.isClassInheritanceScope(sc))
     @test !(CC.isInCXXInlineMethodScope(sc))
@@ -350,7 +349,7 @@ end
     @test CC.isSuppressingAmbiguousDiagnostics(r)
     CC.setAmbiguousQualifiedTagHiding(r)
     @test CC.isAmbiguous(r)
-    @test CC.getAmbiguityKind(r) == CC.CXAmbiguityKind_AmbiguousTagHiding
+    @test CC.getAmbiguityKind(r) == CC.CXLookupAmbiguityKind_AmbiguousTagHiding
 
     CC.dispose(r)
     dispose(I)
@@ -514,11 +513,6 @@ end
     @test CC.getEntity(s).ptr == tu_dc.ptr
     @test CC.getLookupEntity(s).ptr == tu_dc.ptr
 
-    CC.setIsConditionVarScope(s, true)
-    @test CC.isConditionVarScope(s)
-    CC.setIsConditionVarScope(s, false)
-    @test !CC.isConditionVarScope(s)
-
     # --- Declarations move into and out of the scope's own set ---
     @test CC.decl_empty(s)
     CC.AddDecl(s, fd)
@@ -611,7 +605,7 @@ end
     dispose(I)
 end
 
-@testset "Scope | AddFlags preserves what setFlags overwrites" begin
+@testset "Scope | setFlags and the parent links the flags select" begin
     diag = CC.DiagnosticsEngine()
     s = CC.Scope(nothing, UInt32(CC.CXScopeFlags_ContinueScope), diag)
 
@@ -621,17 +615,7 @@ end
     @test CC.getContinueParent(s).ptr == s.ptr
     @test CC.is_null_handle(CC.getBreakParent(s))
 
-    # AddFlags ORs, so the pre-existing continue flag survives and the parent links update
-    CC.AddFlags(s, UInt32(CC.CXScopeFlags_BreakScope))
-    @test UInt32(CC.getFlags(s)) == (UInt32(CC.CXScopeFlags_ContinueScope) | UInt32(CC.CXScopeFlags_BreakScope))
-    @test CC.getBreakParent(s).ptr == s.ptr
-    @test CC.getContinueParent(s).ptr == s.ptr
-
-    # the gates: only break/continue may be added, and never one already set
-    @test_throws AssertionError CC.AddFlags(s, UInt32(CC.CXScopeFlags_BreakScope))
-    @test_throws AssertionError CC.AddFlags(s, UInt32(CC.CXScopeFlags_FnScope))
-
-    # setFlags is the destructive counterpart -- it overwrites rather than ORs
+    # setFlags overwrites rather than ORs
     CC.setFlags(s, UInt32(CC.CXScopeFlags_FnScope))
     @test UInt32(CC.getFlags(s)) == UInt32(CC.CXScopeFlags_FnScope)
 

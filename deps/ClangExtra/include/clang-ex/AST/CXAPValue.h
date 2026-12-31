@@ -21,6 +21,7 @@ typedef enum CXAPValueKind {
   CXAPValueKind_ComplexFloat,
   CXAPValueKind_LValue,
   CXAPValueKind_Vector,
+  CXAPValueKind_Matrix,
   CXAPValueKind_Array,
   CXAPValueKind_Struct,
   CXAPValueKind_Union,

@@ -5,7 +5,9 @@
 #include "clang/Frontend/DependencyOutputOptions.h"
 #include "clang/Frontend/MigratorOptions.h"
 #include "clang/Frontend/PreprocessorOutputOptions.h"
+#include "clang/Driver/CreateInvocationFromArgs.h"
 #include "clang/Frontend/CompilerInvocation.h"
+#include "clang/Options/OptionUtils.h"
 #include "clang/Frontend/Utils.h"
 #include "clang/APINotes/APINotesOptions.h"
 #include "clang/Basic/Diagnostic.h"
@@ -88,9 +90,9 @@ clang_CompilerInvocation_getPreprocessorOutputOpts(CXCompilerInvocation CI) {
   return reinterpret_cast<CXPreprocessorOutputOptions>(&Opts);
 }
 
-CXString clang_CompilerInvocation_getModuleHash(CXCompilerInvocation CI) {
+CXString clang_CompilerInvocation_computeContextHash(CXCompilerInvocation CI) {
   return extra::makeCXString(
-      reinterpret_cast<clang::CompilerInvocation *>(CI)->getModuleHash());
+      reinterpret_cast<clang::CompilerInvocation *>(CI)->computeContextHash());
 }
 CXCodeGenOptions clang_CompilerInvocation_getCodeGenOpts(CXCompilerInvocation CI) {
   auto &Opts = reinterpret_cast<clang::CompilerInvocation *>(CI)->getCodeGenOpts();
@@ -150,10 +152,6 @@ bool clang_CompilerInvocation_CreateFromArgs(CXCompilerInvocation Res, const cha
   return clang::CompilerInvocation::CreateFromArgs(
       *reinterpret_cast<clang::CompilerInvocation *>(Res), llvm::ArrayRef(Args, NumArgs),
       *reinterpret_cast<clang::DiagnosticsEngine *>(Diags), Argv0);
-}
-
-CXString clang_CompilerInvocation_GetResourcesPath(const char *Argv0, void *MainAddr) {
-  return extra::makeCXString(clang::CompilerInvocation::GetResourcesPath(Argv0, MainAddr));
 }
 
 bool clang_CompilerInvocation_checkCC1RoundTrip(const char **Args, int NumArgs,

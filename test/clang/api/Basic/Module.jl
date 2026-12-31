@@ -14,7 +14,6 @@ using Test
     @test CC.getParent(child).ptr == C_NULL
     @test CC.setParent(child, root) === nothing   # root owns child from here on
     @test CC.getParent(child).ptr == root.ptr
-    @test CC.findSubmodule(root, "MvChild").ptr == child.ptr
     # a module that already has a parent cannot be re-parented
     @test_throws AssertionError CC.setParent(child, root)
 

@@ -108,17 +108,6 @@ function getKind(x::AbstractUninitVariablesResult, i::Integer)
 end
 
 """
-    isConstRefUse(x::AbstractUninitVariablesResult, i::Integer) -> Bool
-Whether the `i`-th report came through `handleConstRefUseOfUninitVariable` — the variable
-was passed as a const reference — rather than through `handleUseOfUninitVariable`.
-"""
-function isConstRefUse(x::AbstractUninitVariablesResult, i::Integer)
-    @check_ptrs x
-    @assert 0 <= i < getNumUses(x) "use index $i out of range"
-    return clang_UninitVariablesResult_isConstRefUse(x, i)
-end
-
-"""
     getNumBranches(x::AbstractUninitVariablesResult, i::Integer) -> UInt32
 How many guilty branches the `i`-th report carries. Non-zero exactly for the `Sometimes`
 kind.

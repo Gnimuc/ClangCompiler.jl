@@ -66,6 +66,12 @@ EXPORT(Export, Decl)
 CAPTURED(Captured, Decl)
 #undef CAPTURED
 
+#ifndef CXXEXPANSIONSTMT
+#  define CXXEXPANSIONSTMT(Type, Base) DECL(Type, Base)
+#endif
+CXXEXPANSIONSTMT(CXXExpansionStmt, Decl)
+#undef CXXEXPANSIONSTMT
+
 #ifndef BLOCK
 #  define BLOCK(Type, Base) DECL(Type, Base)
 #endif
@@ -90,6 +96,18 @@ PRAGMADETECTMISMATCH(PragmaDetectMismatch, Decl)
 PRAGMACOMMENT(PragmaComment, Decl)
 #undef PRAGMACOMMENT
 
+#ifndef OPENACCROUTINE
+#  define OPENACCROUTINE(Type, Base) DECL(Type, Base)
+#endif
+OPENACCROUTINE(OpenACCRoutine, Decl)
+#undef OPENACCROUTINE
+
+#ifndef OPENACCDECLARE
+#  define OPENACCDECLARE(Type, Base) DECL(Type, Base)
+#endif
+OPENACCDECLARE(OpenACCDeclare, Decl)
+#undef OPENACCDECLARE
+
 #ifndef OBJCPROPERTYIMPL
 #  define OBJCPROPERTYIMPL(Type, Base) DECL(Type, Base)
 #endif
@@ -107,6 +125,12 @@ OMPTHREADPRIVATE(OMPThreadPrivate, Decl)
 #endif
 OMPREQUIRES(OMPRequires, Decl)
 #undef OMPREQUIRES
+
+#ifndef OMPGROUPPRIVATE
+#  define OMPGROUPPRIVATE(Type, Base) DECL(Type, Base)
+#endif
+OMPGROUPPRIVATE(OMPGroupPrivate, Decl)
+#undef OMPGROUPPRIVATE
 
 #ifndef OMPALLOCATE
 #  define OMPALLOCATE(Type, Base) DECL(Type, Base)
@@ -169,12 +193,6 @@ OBJCCATEGORY(ObjCCategory, ObjCContainerDecl)
 DECL_RANGE(ObjCContainer, ObjCProtocol, ObjCCategory)
 
 #undef OBJCCONTAINER
-
-#ifndef NAMESPACE
-#  define NAMESPACE(Type, Base) NAMED(Type, Base)
-#endif
-NAMESPACE(Namespace, NamedDecl)
-#undef NAMESPACE
 
 #ifndef HLSLBUFFER
 #  define HLSLBUFFER(Type, Base) NAMED(Type, Base)
@@ -562,17 +580,37 @@ OBJCPROPERTY(ObjCProperty, NamedDecl)
 OBJCCOMPATIBLEALIAS(ObjCCompatibleAlias, NamedDecl)
 #undef OBJCCOMPATIBLEALIAS
 
-#ifndef NAMESPACEALIAS
-#  define NAMESPACEALIAS(Type, Base) NAMED(Type, Base)
+#ifndef NAMESPACEBASE
+#  define NAMESPACEBASE(Type, Base) NAMED(Type, Base)
 #endif
-NAMESPACEALIAS(NamespaceAlias, NamedDecl)
+ABSTRACT_DECL(NAMESPACEBASE(NamespaceBase, NamedDecl))
+#ifndef NAMESPACE
+#  define NAMESPACE(Type, Base) NAMESPACEBASE(Type, Base)
+#endif
+NAMESPACE(Namespace, NamespaceBaseDecl)
+#undef NAMESPACE
+
+#ifndef NAMESPACEALIAS
+#  define NAMESPACEALIAS(Type, Base) NAMESPACEBASE(Type, Base)
+#endif
+NAMESPACEALIAS(NamespaceAlias, NamespaceBaseDecl)
 #undef NAMESPACEALIAS
+
+DECL_RANGE(NamespaceBase, Namespace, NamespaceAlias)
+
+#undef NAMESPACEBASE
 
 #ifndef LABEL
 #  define LABEL(Type, Base) NAMED(Type, Base)
 #endif
 LABEL(Label, NamedDecl)
 #undef LABEL
+
+#ifndef HLSLROOTSIGNATURE
+#  define HLSLROOTSIGNATURE(Type, Base) NAMED(Type, Base)
+#endif
+HLSLROOTSIGNATURE(HLSLRootSignature, NamedDecl)
+#undef HLSLROOTSIGNATURE
 
 #ifndef BASEUSING
 #  define BASEUSING(Type, Base) NAMED(Type, Base)
@@ -634,6 +672,12 @@ FRIEND(Friend, Decl)
 FILESCOPEASM(FileScopeAsm, Decl)
 #undef FILESCOPEASM
 
+#ifndef EXPLICITINSTANTIATION
+#  define EXPLICITINSTANTIATION(Type, Base) DECL(Type, Base)
+#endif
+EXPLICITINSTANTIATION(ExplicitInstantiation, Decl)
+#undef EXPLICITINSTANTIATION
+
 #ifndef EMPTY
 #  define EMPTY(Type, Base) DECL(Type, Base)
 #endif
@@ -665,6 +709,7 @@ LAST_DECL_RANGE(Decl, TranslationUnit, AccessSpec)
 #  define DECL_CONTEXT(DECL)
 #endif
 DECL_CONTEXT(Block)
+DECL_CONTEXT(CXXExpansionStmt)
 DECL_CONTEXT(Captured)
 DECL_CONTEXT(Export)
 DECL_CONTEXT(ExternCContext)

@@ -385,7 +385,7 @@ CXSourceLocation_ clang_Preprocessor_AdvanceToTokenCharacter(CXPreprocessor PP,
 
 CXSourceLocation_ clang_Preprocessor_getLastFPEvalPragmaLocation(CXPreprocessor PP);
 
-bool clang_Preprocessor_isInImportingCXXNamedModules(CXPreprocessor PP);
+bool clang_Preprocessor_isImportingCXXNamedModules(CXPreprocessor PP);
 
 // Borrowed; NULL when `Loc` is outside any module.
 CXModule_ clang_Preprocessor_getModuleForLocation(CXPreprocessor PP, CXSourceLocation_ Loc,

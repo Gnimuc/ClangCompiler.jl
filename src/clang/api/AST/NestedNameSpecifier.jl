@@ -1,27 +1,37 @@
 # NestedNameSpecifier
-function getPrefix(x::NestedNameSpecifier)
+#
+# Since LLVM 21 a specifier is a one-word value rather than a node in a chain, and the empty
+# specifier is one of its values: a NULL handle, whose kind is `CXNestedNameSpecifierKind_Null`.
+# `getKind` therefore takes the NULL handle where every other wrapper here refuses it.
+"""
+    getKind(x::NestedNameSpecifier) -> CXNestedNameSpecifierKind
+Return which kind of component `x` ends in; `CXNestedNameSpecifierKind_Null` for the empty
+specifier, which is what an accessor returns for a name written without a qualifier.
+"""
+getKind(x::NestedNameSpecifier) = clang_NestedNameSpecifier_getKind(x)
+
+"""
+    getAsNamespaceAndPrefix(x::NestedNameSpecifier) -> Tuple{NamespaceBaseDecl,NestedNameSpecifier}
+Return the namespace (or namespace alias) `x` ends in, and the specifier written before it —
+empty when `x` has no prefix. `x` must be of kind `CXNestedNameSpecifierKind_Namespace`.
+"""
+function getAsNamespaceAndPrefix(x::NestedNameSpecifier)
     @check_ptrs x
-    return NestedNameSpecifier(clang_NestedNameSpecifier_getPrefix(x))
+    @assert getKind(x) == CXNestedNameSpecifierKind_Namespace "the specifier does not end in a namespace"
+    prefix = Ref{CXNestedNameSpecifier}(C_NULL)
+    ns = clang_NestedNameSpecifier_getAsNamespaceAndPrefix(x, prefix)
+    return NamespaceBaseDecl(ns), NestedNameSpecifier(prefix[])
 end
 
-function getKind(x::NestedNameSpecifier)
+"""
+    getAsMicrosoftSuper(x::NestedNameSpecifier) -> CXXRecordDecl
+Return the class whose bases a Microsoft `__super::` names. `x` must be of kind
+`CXNestedNameSpecifierKind_MicrosoftSuper`.
+"""
+function getAsMicrosoftSuper(x::NestedNameSpecifier)
     @check_ptrs x
-    return clang_NestedNameSpecifier_getKind(x)
-end
-
-function getAsIdentifier(x::NestedNameSpecifier)
-    @check_ptrs x
-    return IdentifierInfo(clang_NestedNameSpecifier_getAsIdentifier(x))
-end
-
-function getAsNamespace(x::NestedNameSpecifier)
-    @check_ptrs x
-    return NamespaceDecl(clang_NestedNameSpecifier_getAsNamespace(x))
-end
-
-function getAsNamespaceAlias(x::NestedNameSpecifier)
-    @check_ptrs x
-    return NamespaceAliasDecl(clang_NestedNameSpecifier_getAsNamespaceAlias(x))
+    @assert getKind(x) == CXNestedNameSpecifierKind_MicrosoftSuper "the specifier is not `__super`"
+    return CXXRecordDecl(clang_NestedNameSpecifier_getAsMicrosoftSuper(x))
 end
 
 function getAsRecordDecl(x::NestedNameSpecifier)
@@ -29,9 +39,38 @@ function getAsRecordDecl(x::NestedNameSpecifier)
     return CXXRecordDecl(clang_NestedNameSpecifier_getAsRecordDecl(x))
 end
 
+"""
+    getAsType(x::NestedNameSpecifier) -> Type_
+Return the type `x` ends in; whatever was written before it is that type's own prefix, see
+[`getPrefix`](@ref). `x` must be of kind `CXNestedNameSpecifierKind_Type`.
+"""
 function getAsType(x::NestedNameSpecifier)
     @check_ptrs x
+    @assert getKind(x) == CXNestedNameSpecifierKind_Type "the specifier does not end in a type"
     return Type_(clang_NestedNameSpecifier_getAsType(x))
+end
+
+"""
+    getCanonical(x::NestedNameSpecifier) -> NestedNameSpecifier
+Return the canonical specifier naming the same scope: aliases and sugar looked through.
+"""
+function getCanonical(x::NestedNameSpecifier)
+    @check_ptrs x
+    return NestedNameSpecifier(clang_NestedNameSpecifier_getCanonical(x))
+end
+
+function isCanonical(x::NestedNameSpecifier)
+    @check_ptrs x
+    return clang_NestedNameSpecifier_isCanonical(x)
+end
+
+"""
+    isFullyQualified(x::NestedNameSpecifier) -> Bool
+Return whether the specifier was written from the global scope, with a leading `::`.
+"""
+function isFullyQualified(x::NestedNameSpecifier)
+    @check_ptrs x
+    return clang_NestedNameSpecifier_isFullyQualified(x)
 end
 
 function isDependent(x::NestedNameSpecifier)
@@ -64,37 +103,39 @@ function getName(x::NestedNameSpecifier)
     return get_string(clang_NestedNameSpecifier_getName(x))
 end
 
-# NestedNameSpecifier (the static builders)
+# NestedNameSpecifier (the builders)
 """
-    NestedNameSpecifier(ctx::ASTContext, prefix::NestedNameSpecifier, id::IdentifierInfo) -> NestedNameSpecifier
-The specifier that appends the identifier `id` to `prefix`, interned in `ctx`'s arena (borrowed:
-there is no `dispose`).
+    getGlobal(::Type{NestedNameSpecifier}) -> NestedNameSpecifier
+The specifier naming the global scope, a leading `::`.
+"""
+getGlobal(::Type{NestedNameSpecifier}) = NestedNameSpecifier(clang_NestedNameSpecifier_getGlobal())
 
-`prefix` may be a NULL-pointer carrier and must otherwise be dependent (`isDependent`) — an
-identifier component is only well-formed where the prefix cannot be resolved.
 """
-function NestedNameSpecifier(ctx::ASTContext, prefix::NestedNameSpecifier, id::IdentifierInfo)
-    @check_ptrs ctx id
-    @assert prefix.ptr == C_NULL || isDependent(prefix) "the prefix must be dependent or absent"
-    return NestedNameSpecifier(clang_NestedNameSpecifier_Create(ctx, prefix, id))
+    NestedNameSpecifier(ty::AbstractType) -> NestedNameSpecifier
+The specifier ending in the type `ty`. What precedes it is `ty`'s own prefix.
+"""
+function NestedNameSpecifier(ty::AbstractType)
+    @check_ptrs ty
+    return NestedNameSpecifier(clang_NestedNameSpecifier_createFromType(ty))
 end
 
 """
-    GlobalSpecifier(ctx::ASTContext) -> NestedNameSpecifier
-The specifier naming the global scope (a leading `::`), interned in `ctx`'s arena.
+    NestedNameSpecifier(ctx::ASTContext, ns::AbstractNamespaceBaseDecl, prefix::NestedNameSpecifier) -> NestedNameSpecifier
+The specifier that appends the namespace or namespace alias `ns` to `prefix`, whose storage is
+in `ctx`'s arena. A NULL-pointer `prefix` is the empty specifier, and so no prefix at all.
 """
-function GlobalSpecifier(ctx::ASTContext)
-    @check_ptrs ctx
-    return NestedNameSpecifier(clang_NestedNameSpecifier_GlobalSpecifier(ctx))
+function NestedNameSpecifier(ctx::ASTContext, ns::AbstractNamespaceBaseDecl, prefix::NestedNameSpecifier)
+    @check_ptrs ctx ns
+    return NestedNameSpecifier(clang_NestedNameSpecifier_createFromNamespace(ctx, ns, prefix))
 end
 
 """
-    SuperSpecifier(ctx::ASTContext, rd::AbstractCXXRecordDecl) -> NestedNameSpecifier
-The specifier naming the `__super` scope of `rd`, interned in `ctx`'s arena.
+    NestedNameSpecifier(rd::AbstractCXXRecordDecl) -> NestedNameSpecifier
+The specifier naming the Microsoft `__super` scope of `rd`.
 """
-function SuperSpecifier(ctx::ASTContext, rd::AbstractCXXRecordDecl)
-    @check_ptrs ctx rd
-    return NestedNameSpecifier(clang_NestedNameSpecifier_SuperSpecifier(ctx, rd))
+function NestedNameSpecifier(rd::AbstractCXXRecordDecl)
+    @check_ptrs rd
+    return NestedNameSpecifier(clang_NestedNameSpecifier_createFromMicrosoftSuper(rd))
 end
 
 # NestedNameSpecifierLoc
@@ -181,33 +222,32 @@ function getLocalEndLoc(x::AbstractNestedNameSpecifierLoc)
 end
 
 """
-    getPrefix(x::AbstractNestedNameSpecifierLoc) -> NestedNameSpecifierLoc
-Return everything but the last component — for `::std::vector<int>::`, the `::std::` part.
-An empty location's prefix is empty in turn, so a walk guarded by `hasQualifier` terminates.
-This function allocates and one should call `dispose` to release the resources after using
-this object.
+    castAsNamespaceAndPrefix(x::AbstractNestedNameSpecifierLoc) -> Tuple{NamespaceBaseDecl,NestedNameSpecifierLoc}
+Return the namespace (or namespace alias) `x` ends in, and the location of everything written
+before it — empty when there is nothing, so a walk guarded by `hasQualifier` terminates. `x`'s
+specifier must be of kind `CXNestedNameSpecifierKind_Namespace`.
+The prefix is allocated and one should call `dispose` to release the resources after using it.
 """
-function getPrefix(x::AbstractNestedNameSpecifierLoc)
+function castAsNamespaceAndPrefix(x::AbstractNestedNameSpecifierLoc)
     @check_ptrs x
-    return NestedNameSpecifierLoc(clang_NestedNameSpecifierLoc_getPrefix(x))
+    @assert getKind(getNestedNameSpecifier(x)) == CXNestedNameSpecifierKind_Namespace "the qualifier does not end in a namespace"
+    prefix = Ref{CXNestedNameSpecifierLoc}(C_NULL)
+    ns = clang_NestedNameSpecifierLoc_castAsNamespaceAndPrefix(x, prefix)
+    return NamespaceBaseDecl(ns), NestedNameSpecifierLoc(prefix[])
 end
 
 """
-    getTypeLoc(x::AbstractNestedNameSpecifierLoc) -> TypeLoc
-Return the written type of the last component, with its own source locations. `x` must be
-non-empty and its specifier must name a type (`getKind` is `TypeSpec` or
-`TypeSpecWithTemplate`) — clang dereferences the specifier and reads the component's
-trailing `TypeLoc` storage unchecked.
+    castAsTypeLoc(x::AbstractNestedNameSpecifierLoc) -> TypeLoc
+Return the written type `x` ends in, with its own source locations; what was written before it
+is that type's own prefix, see [`getPrefix`](@ref). `x`'s specifier must be of kind
+`CXNestedNameSpecifierKind_Type`.
 This function allocates and one should call `dispose` to release the resources after using
 this object.
 """
-function getTypeLoc(x::AbstractNestedNameSpecifierLoc)
+function castAsTypeLoc(x::AbstractNestedNameSpecifierLoc)
     @check_ptrs x
-    @assert hasQualifier(x) "an empty nested-name-specifier location names no type"
-    k = getKind(getNestedNameSpecifier(x))
-    names_type = k == CXNestedNameSpecifierKind_TypeSpec || k == CXNestedNameSpecifierKind_TypeSpecWithTemplate
-    @assert names_type "the qualifier must name a type (TypeSpec or TypeSpecWithTemplate)"
-    return TypeLoc(clang_NestedNameSpecifierLoc_getTypeLoc(x))
+    @assert getKind(getNestedNameSpecifier(x)) == CXNestedNameSpecifierKind_Type "the qualifier does not end in a type"
+    return TypeLoc(clang_NestedNameSpecifierLoc_castAsTypeLoc(x))
 end
 
 dispose(x::AbstractNestedNameSpecifierLoc) = clang_NestedNameSpecifierLoc_dispose(x)

@@ -7,8 +7,8 @@ The target comes back already holding the caller's reference, so lending it to a
 [`CompilerInstance`](@ref) with [`setTarget`](@ref) cannot free it and one [`dispose`](@ref)
 at the end does (MARSHALLING.md §12). The same target can back several instances in turn.
 
-`opts` is **absorbed**: the target keeps it in a `shared_ptr` and frees it, so disposing
-`opts` afterwards is a double free.
+`opts` is borrowed: clang fills it in and the target keeps a pointer to it, so it has to outlive
+the target. Dispose it afterwards.
 
 !!! note "A null handle means the triple named no known target"
     clang's factory reports an unusable triple by diagnosing through `diag` and returning
@@ -174,9 +174,13 @@ function getMaxBitIntWidth(x::AbstractTargetInfo)
     return clang_TargetInfo_getMaxBitIntWidth(x)
 end
 
-function hasLegalHalfType(x::AbstractTargetInfo)
+"""
+    hasFastHalfType(x::AbstractTargetInfo) -> Bool
+Whether `half` arithmetic is fast on this target.
+"""
+function hasFastHalfType(x::AbstractTargetInfo)
     @check_ptrs x
-    return clang_TargetInfo_hasLegalHalfType(x)
+    return clang_TargetInfo_hasFastHalfType(x)
 end
 
 function hasFloat128Type(x::AbstractTargetInfo)
@@ -376,15 +380,18 @@ function getTargetDefines(x::AbstractTargetInfo, lo::LangOptions)
 end
 
 """
-    getVScaleRange(x::AbstractTargetInfo, lo::LangOptions) -> Union{Tuple{Cuint,Cuint},Nothing}
+    getVScaleRange(x::AbstractTargetInfo, lo::LangOptions,
+                   mode::CXTargetInfo_ArmStreamingKind=CXTargetInfo_ArmStreamingKind_NotStreaming)
+        -> Union{Tuple{Cuint,Cuint},Nothing}
 Return the target-specific `(min, max)` vscale range, or `nothing` when the target defines
-none (the C++ optional is disengaged).
+none (the C++ optional is disengaged). `mode` is the Arm streaming mode of the code being
+asked about, which only AArch64 reads.
 """
-function getVScaleRange(x::AbstractTargetInfo, lo::LangOptions)
+function getVScaleRange(x::AbstractTargetInfo, lo::LangOptions, mode::CXTargetInfo_ArmStreamingKind=CXTargetInfo_ArmStreamingKind_NotStreaming)
     @check_ptrs x lo
     vmin = Ref{Cuint}(0)
     vmax = Ref{Cuint}(0)
-    return clang_TargetInfo_getVScaleRange(x, lo, vmin, vmax) ? (vmin[], vmax[]) : nothing
+    return clang_TargetInfo_getVScaleRange(x, lo, mode, vmin, vmax) ? (vmin[], vmax[]) : nothing
 end
 
 function getBuiltinVaListKind(x::AbstractTargetInfo)
@@ -392,9 +399,9 @@ function getBuiltinVaListKind(x::AbstractTargetInfo)
     return clang_TargetInfo_getBuiltinVaListKind(x)
 end
 
-function hasAArch64SVETypes(x::AbstractTargetInfo)
+function hasAArch64ACLETypes(x::AbstractTargetInfo)
     @check_ptrs x
-    return clang_TargetInfo_hasAArch64SVETypes(x)
+    return clang_TargetInfo_hasAArch64ACLETypes(x)
 end
 
 function hasRISCVVTypes(x::AbstractTargetInfo)
@@ -799,11 +806,6 @@ end
 function hasAlignMac68kSupport(x::AbstractTargetInfo)
     @check_ptrs x
     return clang_TargetInfo_hasAlignMac68kSupport(x)
-end
-
-function useFP16ConversionIntrinsics(x::AbstractTargetInfo)
-    @check_ptrs x
-    return clang_TargetInfo_useFP16ConversionIntrinsics(x)
 end
 
 """
@@ -1340,15 +1342,6 @@ function isRenderScriptTarget(x::AbstractTargetInfo)
 end
 
 """
-    allowAMDGPUUnsafeFPAtomics(x::AbstractTargetInfo) -> Bool
-Whether unsafe AMDGPU floating-point atomics are allowed on this target.
-"""
-function allowAMDGPUUnsafeFPAtomics(x::AbstractTargetInfo)
-    @check_ptrs x
-    return clang_TargetInfo_allowAMDGPUUnsafeFPAtomics(x)
-end
-
-"""
     hasPS4DLLImportExport(x::AbstractTargetInfo) -> Bool
 Whether this target uses the PS4 flavour of `dllimport`/`dllexport` handling.
 """
@@ -1358,7 +1351,8 @@ function hasPS4DLLImportExport(x::AbstractTargetInfo)
 end
 
 """
-    adjust(x::AbstractTargetInfo, diag::DiagnosticsEngine, lo::LangOptions)
+    adjust(x::AbstractTargetInfo, diag::DiagnosticsEngine, lo::LangOptions,
+           aux::AbstractTargetInfo=TargetInfo(C_NULL))
 Apply the language options `lo` to the target `x` and, in the other direction, let the target
 force language options back into `lo`, reporting any conflict through `diag`. Both `x` and
 `lo` are mutated.
@@ -1370,10 +1364,13 @@ format under `-mlong-double-64`. Clang runs it exactly once, between building a 
 its first use; `createTarget` and `setTargetAndLangOpts` already do so for the target they
 build, so this is for a [`TargetInfo`](@ref) constructed directly. It is idempotent in the
 fields it sets, but not in its diagnostics -- a second call re-emits them.
+
+`aux` is the auxiliary target of an offloading compilation; the default, a carrier holding
+`NULL`, means there is none.
 """
-function adjust(x::AbstractTargetInfo, diag::DiagnosticsEngine, lo::LangOptions)
+function adjust(x::AbstractTargetInfo, diag::DiagnosticsEngine, lo::LangOptions, aux::AbstractTargetInfo=TargetInfo(C_NULL))
     @check_ptrs x diag lo
-    clang_TargetInfo_adjust(x, diag, lo)
+    clang_TargetInfo_adjust(x, diag, lo, aux)
     return nothing
 end
 
@@ -1684,17 +1681,6 @@ function getCPUSpecificCPUDispatchFeatures(x::AbstractTargetInfo, name::Abstract
     @check_ptrs x
     @assert validateCPUSpecificCPUDispatch(x, name) "target rejects this cpu_specific CPU name"
     return get_string(clang_TargetInfo_getCPUSpecificCPUDispatchFeatures(x, name))
-end
-
-"""
-    getTargetID(x::AbstractTargetInfo) -> String
-Return the target ID (the AMDGPU `processor:feature` form), or the empty string when the
-target exposes none -- the disengaged C++ optional and an engaged empty string are
-conflated.
-"""
-function getTargetID(x::AbstractTargetInfo)
-    @check_ptrs x
-    return get_string(clang_TargetInfo_getTargetID(x))
 end
 
 # The fixed-point types (`_Accum`, `_Fract`, and their short/long/unsigned spellings). Every

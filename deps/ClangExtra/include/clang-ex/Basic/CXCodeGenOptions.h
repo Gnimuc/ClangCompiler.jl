@@ -103,6 +103,12 @@ void clang_CodeGenOptions_setCodeModel(CXCodeGenOptions CGO, const char *Model);
 CXString clang_CodeGenOptions_getMainFileName(CXCodeGenOptions CGO);
 void clang_CodeGenOptions_setMainFileName(CXCodeGenOptions CGO, const char *Name);
 
+// Which exception-handling model code generation uses. All four are false for the default.
+bool clang_CodeGenOptions_hasSjLjExceptions(CXCodeGenOptions CGO);
+bool clang_CodeGenOptions_hasSEHExceptions(CXCodeGenOptions CGO);
+bool clang_CodeGenOptions_hasDWARFExceptions(CXCodeGenOptions CGO);
+bool clang_CodeGenOptions_hasWasmExceptions(CXCodeGenOptions CGO);
+
 LLVM_CLANG_C_EXTERN_C_END
 
 #endif

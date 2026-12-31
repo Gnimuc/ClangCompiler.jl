@@ -101,17 +101,28 @@ typedef enum CXCallingConv_ {
   CXCallingConv_CC_AAPCS_VFP,
   CXCallingConv_CC_IntelOclBicc,
   CXCallingConv_CC_SpirFunction,
-  CXCallingConv_CC_OpenCLKernel,
+  CXCallingConv_CC_DeviceKernel,
   CXCallingConv_CC_Swift,
   CXCallingConv_CC_SwiftAsync,
   CXCallingConv_CC_PreserveMost,
   CXCallingConv_CC_PreserveAll,
   CXCallingConv_CC_AArch64VectorCall,
   CXCallingConv_CC_AArch64SVEPCS,
-  CXCallingConv_CC_AMDGPUKernelCall,
   CXCallingConv_CC_M68kRTD,
   CXCallingConv_CC_PreserveNone,
-  CXCallingConv_CC_RISCVVectorCall
+  CXCallingConv_CC_RISCVVectorCall,
+  CXCallingConv_CC_RISCVVLSCall_32,
+  CXCallingConv_CC_RISCVVLSCall_64,
+  CXCallingConv_CC_RISCVVLSCall_128,
+  CXCallingConv_CC_RISCVVLSCall_256,
+  CXCallingConv_CC_RISCVVLSCall_512,
+  CXCallingConv_CC_RISCVVLSCall_1024,
+  CXCallingConv_CC_RISCVVLSCall_2048,
+  CXCallingConv_CC_RISCVVLSCall_4096,
+  CXCallingConv_CC_RISCVVLSCall_8192,
+  CXCallingConv_CC_RISCVVLSCall_16384,
+  CXCallingConv_CC_RISCVVLSCall_32768,
+  CXCallingConv_CC_RISCVVLSCall_65536
 } CXCallingConv_;
 
 // Mirrors clang::IfStatementKind (clang/Basic/Specifiers.h): whether an `if`

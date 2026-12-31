@@ -69,6 +69,10 @@ bool clang_LangOptions_getCPlusPlus11(CXLangOptions LO) {
   return reinterpret_cast<clang::LangOptions *>(LO)->CPlusPlus11;
 }
 
+bool clang_LangOptions_getCPlusPlusModules(CXLangOptions LO) {
+  return reinterpret_cast<clang::LangOptions *>(LO)->CPlusPlusModules;
+}
+
 bool clang_LangOptions_hasLangStandard(CXLangOptions LO) {
   return reinterpret_cast<clang::LangOptions *>(LO)->LangStd !=
          clang::LangStandard::lang_unspecified;
@@ -128,22 +132,6 @@ bool clang_LangOptions_isSignReturnAddressWithAKey(CXLangOptions LO) {
 
 bool clang_LangOptions_isSignReturnAddressScopeAll(CXLangOptions LO) {
   return reinterpret_cast<clang::LangOptions *>(LO)->isSignReturnAddressScopeAll();
-}
-
-bool clang_LangOptions_hasSjLjExceptions(CXLangOptions LO) {
-  return reinterpret_cast<clang::LangOptions *>(LO)->hasSjLjExceptions();
-}
-
-bool clang_LangOptions_hasSEHExceptions(CXLangOptions LO) {
-  return reinterpret_cast<clang::LangOptions *>(LO)->hasSEHExceptions();
-}
-
-bool clang_LangOptions_hasDWARFExceptions(CXLangOptions LO) {
-  return reinterpret_cast<clang::LangOptions *>(LO)->hasDWARFExceptions();
-}
-
-bool clang_LangOptions_hasWasmExceptions(CXLangOptions LO) {
-  return reinterpret_cast<clang::LangOptions *>(LO)->hasWasmExceptions();
 }
 
 bool clang_LangOptions_isSYCL(CXLangOptions LO) {

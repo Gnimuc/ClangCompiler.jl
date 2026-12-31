@@ -40,6 +40,10 @@ CXDecl clang_CXXRecordDecl_getLambdaContextDecl(CXCXXRecordDecl CXXRD) {
   return reinterpret_cast<CXDecl>(reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->getLambdaContextDecl());
 }
 
+bool clang_CXXRecordDecl_isInjectedClassName(CXCXXRecordDecl CXXRD) {
+  return reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->isInjectedClassName();
+}
+
 CXTypeSourceInfo clang_CXXRecordDecl_getLambdaTypeInfo(CXCXXRecordDecl CXXRD) {
   return reinterpret_cast<CXTypeSourceInfo>(reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->getLambdaTypeInfo());
 }
@@ -209,26 +213,6 @@ bool clang_CXXRecordDecl_hasMemberName(CXCXXRecordDecl CXXRD, CXDeclarationName 
       clang::DeclarationName::getFromOpaquePtr(N));
 }
 
-unsigned clang_CXXRecordDecl_getNumDependentNameLookupResults(CXCXXRecordDecl CXXRD,
-                                                              CXDeclarationName Name) {
-  return static_cast<unsigned>(
-      reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)
-          ->lookupDependentName(clang::DeclarationName::getFromOpaquePtr(Name),
-                                [](const clang::NamedDecl *) { return true; })
-          .size());
-}
-
-void clang_CXXRecordDecl_lookupDependentName(CXCXXRecordDecl CXXRD, CXDeclarationName Name,
-                                             CXNamedDecl *Buf) {
-  std::vector<const clang::NamedDecl *> Results =
-      reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->lookupDependentName(
-          clang::DeclarationName::getFromOpaquePtr(Name),
-          [](const clang::NamedDecl *) { return true; });
-  unsigned I = 0;
-  for (const clang::NamedDecl *ND : Results)
-    Buf[I++] = reinterpret_cast<CXNamedDecl>(const_cast<clang::NamedDecl *>(ND));
-}
-
 CXAccessSpecifier clang_CXXRecordDecl_MergeAccess(CXAccessSpecifier PathAccess,
                                                   CXAccessSpecifier DeclAccess) {
   return static_cast<CXAccessSpecifier>(
@@ -298,14 +282,21 @@ void clang_CXXRecordDecl_setTrivialForCallFlags(CXCXXRecordDecl CXXRD, CXCXXMeth
       reinterpret_cast<clang::CXXMethodDecl *>(MD));
 }
 
-void clang_CXXRecordDecl_setLambdaNumbering(CXCXXRecordDecl CXXRD, CXDecl ContextDecl,
-                                            unsigned IndexInContext,
+void clang_CXXRecordDecl_setLambdaNumbering(CXCXXRecordDecl CXXRD, unsigned IndexInContext,
                                             unsigned ManglingNumber,
                                             unsigned DeviceManglingNumber,
                                             bool HasKnownInternalLinkage) {
-  reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->setLambdaNumbering(
-      {reinterpret_cast<clang::Decl *>(ContextDecl), IndexInContext, ManglingNumber,
-       DeviceManglingNumber, HasKnownInternalLinkage});
+  clang::CXXRecordDecl::LambdaNumbering Numbering;
+  Numbering.IndexInContext = IndexInContext;
+  Numbering.ManglingNumber = ManglingNumber;
+  Numbering.DeviceManglingNumber = DeviceManglingNumber;
+  Numbering.HasKnownInternalLinkage = HasKnownInternalLinkage;
+  reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->setLambdaNumbering(Numbering);
+}
+
+void clang_CXXRecordDecl_setLambdaContextDecl(CXCXXRecordDecl CXXRD, CXDecl ContextDecl) {
+  reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->setLambdaContextDecl(
+      reinterpret_cast<clang::Decl *>(ContextDecl));
 }
 
 void clang_CXXRecordDecl_setLambdaIsGeneric(CXCXXRecordDecl CXXRD, bool IsGeneric) {
@@ -456,10 +447,6 @@ CXCXXRecordDecl clang_CXXRecordDecl_getMostRecentDecl(CXCXXRecordDecl CXXRD) {
   return reinterpret_cast<CXCXXRecordDecl>(reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->getMostRecentDecl());
 }
 
-CXCXXRecordDecl clang_CXXRecordDecl_getMostRecentNonInjectedDecl(CXCXXRecordDecl CXXRD) {
-  return reinterpret_cast<CXCXXRecordDecl>(reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->getMostRecentNonInjectedDecl());
-}
-
 CXCXXRecordDecl clang_CXXRecordDecl_getDefinition(CXCXXRecordDecl CXXRD) {
   return reinterpret_cast<CXCXXRecordDecl>(reinterpret_cast<clang::CXXRecordDecl *>(CXXRD)->getDefinition());
 }
@@ -471,15 +458,14 @@ bool clang_CXXRecordDecl_hasDefinition(CXCXXRecordDecl CXXRD) {
 CXCXXRecordDecl clang_CXXRecordDecl_Create(CXASTContext C, CXTagTypeKind TK,
                                            CXDeclContext DC, CXSourceLocation_ StartLoc,
                                            CXSourceLocation_ IdLoc, CXIdentifierInfo Id,
-                                           CXCXXRecordDecl PrevDecl,
-                                           bool DelayTypeCreation) {
+                                           CXCXXRecordDecl PrevDecl) {
   return reinterpret_cast<CXCXXRecordDecl>(clang::CXXRecordDecl::Create(
       *reinterpret_cast<clang::ASTContext *>(C), static_cast<clang::TagTypeKind>(TK),
       reinterpret_cast<clang::DeclContext *>(DC),
       clang::SourceLocation::getFromPtrEncoding(StartLoc),
       clang::SourceLocation::getFromPtrEncoding(IdLoc),
       reinterpret_cast<clang::IdentifierInfo *>(Id),
-      reinterpret_cast<clang::CXXRecordDecl *>(PrevDecl), DelayTypeCreation));
+      reinterpret_cast<clang::CXXRecordDecl *>(PrevDecl)));
 }
 
 CXCXXRecordDecl clang_CXXRecordDecl_CreateLambda(CXASTContext C, CXDeclContext DC,
@@ -1114,14 +1100,17 @@ clang_CXXMethodDecl_Create(CXASTContext C, CXCXXRecordDecl RD, CXSourceLocation_
                            bool isInline, CXConstexprSpecKind ConstexprKind,
                            CXSourceLocation_ EndLocation, CXExpr TrailingRequiresClause) {
   return reinterpret_cast<CXCXXMethodDecl>(clang::CXXMethodDecl::Create(
-      *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::CXXRecordDecl *>(RD),
+      *reinterpret_cast<clang::ASTContext *>(C),
+      reinterpret_cast<clang::CXXRecordDecl *>(RD),
       clang::SourceLocation::getFromPtrEncoding(StartLoc),
       *reinterpret_cast<clang::DeclarationNameInfo *>(NameInfo),
-      clang::QualType::getFromOpaquePtr(T), reinterpret_cast<clang::TypeSourceInfo *>(TInfo),
+      clang::QualType::getFromOpaquePtr(T),
+      reinterpret_cast<clang::TypeSourceInfo *>(TInfo),
       static_cast<clang::StorageClass>(SC), UsesFPIntrin, isInline,
       static_cast<clang::ConstexprSpecKind>(ConstexprKind),
       clang::SourceLocation::getFromPtrEncoding(EndLocation),
-      reinterpret_cast<clang::Expr *>(TrailingRequiresClause)));
+      clang::AssociatedConstraint(
+          reinterpret_cast<clang::Expr *>(TrailingRequiresClause))));
 }
 
 CXCXXMethodDecl clang_CXXMethodDecl_CreateDeserialized(CXASTContext C, uint64_t ID) {
@@ -1468,16 +1457,19 @@ CXCXXConstructorDecl clang_CXXConstructorDecl_Create(
     CXConstexprSpecKind ConstexprKind, CXConstructorUsingShadowDecl InheritedShadow,
     CXCXXConstructorDecl InheritedBaseCtor, CXExpr TrailingRequiresClause) {
   return reinterpret_cast<CXCXXConstructorDecl>(clang::CXXConstructorDecl::Create(
-      *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::CXXRecordDecl *>(RD),
+      *reinterpret_cast<clang::ASTContext *>(C),
+      reinterpret_cast<clang::CXXRecordDecl *>(RD),
       clang::SourceLocation::getFromPtrEncoding(StartLoc),
       *reinterpret_cast<clang::DeclarationNameInfo *>(NameInfo),
-      clang::QualType::getFromOpaquePtr(T), reinterpret_cast<clang::TypeSourceInfo *>(TInfo),
+      clang::QualType::getFromOpaquePtr(T),
+      reinterpret_cast<clang::TypeSourceInfo *>(TInfo),
       *reinterpret_cast<clang::ExplicitSpecifier *>(ES), UsesFPIntrin, isInline,
       isImplicitlyDeclared, static_cast<clang::ConstexprSpecKind>(ConstexprKind),
       clang::InheritedConstructor(
           reinterpret_cast<clang::ConstructorUsingShadowDecl *>(InheritedShadow),
           reinterpret_cast<clang::CXXConstructorDecl *>(InheritedBaseCtor)),
-      reinterpret_cast<clang::Expr *>(TrailingRequiresClause)));
+      clang::AssociatedConstraint(
+          reinterpret_cast<clang::Expr *>(TrailingRequiresClause))));
 }
 
 CXCXXConstructorDecl clang_CXXConstructorDecl_CreateDeserialized(CXASTContext C,
@@ -1506,13 +1498,15 @@ CXCXXDestructorDecl clang_CXXDestructorDecl_Create(
     bool isInline, bool isImplicitlyDeclared, CXConstexprSpecKind ConstexprKind,
     CXExpr TrailingRequiresClause) {
   return reinterpret_cast<CXCXXDestructorDecl>(clang::CXXDestructorDecl::Create(
-      *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::CXXRecordDecl *>(RD),
+      *reinterpret_cast<clang::ASTContext *>(C),
+      reinterpret_cast<clang::CXXRecordDecl *>(RD),
       clang::SourceLocation::getFromPtrEncoding(StartLoc),
       *reinterpret_cast<clang::DeclarationNameInfo *>(NameInfo),
-      clang::QualType::getFromOpaquePtr(T), reinterpret_cast<clang::TypeSourceInfo *>(TInfo),
-      UsesFPIntrin, isInline, isImplicitlyDeclared,
-      static_cast<clang::ConstexprSpecKind>(ConstexprKind),
-      reinterpret_cast<clang::Expr *>(TrailingRequiresClause)));
+      clang::QualType::getFromOpaquePtr(T),
+      reinterpret_cast<clang::TypeSourceInfo *>(TInfo), UsesFPIntrin, isInline,
+      isImplicitlyDeclared, static_cast<clang::ConstexprSpecKind>(ConstexprKind),
+      clang::AssociatedConstraint(
+          reinterpret_cast<clang::Expr *>(TrailingRequiresClause))));
 }
 
 CXCXXDestructorDecl clang_CXXDestructorDecl_CreateDeserialized(CXASTContext C,
@@ -1560,14 +1554,17 @@ CXCXXConversionDecl clang_CXXConversionDecl_Create(
     bool isInline, CXExplicitSpecifier ES, CXConstexprSpecKind ConstexprKind,
     CXSourceLocation_ EndLocation, CXExpr TrailingRequiresClause) {
   return reinterpret_cast<CXCXXConversionDecl>(clang::CXXConversionDecl::Create(
-      *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::CXXRecordDecl *>(RD),
+      *reinterpret_cast<clang::ASTContext *>(C),
+      reinterpret_cast<clang::CXXRecordDecl *>(RD),
       clang::SourceLocation::getFromPtrEncoding(StartLoc),
       *reinterpret_cast<clang::DeclarationNameInfo *>(NameInfo),
-      clang::QualType::getFromOpaquePtr(T), reinterpret_cast<clang::TypeSourceInfo *>(TInfo),
-      UsesFPIntrin, isInline, *reinterpret_cast<clang::ExplicitSpecifier *>(ES),
+      clang::QualType::getFromOpaquePtr(T),
+      reinterpret_cast<clang::TypeSourceInfo *>(TInfo), UsesFPIntrin, isInline,
+      *reinterpret_cast<clang::ExplicitSpecifier *>(ES),
       static_cast<clang::ConstexprSpecKind>(ConstexprKind),
       clang::SourceLocation::getFromPtrEncoding(EndLocation),
-      reinterpret_cast<clang::Expr *>(TrailingRequiresClause)));
+      clang::AssociatedConstraint(
+          reinterpret_cast<clang::Expr *>(TrailingRequiresClause))));
 }
 
 CXCXXConversionDecl clang_CXXConversionDecl_CreateDeserialized(CXASTContext C,
@@ -1657,7 +1654,10 @@ CXSourceRange_ clang_UsingDirectiveDecl_getQualifierRange(CXUsingDirectiveDecl U
 }
 
 CXNestedNameSpecifier clang_UsingDirectiveDecl_getQualifier(CXUsingDirectiveDecl UDD) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::UsingDirectiveDecl *>(UDD)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::UsingDirectiveDecl *>(UDD)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 CXNamedDecl
@@ -1706,7 +1706,10 @@ CXSourceRange_ clang_NamespaceAliasDecl_getQualifierRange(CXNamespaceAliasDecl N
 }
 
 CXNestedNameSpecifier clang_NamespaceAliasDecl_getQualifier(CXNamespaceAliasDecl NAD) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::NamespaceAliasDecl *>(NAD)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::NamespaceAliasDecl *>(NAD)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 CXNamespaceDecl clang_NamespaceAliasDecl_getNamespace(CXNamespaceAliasDecl NAD) {
@@ -1725,8 +1728,8 @@ CXSourceLocation_ clang_NamespaceAliasDecl_getTargetNameLoc(CXNamespaceAliasDecl
   return reinterpret_cast<CXSourceLocation_>(reinterpret_cast<clang::NamespaceAliasDecl *>(NAD)->getTargetNameLoc().getPtrEncoding());
 }
 
-CXNamedDecl clang_NamespaceAliasDecl_getAliasedNamespace(CXNamespaceAliasDecl NAD) {
-  return reinterpret_cast<CXNamedDecl>(reinterpret_cast<clang::NamespaceAliasDecl *>(NAD)->getAliasedNamespace());
+CXNamespaceBaseDecl clang_NamespaceAliasDecl_getAliasedNamespace(CXNamespaceAliasDecl NAD) {
+  return reinterpret_cast<CXNamespaceBaseDecl>(reinterpret_cast<clang::NamespaceAliasDecl *>(NAD)->getAliasedNamespace());
 }
 
 CXSourceRange_ clang_NamespaceAliasDecl_getSourceRange(CXNamespaceAliasDecl NAD) {
@@ -1907,7 +1910,8 @@ CXSourceRange_ clang_UsingDecl_getQualifierRange(CXUsingDecl UD) {
 }
 
 CXNestedNameSpecifier clang_UsingDecl_getQualifier(CXUsingDecl UD) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::UsingDecl *>(UD)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::UsingDecl *>(UD)->getQualifier().getAsVoidPointer());
 }
 
 CXDeclarationNameInfo clang_UsingDecl_getNameInfo(CXUsingDecl UD) {
@@ -2017,7 +2021,8 @@ void clang_UsingEnumDecl_setEnumLoc(CXUsingEnumDecl UED, CXSourceLocation_ L) {
 }
 
 CXNestedNameSpecifier clang_UsingEnumDecl_getQualifier(CXUsingEnumDecl UED) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::UsingEnumDecl *>(UED)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::UsingEnumDecl *>(UED)->getQualifier().getAsVoidPointer());
 }
 
 CXSourceRange_ clang_UsingEnumDecl_getQualifierRange(CXUsingEnumDecl UED) {
@@ -2141,7 +2146,10 @@ clang_UnresolvedUsingValueDecl_getQualifierRange(CXUnresolvedUsingValueDecl UUVD
 
 CXNestedNameSpecifier
 clang_UnresolvedUsingValueDecl_getQualifier(CXUnresolvedUsingValueDecl UUVD) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::UnresolvedUsingValueDecl *>(UUVD)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::UnresolvedUsingValueDecl *>(UUVD)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 CXDeclarationNameInfo
@@ -2203,7 +2211,10 @@ clang_UnresolvedUsingTypenameDecl_getQualifierRange(CXUnresolvedUsingTypenameDec
 
 CXNestedNameSpecifier
 clang_UnresolvedUsingTypenameDecl_getQualifier(CXUnresolvedUsingTypenameDecl UUTD) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::UnresolvedUsingTypenameDecl *>(UUTD)->getQualifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::UnresolvedUsingTypenameDecl *>(UUTD)
+          ->getQualifier()
+          .getAsVoidPointer());
 }
 
 CXDeclarationNameInfo
@@ -2274,11 +2285,12 @@ void clang_BindingDecl_setDecomposedDecl(CXBindingDecl BD, CXValueDecl Decompose
 }
 
 CXBindingDecl clang_BindingDecl_Create(CXASTContext C, CXDeclContext DC,
-                                       CXSourceLocation_ IdLoc, CXIdentifierInfo Id) {
-  return reinterpret_cast<CXBindingDecl>(clang::BindingDecl::Create(*reinterpret_cast<clang::ASTContext *>(C),
-                                    reinterpret_cast<clang::DeclContext *>(DC),
-                                    clang::SourceLocation::getFromPtrEncoding(IdLoc),
-                                    reinterpret_cast<clang::IdentifierInfo *>(Id)));
+                                       CXSourceLocation_ IdLoc, CXIdentifierInfo Id,
+                                       CXQualType T) {
+  return reinterpret_cast<CXBindingDecl>(clang::BindingDecl::Create(
+      *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::DeclContext *>(DC),
+      clang::SourceLocation::getFromPtrEncoding(IdLoc),
+      reinterpret_cast<clang::IdentifierInfo *>(Id), clang::QualType::getFromOpaquePtr(T)));
 }
 
 CXBindingDecl clang_BindingDecl_CreateDeserialized(CXASTContext C, uint64_t ID) {
@@ -2296,8 +2308,8 @@ CXBindingDecl clang_DecompositionDecl_getBinding(CXDecompositionDecl DD, unsigne
 
 CXDecompositionDecl
 clang_DecompositionDecl_Create(CXASTContext C, CXDeclContext DC, CXSourceLocation_ StartLoc,
-                               CXSourceLocation_ LSquareLoc, CXQualType T,
-                               CXTypeSourceInfo TInfo, CXStorageClass S,
+                               CXSourceLocation_ LSquareLoc, CXSourceLocation_ RSquareLoc,
+                               CXQualType T, CXTypeSourceInfo TInfo, CXStorageClass S,
                                CXBindingDecl *Bindings, unsigned NumBindings) {
   llvm::SmallVector<clang::BindingDecl *, 8> Bs;
   Bs.reserve(NumBindings);
@@ -2307,8 +2319,10 @@ clang_DecompositionDecl_Create(CXASTContext C, CXDeclContext DC, CXSourceLocatio
       *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::DeclContext *>(DC),
       clang::SourceLocation::getFromPtrEncoding(StartLoc),
       clang::SourceLocation::getFromPtrEncoding(LSquareLoc),
-      clang::QualType::getFromOpaquePtr(T), reinterpret_cast<clang::TypeSourceInfo *>(TInfo),
-      static_cast<clang::StorageClass>(S), Bs));
+      clang::SourceLocation::getFromPtrEncoding(RSquareLoc),
+      clang::QualType::getFromOpaquePtr(T),
+      reinterpret_cast<clang::TypeSourceInfo *>(TInfo), static_cast<clang::StorageClass>(S),
+      Bs));
 }
 
 CXDecompositionDecl clang_DecompositionDecl_CreateDeserialized(CXASTContext C, uint64_t ID,
@@ -2475,7 +2489,7 @@ CXNamespaceAliasDecl clang_NamespaceAliasDecl_Create(CXASTContext C, CXDeclConte
                                                      CXIdentifierInfo Alias,
                                                      CXNestedNameSpecifierLoc QualifierLoc,
                                                      CXSourceLocation_ IdentLoc,
-                                                     CXNamedDecl Namespace) {
+                                                     CXNamespaceBaseDecl Namespace) {
   return reinterpret_cast<CXNamespaceAliasDecl>(clang::NamespaceAliasDecl::Create(
       *reinterpret_cast<clang::ASTContext *>(C), reinterpret_cast<clang::DeclContext *>(DC),
       clang::SourceLocation::getFromPtrEncoding(NamespaceLoc),
@@ -2483,7 +2497,7 @@ CXNamespaceAliasDecl clang_NamespaceAliasDecl_Create(CXASTContext C, CXDeclConte
       reinterpret_cast<clang::IdentifierInfo *>(Alias),
       *reinterpret_cast<clang::NestedNameSpecifierLoc *>(QualifierLoc),
       clang::SourceLocation::getFromPtrEncoding(IdentLoc),
-      reinterpret_cast<clang::NamedDecl *>(Namespace)));
+      reinterpret_cast<clang::NamespaceBaseDecl *>(Namespace)));
 }
 
 // UsingDecl (cont.)

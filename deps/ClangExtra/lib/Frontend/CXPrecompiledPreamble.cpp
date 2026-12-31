@@ -64,8 +64,10 @@ CXPrecompiledPreamble clang_PrecompiledPreamble_Build(CXCompilerInvocation Invoc
   clang::PreambleCallbacks Callbacks;
   auto Built = clang::PrecompiledPreamble::Build(
       *reinterpret_cast<clang::CompilerInvocation *>(Invocation), Buf.get(),
-      unwrapBounds(Bounds), *reinterpret_cast<clang::DiagnosticsEngine *>(Diagnostics), VFS,
-      std::make_shared<clang::PCHContainerOperations>(), /*StoreInMemory=*/false,
+      unwrapBounds(Bounds),
+      llvm::IntrusiveRefCntPtr<clang::DiagnosticsEngine>(
+          reinterpret_cast<clang::DiagnosticsEngine *>(Diagnostics)),
+      VFS, std::make_shared<clang::PCHContainerOperations>(), /*StoreInMemory=*/false,
       llvm::StringRef(StoragePath ? StoragePath : ""), Callbacks);
   if (!Built) {
     llvm::errs() << "clang_PrecompiledPreamble_Build: " << Built.getError().message()

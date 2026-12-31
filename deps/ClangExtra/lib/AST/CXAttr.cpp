@@ -82,14 +82,10 @@ CXString clang_AsmLabelAttr_getLabel(CXAsmLabelAttr A) {
   return extra::makeCXString(reinterpret_cast<clang::AsmLabelAttr *>(A)->getLabel().str());
 }
 
-bool clang_AsmLabelAttr_getIsLiteralLabel(CXAsmLabelAttr A) {
-  return reinterpret_cast<clang::AsmLabelAttr *>(A)->getIsLiteralLabel();
-}
-
 // AvailabilityAttr
 CXIdentifierInfo clang_AvailabilityAttr_getPlatform(CXAvailabilityAttr A) {
-  return reinterpret_cast<CXIdentifierInfo>(
-      reinterpret_cast<clang::AvailabilityAttr *>(A)->getPlatform());
+  return reinterpret_cast<CXIdentifierInfo>(const_cast<clang::IdentifierInfo *>(
+      reinterpret_cast<clang::AvailabilityAttr *>(A)->getPlatform()));
 }
 
 static bool unpackVersion(llvm::VersionTuple V, unsigned *Major, unsigned *Minor,
@@ -148,8 +144,9 @@ CXFunctionDecl clang_CleanupAttr_getFunctionDecl(CXCleanupAttr A) {
 }
 
 // ConstructorAttr
-int clang_ConstructorAttr_getPriority(CXConstructorAttr A) {
-  return reinterpret_cast<clang::ConstructorAttr *>(A)->getPriority();
+CXExpr clang_ConstructorAttr_getPriority(CXConstructorAttr A) {
+  return reinterpret_cast<CXExpr>(
+      reinterpret_cast<clang::ConstructorAttr *>(A)->getPriority());
 }
 
 // DeprecatedAttr
@@ -163,13 +160,15 @@ CXString clang_DeprecatedAttr_getReplacement(CXDeprecatedAttr A) {
 }
 
 // DestructorAttr
-int clang_DestructorAttr_getPriority(CXDestructorAttr A) {
-  return reinterpret_cast<clang::DestructorAttr *>(A)->getPriority();
+CXExpr clang_DestructorAttr_getPriority(CXDestructorAttr A) {
+  return reinterpret_cast<CXExpr>(
+      reinterpret_cast<clang::DestructorAttr *>(A)->getPriority());
 }
 
 // FormatAttr
 CXIdentifierInfo clang_FormatAttr_getType(CXFormatAttr A) {
-  return reinterpret_cast<CXIdentifierInfo>(reinterpret_cast<clang::FormatAttr *>(A)->getType());
+  return reinterpret_cast<CXIdentifierInfo>(const_cast<clang::IdentifierInfo *>(
+      reinterpret_cast<clang::FormatAttr *>(A)->getType()));
 }
 
 int clang_FormatAttr_getFormatIdx(CXFormatAttr A) {

@@ -57,10 +57,10 @@ void clang_PrintingPolicy_setSuppressDefaultTemplateArgs(CXPrintingPolicy_ PP, b
   reinterpret_cast<clang::PrintingPolicy *>(PP)->SuppressDefaultTemplateArgs = Value;
 }
 
-bool clang_PrintingPolicy_getPrintCanonicalTypes(CXPrintingPolicy_ PP) {
-  return reinterpret_cast<clang::PrintingPolicy *>(PP)->PrintCanonicalTypes;
+bool clang_PrintingPolicy_getPrintAsCanonical(CXPrintingPolicy_ PP) {
+  return reinterpret_cast<clang::PrintingPolicy *>(PP)->PrintAsCanonical;
 }
 
-void clang_PrintingPolicy_setPrintCanonicalTypes(CXPrintingPolicy_ PP, bool Value) {
-  reinterpret_cast<clang::PrintingPolicy *>(PP)->PrintCanonicalTypes = Value;
+void clang_PrintingPolicy_setPrintAsCanonical(CXPrintingPolicy_ PP, bool Value) {
+  reinterpret_cast<clang::PrintingPolicy *>(PP)->PrintAsCanonical = Value;
 }

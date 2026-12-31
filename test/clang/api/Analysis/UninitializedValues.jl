@@ -61,8 +61,6 @@ end
             @test "y" in names
             i = findfirst(==("y"), names) - 1
             @test CC.getKind(r, i) == CC.LibClangEx.CXUninitUseKind_Always
-            # a plain read is not a const-reference use
-            @test !CC.isConstRefUse(r, i)
             # the user expression is a read of `y` inside this body
             u = CC.getUser(r, i)
             @test CC.resolve(u) isa CC.AbstractExpr

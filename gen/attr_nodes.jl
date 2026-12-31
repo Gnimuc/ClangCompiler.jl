@@ -26,7 +26,8 @@ const ATTR_MACRO_TO_CATEGORY = Dict("ATTR" => :Attr, "TYPE_ATTR" => :TypeAttr, "
                                     "INHERITABLE_PARAM_ATTR" => :InheritableParamAttr,
                                     "INHERITABLE_PARAM_OR_STMT_ATTR" => :InheritableParamOrStmtAttr,
                                     "PARAMETER_ABI_ATTR" => :ParameterABIAttr,
-                                    "HLSL_ANNOTATION_ATTR" => :HLSLAnnotationAttr)
+                                    "HLSL_ANNOTATION_ATTR" => :HLSLAnnotationAttr,
+                                    "HLSL_SEMANTIC_ATTR" => :HLSLSemanticBaseAttr)
 
 function parse_attr_nodes(inc_path)
     nodes = Vector{NamedTuple{(:name, :category),Tuple{Symbol,Symbol}}}()

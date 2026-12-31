@@ -7,7 +7,7 @@ CXDiagnosticConsumer clang_serialized_diags_create(const char *OutputFile,
                                                    CXDiagnosticOptions Diags,
                                                    bool MergeChildRecords) {
   auto DC = clang::serialized_diags::create(
-      llvm::StringRef(OutputFile), reinterpret_cast<clang::DiagnosticOptions *>(Diags),
+      llvm::StringRef(OutputFile), *reinterpret_cast<clang::DiagnosticOptions *>(Diags),
       MergeChildRecords);
   return reinterpret_cast<CXDiagnosticConsumer>(DC.release());
 }

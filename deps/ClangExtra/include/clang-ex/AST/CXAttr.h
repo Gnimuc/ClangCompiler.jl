@@ -73,8 +73,6 @@ unsigned clang_AnnotateAttr_args_size(CXAnnotateAttr A);
 // AsmLabelAttr
 CXString clang_AsmLabelAttr_getLabel(CXAsmLabelAttr A);
 
-bool clang_AsmLabelAttr_getIsLiteralLabel(CXAsmLabelAttr A);
-
 // AvailabilityAttr
 CXIdentifierInfo clang_AvailabilityAttr_getPlatform(CXAvailabilityAttr A);
 
@@ -106,7 +104,8 @@ int clang_AvailabilityAttr_getPriority(CXAvailabilityAttr A);
 CXFunctionDecl clang_CleanupAttr_getFunctionDecl(CXCleanupAttr A);
 
 // ConstructorAttr
-int clang_ConstructorAttr_getPriority(CXConstructorAttr A);
+// The written priority, or NULL for a bare attribute.
+CXExpr clang_ConstructorAttr_getPriority(CXConstructorAttr A);
 
 // DeprecatedAttr
 CXString clang_DeprecatedAttr_getMessage(CXDeprecatedAttr A);
@@ -114,7 +113,8 @@ CXString clang_DeprecatedAttr_getMessage(CXDeprecatedAttr A);
 CXString clang_DeprecatedAttr_getReplacement(CXDeprecatedAttr A);
 
 // DestructorAttr
-int clang_DestructorAttr_getPriority(CXDestructorAttr A);
+// The written priority, or NULL for a bare attribute.
+CXExpr clang_DestructorAttr_getPriority(CXDestructorAttr A);
 
 // FormatAttr
 CXIdentifierInfo clang_FormatAttr_getType(CXFormatAttr A);

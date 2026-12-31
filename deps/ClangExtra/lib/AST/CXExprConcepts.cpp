@@ -79,8 +79,8 @@ bool clang_ConceptSpecializationExpr_isSatisfied(CXConceptSpecializationExpr E) 
 // getSatisfaction
 
 // ConceptReference
-CXConceptDecl clang_ConceptReference_getNamedConcept(CXConceptReference CR) {
-  return reinterpret_cast<CXConceptDecl>(conceptRef(CR)->getNamedConcept());
+CXTemplateDecl clang_ConceptReference_getNamedConcept(CXConceptReference CR) {
+  return reinterpret_cast<CXTemplateDecl>(conceptRef(CR)->getNamedConcept());
 }
 
 CXNamedDecl clang_ConceptReference_getFoundDecl(CXConceptReference CR) {

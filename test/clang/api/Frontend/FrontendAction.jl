@@ -62,6 +62,6 @@ using Test
     inv = CC.CompilerInvocation()
     @test CC.resetNonModularOptions(inv) === nothing
     @test CC.clearImplicitModuleBuildOptions(inv) === nothing
-    @test !isempty(CC.getModuleHash(inv))
+    @test !isempty(CC.computeContextHash(inv))
     dispose(inv)
 end

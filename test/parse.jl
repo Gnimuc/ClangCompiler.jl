@@ -77,12 +77,11 @@ using ClangCompiler: DeclFinder, get_decl, get_instance
         src = joinpath(dir, "tpp_main.cpp")
         write(src, "int tpp_g = 41; int tpp_f(int x) { return x + 1; }\n")
 
-        ci = CC.CompilerInstance()
+        invok = CC.create_invocation(src, ["-nostdinc", "-nostdlib"])
+        ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
         CC.setShowColors(ci, false)
         CC.createDiagnostics(ci)
         diag = CC.getDiagnostics(ci)
-        invok = CC.createFromCommandLine(src, ["-nostdinc", "-nostdlib"], diag)
-        CC.setInvocation(ci, invok)  # adopted — no dispose
         CC.setTargetAndLangOpts(ci)
         CC.createFileManager(ci)
         CC.createSourceManager(ci)

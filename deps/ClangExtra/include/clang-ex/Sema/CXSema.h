@@ -400,17 +400,18 @@ void clang_Sema_DeclareGlobalNewDelete(CXSema S);
 
 // The usual deallocation function named Name (an OO_Delete / OO_Array_Delete operator
 // name); null when no overload is viable. Declares the global new/delete set first.
-CXFunctionDecl clang_Sema_FindUsualDeallocationFunction(CXSema S,
-                                                        CXSourceLocation_ StartLoc,
-                                                        bool CanProvideSize,
-                                                        bool Overaligned,
-                                                        CXDeclarationName Name);
+CXFunctionDecl
+clang_Sema_FindUsualDeallocationFunction(CXSema S, CXSourceLocation_ StartLoc,
+                                         bool CanProvideSize, bool Overaligned,
+                                         CXDeclarationName Name, bool Diagnose);
 
-// The operator delete a destructor of RD would call; null when none is viable. An
-// ambiguous class-level operator delete is diagnosed.
-CXFunctionDecl clang_Sema_FindDeallocationFunctionForDestructor(CXSema S,
-                                                                CXSourceLocation_ StartLoc,
-                                                                CXCXXRecordDecl RD);
+// The operator delete a destructor of RD would call; null when none is viable. Name is the
+// operator delete name to look up. LookForGlobal skips the class-level lookup and goes
+// straight to the usual global function. Diagnose controls whether an ambiguous or missing
+// class-level operator delete is reported. RD must have a definition.
+CXFunctionDecl clang_Sema_FindDeallocationFunctionForDestructor(
+    CXSema S, CXSourceLocation_ StartLoc, CXCXXRecordDecl RD, bool Diagnose,
+    bool LookForGlobal, CXDeclarationName Name);
 
 // The leading component of NNS looked up in scope Sp; null when that component is not
 // an identifier or the lookup is not a single result.
@@ -596,9 +597,11 @@ CXQualType clang_Sema_BuildVectorType(CXSema S, CXQualType T, CXExpr VecSize,
 CXQualType clang_Sema_BuildExtVectorType(CXSema S, CXQualType T, CXExpr ArraySize,
                                          CXSourceLocation_ AttrLoc);
 
-// Class must be a class (or dependent) type; Sema diagnoses anything else.
-CXQualType clang_Sema_BuildMemberPointerType(CXSema S, CXQualType T, CXQualType Class,
-                                             CXSourceLocation_ Loc,
+// `T Cls::*`. SS is the qualifier the class was written with and may be an unset
+// CXXScopeSpec when Cls is given. Cls may be null, in which case the class is computed from
+// SS, which must then be set. The result is null when clang rejects the type.
+CXQualType clang_Sema_BuildMemberPointerType(CXSema S, CXQualType T, CXCXXScopeSpec SS,
+                                             CXCXXRecordDecl Cls, CXSourceLocation_ Loc,
                                              CXDeclarationName Entity);
 
 // T must be a function type; Sema diagnoses anything else.
@@ -708,7 +711,8 @@ CXExpr clang_Sema_CreateBuiltinBinOp(CXSema S, CXSourceLocation_ OpLoc,
 // ASTContext storage, so the buffer need not outlive the call.
 CXExpr clang_Sema_BuildInitList(CXSema S, CXSourceLocation_ LBraceLoc,
                                 const CXExpr *InitArgList, unsigned NumInits,
-                                CXSourceLocation_ RBraceLoc, bool *IsInvalid);
+                                CXSourceLocation_ RBraceLoc, bool IsExplicit,
+                                bool *IsInvalid);
 
 CXExpr clang_Sema_BuildCXXNoexceptExpr(CXSema S, CXSourceLocation_ KeyLoc, CXExpr Operand,
                                        CXSourceLocation_ RParen, bool *IsInvalid);
@@ -932,17 +936,18 @@ CXExpr clang_Sema_BuildExpressionFromDeclTemplateArgument(CXSema S, CXTemplateAr
                                                           CXSourceLocation_ Loc,
                                                           bool *IsInvalid);
 
-// clang/Sema/Sema.h: enum Sema::CCEKind
+// clang/Sema/Sema.h: enum class CCEKind
 typedef enum CXCCEKind {
-  CXCCEKind_CCEK_CaseValue,
-  CXCCEKind_CCEK_Enumerator,
-  CXCCEKind_CCEK_TemplateArg,
-  CXCCEKind_CCEK_InjectedTTP,
-  CXCCEKind_CCEK_ArrayBound,
-  CXCCEKind_CCEK_ExplicitBool,
-  CXCCEKind_CCEK_Noexcept,
-  CXCCEKind_CCEK_StaticAssertMessageSize,
-  CXCCEKind_CCEK_StaticAssertMessageData
+  CXCCEKind_CaseValue,
+  CXCCEKind_Enumerator,
+  CXCCEKind_TemplateArg,
+  CXCCEKind_TempArgStrict,
+  CXCCEKind_ArrayBound,
+  CXCCEKind_ExplicitBool,
+  CXCCEKind_Noexcept,
+  CXCCEKind_StaticAssertMessageSize,
+  CXCCEKind_StaticAssertMessageData,
+  CXCCEKind_PackIndex
 } CXCCEKind;
 
 // ParamTypes is an IN/OUT (handle buffer, count) pair: clang takes a
@@ -975,7 +980,7 @@ CXExpr clang_Sema_BuildDeclarationNameExpr(CXSema S, CXCXXScopeSpec SS, CXLookup
 CXExpr clang_Sema_BuildPredefinedExpr(CXSema S, CXSourceLocation_ Loc,
                                       CXPredefinedIdentKind IK, bool *IsInvalid);
 
-// __builtin_offsetof(T, a.b[i].c). The ArrayRef<Sema::OffsetOfComponent> crosses as
+// __builtin_offsetof(T, a.b[i].c). The Designation crosses as
 // parallel component arrays (MARSHALLING.md section 11): one C array per field of the
 // aggregate, all read in lockstep against NumComponents. IsBrackets[I] selects the union
 // arm — true takes Indices[I] (the `[expr]` subscript), false takes Idents[I] (the
@@ -1164,10 +1169,6 @@ void clang_InstantiatingTemplate_Clear(CXInstantiatingTemplate Inst);
 // True when construction exceeded the maximum recursive instantiation depth, in which case
 // nothing was pushed and no substitution may be attempted under this sentinel.
 bool clang_InstantiatingTemplate_isInvalid(CXInstantiatingTemplate Inst);
-
-// True when a surrounding active instantiation is already instantiating this same
-// specialization.
-bool clang_InstantiatingTemplate_isAlreadyInstantiating(CXInstantiatingTemplate Inst);
 
 // The Subst* family rebuilds an AST node with TemplateArgs substituted for the template
 // parameters it mentions. Every entry point below needs a live CXInstantiatingTemplate and
@@ -1359,19 +1360,18 @@ typedef enum CXConditionKind {
 // condition, `bool` for the other two.
 CXQualType clang_Sema_PreferredConditionType(CXSema S, CXConditionKind K);
 
-// clang/Sema/Sema.h: enum Sema::FormatStringType
+// clang/Sema/Sema.h: enum class FormatStringType
 typedef enum CXFormatStringType {
-  CXFormatStringType_FST_Scanf,
-  CXFormatStringType_FST_Printf,
-  CXFormatStringType_FST_NSString,
-  CXFormatStringType_FST_Strftime,
-  CXFormatStringType_FST_Strfmon,
-  CXFormatStringType_FST_Kprintf,
-  CXFormatStringType_FST_FreeBSDKPrintf,
-  CXFormatStringType_FST_OSTrace,
-  CXFormatStringType_FST_OSLog,
-  CXFormatStringType_FST_Syslog,
-  CXFormatStringType_FST_Unknown
+  CXFormatStringType_Scanf,
+  CXFormatStringType_Printf,
+  CXFormatStringType_NSString,
+  CXFormatStringType_Strftime,
+  CXFormatStringType_Strfmon,
+  CXFormatStringType_Kprintf,
+  CXFormatStringType_FreeBSDKPrintf,
+  CXFormatStringType_OSTrace,
+  CXFormatStringType_OSLog,
+  CXFormatStringType_Unknown
 } CXFormatStringType;
 
 // Static. Which format-string dialect Format names, decoded from its type identifier;
@@ -1507,9 +1507,10 @@ typedef enum CXCheckConstexprKind {
   CXCheckConstexprKind_CheckValid
 } CXCheckConstexprKind;
 
-// clang/Sema/Sema.h: enum Sema::AssignConvertType
+// clang/Sema/Sema.h: enum class AssignConvertType
 typedef enum CXAssignConvertType {
   CXAssignConvertType_Compatible,
+  CXAssignConvertType_CompatibleVoidPtrToNonVoidPtr,
   CXAssignConvertType_PointerToInt,
   CXAssignConvertType_IntToPointer,
   CXAssignConvertType_FunctionVoidPointer,
@@ -1519,6 +1520,7 @@ typedef enum CXAssignConvertType {
   CXAssignConvertType_IncompatiblePointerSign,
   CXAssignConvertType_CompatiblePointerDiscardsQualifiers,
   CXAssignConvertType_IncompatiblePointerDiscardsQualifiers,
+  CXAssignConvertType_IncompatiblePointerDiscardsOverflowBehavior,
   CXAssignConvertType_IncompatibleNestedPointerAddressSpaceMismatch,
   CXAssignConvertType_IncompatibleNestedPointerQualifiers,
   CXAssignConvertType_IncompatibleVectors,
@@ -1526,14 +1528,13 @@ typedef enum CXAssignConvertType {
   CXAssignConvertType_IncompatibleBlockPointer,
   CXAssignConvertType_IncompatibleObjCQualifiedId,
   CXAssignConvertType_IncompatibleObjCWeakRef,
+  CXAssignConvertType_IncompatibleOBTKinds,
+  CXAssignConvertType_CompatibleOBTDiscards,
   CXAssignConvertType_Incompatible
 } CXAssignConvertType;
 
-// clang/Sema/Sema.h: enum Sema::AllowFoldKind
-typedef enum CXAllowFoldKind {
-  CXAllowFoldKind_NoFold,
-  CXAllowFoldKind_AllowFold
-} CXAllowFoldKind;
+// clang/Sema/Sema.h: enum class AllowFoldKind
+typedef enum CXAllowFoldKind { CXAllowFoldKind_No, CXAllowFoldKind_Allow } CXAllowFoldKind;
 
 // True when T is a function type carrying cv-qualifiers or a ref-qualifier, which makes
 // it invalid as a typeid / new / conversion-function-id operand. Diagnoses at Loc.
@@ -1913,7 +1914,6 @@ CXExpr clang_Sema_ConvertMemberDefaultInitExpression(CXSema S, CXFieldDecl FD,
 typedef enum CXTemplateParameterListEqualKind {
   CXTemplateParameterListEqualKind_TPL_TemplateMatch,
   CXTemplateParameterListEqualKind_TPL_TemplateTemplateParmMatch,
-  CXTemplateParameterListEqualKind_TPL_TemplateTemplateArgumentMatch,
   CXTemplateParameterListEqualKind_TPL_TemplateParamsEquivalent
 } CXTemplateParameterListEqualKind;
 
@@ -2047,10 +2047,14 @@ bool clang_Sema_IsBlockPointerConversion(CXSema S, CXQualType FromType, CXQualTy
 bool clang_Sema_IsQualificationConversion(CXSema S, CXQualType FromType, CXQualType ToType,
                                           bool CStyle, bool *ObjCLifetimeConversion);
 
-// Function-pointer conversion (noexcept dropping and friends). *ResultTy
-// receives the converted type; the shim seeds it with a null QualType.
-bool clang_Sema_IsFunctionConversion(CXSema S, CXQualType FromType, CXQualType ToType,
-                                     CXQualType *ResultTy);
+// Whether FromType converts to ToType by a function-pointer conversion (noexcept dropping
+// and friends).
+bool clang_Sema_IsFunctionConversion(CXSema S, CXQualType FromType, CXQualType ToType);
+
+// IsFunctionConversion, with *ResultTy receiving ToType on success. The shim seeds it with
+// a null QualType.
+bool clang_Sema_TryFunctionConversion(CXSema S, CXQualType FromType, CXQualType ToType,
+                                      CXQualType *ResultTy);
 
 bool clang_Sema_isSameOrCompatibleFunctionType(CXSema S, CXQualType Param, CXQualType Arg);
 
@@ -2072,13 +2076,13 @@ CXNamedDecl clang_Sema_getAsTemplateNameDecl(CXNamedDecl D, bool AllowFunctionTe
 // location means the pragma state is "on".
 CXSourceLocation_ clang_Sema_getOptimizeOffPragmaLocation(CXSema S);
 
-// clang/Sema/Sema.h: enum Sema::VarArgKind
+// clang/Sema/Sema.h: enum class VarArgKind
 typedef enum CXVarArgKind {
-  CXVarArgKind_VAK_Valid,
-  CXVarArgKind_VAK_ValidInCXX11,
-  CXVarArgKind_VAK_Undefined,
-  CXVarArgKind_VAK_MSVCUndefined,
-  CXVarArgKind_VAK_Invalid
+  CXVarArgKind_Valid,
+  CXVarArgKind_ValidInCXX11,
+  CXVarArgKind_Undefined,
+  CXVarArgKind_MSVCUndefined,
+  CXVarArgKind_Invalid
 } CXVarArgKind;
 
 // Which VarArgKind fits a value of type Ty passed through a variadic ellipsis.
@@ -2181,13 +2185,13 @@ CXExpr clang_Sema_CallExprUnaryConversions(CXSema S, CXExpr E, bool *IsInvalid);
 // when it is not, so clang_Sema_isCompleteType is the gate.
 CXExpr clang_Sema_TemporaryMaterializationConversion(CXSema S, CXExpr E, bool *IsInvalid);
 
-// clang/Sema/Sema.h: enum Sema::VariadicCallType
+// clang/Sema/Sema.h: enum class VariadicCallType
 typedef enum CXVariadicCallType {
-  CXVariadicCallType_VariadicFunction,
-  CXVariadicCallType_VariadicBlock,
-  CXVariadicCallType_VariadicMethod,
-  CXVariadicCallType_VariadicConstructor,
-  CXVariadicCallType_VariadicDoesNotApply
+  CXVariadicCallType_Function,
+  CXVariadicCallType_Block,
+  CXVariadicCallType_Method,
+  CXVariadicCallType_Constructor,
+  CXVariadicCallType_DoesNotApply
 } CXVariadicCallType;
 
 // The default argument promotions applied to an argument passed through an ellipsis. FDecl
@@ -2199,13 +2203,13 @@ CXExpr clang_Sema_DefaultVariadicArgumentPromotion(CXSema S, CXExpr E,
                                                    CXVariadicCallType CT,
                                                    CXFunctionDecl FDecl, bool *IsInvalid);
 
-// clang/Sema/Sema.h: enum Sema::ArithConvKind
+// clang/Sema/Sema.h: enum class ArithConvKind
 typedef enum CXArithConvKind {
-  CXArithConvKind_ACK_Arithmetic,
-  CXArithConvKind_ACK_BitwiseOp,
-  CXArithConvKind_ACK_Comparison,
-  CXArithConvKind_ACK_Conditional,
-  CXArithConvKind_ACK_CompAssign
+  CXArithConvKind_Arithmetic,
+  CXArithConvKind_BitwiseOp,
+  CXArithConvKind_Comparison,
+  CXArithConvKind_Conditional,
+  CXArithConvKind_CompAssign
 } CXArithConvKind;
 
 // The usual arithmetic conversions of C99 6.3.1.8 over the two operands. Returns the common
@@ -2224,10 +2228,10 @@ CXQualType clang_Sema_UsualArithmeticConversions(CXSema S, CXExpr LHS, CXExpr RH
 CXExpr clang_Sema_prepareVectorSplat(CXSema S, CXQualType VectorTy, CXExpr SplattedExpr,
                                      bool *IsInvalid);
 
-// clang/Sema/Sema.h: enum Sema::TrivialABIHandling
+// clang/Sema/Sema.h: enum class TrivialABIHandling
 typedef enum CXTrivialABIHandling {
-  CXTrivialABIHandling_TAH_IgnoreTrivialABI,
-  CXTrivialABIHandling_TAH_ConsiderTrivialABI
+  CXTrivialABIHandling_IgnoreTrivialABI,
+  CXTrivialABIHandling_ConsiderTrivialABI
 } CXTrivialABIHandling;
 
 // True when MD is a trivial CSM of its class. PARTIAL: clang asserts that MD is not
@@ -2838,6 +2842,7 @@ typedef enum CXExpressionKind {
   CXExpressionKind_EK_Decltype,
   CXExpressionKind_EK_TemplateArgument,
   CXExpressionKind_EK_AttrArgument,
+  CXExpressionKind_EK_VariableInit,
   CXExpressionKind_EK_Other
 } CXExpressionKind;
 
@@ -2853,10 +2858,6 @@ clang_ExpressionEvaluationContextRecord_getContext(CXExpressionEvaluationContext
 
 // The number of active cleanup objects when Rec was entered.
 unsigned clang_ExpressionEvaluationContextRecord_getNumCleanupObjects(
-    CXExpressionEvaluationContextRecord Rec);
-
-// The number of TypoExprs created inside Rec.
-unsigned clang_ExpressionEvaluationContextRecord_getNumTypos(
     CXExpressionEvaluationContextRecord Rec);
 
 // The declaration providing the mangling context for lambdas and block literals when the
@@ -2941,11 +2942,11 @@ CXCUDAFunctionPreference clang_Sema_IdentifyCUDAPreference(CXSema S, CXFunctionD
 // and several write state that outlives the call, so each comment names the input that is
 // diagnosed and the state that changes. The Julia wrappers gate the diagnosed inputs out.
 
-// clang/Sema/Sema.h: enum Sema::AllocationFunctionScope
+// clang/Sema/Sema.h: enum class AllocationFunctionScope
 typedef enum CXAllocationFunctionScope {
-  CXAllocationFunctionScope_AFS_Global,
-  CXAllocationFunctionScope_AFS_Class,
-  CXAllocationFunctionScope_AFS_Both
+  CXAllocationFunctionScope_Global,
+  CXAllocationFunctionScope_Class,
+  CXAllocationFunctionScope_Both
 } CXAllocationFunctionScope;
 
 // Find the operator new and operator delete a new-expression allocating AllocType would
@@ -3169,10 +3170,12 @@ bool clang_Sema_SubstBaseSpecifiers(CXSema S, CXCXXRecordDecl Instantiation,
                                     CXMultiLevelTemplateArgumentList TemplateArgs);
 
 // Rebuilds the template name Name, written after the optional qualifier QualifierLoc.
-// QualifierLoc may be NULL, meaning the name was written unqualified. The result is a
-// TemplateName encoding and is null when substitution failed.
-CXTemplateName clang_Sema_SubstTemplateName(CXSema S, CXNestedNameSpecifierLoc QualifierLoc,
-                                            CXTemplateName Name, CXSourceLocation_ Loc,
+// QualifierLoc may be NULL, meaning the name was written unqualified; otherwise the box is
+// overwritten in place with the substituted qualifier. TemplateKWLoc may be invalid. The
+// result is a TemplateName encoding and is null when substitution failed.
+CXTemplateName clang_Sema_SubstTemplateName(CXSema S, CXSourceLocation_ TemplateKWLoc,
+                                            CXNestedNameSpecifierLoc QualifierLoc,
+                                            CXTemplateName Name, CXSourceLocation_ NameLoc,
                                             CXMultiLevelTemplateArgumentList TemplateArgs);
 
 // Instantiates Pattern's default member initializer into Instantiation. Returns true on
@@ -3214,11 +3217,10 @@ void clang_Sema_PerformDependentDiagnostics(CXSema S, CXDeclContext Pattern,
 // slot going null when that operand's own conversion failed. Both pointers must be
 // non-null. This is the same shape as clang_Sema_UsualArithmeticConversions.
 
-// `*` and `/`. IsDivide selects the division-specific diagnostics; IsCompAssign says the
-// caller is checking `*=` or `/=` rather than the plain operator.
+// `*`, `/`, `*=` and `/=`: Opc says which of the four is being checked.
 CXQualType clang_Sema_CheckMultiplyDivideOperands(CXSema S, CXExpr *LHS, CXExpr *RHS,
-                                                  CXSourceLocation_ Loc, bool IsCompAssign,
-                                                  bool IsDivide);
+                                                  CXSourceLocation_ Loc,
+                                                  CXBinaryOperatorKind Opc);
 
 // `%` and `%=`. Both operands must end up integral, which is what a null return reports.
 CXQualType clang_Sema_CheckRemainderOperands(CXSema S, CXExpr *LHS, CXExpr *RHS,
@@ -3234,7 +3236,8 @@ CXQualType clang_Sema_CheckAdditionOperands(CXSema S, CXExpr *LHS, CXExpr *RHS,
 
 // `-` and `-=`, with the same CompLHSTy protocol as CheckAdditionOperands.
 CXQualType clang_Sema_CheckSubtractionOperands(CXSema S, CXExpr *LHS, CXExpr *RHS,
-                                               CXSourceLocation_ Loc, bool IsCompAssign,
+                                               CXSourceLocation_ Loc,
+                                               CXBinaryOperatorKind Opc, bool IsCompAssign,
                                                CXQualType *CompLHSTy);
 
 // `<<` and `>>`, and their compound forms.
@@ -3291,14 +3294,33 @@ CXExpr clang_Sema_CheckExtVectorCast(CXSema S, CXSourceLocation_ R_begin,
                                      CXSourceLocation_ R_end, CXQualType DestTy,
                                      CXExpr CastExpr, CXCastKind *Kind, bool *IsInvalid);
 
-// True when converting From to the member-pointer type ToType is ill-formed, with *Kind
-// receiving the cast kind the conversion would use. IgnoreBaseAccess skips the access
-// check on the base step; the CXXCastPath out-parameter is not exposed, matching
-// clang_Sema_CheckPointerConversion. PRECONDITIONS: ToType is a member-pointer type
-// (unchecked castAs), and From either has member-pointer type too or is a null pointer
-// constant -- clang asserts the latter.
-bool clang_Sema_CheckMemberPointerConversion(CXSema S, CXExpr From, CXQualType ToType,
-                                             CXCastKind *Kind, bool IgnoreBaseAccess);
+// Mirrors clang::Sema::MemberPointerConversionResult.
+typedef enum CXMemberPointerConversionResult {
+  CXMemberPointerConversionResult_Success,
+  CXMemberPointerConversionResult_DifferentPointee,
+  CXMemberPointerConversionResult_NotDerived,
+  CXMemberPointerConversionResult_Ambiguous,
+  CXMemberPointerConversionResult_Virtual,
+  CXMemberPointerConversionResult_Inaccessible
+} CXMemberPointerConversionResult;
+
+// Mirrors clang::Sema::MemberPointerConversionDirection, whose underlying type is bool.
+// That is not repeated here: the binding generator reads a one-bit 1 as -1.
+typedef enum CXMemberPointerConversionDirection {
+  CXMemberPointerConversionDirection_Downcast,
+  CXMemberPointerConversionDirection_Upcast
+} CXMemberPointerConversionDirection;
+
+// Checks a member-pointer conversion from FromType to ToPtrType, with *Kind receiving the
+// cast kind the conversion would use. Anything but Success has been diagnosed at CheckLoc.
+// IgnoreBaseAccess skips the access check on the base step; the CXXCastPath out-parameter
+// is not exposed, matching clang_Sema_CheckPointerConversion. PRECONDITION: FromType is a
+// member-pointer type or a null-pointer-constant's type; clang casts it unchecked.
+CXMemberPointerConversionResult clang_Sema_CheckMemberPointerConversion(
+    CXSema S, CXQualType FromType, CXMemberPointerType ToPtrType, CXCastKind *Kind,
+    CXSourceLocation_ CheckLoc, CXSourceLocation_ OpRange_begin,
+    CXSourceLocation_ OpRange_end, bool IgnoreBaseAccess,
+    CXMemberPointerConversionDirection Direction);
 
 // --- Declaration-level checks ------------------------------------------------
 
@@ -3568,15 +3590,21 @@ CXStmt clang_Sema_MaybeCreateStmtWithCleanups(CXSema S, CXStmt SubStmt);
 // no-op when no ExternalSemaSource is attached.
 void clang_Sema_LoadExternalVTableUses(CXSema S);
 
-// The text of a static_assert message. *Ok (which must be non-null) receives
+// Mirrors clang::Sema::StringEvaluationContext.
+typedef enum CXStringEvaluationContext {
+  CXStringEvaluationContext_StaticAssert,
+  CXStringEvaluationContext_Asm
+} CXStringEvaluationContext;
+
+// The text of a static_assert message or of a constant-expression asm string, EvalContext
+// saying which one diagnostics should name. *Ok (which must be non-null) receives
 // whether the message could be evaluated, and the CXString -- always returned, and
 // always freed by Julia -- is empty when it could not. PRECONDITION: Message is a
 // non-dependent StringLiteral, or an object of class type modelling the
 // size()/data() protocol; every other operand is diagnosed at Message's location.
-CXString clang_Sema_EvaluateStaticAssertMessageAsString(CXSema S, CXExpr Message,
-                                                        CXASTContext Ctx,
-                                                        bool ErrorOnInvalidMessage,
-                                                        bool *Ok);
+CXString clang_Sema_EvaluateAsString(CXSema S, CXExpr Message, CXASTContext Ctx,
+                                     CXStringEvaluationContext EvalContext,
+                                     bool ErrorOnInvalidMessage, bool *Ok);
 
 // Whether two constraint expressions are the same, ignoring a difference in
 // template depth. Old and New are the declarations the constraints were written
@@ -3830,17 +3858,17 @@ typedef enum CXTemplateNameKindForDiagnostics {
 CXTemplateNameKindForDiagnostics
 clang_Sema_getTemplateNameKindForDiagnostics(CXSema S, CXTemplateName Name);
 
-// clang/Sema/Sema.h: enum Sema::NonTagKind
+// clang/Sema/Sema.h: enum class NonTagKind
 typedef enum CXNonTagKind {
-  CXNonTagKind_NTK_NonStruct,
-  CXNonTagKind_NTK_NonClass,
-  CXNonTagKind_NTK_NonUnion,
-  CXNonTagKind_NTK_NonEnum,
-  CXNonTagKind_NTK_Typedef,
-  CXNonTagKind_NTK_TypeAlias,
-  CXNonTagKind_NTK_Template,
-  CXNonTagKind_NTK_TypeAliasTemplate,
-  CXNonTagKind_NTK_TemplateTemplateArgument
+  CXNonTagKind_NonStruct,
+  CXNonTagKind_NonClass,
+  CXNonTagKind_NonUnion,
+  CXNonTagKind_NonEnum,
+  CXNonTagKind_Typedef,
+  CXNonTagKind_TypeAlias,
+  CXNonTagKind_Template,
+  CXNonTagKind_TypeAliasTemplate,
+  CXNonTagKind_TemplateTemplateArgument
 } CXNonTagKind;
 
 // How the non-tag declaration D introduces a type name, for the diagnostic that rejects it
@@ -4108,6 +4136,7 @@ typedef enum CXFormatArgumentPassingKind {
   CXFormatArgumentPassingKind_FAPK_Fixed,
   CXFormatArgumentPassingKind_FAPK_Variadic,
   CXFormatArgumentPassingKind_FAPK_VAList,
+  CXFormatArgumentPassingKind_FAPK_Elsewhere
 } CXFormatArgumentPassingKind;
 
 // Which of FT1 and FT2 is more specialized, or NULL when neither is. Reversed selects the
@@ -4126,8 +4155,9 @@ CXFunctionTemplateDecl clang_Sema_getMoreSpecializedTemplate(
 // Decodes a format attribute into the format-string index, the first data argument, and how
 // those arguments are passed. Static: it has no Sema receiver and therefore no reachable
 // DiagnosticsEngine, so unlike the rest of this header it structurally cannot diagnose.
-bool clang_Sema_getFormatStringInfo(CXFormatAttr Format, bool IsCXXMember, bool IsVariadic,
-                                    unsigned *FormatIdx, unsigned *FirstDataArg,
+bool clang_Sema_getFormatStringInfo(CXFormatAttr Format, bool HasImplicitThisParam,
+                                    bool IsVariadic, unsigned *FormatIdx,
+                                    unsigned *FirstDataArg,
                                     CXFormatArgumentPassingKind *ArgPassingKind);
 
 // Defines the body of a defaulted comparison operator.
@@ -4198,10 +4228,13 @@ CXExpr clang_Sema_BuildCXXNew(CXSema S, CXSourceRange_ Range, bool UseGlobal,
 // TemplateName + arguments -> the QualType of the class-template specialization, creating
 // it if this is the first use. This is the on-demand instantiation entry point; the
 // definition is only instantiated once something requires it complete
-// (clang_Sema_RequireCompleteType). A null QualType comes back on error.
-CXQualType clang_Sema_CheckTemplateIdType(CXSema S, CXTemplateName Template,
+// (clang_Sema_RequireCompleteType). Keyword is the one the type is written with. Scp may be
+// null. A null QualType comes back on error.
+CXQualType clang_Sema_CheckTemplateIdType(CXSema S, CXElaboratedTypeKeyword Keyword,
+                                          CXTemplateName Template,
                                           CXSourceLocation_ TemplateLoc,
-                                          CXTemplateArgumentListInfo TemplateArgs);
+                                          CXTemplateArgumentListInfo TemplateArgs,
+                                          CXScope Scp, bool ForNestedNameSpecifier);
 
 // Begin semantic processing of a function definition whose Decl already exists -- the
 // overload that avoids the parser-side Declarator, so a body can be attached to a

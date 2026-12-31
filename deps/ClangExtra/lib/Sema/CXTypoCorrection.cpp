@@ -44,7 +44,7 @@ CXTypoCorrection clang_Sema_CorrectTypo(CXSema S, CXDeclarationNameInfo Typo,
       static_cast<clang::Sema::LookupNameKind>(LookupKind),
       reinterpret_cast<clang::Scope *>(Scp), reinterpret_cast<clang::CXXScopeSpec *>(SS),
       *reinterpret_cast<clang::CorrectionCandidateCallback *>(CCC),
-      static_cast<clang::Sema::CorrectTypoKind>(Mode),
+      static_cast<clang::CorrectTypoKind>(Mode),
       reinterpret_cast<clang::DeclContext *>(MemberContext), EnteringContext,
       /*OPT=*/nullptr, RecordFailure);
   return reinterpret_cast<CXTypoCorrection>(

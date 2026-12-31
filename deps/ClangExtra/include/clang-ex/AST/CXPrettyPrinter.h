@@ -50,8 +50,8 @@ bool clang_PrintingPolicy_getSuppressDefaultTemplateArgs(CXPrintingPolicy_ PP);
 void clang_PrintingPolicy_setSuppressDefaultTemplateArgs(CXPrintingPolicy_ PP, bool Value);
 
 // Whether types print canonically, with sugar (typedefs, using-aliases) stripped.
-bool clang_PrintingPolicy_getPrintCanonicalTypes(CXPrintingPolicy_ PP);
-void clang_PrintingPolicy_setPrintCanonicalTypes(CXPrintingPolicy_ PP, bool Value);
+bool clang_PrintingPolicy_getPrintAsCanonical(CXPrintingPolicy_ PP);
+void clang_PrintingPolicy_setPrintAsCanonical(CXPrintingPolicy_ PP, bool Value);
 
 LLVM_CLANG_C_EXTERN_C_END
 

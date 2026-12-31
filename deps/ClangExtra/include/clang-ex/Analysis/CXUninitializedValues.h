@@ -56,10 +56,6 @@ CXExpr clang_UninitVariablesResult_getUser(CXUninitVariablesResult R, unsigned I
 // clang::UninitUse::getKind. // helper
 CXUninitUseKind clang_UninitVariablesResult_getKind(CXUninitVariablesResult R, unsigned I);
 
-// Whether the report came through handleConstRefUseOfUninitVariable (the variable was
-// passed as a const reference) rather than handleUseOfUninitVariable. // helper
-bool clang_UninitVariablesResult_isConstRefUse(CXUninitVariablesResult R, unsigned I);
-
 // clang::UninitUse::Branch — the branches after which the use is inevitably
 // uninitialized, non-empty exactly for the Sometimes kind. The Branch value type is
 // decomposed into its terminator statement and its output index (MARSHALLING.md §7);

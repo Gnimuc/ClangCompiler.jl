@@ -14,14 +14,37 @@ function getSizeOf(x::ASTContext, ty::QualType)
     return clang_ASTContext_getSizeOf(x, ty)
 end
 
-function getTypeDeclType(x::ASTContext, decl::AbstractTypeDecl, prev::AbstractTypeDecl=TypeDecl(C_NULL))
+"""
+    getTypeDeclType(x::ASTContext, decl::AbstractTypeDecl) -> QualType
+Return the type `decl` declares, spelled without keyword or qualifier. It names `decl`
+itself, so it need not be the canonical type; [`getCanonicalTagType`](@ref) answers that for a
+class or an enum.
+"""
+function getTypeDeclType(x::ASTContext, decl::AbstractTypeDecl)
     @check_ptrs x decl
-    return QualType(clang_ASTContext_getTypeDeclType(x, decl, prev))
+    return QualType(clang_ASTContext_getTypeDeclType(x, decl))
 end
 
-function getRecordType(x::ASTContext, decl::AbstractRecordDecl)
+"""
+    getTagType(x::ASTContext, keyword::CXElaboratedTypeKeyword, qualifier::NestedNameSpecifier,
+               decl::AbstractTagDecl, owns_tag::Bool=false) -> QualType
+Return the type naming `decl` as written: with `keyword` (`struct`, `enum`, or
+`CXElaboratedTypeKeyword_None`) and `qualifier`, which may be the empty specifier.
+`owns_tag` says that `decl` is defined within the type specifier itself.
+"""
+function getTagType(x::ASTContext, keyword::CXElaboratedTypeKeyword, qualifier::NestedNameSpecifier, decl::AbstractTagDecl, owns_tag::Bool=false)
     @check_ptrs x decl
-    return QualType(clang_ASTContext_getRecordType(x, decl))
+    return QualType(clang_ASTContext_getTagType(x, keyword, qualifier, decl, owns_tag))
+end
+
+"""
+    getCanonicalTagType(x::ASTContext, decl::AbstractTagDecl) -> QualType
+Return the canonical type of the class or enum `decl`: the same node for every redeclaration
+and every spelling of it.
+"""
+function getCanonicalTagType(x::ASTContext, decl::AbstractTagDecl)
+    @check_ptrs x decl
+    return QualType(clang_ASTContext_getCanonicalTagType(x, decl))
 end
 
 """
@@ -37,8 +60,8 @@ function getASTRecordLayout(x::ASTContext, decl::AbstractRecordDecl)
     # dependent, and `ItaniumRecordLayoutBuilder` reaches `llvm_unreachable` on one -- which a
     # release LLVM compiles to `__builtin_unreachable()`, so the process segfaults rather than
     # aborting. Every sibling layout query in this file gates on the same predicate; this one
-    # takes a decl rather than a QualType, so it asks through the decl's own type.
-    @assert !isDependentType(getTypeForDecl(decl)) "type layout queries require a non-dependent type"
+    # takes a decl rather than a QualType, so it asks the decl.
+    @assert !isDependentType(decl) "type layout queries require a non-dependent type"
     return ASTRecordLayout(clang_ASTContext_getASTRecordLayout(x, decl))
 end
 
@@ -57,16 +80,19 @@ function getRValueReferenceType(x::ASTContext, ty::QualType)
     return QualType(clang_ASTContext_getRValueReferenceType(x, ty))
 end
 
-function getMemberPointerType(x::ASTContext, ty::QualType, class::AbstractType)
-    @check_ptrs x class
-    return QualType(clang_ASTContext_getMemberPointerType(x, ty, class))
+"""
+    getMemberPointerType(x::ASTContext, ty::QualType, qualifier::NestedNameSpecifier,
+                         cls::AbstractCXXRecordDecl=CXXRecordDecl(C_NULL)) -> QualType
+Build the pointer-to-member type `ty qualifier::*`. `cls` is the class pointed into; it may be
+NULL when `qualifier` is dependent and names none yet.
+"""
+function getMemberPointerType(x::ASTContext, ty::QualType, qualifier::NestedNameSpecifier, cls::AbstractCXXRecordDecl=CXXRecordDecl(C_NULL))
+    @check_ptrs x ty
+    @assert !is_null_handle(qualifier) || !is_null_handle(cls) "a member pointer needs a qualifier or a class"
+    return QualType(clang_ASTContext_getMemberPointerType(x, ty, qualifier, cls))
 end
 # the class may be named by its QualType; the pivot to the type node is the same one
 # `getTypePtr` performs, so the qualifiers are dropped here rather than reinterpreted
-function getMemberPointerType(x::ASTContext, ty::QualType, class::QualType)
-    return getMemberPointerType(x, ty, get_type_ptr(class))
-end
-
 function getIdents(x::ASTContext)
     @check_ptrs x
     return IdentifierTable(clang_ASTContext_getIdents(x))
@@ -146,19 +172,9 @@ function adjustStringLiteralBaseType(x::ASTContext, a2::QualType)
     return QualType(clang_ASTContext_adjustStringLiteralBaseType(x, a2))
 end
 
-function areCompatibleSveTypes(x::ASTContext, a2::QualType, a3::QualType)
-    @check_ptrs x
-    return clang_ASTContext_areCompatibleSveTypes(x, a2, a3)
-end
-
 function areCompatibleVectorTypes(x::ASTContext, a2::QualType, a3::QualType)
     @check_ptrs x
     return clang_ASTContext_areCompatibleVectorTypes(x, a2, a3)
-end
-
-function areLaxCompatibleSveTypes(x::ASTContext, a2::QualType, a3::QualType)
-    @check_ptrs x
-    return clang_ASTContext_areLaxCompatibleSveTypes(x, a2, a3)
 end
 
 function getASTAllocatedMemory(x::ASTContext)
@@ -479,14 +495,14 @@ function getMSGuidType(x::ASTContext)
     return TagType(clang_ASTContext_getMSGuidType(x))
 end
 
-function getMakeIntegerSeqDecl(x::ASTContext)
+function get__make_integer_seqDecl(x::ASTContext)
     @check_ptrs x
-    return BuiltinTemplateDecl(clang_ASTContext_getMakeIntegerSeqDecl(x))
+    return BuiltinTemplateDecl(clang_ASTContext_get__make_integer_seqDecl(x))
 end
 
-function getMakeIntegerSeqName(x::ASTContext)
+function get__make_integer_seqName(x::ASTContext)
     @check_ptrs x
-    return IdentifierInfo(clang_ASTContext_getMakeIntegerSeqName(x))
+    return IdentifierInfo(clang_ASTContext_get__make_integer_seqName(x))
 end
 
 function getNSCopyingName(x::ASTContext)
@@ -638,14 +654,14 @@ function getTypeAlignIfKnown(x::ASTContext, a2::QualType, a3::Integer)
     return clang_ASTContext_getTypeAlignIfKnown(x, a2, a3)
 end
 
-function getTypePackElementDecl(x::ASTContext)
+function get__type_pack_elementDecl(x::ASTContext)
     @check_ptrs x
-    return BuiltinTemplateDecl(clang_ASTContext_getTypePackElementDecl(x))
+    return BuiltinTemplateDecl(clang_ASTContext_get__type_pack_elementDecl(x))
 end
 
-function getTypePackElementName(x::ASTContext)
+function get__type_pack_elementName(x::ASTContext)
     @check_ptrs x
-    return IdentifierInfo(clang_ASTContext_getTypePackElementName(x))
+    return IdentifierInfo(clang_ASTContext_get__type_pack_elementName(x))
 end
 
 function getTypeUnadjustedAlign(x::ASTContext, a2::QualType)
@@ -868,9 +884,9 @@ function canBuiltinBeRedeclared(x::ASTContext, a2::AbstractFunctionDecl)
     return clang_ASTContext_canBuiltinBeRedeclared(x, a2)
 end
 
-function deduplicateMergedDefinitonsFor(x::ASTContext, a2::AbstractNamedDecl)
+function deduplicateMergedDefinitionsFor(x::ASTContext, a2::AbstractNamedDecl)
     @check_ptrs x
-    return clang_ASTContext_deduplicateMergedDefinitonsFor(x, a2)
+    return clang_ASTContext_deduplicateMergedDefinitionsFor(x, a2)
 end
 
 function eraseDeclAttrs(x::ASTContext, a2::AbstractDecl)
@@ -881,11 +897,6 @@ end
 function getAssumedTemplateName(x::ASTContext, a2::AbstractDeclarationName)
     @check_ptrs x
     return TemplateName(clang_ASTContext_getAssumedTemplateName(x, a2))
-end
-
-function getCanonicalNestedNameSpecifier(x::ASTContext, a2::NestedNameSpecifier)
-    @check_ptrs x
-    return NestedNameSpecifier(clang_ASTContext_getCanonicalNestedNameSpecifier(x, a2))
 end
 
 function getCanonicalTemplateName(x::ASTContext, a2::TemplateName)
@@ -925,9 +936,16 @@ function getDecltypeType(x::ASTContext, a2::AbstractExpr, a3::QualType)
     return QualType(clang_ASTContext_getDecltypeType(x, a2, a3))
 end
 
-function getDeducedTemplateSpecializationType(x::ASTContext, a2::TemplateName, a3::QualType, a4::Integer)
-    @check_ptrs x
-    return QualType(clang_ASTContext_getDeducedTemplateSpecializationType(x, a2, a3, a4))
+"""
+    getDeducedTemplateSpecializationType(x::ASTContext, kind::CXDeducedKind, deduced::QualType,
+                                         keyword::CXElaboratedTypeKeyword, name::TemplateName) -> QualType
+Build the type of a class template name whose arguments are to be deduced. `deduced` is the
+type deduction found, and is null unless `kind` is `CXDeducedKind_Deduced`.
+"""
+function getDeducedTemplateSpecializationType(x::ASTContext, kind::CXDeducedKind, deduced::QualType, keyword::CXElaboratedTypeKeyword, name::TemplateName)
+    @check_ptrs x name
+    @assert (kind == CXDeducedKind_Deduced) == !is_null_handle(deduced) "a deduced type goes with CXDeducedKind_Deduced, and only with it"
+    return QualType(clang_ASTContext_getDeducedTemplateSpecializationType(x, kind, deduced, keyword, name))
 end
 
 function getDependentAddressSpaceType(x::ASTContext, a2::QualType, a3::AbstractExpr, a4::SourceLocation)
@@ -950,24 +968,19 @@ function getDependentSizedMatrixType(x::ASTContext, a2::QualType, a3::AbstractEx
     return QualType(clang_ASTContext_getDependentSizedMatrixType(x, a2, a3, a4, a5))
 end
 
-function getDependentTemplateName(x::ASTContext, a2::NestedNameSpecifier, a3::IdentifierInfo)
-    @check_ptrs x
-    return TemplateName(clang_ASTContext_getDependentTemplateName(x, a2, a3))
-end
-
-function getEnumType(x::ASTContext, a2::AbstractEnumDecl)
-    @check_ptrs x
-    return QualType(clang_ASTContext_getEnumType(x, a2))
+"""
+    getDependentTemplateName(x::ASTContext, nns::NestedNameSpecifier, name::IdentifierInfo,
+                             has_template_keyword::Bool=true) -> TemplateName
+Build the dependent template name `nns::template name`.
+"""
+function getDependentTemplateName(x::ASTContext, nns::NestedNameSpecifier, name::IdentifierInfo, has_template_keyword::Bool=true)
+    @check_ptrs x name
+    return TemplateName(clang_ASTContext_getDependentTemplateName(x, nns, name, has_template_keyword))
 end
 
 function getFieldOffset(x::ASTContext, a2::AbstractValueDecl)
     @check_ptrs x
     return clang_ASTContext_getFieldOffset(x, a2)
-end
-
-function getInjectedClassNameType(x::ASTContext, a2::AbstractCXXRecordDecl, a3::QualType)
-    @check_ptrs x
-    return QualType(clang_ASTContext_getInjectedClassNameType(x, a2, a3))
 end
 
 function getInstantiatedFromUnnamedFieldDecl(x::ASTContext, a2::AbstractFieldDecl)
@@ -1010,28 +1023,26 @@ function getStaticLocalNumber(x::ASTContext, a2::AbstractVarDecl)
     return clang_ASTContext_getStaticLocalNumber(x, a2)
 end
 
-function getTagDeclType(x::ASTContext, a2::AbstractTagDecl)
-    @check_ptrs x
-    return QualType(clang_ASTContext_getTagDeclType(x, a2))
-end
-
 function getTemplateTypeParmType(x::ASTContext, a2::Integer, a3::Integer, a4::Integer, a5::TemplateTypeParmDecl)
     @check_ptrs x a5
     return QualType(clang_ASTContext_getTemplateTypeParmType(x, a2, a3, a4, a5))
 end
 
 """
-    getTemplateSpecializationType(x::ASTContext, name::TemplateName,
+    getTemplateSpecializationType(x::ASTContext, keyword::CXElaboratedTypeKeyword, name::TemplateName,
                                   args::Vector{TemplateArgument},
+                                  canonical_args::Vector{TemplateArgument}=TemplateArgument[],
                                   underlying::QualType=QualType(C_NULL)) -> QualType
-Build a `TemplateSpecializationType` from a template name and arguments. The
-arguments cross as a handle buffer (MARSHALLING.md §11); `underlying` is only
-consulted for alias templates and may stay null otherwise.
+Build a `TemplateSpecializationType` from a template name and its arguments as written. The
+arguments cross as a handle buffer (MARSHALLING.md §11). `canonical_args` may stay empty, and
+clang then canonicalizes `args` itself; `underlying` is only consulted for alias templates and
+may stay null otherwise.
 """
-function getTemplateSpecializationType(x::ASTContext, name::TemplateName, args::Vector{TemplateArgument}, underlying::QualType=QualType(C_NULL))
+function getTemplateSpecializationType(x::ASTContext, keyword::CXElaboratedTypeKeyword, name::TemplateName, args::Vector{TemplateArgument}, canonical_args::Vector{TemplateArgument}=TemplateArgument[], underlying::QualType=QualType(C_NULL))
     @check_ptrs x name
     ptrs = CXTemplateArgument[Base.unsafe_convert(CXTemplateArgument, a) for a in args]
-    return QualType(clang_ASTContext_getTemplateSpecializationType(x, name, ptrs, length(ptrs), underlying))
+    canon = CXTemplateArgument[Base.unsafe_convert(CXTemplateArgument, a) for a in canonical_args]
+    return QualType(clang_ASTContext_getTemplateSpecializationType(x, keyword, name, ptrs, length(ptrs), canon, length(canon), underlying))
 end
 
 function getTrivialTypeSourceInfo(x::ASTContext, a2::QualType, a3::SourceLocation)
@@ -1044,9 +1055,15 @@ function getTypedefNameForUnnamedTagDecl(x::ASTContext, a2::AbstractTagDecl)
     return TypedefNameDecl(clang_ASTContext_getTypedefNameForUnnamedTagDecl(x, a2))
 end
 
-function getTypedefType(x::ASTContext, a2::AbstractTypedefNameDecl, a3::QualType)
-    @check_ptrs x
-    return QualType(clang_ASTContext_getTypedefType(x, a2, a3))
+"""
+    getTypedefType(x::ASTContext, keyword::CXElaboratedTypeKeyword, qualifier::NestedNameSpecifier,
+                   decl::AbstractTypedefNameDecl, underlying::QualType=QualType(C_NULL)) -> QualType
+Build the type naming the typedef `decl` as written, with `keyword` and `qualifier` (which may
+be the empty specifier). A null `underlying` takes the typedef's own.
+"""
+function getTypedefType(x::ASTContext, keyword::CXElaboratedTypeKeyword, qualifier::NestedNameSpecifier, decl::AbstractTypedefNameDecl, underlying::QualType=QualType(C_NULL))
+    @check_ptrs x decl
+    return QualType(clang_ASTContext_getTypedefType(x, keyword, qualifier, decl, underlying))
 end
 
 function hasSameTempalteName(x::ASTContext, a2::TemplateName, a3::TemplateName)
@@ -1514,13 +1531,12 @@ function getNSObjectName(x::ASTContext)
 end
 
 """
-    getDefaultCallingConvention(x::ASTContext, is_variadic::Bool, is_cxx_method::Bool,
-                                is_builtin::Bool=false) -> CXCallingConv_
+    getDefaultCallingConvention(x::ASTContext, is_variadic::Bool, is_cxx_method::Bool) -> CXCallingConv_
 Return the target's default calling convention for a function of that shape.
 """
-function getDefaultCallingConvention(x::ASTContext, is_variadic::Bool, is_cxx_method::Bool, is_builtin::Bool=false)
+function getDefaultCallingConvention(x::ASTContext, is_variadic::Bool, is_cxx_method::Bool)
     @check_ptrs x
-    return clang_ASTContext_getDefaultCallingConvention(x, is_variadic, is_cxx_method, is_builtin)
+    return clang_ASTContext_getDefaultCallingConvention(x, is_variadic, is_cxx_method)
 end
 
 """
@@ -1835,18 +1851,6 @@ function getVectorType(x::ASTContext, elt::QualType, num_elts::Integer, kind::CX
     @check_ptrs x elt
     @assert isBuiltinType(getTypePtr(elt)) "vector element type must be a built-in type"
     return QualType(clang_ASTContext_getVectorType(x, elt, num_elts, kind))
-end
-
-"""
-    getElaboratedType(x::ASTContext, keyword::CXElaboratedTypeKeyword, nns::NestedNameSpecifier,
-                      named::QualType, owned=C_NULL) -> QualType
-Build the elaborated-type sugar `keyword nns named` wrapping `named`. `nns` (a
-`NestedNameSpecifier`, may wrap `C_NULL`) and `owned` (the owning `TagDecl` of an inline tag
-definition, may be `C_NULL`) are optional.
-"""
-function getElaboratedType(x::ASTContext, keyword::CXElaboratedTypeKeyword, nns::NestedNameSpecifier, named::QualType, owned=C_NULL)
-    @check_ptrs x named
-    return QualType(clang_ASTContext_getElaboratedType(x, keyword, nns, named, owned))
 end
 
 """
@@ -2220,28 +2224,24 @@ function getOpenCLTypeAddrSpace(x::ASTContext, ty::AbstractType)
 end
 
 """
-    getVariableArrayType(x::ASTContext, elt::QualType, num_elts::AbstractExpr,
-                         brackets::SourceRange) -> QualType
+    getVariableArrayType(x::ASTContext, elt::QualType, num_elts::AbstractExpr) -> QualType
 Build a `VariableArrayType` of `elt` sized by `num_elts`. The size expression is stored on
 the type, never evaluated, and the result is deliberately non-unique — one fresh type node
 per call, matching the C++ API.
 """
-function getVariableArrayType(x::ASTContext, elt::QualType, num_elts::AbstractExpr, brackets::SourceRange, asm::CXArraySizeModifier=CXArraySizeModifier_Normal, index_type_quals::Integer=0)
+function getVariableArrayType(x::ASTContext, elt::QualType, num_elts::AbstractExpr, asm::CXArraySizeModifier=CXArraySizeModifier_Normal, index_type_quals::Integer=0)
     @check_ptrs x num_elts
-    r = CXSourceRange_(brackets.begin_loc.ptr, brackets.end_loc.ptr)
-    return QualType(clang_ASTContext_getVariableArrayType(x, elt, num_elts, asm, index_type_quals, r))
+    return QualType(clang_ASTContext_getVariableArrayType(x, elt, num_elts, asm, index_type_quals))
 end
 
 """
-    getDependentSizedArrayType(x::ASTContext, elt::QualType, num_elts::AbstractExpr,
-                               brackets::SourceRange) -> QualType
+    getDependentSizedArrayType(x::ASTContext, elt::QualType, num_elts::AbstractExpr) -> QualType
 Build a `DependentSizedArrayType` of `elt` sized by the dependent expression `num_elts`.
 Also non-unique — one fresh type node per call.
 """
-function getDependentSizedArrayType(x::ASTContext, elt::QualType, num_elts::AbstractExpr, brackets::SourceRange, asm::CXArraySizeModifier=CXArraySizeModifier_Normal, index_type_quals::Integer=0)
+function getDependentSizedArrayType(x::ASTContext, elt::QualType, num_elts::AbstractExpr, asm::CXArraySizeModifier=CXArraySizeModifier_Normal, index_type_quals::Integer=0)
     @check_ptrs x num_elts
-    r = CXSourceRange_(brackets.begin_loc.ptr, brackets.end_loc.ptr)
-    return QualType(clang_ASTContext_getDependentSizedArrayType(x, elt, num_elts, asm, index_type_quals, r))
+    return QualType(clang_ASTContext_getDependentSizedArrayType(x, elt, num_elts, asm, index_type_quals))
 end
 
 """
@@ -2256,29 +2256,31 @@ function getDependentVectorType(x::ASTContext, vec::QualType, size_expr::Abstrac
 end
 
 """
-    getUsingType(x::ASTContext, found::AbstractUsingShadowDecl,
-                 underlying::QualType) -> QualType
+    getUsingType(x::ASTContext, keyword::CXElaboratedTypeKeyword, qualifier::NestedNameSpecifier,
+                 found::AbstractUsingShadowDecl, underlying::QualType=QualType(C_NULL)) -> QualType
 Build the `UsingType` sugar that names `underlying` through the using-declaration shadow
-`found`.
+`found`, as written with `keyword` and `qualifier` (which may be the empty specifier). A null
+`underlying` takes the type of `found`'s target.
 
 PRECONDITION, documented but not asserted — the C API exposes no cheap proxy for it:
 `found`'s target declaration must be a `TypeDecl` (clang casts it unchecked) and
 `underlying` must be unqualified and canonically identical to that declaration's type
 (clang asserts both). Calling this with any other pair is undefined behaviour.
 """
-function getUsingType(x::ASTContext, found::AbstractUsingShadowDecl, underlying::QualType)
+function getUsingType(x::ASTContext, keyword::CXElaboratedTypeKeyword, qualifier::NestedNameSpecifier, found::AbstractUsingShadowDecl, underlying::QualType=QualType(C_NULL))
     @check_ptrs x found
-    return QualType(clang_ASTContext_getUsingType(x, found, underlying))
+    return QualType(clang_ASTContext_getUsingType(x, keyword, qualifier, found, underlying))
 end
 
 """
-    getUnresolvedUsingType(x::ASTContext, decl::AbstractUnresolvedUsingTypenameDecl) -> QualType
-Build — and cache on `decl` — the `UnresolvedUsingType` of a dependent
-`using typename T::x;` declaration.
+    getUnresolvedUsingType(x::ASTContext, keyword::CXElaboratedTypeKeyword, qualifier::NestedNameSpecifier,
+                           decl::AbstractUnresolvedUsingTypenameDecl) -> QualType
+Build the type naming the dependent `using typename T::x;` declaration `decl` as written, with
+`keyword` and `qualifier` (which may be the empty specifier).
 """
-function getUnresolvedUsingType(x::ASTContext, decl::AbstractUnresolvedUsingTypenameDecl)
+function getUnresolvedUsingType(x::ASTContext, keyword::CXElaboratedTypeKeyword, qualifier::NestedNameSpecifier, decl::AbstractUnresolvedUsingTypenameDecl)
     @check_ptrs x decl
-    return QualType(clang_ASTContext_getUnresolvedUsingType(x, decl))
+    return QualType(clang_ASTContext_getUnresolvedUsingType(x, keyword, qualifier, decl))
 end
 
 """
@@ -2385,31 +2387,31 @@ function getFirstLocalImport(x::ASTContext)
 end
 
 """
-    getCanonicalTemplateSpecializationType(x::ASTContext, name::TemplateName,
-                                          args::Vector{TemplateArgument}) -> QualType
-Build the canonical `name<args...>` specialization type. `name` must already be canonical
+    getCanonicalTemplateSpecializationType(x::ASTContext, keyword::CXElaboratedTypeKeyword,
+                                           name::TemplateName, args::Vector{TemplateArgument}) -> QualType
+Build the canonical `name<args...>` specialization type, whose `keyword` is
+`CXElaboratedTypeKeyword_None` or, for a dependent name, `CXElaboratedTypeKeyword_Typename`. `name` must already be canonical
 (restated here as an `@assert` against `getCanonicalTemplateName`) and so must every element
 of `args` — canonicalise them with `getCanonicalTemplateArgument` first, since this entry
 point builds the canonical node directly and does not canonicalise its inputs.
 """
-function getCanonicalTemplateSpecializationType(x::ASTContext, name::TemplateName, args::Vector{TemplateArgument})
+function getCanonicalTemplateSpecializationType(x::ASTContext, keyword::CXElaboratedTypeKeyword, name::TemplateName, args::Vector{TemplateArgument})
     @check_ptrs x name
     @assert getCanonicalTemplateName(x, name).ptr == name.ptr "the template name must be canonical"
     ptrs = CXTemplateArgument[Base.unsafe_convert(CXTemplateArgument, a) for a in args]
-    return QualType(clang_ASTContext_getCanonicalTemplateSpecializationType(x, name, ptrs, length(ptrs)))
+    return QualType(clang_ASTContext_getCanonicalTemplateSpecializationType(x, keyword, name, ptrs, length(ptrs)))
 end
 
 """
     getDependentNameType(x::ASTContext, keyword::CXElaboratedTypeKeyword,
-                         nns::NestedNameSpecifier, name::IdentifierInfo,
-                         canon::QualType=QualType(C_NULL)) -> QualType
+                         nns::NestedNameSpecifier, name::IdentifierInfo) -> QualType
 Build the dependent type `keyword nns::name` — the node behind `typename T::type` and its
-relatives. `canon` is the canonical type when it is already known; leave it null to let clang
-compute it.
+relatives. `nns` may be the empty specifier, which is what `foo` is in `t->foo::bar` for a
+dependent `t`.
 """
-function getDependentNameType(x::ASTContext, keyword::CXElaboratedTypeKeyword, nns::NestedNameSpecifier, name::IdentifierInfo, canon::QualType=QualType(C_NULL))
-    @check_ptrs x nns name
-    return QualType(clang_ASTContext_getDependentNameType(x, keyword, nns, name, canon))
+function getDependentNameType(x::ASTContext, keyword::CXElaboratedTypeKeyword, nns::NestedNameSpecifier, name::IdentifierInfo)
+    @check_ptrs x name
+    return QualType(clang_ASTContext_getDependentNameType(x, keyword, nns, name))
 end
 
 """
@@ -2585,20 +2587,20 @@ function getModulesWithMergedDefinition(x::ASTContext, def::AbstractNamedDecl)
 end
 
 """
-    getAutoType(x::ASTContext, deduced::QualType, keyword::CXAutoTypeKeyword,
-                is_dependent::Bool, is_pack::Bool=false,
-                concept_decl::ConceptDecl=ConceptDecl(C_NULL),
+    getAutoType(x::ASTContext, kind::CXDeducedKind, deduced::QualType, keyword::CXAutoTypeKeyword,
+                concept_decl::AbstractTemplateDecl=TemplateDecl(C_NULL),
                 args::Vector{TemplateArgument}=TemplateArgument[]) -> QualType
-Build the C++11 deduced `auto` type. A null `deduced` builds the undeduced `auto`
-placeholder; `concept_decl` may wrap `C_NULL` for an unconstrained `auto`, and `args`
-carries the type constraint's template arguments as a handle buffer (MARSHALLING.md §11).
-AutoTypes are uniqued, so the same arguments always hand back the same node.
+Build the C++11 deduced `auto` type. `deduced` is the type `auto` stands for, and is null
+unless `kind` is `CXDeducedKind_Deduced`; `concept_decl` may wrap `C_NULL` for an unconstrained
+`auto`, and `args` carries the type constraint's template arguments as a handle buffer
+(MARSHALLING.md §11). AutoTypes are uniqued, so the same arguments always hand back the same
+node.
 """
-function getAutoType(x::ASTContext, deduced::QualType, keyword::CXAutoTypeKeyword, is_dependent::Bool, is_pack::Bool=false, concept_decl::ConceptDecl=ConceptDecl(C_NULL), args::Vector{TemplateArgument}=TemplateArgument[])
+function getAutoType(x::ASTContext, kind::CXDeducedKind, deduced::QualType, keyword::CXAutoTypeKeyword, concept_decl::AbstractTemplateDecl=TemplateDecl(C_NULL), args::Vector{TemplateArgument}=TemplateArgument[])
     @check_ptrs x
-    @assert !is_pack || is_dependent "a pack `auto` is inherently dependent"
+    @assert (kind == CXDeducedKind_Deduced) == !is_null_handle(deduced) "a deduced type goes with CXDeducedKind_Deduced, and only with it"
     ptrs = CXTemplateArgument[Base.unsafe_convert(CXTemplateArgument, a) for a in args]
-    return QualType(clang_ASTContext_getAutoType(x, deduced, keyword, is_dependent, is_pack, concept_decl, ptrs, length(ptrs)))
+    return QualType(clang_ASTContext_getAutoType(x, kind, deduced, keyword, concept_decl, ptrs, length(ptrs)))
 end
 
 """
@@ -2876,20 +2878,6 @@ function getByrefLifetime(x::ASTContext, ty::QualType)
 end
 
 """
-    getDependentTemplateSpecializationType(x::ASTContext, keyword::CXElaboratedTypeKeyword,
-                                           nns::NestedNameSpecifier, name::IdentifierInfo,
-                                           args::Vector{TemplateArgument}) -> QualType
-Build the dependent type `keyword nns::name<args...>` -- the node behind
-`typename T::template X<int>` and its relatives. The node is uniqued on the whole quadruple,
-so rebuilding it from the same pieces hands back the same type.
-"""
-function getDependentTemplateSpecializationType(x::ASTContext, keyword::CXElaboratedTypeKeyword, nns::NestedNameSpecifier, name::IdentifierInfo, args::Vector{TemplateArgument})
-    @check_ptrs x nns name
-    ptrs = CXTemplateArgument[Base.unsafe_convert(CXTemplateArgument, a) for a in args]
-    return QualType(clang_ASTContext_getDependentTemplateSpecializationType(x, keyword, nns, name, ptrs, length(ptrs)))
-end
-
-"""
     getFloatTypeSemanticsPrecision(x::ASTContext, ty::QualType) -> Integer
 Return the mantissa precision, in bits, of the `llvm::fltSemantics` clang uses for the
 floating-point type `ty` (24 for IEEE single, 53 for IEEE double).
@@ -3122,19 +3110,20 @@ end
 """
     getSubstTemplateTypeParmType(x::ASTContext, replacement::QualType,
                                  associated::AbstractDecl, index::Integer,
-                                 pack_index::Union{Nothing,Integer}=nothing) -> QualType
+                                 pack_index::Union{Nothing,Integer}=nothing,
+                                 final::Bool=false) -> QualType
 Build the `SubstTemplateTypeParmType` standing for "parameter `index` of `associated`,
 substituted by `replacement`". `pack_index` is the `std::optional<unsigned>` clang takes:
-`nothing` leaves it disengaged. The node is uniqued on the whole tuple.
+`nothing` leaves it disengaged. `final` marks a substitution that is not to be redone. The node is uniqued on the whole tuple.
 
 `associated` must own a template parameter list with more than `index` entries — the
 replaced parameter is fetched from it unchecked by later accessors. The C API exposes no
 cheap proxy for that, so it is documented rather than asserted.
 """
-function getSubstTemplateTypeParmType(x::ASTContext, replacement::QualType, associated::AbstractDecl, index::Integer, pack_index::Union{Nothing,Integer}=nothing)
+function getSubstTemplateTypeParmType(x::ASTContext, replacement::QualType, associated::AbstractDecl, index::Integer, pack_index::Union{Nothing,Integer}=nothing, final::Bool=false)
     @check_ptrs x replacement associated
     has_pack_index = pack_index !== nothing
-    return QualType(clang_ASTContext_getSubstTemplateTypeParmType(x, replacement, associated, index, has_pack_index, has_pack_index ? pack_index : 0))
+    return QualType(clang_ASTContext_getSubstTemplateTypeParmType(x, replacement, associated, index, has_pack_index, has_pack_index ? pack_index : 0, final))
 end
 
 """
@@ -3156,25 +3145,30 @@ function getSubstTemplateTypeParmPackType(x::ASTContext, associated::AbstractDec
 end
 
 """
-    getTemplateSpecializationTypeInfo(x::ASTContext, name::TemplateName,
-                                      loc::SourceLocation,
-                                      args::TemplateArgumentListInfo,
-                                      canon::QualType=QualType(C_NULL)) -> TypeSourceInfo
+    getTemplateSpecializationTypeInfo(x::ASTContext, keyword::CXElaboratedTypeKeyword, name::TemplateName,
+                                      loc::SourceLocation, args::TemplateArgumentListInfo,
+                                      canonical_args::Vector{TemplateArgument}=TemplateArgument[],
+                                      canon::QualType=QualType(C_NULL);
+                                      keyword_loc::SourceLocation=SourceLocation(),
+                                      qualifier_loc::AbstractNestedNameSpecifierLoc=NestedNameSpecifierLoc(C_NULL),
+                                      template_keyword_loc::SourceLocation=SourceLocation()) -> TypeSourceInfo
 Build the `TypeSourceInfo` for `name<args...>` — the specialization type together with the
 written locations, taking the angle brackets and the per-argument location info from `args`.
-`canon` may stay null, in which case clang computes the canonical type itself, but it must
-be given for a type alias template.
+A NULL-pointer `qualifier_loc` is the empty one. `canonical_args` may stay empty and `canon`
+null, in which case clang computes them itself, but `canon` must be given for a type alias
+template.
 
 `name` must resolve to a single template: a dependent or unresolved (overloaded / assumed)
 template name cannot be canonicalised here.
 """
-function getTemplateSpecializationTypeInfo(x::ASTContext, name::TemplateName, loc::SourceLocation, args::TemplateArgumentListInfo, canon::QualType=QualType(C_NULL))
+function getTemplateSpecializationTypeInfo(x::ASTContext, keyword::CXElaboratedTypeKeyword, name::TemplateName, loc::SourceLocation, args::TemplateArgumentListInfo, canonical_args::Vector{TemplateArgument}=TemplateArgument[], canon::QualType=QualType(C_NULL); keyword_loc::SourceLocation=SourceLocation(), qualifier_loc::AbstractNestedNameSpecifierLoc=NestedNameSpecifierLoc(C_NULL), template_keyword_loc::SourceLocation=SourceLocation())
     @check_ptrs x name args
     @assert getAsDependentTemplateName(name).ptr == C_NULL "name must not be a dependent template name"
     td = getAsTemplateDecl(name)
     @assert td.ptr != C_NULL "name must resolve to a single template declaration"
     @assert canon.ptr != C_NULL || getDeclKindName(td) != "TypeAliasTemplate" "an alias template needs its underlying type as canon"
-    return TypeSourceInfo(clang_ASTContext_getTemplateSpecializationTypeInfo(x, name, loc, args, canon))
+    ptrs = CXTemplateArgument[Base.unsafe_convert(CXTemplateArgument, a) for a in canonical_args]
+    return TypeSourceInfo(clang_ASTContext_getTemplateSpecializationTypeInfo(x, keyword, keyword_loc, qualifier_loc, template_keyword_loc, name, loc, args, ptrs, length(ptrs), canon))
 end
 
 """
@@ -3194,16 +3188,18 @@ end
 """
     getSubstTemplateTemplateParm(x::ASTContext, replacement::TemplateName,
                                  associated::AbstractDecl, index::Integer,
-                                 pack_index::Union{Nothing,Integer}=nothing) -> TemplateName
+                                 pack_index::Union{Nothing,Integer}=nothing,
+                                 final::Bool=false) -> TemplateName
 The template-name counterpart of [`getSubstTemplateTypeParmType`](@ref): the name standing
 for "template template parameter `index` of `associated`, substituted by `replacement`".
 `pack_index` is the optional pack index, `nothing` leaving it disengaged, and `associated`
-carries the same documented precondition.
+carries the same documented precondition. `final` says the replacement is not to be
+substituted again.
 """
-function getSubstTemplateTemplateParm(x::ASTContext, replacement::TemplateName, associated::AbstractDecl, index::Integer, pack_index::Union{Nothing,Integer}=nothing)
+function getSubstTemplateTemplateParm(x::ASTContext, replacement::TemplateName, associated::AbstractDecl, index::Integer, pack_index::Union{Nothing,Integer}=nothing, final::Bool=false)
     @check_ptrs x replacement associated
     has_pack_index = pack_index !== nothing
-    return TemplateName(clang_ASTContext_getSubstTemplateTemplateParm(x, replacement, associated, index, has_pack_index, has_pack_index ? pack_index : 0))
+    return TemplateName(clang_ASTContext_getSubstTemplateTemplateParm(x, replacement, associated, index, has_pack_index, has_pack_index ? pack_index : 0, final))
 end
 
 """
@@ -3318,7 +3314,7 @@ function addTranslationUnitDecl(x::ASTContext)
 end
 
 """
-    getRawCommentForDeclNoCache(x::ASTContext, decl::AbstractDecl) -> RawComment
+    getRawCommentNoCache(x::ASTContext, decl::AbstractDecl) -> RawComment
 Return the documentation comment attached to `decl` itself, or a carrier holding `NULL` when
 none is.
 
@@ -3328,9 +3324,9 @@ written above the first, this answers non-NULL for that one and NULL for the oth
 `getRawCommentForAnyRedecl` answers the same comment for both. The result is borrowed from the
 context's arena — never dispose it.
 """
-function getRawCommentForDeclNoCache(x::ASTContext, decl::AbstractDecl)
+function getRawCommentNoCache(x::ASTContext, decl::AbstractDecl)
     @check_ptrs x decl
-    return RawComment(clang_ASTContext_getRawCommentForDeclNoCache(x, decl))
+    return RawComment(clang_ASTContext_getRawCommentNoCache(x, decl))
 end
 
 """

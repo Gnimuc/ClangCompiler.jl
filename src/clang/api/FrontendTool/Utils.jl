@@ -9,8 +9,7 @@ clang layers on top. Set the action first with
 [`setProgramAction`](@ref) on [`getFrontendOpts`](@ref); the default is
 `CXActionKind_ParseSyntaxOnly`.
 
-`ci` needs both diagnostics and an invocation: the frontend options are read through the
-invocation with no null check, and a refusal is reported through the engine.
+`ci` needs a diagnostics engine, which a refusal is reported through.
 
 Throws when clang refused the action — an unrecognised or unavailable one is reported
 through `ci`'s diagnostics engine and answered with no action at all.
@@ -23,7 +22,6 @@ this object.
 function CreateFrontendAction(ci::CompilerInstance)
     @check_ptrs ci
     @assert hasDiagnostics(ci) "CompilerInstance has no diagnostics engine"
-    @assert hasInvocation(ci) "CompilerInstance has no invocation"
     act = clang_CreateFrontendAction(ci)
     @assert act != C_NULL "clang refused to create a FrontendAction for this ProgramAction"
     return FrontendAction(act)
@@ -41,6 +39,5 @@ Returns `false` when the action could not be created or the run failed.
 function ExecuteCompilerInvocation(ci::CompilerInstance)
     @check_ptrs ci
     @assert hasDiagnostics(ci) "CompilerInstance has no diagnostics engine"
-    @assert hasInvocation(ci) "CompilerInstance has no invocation"
     return clang_ExecuteCompilerInvocation(ci)
 end

@@ -454,16 +454,13 @@ function mapRangeToPreamble(x::AbstractASTUnit, r::SourceRange)
 end
 
 """
-    getPCHFile(x::AbstractASTUnit) -> Union{FileEntryRef,Nothing}
-Return the precompiled header the unit included, or `nothing` when it included none (which
-is the case for every unit that has not loaded a serialized AST).
-
-This function allocates and one should call `dispose` to release the resources after using this object.
+    getPCHFile(x::AbstractASTUnit) -> String
+Return the name of the precompiled header the unit included, or `""` when it included none
+(which is the case for every unit that has not loaded a serialized AST).
 """
 function getPCHFile(x::AbstractASTUnit)
     @check_ptrs x
-    ptr = clang_ASTUnit_getPCHFile(x)
-    return ptr == C_NULL ? nothing : FileEntryRef(ptr)
+    return get_string(clang_ASTUnit_getPCHFile(x))
 end
 
 """

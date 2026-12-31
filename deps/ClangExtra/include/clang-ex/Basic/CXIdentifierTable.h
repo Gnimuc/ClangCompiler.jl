@@ -227,9 +227,9 @@ bool clang_IdentifierInfo_isOutOfDate(CXIdentifierInfo II);
 
 void clang_IdentifierInfo_setOutOfDate(CXIdentifierInfo II, bool OOD);
 
-bool clang_IdentifierInfo_isModulesImport(CXIdentifierInfo II);
+bool clang_IdentifierInfo_isImportKeyword(CXIdentifierInfo II);
 
-void clang_IdentifierInfo_setModulesImport(CXIdentifierInfo II, bool I);
+void clang_IdentifierInfo_setKeywordImport(CXIdentifierInfo II, bool I);
 
 bool clang_IdentifierInfo_isMangledOpenMPVariantName(CXIdentifierInfo II);
 
@@ -287,13 +287,6 @@ CXObjCStringFormatFamily clang_Selector_getStringFormatFamily(CXSelector Sel);
 
 // static
 CXObjCInstanceTypeFamily clang_Selector_getInstTypeMethodFamily(CXSelector Sel);
-
-// static: llvm::DenseMap's empty key. The result is a sentinel encoding, not a real
-// selector — only clang_Selector_isNull (a plain comparison) is defined on it.
-CXSelector clang_Selector_getEmptyMarker(void);
-
-// static: llvm::DenseMap's tombstone key. Same caveat as clang_Selector_getEmptyMarker.
-CXSelector clang_Selector_getTombstoneMarker(void);
 
 // SelectorTable
 

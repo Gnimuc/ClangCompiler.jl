@@ -145,8 +145,13 @@ CXStmt clang_ASTImporter_ImportStmt(CXASTImporter Importer, CXStmt FromS) {
 CXNestedNameSpecifier
 clang_ASTImporter_ImportNestedNameSpecifier(CXASTImporter Importer,
                                             CXNestedNameSpecifier FromNNS) {
-  return reinterpret_cast<CXNestedNameSpecifier>(unwrapPointer(
-      importer(Importer)->Import(reinterpret_cast<clang::NestedNameSpecifier *>(FromNNS))));
+  auto Result =
+      importer(Importer)->Import(clang::NestedNameSpecifier::getFromVoidPointer(FromNNS));
+  if (!Result) {
+    logImportError(Result.takeError());
+    return nullptr;
+  }
+  return reinterpret_cast<CXNestedNameSpecifier>(Result->getAsVoidPointer());
 }
 
 // Import(NestedNameSpecifierLoc)

@@ -27,12 +27,9 @@ mkpath(build_dir)
 
 # download LLVM
 Pkg.activate(; temp=true)
-llvm_assertions = try
-    cglobal((:_ZN4llvm24DisableABIBreakingChecksE, Base.libllvm_path()), Cvoid)
-    false
-catch
-    true
-end
+# `cglobal` takes no computed library name from Julia 1.14 on, hence the explicit lookup.
+llvm_assertions = Libdl.dlsym(Libdl.dlopen(Base.libllvm_path()), :_ZN4llvm24DisableABIBreakingChecksE;
+                              throw_error=false) === nothing
 llvm_pkg_version = "$(Base.libllvm_version.major).$(Base.libllvm_version.minor)"
 LLVM = if llvm_assertions
     Pkg.add(; name="LLVM_full_assert_jll", version=llvm_pkg_version)

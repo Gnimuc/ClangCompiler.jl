@@ -19,7 +19,6 @@ clang rather than reporting anything.
 """
 function CreateAnalysisConsumer(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "CompilerInstance has no invocation."
     @assert hasDiagnostics(ci) "CompilerInstance has no diagnostics engine."
     @assert hasPreprocessor(ci) "CompilerInstance has no preprocessor."
     @assert hasASTContext(ci) "CompilerInstance has no AST context."

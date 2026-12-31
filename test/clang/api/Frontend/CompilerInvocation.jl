@@ -80,15 +80,14 @@ end
         @test CC.getTargetOpts(inv0).ptr != C_NULL
         dispose(inv0)
 
-        ci = CC.CompilerInstance()
+        invok = CC.create_invocation(src, ["-nostdinc", "-nostdlib"])
+        ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
         @test (CC.setShowPresumedLoc(ci, true); true)
         CC.setShowColors(ci, false)
         CC.createDiagnostics(ci)
         @test CC.hasDiagnostics(ci)
         diag = CC.getDiagnostics(ci)
 
-        invok = CC.createFromCommandLine(src, ["-nostdinc", "-nostdlib"], diag)
-        CC.setInvocation(ci, invok)  # adopted by the instance — no dispose
         CC.setTargetAndLangOpts(ci)
         @test CC.hasTarget(ci)
 
@@ -183,12 +182,11 @@ end
     mktempdir() do dir
         src = joinpath(dir, "cefp_act.cpp")
         write(src, "int cefp_act_fn(int x) { return x + 1; }\n")
-        ci = CC.CompilerInstance()
+        invok = CC.create_invocation(src, ["-nostdinc", "-nostdlib"])
+        ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
         CC.setShowColors(ci, false)
         CC.createDiagnostics(ci)
         diag = CC.getDiagnostics(ci)
-        invok = CC.createFromCommandLine(src, ["-nostdinc", "-nostdlib"], diag)
-        CC.setInvocation(ci, invok)  # adopted
         lctx = CC.LLVM.Context()
         act = CC.LLVMOnlyAction(lctx)
         ok = CC.ExecuteAction(ci, act)
@@ -211,14 +209,14 @@ end
     @test CC.getDependencyOutputOpts(inv).ptr != C_NULL
     @test CC.getPreprocessorOutputOpts(inv).ptr != C_NULL
 
-    mod_hash = CC.getModuleHash(inv)
+    mod_hash = CC.computeContextHash(inv)
     @test !isempty(mod_hash)
     CC.dispose(inv)
 
     # A default-constructed CompilerInstance already owns an invocation, so the
     # forwarding accessors' precondition holds.
     ci = CC.CompilerInstance()
-    @test CC.hasInvocation(ci)
+    @test CC.getInvocation(ci).ptr != C_NULL
     @test CC.getAnalyzerOpts(ci).ptr != C_NULL
     @test CC.getDependencyOutputOpts(ci).ptr != C_NULL
     @test CC.getFileSystemOpts(ci).ptr != C_NULL
@@ -230,9 +228,6 @@ end
     CC.setBuildGlobalModuleIndex(ci, false)
     @test CC.shouldBuildGlobalModuleIndex(ci) == false
     @test CC.hadModuleLoaderFatalFailure(ci) == false
-
-    # no module cache path is configured on a fresh instance
-    @test CC.getSpecificModuleCachePath(ci) == ""
 
     @test CC.hasCodeCompletionConsumer(ci) == false
     @test CC.getAuxTarget(ci).ptr == C_NULL
@@ -265,12 +260,11 @@ end
 
     # Pure path arithmetic over the located executable — nothing on disk is touched,
     # and the path itself is the runner's julia binary.
-    @test !isempty(CC.GetResourcesPath("clang", C_NULL))
-    @test occursin("clang", CC.GetResourcesPath("clang", C_NULL))
+    @test occursin("clang", CC.GetResourcesPath("clang"))
 
     # The instance forwards to the invocation it already owns.
     ci = CC.CompilerInstance()
-    @test CC.hasInvocation(ci)
+    @test CC.getInvocation(ci).ptr != C_NULL
     @test CC.getAPINotesOpts(ci).ptr != C_NULL
     dispose(ci)
 

@@ -22,8 +22,6 @@ LLVMMemoryBufferRef clang_FileManager_getBufferForFile(CXFileManager FM, CXFileE
 void clang_FileManager_PrintStats(CXFileManager FM);
 
 // DirectoryEntry
-CXDirectoryEntry clang_FileManager_getDirectory(CXFileManager FM, const char *DirName,
-                                                bool CacheFailure);
 
 // FileEntryRef
 // FIXME: this function allocates memory, do not forget to call

@@ -88,14 +88,14 @@ const PIN = "x86_64-linux-gnu"
     @test CC.hasFPReturn(ti) == true
     @test CC.isTLSSupported(ti) == true
     @test CC.isVLASupported(ti) == true
-    @test CC.hasLegalHalfType(ti) == false
+    @test CC.hasFastHalfType(ti) == false
     @test CC.hasFloat16Type(ti) == true
     @test CC.hasBFloat16Type(ti) == true
     @test CC.hasFullBFloat16Type(ti) == false
     @test CC.hasFloat128Type(ti) == true
     @test CC.hasIbm128Type(ti) == false
     @test CC.hasStrictFP(ti) == true
-    @test CC.hasAArch64SVETypes(ti) == false
+    @test CC.hasAArch64ACLETypes(ti) == false
     @test CC.hasRISCVVTypes(ti) == false
     @test CC.supportsMultiVersioning(ti) == true
     @test CC.supportsIFunc(ti) == true
@@ -127,11 +127,12 @@ const PIN = "x86_64-linux-gnu"
     diag = CC.getDiagnostics(ci)
     bare_opts = CC.TargetOptions()
     CC.setTriple(bare_opts, "x86_64-unknown-linux-gnu")
-    bare = CC.TargetInfo(bare_opts, diag)  # absorbs bare_opts
+    bare = CC.TargetInfo(bare_opts, diag)  # borrows bare_opts
     @test CC.getCPUCacheLineSize(bare) === nothing
     @test CC.setCPU(bare, "x86-64")
     @test CC.getCPUCacheLineSize(bare) == 64
     dispose(bare)
+    dispose(bare_opts)
 
     # Only AArch64 and RISC-V have a vscale, so X86 has no range whatever the options say.
     # AArch64 without SVE has none either, until -mvscale-min/-mvscale-max name one.
@@ -142,10 +143,11 @@ const PIN = "x86_64-linux-gnu"
     @test CC.getVScaleRange(ti, vscale_lo) === nothing
     arm_opts = CC.TargetOptions()
     CC.setTriple(arm_opts, "aarch64-unknown-linux-gnu")
-    arm = CC.TargetInfo(arm_opts, diag)  # absorbs arm_opts
+    arm = CC.TargetInfo(arm_opts, diag)  # borrows arm_opts
     @test CC.getVScaleRange(arm, lo) === nothing
     @test CC.getVScaleRange(arm, vscale_lo) == (2, 4)
     dispose(arm)
+    dispose(arm_opts)
     CC.dispose(V)
 
     # ABI kinds
@@ -285,10 +287,9 @@ end
     @test opts isa CC.TargetOptions
     @test opts.ptr != C_NULL
 
-    # ObjC BOOL / mac68k pragma / __fp16 conversion intrinsics
+    # ObjC BOOL / mac68k pragma
     @test CC.useSignedCharForObjCBool(ti) == true
     @test CC.hasAlignMac68kSupport(ti) == false
-    @test CC.useFP16ConversionIntrinsics(ti) == false
 
     # ARM CDE coprocessor mask is an 8-bit bitfield, zero away from ARM
     @test CC.getARMCDECoprocMask(ti) <= 0xff
@@ -326,9 +327,10 @@ end
     @test CC.getStaticInitSectionSpecifier(ti) == ".text.startup"
     coff_opts = CC.TargetOptions()
     CC.setTriple(coff_opts, "x86_64-w64-mingw32")
-    coff = CC.TargetInfo(coff_opts, CC.getDiagnostics(ci))  # absorbs coff_opts
+    coff = CC.TargetInfo(coff_opts, CC.getDiagnostics(ci))  # borrows coff_opts
     @test CC.getStaticInitSectionSpecifier(coff) === nothing
     dispose(coff)
+    dispose(coff_opts)
 
     # setjmp/longjmp lowering, over-alignment policy, vtable pointer address space
     @test CC.hasSjLjLowering(ti) == true
@@ -485,7 +487,6 @@ end
     @test CC.allowHalfArgsAndReturns(ti) == false
     @test CC.supportSourceEvalMethod(ti) == true
     @test CC.useObjCFP2RetForComplexLongDouble(ti) == true
-    @test CC.allowAMDGPUUnsafeFPAtomics(ti) == false
     @test CC.hasPS4DLLImportExport(ti) == false
     @test CC.supportsTargetAttributeTune(ti) == true
     @test CC.supportsExtendIntArgs(ti) == true
@@ -536,12 +537,13 @@ end
     @test CC.getConstantAddressSpace(ti) == CC.CXLangAS_Default
     amd_opts = CC.TargetOptions()
     CC.setTriple(amd_opts, "amdgcn-amd-amdhsa")
-    amd = CC.TargetInfo(amd_opts, diag)  # absorbs amd_opts
+    amd = CC.TargetInfo(amd_opts, diag)  # borrows amd_opts
     amd_cas = CC.getConstantAddressSpace(amd)
     @test amd_cas !== nothing
     @test amd_cas != CC.CXLangAS_Default
     @test CC.getTargetAddressSpace(amd, amd_cas) == 4
     dispose(amd)
+    dispose(amd_opts)
     # x86_64 does not remap DWARF address spaces
     @test CC.getDWARFAddressSpace(ti, 0) === nothing
 
@@ -561,9 +563,8 @@ end
     @test !isempty(CC.getPlatformMinVersion(ti))
     @test CC.getSDKVersion(ti) == "0"
 
-    # Target identity. X86 has no target ID, and a variant triple exists only where
+    # A variant triple exists only where
     # -darwin-target-variant-triple names one, which clang records for any target.
-    @test CC.getTargetID(ti) == ""
     @test CC.getDarwinTargetVariantTriple(ti) === nothing
     zippered = create_parser(["-Xclang", "-darwin-target-variant-triple", "-Xclang", "x86_64-apple-ios13.1-macabi"];
                              triple=PIN)
@@ -587,7 +588,7 @@ end
     CC.createDiagnostics(x86_ci)
     x86_opts = CC.TargetOptions()
     CC.setTriple(x86_opts, "x86_64-unknown-linux-gnu")
-    x86 = CC.TargetInfo(x86_opts, CC.getDiagnostics(x86_ci))  # absorbs x86_opts
+    x86 = CC.TargetInfo(x86_opts, CC.getDiagnostics(x86_ci))  # borrows x86_opts
     CC.setTarget(x86_ci, x86)  # the instance takes a reference; `x86` stays ours
     @test !CC.validateCPUSpecificCPUDispatch(x86, "definitely-not-a-cpu")
     # each cpu_specific variant mangles with a different character, which is the whole
@@ -600,6 +601,7 @@ end
     @test CC.CPUSpecificManglingCharacter(x86, "core_2_duo_ssse3") == Int8('M')
     dispose(x86_ci)
     dispose(x86)
+    dispose(x86_opts)
 
     dispose(I)
 end
@@ -727,8 +729,8 @@ end
     arm_ci = CC.CompilerInstance()
     arm_opts = CC.TargetOptions()
     CC.setTriple(arm_opts, "aarch64-unknown-linux-gnu")
-    arm = CC.TargetInfo(arm_opts, quiet)  # absorbs arm_opts
-    CC.setTarget(arm_ci, arm)             # adopts arm
+    arm = CC.TargetInfo(arm_opts, quiet)  # borrows arm_opts
+    CC.setTarget(arm_ci, arm)             # takes a reference; `arm` stays ours
     base = CC.getNumErrors(quiet)
     @test CC.checkCFProtectionBranchSupported(arm, quiet) == false
     @test CC.getNumErrors(quiet) == base + 1
@@ -741,7 +743,9 @@ end
     @test occursin("#define __aarch64__ ", arm_defines)
     @test !occursin("#define __x86_64__ ", arm_defines)
 
-    dispose(arm_ci)                       # releases the adopted target
+    dispose(arm_ci)                       # drops the instance's reference
+    dispose(arm)
+    dispose(arm_opts)                     # the target borrowed these, so they go after it
     CC.dispose(quiet)
     dispose(I)
 end
@@ -836,7 +840,7 @@ end
     CC.createDiagnostics(ci)
     topts = CC.TargetOptions()
     CC.setTriple(topts, PIN)
-    ti = CC.TargetInfo(topts, CC.getDiagnostics(ci))  # absorbs topts
+    ti = CC.TargetInfo(topts, CC.getDiagnostics(ci))  # borrows topts
     @test !CC.is_null_handle(ti)
 
     # These come from TransferrableTargetInfo, the first base, so they occupy the object's
@@ -858,4 +862,5 @@ end
 
     # And the target is ours to free -- before this conversion there was no dispose at all.
     dispose(ti)
+    dispose(topts)  # borrowed by the target, so they go after it
 end

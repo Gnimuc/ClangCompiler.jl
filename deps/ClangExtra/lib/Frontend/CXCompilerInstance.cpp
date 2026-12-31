@@ -34,9 +34,13 @@ template struct StealMember<FrontendTimerMember,
                             &clang::CompilerInstance::FrontendTimer>;
 } // namespace
 
-CXCompilerInstance clang_CompilerInstance_create(void) {
-  auto CI = std::make_unique<clang::CompilerInstance>();
-  return reinterpret_cast<CXCompilerInstance>(CI.release());
+CXCompilerInstance clang_CompilerInstance_create(CXCompilerInvocation CInv) {
+  std::shared_ptr<clang::CompilerInvocation> Invocation =
+      CInv ? std::shared_ptr<clang::CompilerInvocation>(
+                 reinterpret_cast<clang::CompilerInvocation *>(CInv))
+           : std::make_shared<clang::CompilerInvocation>();
+  return reinterpret_cast<CXCompilerInstance>(
+      std::make_unique<clang::CompilerInstance>(std::move(Invocation)).release());
 }
 
 void clang_CompilerInstance_dispose(CXCompilerInstance CI) {
@@ -68,16 +72,10 @@ void clang_CompilerInstance_createDiagnostics(CXCompilerInstance CI,
                                               CXDiagnosticConsumer DC,
                                               bool ShouldOwnClient) {
   auto *Instance = reinterpret_cast<clang::CompilerInstance *>(CI);
-  // LLVM 20 requires a VFS; reuse the instance's when a FileManager exists,
-  // otherwise the process-wide real FS (createDiagnostics is often called
-  // before createFileManager).
-  llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> VFS =
-      Instance->hasFileManager()
-          ? llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>(
-                &Instance->getVirtualFileSystem())
-          : llvm::vfs::getRealFileSystem();
-  Instance->createDiagnostics(*VFS, reinterpret_cast<clang::DiagnosticConsumer *>(DC),
-                             ShouldOwnClient);
+  if (!Instance->hasVirtualFileSystem())
+    Instance->createVirtualFileSystem();
+  Instance->createDiagnostics(reinterpret_cast<clang::DiagnosticConsumer *>(DC),
+                              ShouldOwnClient);
 }
 
 // FileManager
@@ -96,7 +94,11 @@ void clang_CompilerInstance_setFileManager(CXCompilerInstance CI, CXFileManager 
 }
 
 CXFileManager clang_CompilerInstance_createFileManager(CXCompilerInstance CI) {
-  return reinterpret_cast<CXFileManager>(reinterpret_cast<clang::CompilerInstance *>(CI)->createFileManager());
+  auto *Instance = reinterpret_cast<clang::CompilerInstance *>(CI);
+  if (!Instance->hasVirtualFileSystem())
+    Instance->createVirtualFileSystem();
+  Instance->createFileManager();
+  return reinterpret_cast<CXFileManager>(&Instance->getFileManager());
 }
 
 CXFileManager clang_CompilerInstance_createFileManagerWithVOFS4PCH(
@@ -112,7 +114,10 @@ CXFileManager clang_CompilerInstance_createFileManagerWithVOFS4PCH(
                    std::move(std::unique_ptr<llvm::MemoryBuffer>(llvm::unwrap(PCHBuffer))));
   Overlay->pushOverlay(PCHIMFS);
 
-  return reinterpret_cast<CXFileManager>(reinterpret_cast<clang::CompilerInstance *>(CI)->createFileManager(Overlay));
+  auto *Instance = reinterpret_cast<clang::CompilerInstance *>(CI);
+  Instance->setVirtualFileSystem(Overlay);
+  Instance->createFileManager();
+  return reinterpret_cast<CXFileManager>(&Instance->getFileManager());
 }
 
 // SourceManager
@@ -130,23 +135,11 @@ void clang_CompilerInstance_setSourceManager(CXCompilerInstance CI, CXSourceMana
       reinterpret_cast<clang::SourceManager *>(SM));
 }
 
-void clang_CompilerInstance_createSourceManager(CXCompilerInstance CI,
-                                                CXFileManager FileMgr) {
-  auto FM = reinterpret_cast<clang::FileManager *>(FileMgr);
-  reinterpret_cast<clang::CompilerInstance *>(CI)->createSourceManager(*FM);
+void clang_CompilerInstance_createSourceManager(CXCompilerInstance CI) {
+  reinterpret_cast<clang::CompilerInstance *>(CI)->createSourceManager();
 }
 
 // Invocation
-bool clang_CompilerInstance_hasInvocation(CXCompilerInstance CI) {
-  return reinterpret_cast<clang::CompilerInstance *>(CI)->hasInvocation();
-}
-
-void clang_CompilerInstance_setInvocation(CXCompilerInstance CI,
-                                          CXCompilerInvocation CInv) {
-  std::shared_ptr<clang::CompilerInvocation> Invocation(
-      reinterpret_cast<clang::CompilerInvocation *>(CInv));
-  reinterpret_cast<clang::CompilerInstance *>(CI)->setInvocation(Invocation);
-}
 
 CXCompilerInvocation clang_CompilerInstance_getInvocation(CXCompilerInstance CI) {
   auto &Invocation = reinterpret_cast<clang::CompilerInstance *>(CI)->getInvocation();
@@ -170,10 +163,10 @@ void clang_CompilerInstance_setTarget(CXCompilerInstance CI, CXTargetInfo_ Info)
 
 void clang_CompilerInstance_setTargetAndLangOpts(CXCompilerInstance CI) {
   auto compiler = reinterpret_cast<clang::CompilerInstance *>(CI);
-  compiler->setTarget(clang::TargetInfo::CreateTargetInfo(
-      compiler->getDiagnostics(),
-      std::make_shared<clang::TargetOptions>(compiler->getTargetOpts())));
-  compiler->getTarget().adjust(compiler->getDiagnostics(), compiler->getLangOpts());
+  compiler->setTarget(clang::TargetInfo::CreateTargetInfo(compiler->getDiagnostics(),
+                                                          compiler->getTargetOpts()));
+  compiler->getTarget().adjust(compiler->getDiagnostics(), compiler->getLangOpts(),
+                               /*Aux=*/nullptr);
 }
 
 // Preprocessor
@@ -329,11 +322,6 @@ void clang_CompilerInstance_setBuildGlobalModuleIndex(CXCompilerInstance CI, boo
 
 bool clang_CompilerInstance_hadModuleLoaderFatalFailure(CXCompilerInstance CI) {
   return reinterpret_cast<clang::CompilerInstance *>(CI)->hadModuleLoaderFatalFailure();
-}
-
-CXString clang_CompilerInstance_getSpecificModuleCachePath(CXCompilerInstance CI) {
-  return extra::makeCXString(
-      reinterpret_cast<clang::CompilerInstance *>(CI)->getSpecificModuleCachePath());
 }
 
 void clang_CompilerInstance_createPCHExternalASTSource(

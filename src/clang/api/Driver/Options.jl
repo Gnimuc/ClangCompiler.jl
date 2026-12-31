@@ -10,7 +10,7 @@ Return the table of every option clang's driver understands.
 The table is a function-local singleton with static storage duration, so the result is
 borrowed and is never disposed.
 """
-getDriverOptTable() = OptTable(clang_driver_getDriverOptTable())
+getDriverOptTable() = OptTable(clang_getDriverOptTable())
 
 """
     getNumOptions(x::AbstractOptTable) -> Int

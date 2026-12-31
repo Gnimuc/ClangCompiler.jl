@@ -10,9 +10,9 @@
 
 CXTargetInfo_ clang_TargetInfo_CreateTargetInfo(CXDiagnosticsEngine DE,
                                                 CXTargetOptions Opts) {
-  auto *TI = clang::TargetInfo::CreateTargetInfo(
-      *reinterpret_cast<clang::DiagnosticsEngine *>(DE),
-      std::shared_ptr<clang::TargetOptions>(reinterpret_cast<clang::TargetOptions *>(Opts)));
+  auto *TI =
+      clang::TargetInfo::CreateTargetInfo(*reinterpret_cast<clang::DiagnosticsEngine *>(DE),
+                                          *reinterpret_cast<clang::TargetOptions *>(Opts));
   // TargetInfo is a RefCountedBase and clang's factory hands back a raw pointer at a count
   // of zero, so pin the caller's own reference before returning (MARSHALLING.md section 12).
   // CompilerInstance::setTarget and setAuxTarget park the pointer in an IntrusiveRefCntPtr
@@ -243,8 +243,8 @@ size_t clang_TargetInfo_getMaxBitIntWidth(CXTargetInfo_ TI) {
   return reinterpret_cast<clang::TargetInfo *>(TI)->getMaxBitIntWidth();
 }
 
-bool clang_TargetInfo_hasLegalHalfType(CXTargetInfo_ TI) {
-  return reinterpret_cast<clang::TargetInfo *>(TI)->hasLegalHalfType();
+bool clang_TargetInfo_hasFastHalfType(CXTargetInfo_ TI) {
+  return reinterpret_cast<clang::TargetInfo *>(TI)->hasFastHalfType();
 }
 
 bool clang_TargetInfo_allowHalfArgsAndReturns(CXTargetInfo_ TI) {
@@ -509,10 +509,6 @@ bool clang_TargetInfo_useObjCFP2RetForComplexLongDouble(CXTargetInfo_ TI) {
   return reinterpret_cast<clang::TargetInfo *>(TI)->useObjCFP2RetForComplexLongDouble();
 }
 
-bool clang_TargetInfo_useFP16ConversionIntrinsics(CXTargetInfo_ TI) {
-  return reinterpret_cast<clang::TargetInfo *>(TI)->useFP16ConversionIntrinsics();
-}
-
 bool clang_TargetInfo_useAddressSpaceMapMangling(CXTargetInfo_ TI) {
   return reinterpret_cast<clang::TargetInfo *>(TI)->useAddressSpaceMapMangling();
 }
@@ -526,10 +522,12 @@ CXString clang_TargetInfo_getTargetDefines(CXTargetInfo_ TI, CXLangOptions LO) {
   return extra::makeCXString(S);
 }
 
-bool clang_TargetInfo_getVScaleRange(CXTargetInfo_ TI, CXLangOptions LO, unsigned *Min,
+bool clang_TargetInfo_getVScaleRange(CXTargetInfo_ TI, CXLangOptions LO,
+                                     CXTargetInfo_ArmStreamingKind Mode, unsigned *Min,
                                      unsigned *Max) {
   auto Range = reinterpret_cast<clang::TargetInfo *>(TI)->getVScaleRange(
-      *reinterpret_cast<clang::LangOptions *>(LO), false);
+      *reinterpret_cast<clang::LangOptions *>(LO),
+      static_cast<clang::TargetInfo::ArmStreamingKind>(Mode));
   if (!Range)
     return false;
   *Min = Range->first;
@@ -556,16 +554,12 @@ bool clang_TargetInfo_isRenderScriptTarget(CXTargetInfo_ TI) {
   return false;
 }
 
-bool clang_TargetInfo_hasAArch64SVETypes(CXTargetInfo_ TI) {
-  return reinterpret_cast<clang::TargetInfo *>(TI)->hasAArch64SVETypes();
+bool clang_TargetInfo_hasAArch64ACLETypes(CXTargetInfo_ TI) {
+  return reinterpret_cast<clang::TargetInfo *>(TI)->hasAArch64ACLETypes();
 }
 
 bool clang_TargetInfo_hasRISCVVTypes(CXTargetInfo_ TI) {
   return reinterpret_cast<clang::TargetInfo *>(TI)->hasRISCVVTypes();
-}
-
-bool clang_TargetInfo_allowAMDGPUUnsafeFPAtomics(CXTargetInfo_ TI) {
-  return reinterpret_cast<clang::TargetInfo *>(TI)->allowAMDGPUUnsafeFPAtomics();
 }
 
 uint32_t clang_TargetInfo_getARMCDECoprocMask(CXTargetInfo_ TI) {
@@ -771,11 +765,6 @@ const char *clang_TargetInfo_getTriple(CXTargetInfo_ TI) {
   return reinterpret_cast<clang::TargetInfo *>(TI)->getTriple().getTriple().c_str();
 }
 
-CXString clang_TargetInfo_getTargetID(CXTargetInfo_ TI) {
-  auto ID = reinterpret_cast<clang::TargetInfo *>(TI)->getTargetID();
-  return extra::makeCXString(ID ? *ID : std::string());
-}
-
 const char *clang_TargetInfo_getDataLayoutString(CXTargetInfo_ TI) {
   return reinterpret_cast<clang::TargetInfo *>(TI)->getDataLayoutString();
 }
@@ -793,10 +782,11 @@ bool clang_TargetInfo_hasPS4DLLImportExport(CXTargetInfo_ TI) {
 }
 
 void clang_TargetInfo_adjust(CXTargetInfo_ TI, CXDiagnosticsEngine Diags,
-                             CXLangOptions Opts) {
+                             CXLangOptions Opts, CXTargetInfo_ Aux) {
   reinterpret_cast<clang::TargetInfo *>(TI)->adjust(
       *reinterpret_cast<clang::DiagnosticsEngine *>(Diags),
-      *reinterpret_cast<clang::LangOptions *>(Opts));
+      *reinterpret_cast<clang::LangOptions *>(Opts),
+      reinterpret_cast<clang::TargetInfo *>(Aux));
 }
 
 CXString clang_TargetInfo_getABI(CXTargetInfo_ TI) {

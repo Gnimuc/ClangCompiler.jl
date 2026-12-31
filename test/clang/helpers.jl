@@ -91,7 +91,6 @@ using Test
     @test f(I, "CovHelpRec")
     rd = CC.CXXRecordDecl(get_tag(f))
     @test CC.get_name(CC.get_decl_type(ctx, rd)) == "struct CovHelpRec"
-    @test CC.get_name(CC.get_decl_type(ctx, rd, rd)) == "struct CovHelpRec"  # prev's TypeForDecl set by the call above
 
     # dump(::CXXScopeSpec) via a populated scope spec
     dss = CC.CXXScopeSpec()

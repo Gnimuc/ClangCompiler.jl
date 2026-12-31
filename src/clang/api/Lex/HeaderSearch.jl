@@ -19,14 +19,32 @@ function HasIncludeAliasMap(x::AbstractHeaderSearch)
     return clang_HeaderSearch_HasIncludeAliasMap(x)
 end
 
-function getModuleHash(x::AbstractHeaderSearch)
+"""
+    getContextHash(x::AbstractHeaderSearch) -> String
+Return the context hash [`initializeModuleCachePath`](@ref) was given.
+"""
+function getContextHash(x::AbstractHeaderSearch)
     @check_ptrs x
-    return get_string(clang_HeaderSearch_getModuleHash(x))
+    return get_string(clang_HeaderSearch_getContextHash(x))
 end
 
-function getModuleCachePath(x::AbstractHeaderSearch)
+"""
+    getSpecificModuleCachePath(x::AbstractHeaderSearch) -> String
+Return the module cache path including the context hash, or an empty string before
+[`initializeModuleCachePath`](@ref) has run or when no module cache is configured.
+"""
+function getSpecificModuleCachePath(x::AbstractHeaderSearch)
     @check_ptrs x
-    return get_string(clang_HeaderSearch_getModuleCachePath(x))
+    return get_string(clang_HeaderSearch_getSpecificModuleCachePath(x))
+end
+
+"""
+    getNormalizedModuleCachePath(x::AbstractHeaderSearch) -> String
+Return the normalized module cache path, without the context hash.
+"""
+function getNormalizedModuleCachePath(x::AbstractHeaderSearch)
+    @check_ptrs x
+    return get_string(clang_HeaderSearch_getNormalizedModuleCachePath(x))
 end
 
 """
@@ -97,30 +115,13 @@ function MapHeaderToIncludeAlias(x::AbstractHeaderSearch, source::AbstractString
 end
 
 """
-    setModuleHash(x::AbstractHeaderSearch, hash::AbstractString)
-Set the hash to use for module cache paths.
+    initializeModuleCachePath(x::AbstractHeaderSearch, context_hash::AbstractString)
+Derive the module cache paths from the header search options' cache path and `context_hash`,
+which [`computeContextHash`](@ref) computes for an invocation.
 """
-function setModuleHash(x::AbstractHeaderSearch, hash::AbstractString)
+function initializeModuleCachePath(x::AbstractHeaderSearch, context_hash::AbstractString)
     @check_ptrs x
-    return clang_HeaderSearch_setModuleHash(x, hash)
-end
-
-"""
-    setModuleCachePath(x::AbstractHeaderSearch, cache_path::AbstractString)
-Set the path to the module cache.
-"""
-function setModuleCachePath(x::AbstractHeaderSearch, cache_path::AbstractString)
-    @check_ptrs x
-    return clang_HeaderSearch_setModuleCachePath(x, cache_path)
-end
-
-"""
-    header_file_size(x::AbstractHeaderSearch) -> Cuint
-Return the number of headers this search state holds `HeaderFileInfo` for.
-"""
-function header_file_size(x::AbstractHeaderSearch)
-    @check_ptrs x
-    return clang_HeaderSearch_header_file_size(x)
+    return clang_HeaderSearch_initializeModuleCachePath(x, context_hash)
 end
 
 """
@@ -167,15 +168,6 @@ Return the number of bytes this header search state has allocated.
 function getTotalMemory(x::AbstractHeaderSearch)
     @check_ptrs x
     return clang_HeaderSearch_getTotalMemory(x)
-end
-
-"""
-    setDirectoryHasModuleMap(x::AbstractHeaderSearch, dir::AbstractDirectoryEntry)
-Record that `dir` has a module map, so modules are considered when including files from it.
-"""
-function setDirectoryHasModuleMap(x::AbstractHeaderSearch, dir::AbstractDirectoryEntry)
-    @check_ptrs x dir
-    return clang_HeaderSearch_setDirectoryHasModuleMap(x, dir)
 end
 
 """
@@ -396,11 +388,12 @@ function hasModuleMap(x::AbstractHeaderSearch, filename::AbstractString, root::A
 end
 
 """
-    loadModuleMapFile(x::AbstractHeaderSearch, file::AbstractFileEntryRef,
-                      is_system::Bool) -> Bool
+    parseAndLoadModuleMapFile(x::AbstractHeaderSearch, file::AbstractFileEntryRef,
+                              is_system::Bool, implicitly_discovered::Bool=false) -> Bool
 Parse `file` as a module map and register its modules with `x`'s module map. **Returns `true`
 on FAILURE**, mirroring clang's own inverted polarity: `false` means the map was parsed now or
-had already been parsed.
+had already been parsed. `implicitly_discovered` says the map was found by header search rather
+than named by the user.
 
 This is what makes the rest of the module surface reachable — after it,
 [`lookupModule`](@ref), [`collectAllModules`](@ref) and [`findModuleForHeader`](@ref) report
@@ -416,9 +409,9 @@ unwrapped: a standalone one would have no target and no search paths.
 The map is entered into the interpreter's `SourceManager` as a new `FileID`, and any parse
 error is reported through `x`'s `DiagnosticsEngine`, so this mutates a running interpreter.
 """
-function loadModuleMapFile(x::AbstractHeaderSearch, file::AbstractFileEntryRef, is_system::Bool)
+function parseAndLoadModuleMapFile(x::AbstractHeaderSearch, file::AbstractFileEntryRef, is_system::Bool, implicitly_discovered::Bool=false)
     @check_ptrs x file
-    return clang_HeaderSearch_loadModuleMapFile(x, file, is_system)
+    return clang_HeaderSearch_parseAndLoadModuleMapFile(x, file, is_system, implicitly_discovered)
 end
 
 """
@@ -428,7 +421,7 @@ end
 Return the module named `module_name`, or a carrier holding `NULL` when none is known.
 
 The search consults `x`'s module map first, so a module registered by
-[`loadModuleMapFile`](@ref) is found whatever the configuration; only the fallback directory
+[`parseAndLoadModuleMapFile`](@ref) is found whatever the configuration; only the fallback directory
 search is gated on implicit module maps, and `allow_search=false` skips it entirely.
 `import_loc` only locates diagnostics from that fallback and may stay invalid.
 
@@ -523,7 +516,7 @@ end
 """
     collectAllModules(x::AbstractHeaderSearch) -> Vector{Module_}
 Return every top-level module `x` knows about — the only way to discover modules without
-already knowing their names, and the natural companion to [`loadModuleMapFile`](@ref).
+already knowing their names, and the natural companion to [`parseAndLoadModuleMapFile`](@ref).
 
 The order is the module map's string-map iteration order, a pure function of its insertion
 sequence, so the count walk and the fill walk agree on which module each index names. No slot
@@ -603,21 +596,19 @@ end
 dispose(x::HeaderFileInfo) = clang_HeaderFileInfo_dispose(x)
 
 """
-    getExistingFileInfo(x::AbstractHeaderSearch, file::AbstractFileEntryRef;
-                        want_external::Bool=true) -> HeaderFileInfo
+    getExistingFileInfo(x::AbstractHeaderSearch, file::AbstractFileEntryRef) -> HeaderFileInfo
 Return the `HeaderFileInfo` record for `file` if one has ever been filled in, or a carrier
 holding `NULL` when the header has not been seen. Unlike `getFileInfo` this never creates a
-record. With `want_external=false` this is `getExistingLocalFileInfo`: a record supplied
-only by an external source is reported as absent.
+record.
 
 Like `getFileInfo` this hands back an owned snapshot rather than a view into the search.
 
 This function allocates and one should call `dispose` to release the resources after using
 this object -- but only when the returned carrier is non-NULL.
 """
-function getExistingFileInfo(x::AbstractHeaderSearch, file::AbstractFileEntryRef; want_external::Bool=true)
+function getExistingFileInfo(x::AbstractHeaderSearch, file::AbstractFileEntryRef)
     @check_ptrs x file
-    return HeaderFileInfo(clang_HeaderSearch_copyExistingFileInfo(x, file, want_external))
+    return HeaderFileInfo(clang_HeaderSearch_copyExistingFileInfo(x, file))
 end
 
 """

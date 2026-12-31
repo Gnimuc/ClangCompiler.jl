@@ -175,7 +175,7 @@ CXTargetCXXABI_Kind clang_ASTContext_getCXXABIKind(CXASTContext Ctx);
 // redeclaration walk, unlike clang_ASTContext_getRawCommentForAnyRedecl. NULL when nothing is
 // attached to D -- which is the normal answer for every redeclaration but the one the comment
 // was written above. Borrowed: RawComments live in the context's arena.
-CXRawComment clang_ASTContext_getRawCommentForDeclNoCache(CXASTContext Ctx, CXDecl D);
+CXRawComment clang_ASTContext_getRawCommentNoCache(CXASTContext Ctx, CXDecl D);
 // addComment
 // getRawCommentForAnyRedecl
 
@@ -325,7 +325,7 @@ void clang_ASTContext_setPrimaryMergedDecl(CXASTContext Ctx, CXDecl D, CXDecl Pr
 void clang_ASTContext_mergeDefinitionIntoModule(CXASTContext Ctx, CXNamedDecl ND,
                                                 CXModule_ Module, bool NotifyListeners);
 
-void clang_ASTContext_deduplicateMergedDefinitonsFor(CXASTContext Ctx, CXNamedDecl ND);
+void clang_ASTContext_deduplicateMergedDefinitionsFor(CXASTContext Ctx, CXNamedDecl ND);
 
 // The additional modules the definition Def has been merged into (MARSHALLING.md §6,
 // count+index over the ArrayRef the context stores per canonical decl). The count is 0
@@ -379,9 +379,9 @@ void clang_ASTContext_addTranslationUnitDecl(CXASTContext Ctx);
 
 CXExternCContextDecl clang_ASTContext_getExternCContextDecl(CXASTContext Ctx);
 
-CXBuiltinTemplateDecl clang_ASTContext_getMakeIntegerSeqDecl(CXASTContext Ctx);
+CXBuiltinTemplateDecl clang_ASTContext_get__make_integer_seqDecl(CXASTContext Ctx);
 
-CXBuiltinTemplateDecl clang_ASTContext_getTypePackElementDecl(CXASTContext Ctx);
+CXBuiltinTemplateDecl clang_ASTContext_get__type_pack_elementDecl(CXASTContext Ctx);
 
 // setExternalSource
 // getExternalSource
@@ -572,7 +572,8 @@ CXQualType clang_ASTContext_getLValueReferenceType(CXASTContext Ctx, CXQualType 
 CXQualType clang_ASTContext_getRValueReferenceType(CXASTContext Ctx, CXQualType T);
 
 CXQualType clang_ASTContext_getMemberPointerType(CXASTContext Ctx, CXQualType T,
-                                                 CXType_ Cls);
+                                                 CXNestedNameSpecifier Qualifier,
+                                                 CXCXXRecordDecl Cls);
 
 // getVariableArrayType
 // getDependentSizedArrayType
@@ -582,15 +583,13 @@ CXQualType clang_ASTContext_getMemberPointerType(CXASTContext Ctx, CXQualType T,
 // (a fresh type node per call), matching the C++ API.
 CXQualType clang_ASTContext_getVariableArrayType(CXASTContext Ctx, CXQualType EltTy,
                                                  CXExpr NumElts, CXArraySizeModifier ASM,
-                                                 unsigned IndexTypeQuals,
-                                                 CXSourceRange_ Brackets);
+                                                 unsigned IndexTypeQuals);
 
 // Same shape as getVariableArrayType, for a dependently-sized array; also non-unique.
 CXQualType clang_ASTContext_getDependentSizedArrayType(CXASTContext Ctx, CXQualType EltTy,
                                                        CXExpr NumElts,
                                                        CXArraySizeModifier ASM,
-                                                       unsigned IndexTypeQuals,
-                                                       CXSourceRange_ Brackets);
+                                                       unsigned IndexTypeQuals);
 
 // The APInt size is built inside the shim from `Size` at the target's size_t
 // width; SizeExpr is always null.
@@ -654,30 +653,27 @@ CXQualType clang_ASTContext_getFunctionType(CXASTContext Ctx, CXQualType ResultT
 CXQualType clang_ASTContext_adjustStringLiteralBaseType(CXASTContext Ctx,
                                                         CXQualType StrLTy);
 
-CXQualType clang_ASTContext_getTypeDeclType(CXASTContext Ctx, CXTypeDecl Decl,
-                                            CXTypeDecl PrevDecl);
+CXQualType clang_ASTContext_getTypeDeclType(CXASTContext Ctx, CXTypeDecl Decl);
 
 // PRECONDITION (documented in the Julia wrapper; the C API exposes no cheap proxy for
-// it): Found's target declaration must be a TypeDecl — clang casts it unchecked — and
+// it): D's target declaration must be a TypeDecl — clang casts it unchecked — and
 // Underlying must be unqualified and canonically identical to that declaration's type,
-// both of which clang asserts.
-CXQualType clang_ASTContext_getUsingType(CXASTContext Ctx, CXUsingShadowDecl Found,
-                                         CXQualType Underlying);
+// both of which clang asserts. A null Underlying takes the target declaration's own type.
+CXQualType clang_ASTContext_getUsingType(CXASTContext Ctx, CXElaboratedTypeKeyword Keyword,
+                                         CXNestedNameSpecifier Qualifier,
+                                         CXUsingShadowDecl D, CXQualType Underlying);
 
-CXQualType clang_ASTContext_getTypedefType(CXASTContext Ctx, CXTypedefNameDecl Decl,
-                                           CXQualType Underlying);
-
-CXQualType clang_ASTContext_getRecordType(CXASTContext Ctx, CXRecordDecl Decl);
-
-CXQualType clang_ASTContext_getEnumType(CXASTContext Ctx, CXEnumDecl Decl);
+CXQualType clang_ASTContext_getTypedefType(CXASTContext Ctx,
+                                           CXElaboratedTypeKeyword Keyword,
+                                           CXNestedNameSpecifier Qualifier,
+                                           CXTypedefNameDecl Decl, CXQualType Underlying);
 
 // Builds (and caches on the declaration) the UnresolvedUsingType of a dependent
 // `using typename T::x;` declaration.
 CXQualType clang_ASTContext_getUnresolvedUsingType(CXASTContext Ctx,
-                                                   CXUnresolvedUsingTypenameDecl Decl);
-
-CXQualType clang_ASTContext_getInjectedClassNameType(CXASTContext Ctx, CXCXXRecordDecl Decl,
-                                                     CXQualType TST);
+                                                   CXElaboratedTypeKeyword Keyword,
+                                                   CXNestedNameSpecifier Qualifier,
+                                                   CXUnresolvedUsingTypenameDecl D);
 
 // getAttributedType
 
@@ -697,7 +693,7 @@ CXQualType clang_ASTContext_getSubstTemplateTypeParmType(CXASTContext Ctx,
                                                          CXQualType Replacement,
                                                          CXDecl AssociatedDecl,
                                                          unsigned Index, bool HasPackIndex,
-                                                         unsigned PackIndex);
+                                                         unsigned PackIndex, bool Final);
 
 // PRECONDITION: ArgPack must be a TemplateArgument of kind Pack, and every element of the
 // pack must be a Type argument — clang reads the pack size unchecked and asserts the
@@ -713,14 +709,16 @@ CXQualType clang_ASTContext_getTemplateTypeParmType(CXASTContext Ctx, unsigned D
                                                     unsigned Index, bool ParameterPack,
                                                     CXTemplateTypeParmDecl ParmDecl);
 
-// `Args` is a (handle-buffer, count) pair of CXTemplateArgument encodings
-// (each handle is dereferenced — the buffer is handles, not a contiguous
-// value array). `Underlying` may be null; it is only consulted for alias
-// templates.
+// `SpecifiedArgs` and `CanonicalArgs` are (handle-buffer, count) pairs of
+// CXTemplateArgument encodings (each handle is dereferenced — the buffer is
+// handles, not a contiguous value array). `CanonicalArgs` may be empty, in which
+// case clang canonicalizes the specified ones itself. `Underlying` may be null; it
+// is only consulted for alias templates.
 CXQualType clang_ASTContext_getTemplateSpecializationType(
-    CXASTContext Ctx, CXTemplateName T, const CXTemplateArgument *Args,
-    unsigned NumArgs, CXQualType Underlying);
-
+    CXASTContext Ctx, CXElaboratedTypeKeyword Keyword, CXTemplateName T,
+    const CXTemplateArgument *SpecifiedArgs, unsigned NumSpecifiedArgs,
+    const CXTemplateArgument *CanonicalArgs, unsigned NumCanonicalArgs,
+    CXQualType Underlying);
 
 // PRECONDITION: T and every argument must already be canonical — this entry point builds
 // the canonical node directly and does not canonicalise its inputs. Restated as an @assert
@@ -730,7 +728,8 @@ CXQualType clang_ASTContext_getTemplateSpecializationType(
 // heap-boxed CXTemplateArgument encodings (MARSHALLING.md §11), like
 // clang_ASTContext_getTemplateSpecializationType above.
 CXQualType clang_ASTContext_getCanonicalTemplateSpecializationType(
-    CXASTContext Ctx, CXTemplateName T, const CXTemplateArgument *Args, unsigned NumArgs);
+    CXASTContext Ctx, CXElaboratedTypeKeyword Keyword, CXTemplateName T,
+    const CXTemplateArgument *CanonicalArgs, unsigned NumCanonicalArgs);
 // getTemplateSpecializationType (TemplateArgumentLoc overload)
 
 // The TypeSourceInfo for T<Args...>: the type itself plus the written locations, with the
@@ -742,18 +741,16 @@ CXQualType clang_ASTContext_getCanonicalTemplateSpecializationType(
 // refuses to compute here. All three are restated as @asserts in the Julia layer.
 // ASTContext-arena memory (no dispose).
 CXTypeSourceInfo clang_ASTContext_getTemplateSpecializationTypeInfo(
-    CXASTContext Ctx, CXTemplateName T, CXSourceLocation_ TLoc,
-    CXTemplateArgumentListInfo Args, CXQualType Canon);
+    CXASTContext Ctx, CXElaboratedTypeKeyword Keyword,
+    CXSourceLocation_ ElaboratedKeywordLoc, CXNestedNameSpecifierLoc QualifierLoc,
+    CXSourceLocation_ TemplateKeywordLoc, CXTemplateName T, CXSourceLocation_ TLoc,
+    CXTemplateArgumentListInfo SpecifiedArgs, const CXTemplateArgument *CanonicalArgs,
+    unsigned NumCanonicalArgs, CXQualType Canon);
 
 CXQualType clang_ASTContext_getParenType(CXASTContext Ctx, CXQualType NamedType);
 
 CXQualType clang_ASTContext_getMacroQualifiedType(CXASTContext Ctx, CXQualType UnderlyingTy,
                                                   CXIdentifierInfo MacroII);
-
-CXQualType clang_ASTContext_getElaboratedType(CXASTContext Ctx,
-                                              CXElaboratedTypeKeyword Keyword,
-                                              CXNestedNameSpecifier NNS,
-                                              CXQualType NamedType, CXTagDecl OwnedTagDecl);
 
 // NumExpansions crosses as (bool HasNumExpansions, unsigned NumExpansions)
 // (MARSHALLING.md, section 8): pass HasNumExpansions=false for a disengaged optional.
@@ -770,16 +767,7 @@ CXQualType clang_ASTContext_getPackExpansionType(CXASTContext Ctx, CXQualType Pa
 CXQualType clang_ASTContext_getDependentNameType(CXASTContext Ctx,
                                                  CXElaboratedTypeKeyword Keyword,
                                                  CXNestedNameSpecifier NNS,
-                                                 CXIdentifierInfo Name, CXQualType Canon);
-
-// Build the dependent type `Keyword NNS::Name<Args...>` — the node behind
-// `typename T::template X<int>` and its relatives. Args is a (buffer, count) pair of
-// heap-boxed CXTemplateArgument encodings, each handle dereferenced the way
-// clang_ASTContext_getTemplateSpecializationType does (MARSHALLING.md §11). Only the
-// ArrayRef<TemplateArgument> overload is wrapped, not the TemplateArgumentLoc one.
-CXQualType clang_ASTContext_getDependentTemplateSpecializationType(
-    CXASTContext Ctx, CXElaboratedTypeKeyword Keyword, CXNestedNameSpecifier NNS,
-    CXIdentifierInfo Name, const CXTemplateArgument *Args, unsigned NumArgs);
+                                                 CXIdentifierInfo Name);
 
 // PRECONDITION: ParamDecl must be a template parameter (TemplateTypeParmDecl,
 // NonTypeTemplateParmDecl or TemplateTemplateParmDecl); clang cast<>s it unchecked.
@@ -833,17 +821,16 @@ CXQualType clang_ASTContext_getUnaryTransformType(CXASTContext Ctx, CXQualType B
                                                   CXQualType UnderlyingType,
                                                   CXUTTKind UKind);
 
-// C++11 deduced `auto`. A null DeducedType builds the undeduced `auto` placeholder;
+// C++11 deduced `auto`. DeducedAsType is what `auto` stands for and is null unless DK is
+// CXDeducedKind_Deduced;
 // TypeConstraintConcept may be NULL (an unconstrained `auto`), and TypeConstraintArgs is a
 // (handle-buffer, count) pair of CXTemplateArgument encodings (MARSHALLING.md §11), each
 // handle dereferenced like clang_ASTContext_getTemplateSpecializationType does.
-// PRECONDITION: IsPack is only meaningful together with IsDependent (a pack `auto` is
-// inherently dependent); restated as an @assert in the Julia layer.
-CXQualType clang_ASTContext_getAutoType(CXASTContext Ctx, CXQualType DeducedType,
-                                        CXAutoTypeKeyword Keyword, bool IsDependent,
-                                        bool IsPack, CXConceptDecl TypeConstraintConcept,
+CXQualType clang_ASTContext_getAutoType(CXASTContext Ctx, CXDeducedKind DK,
+                                        CXQualType DeducedAsType, CXAutoTypeKeyword Keyword,
+                                        CXTemplateDecl TypeConstraintConcept,
                                         const CXTemplateArgument *TypeConstraintArgs,
-                                        unsigned NumArgs);
+                                        unsigned NumTypeConstraintArgs);
 
 CXQualType clang_ASTContext_getAutoDeductType(CXASTContext Ctx);
 
@@ -851,12 +838,16 @@ CXQualType clang_ASTContext_getAutoRRefDeductType(CXASTContext Ctx);
 
 CXQualType clang_ASTContext_getUnconstrainedType(CXASTContext Ctx, CXQualType T);
 
-CXQualType clang_ASTContext_getDeducedTemplateSpecializationType(CXASTContext Ctx,
-                                                                 CXTemplateName Template,
-                                                                 CXQualType DeducedType,
-                                                                 bool IsDependent);
+CXQualType clang_ASTContext_getDeducedTemplateSpecializationType(
+    CXASTContext Ctx, CXDeducedKind DK, CXQualType DeducedAsType,
+    CXElaboratedTypeKeyword Keyword, CXTemplateName Template);
 
-CXQualType clang_ASTContext_getTagDeclType(CXASTContext Ctx, CXTagDecl Decl);
+CXQualType clang_ASTContext_getTagType(CXASTContext Ctx, CXElaboratedTypeKeyword Keyword,
+                                       CXNestedNameSpecifier Qualifier, CXTagDecl TD,
+                                       bool OwnsTag);
+
+// The type of a class, union or enumeration with no keyword or qualifier attached.
+CXQualType clang_ASTContext_getCanonicalTagType(CXASTContext Ctx, CXTagDecl TD);
 
 // getSizeType
 // getSignedSizeType
@@ -947,9 +938,9 @@ CXQualType clang_ASTContext_getNSIntegerType(CXASTContext Ctx);
 
 CXIdentifierInfo clang_ASTContext_getBoolName(CXASTContext Ctx);
 
-CXIdentifierInfo clang_ASTContext_getMakeIntegerSeqName(CXASTContext Ctx);
+CXIdentifierInfo clang_ASTContext_get__make_integer_seqName(CXASTContext Ctx);
 
-CXIdentifierInfo clang_ASTContext_getTypePackElementName(CXASTContext Ctx);
+CXIdentifierInfo clang_ASTContext_get__type_pack_elementName(CXASTContext Ctx);
 
 CXQualType clang_ASTContext_getObjCInstanceType(CXASTContext Ctx);
 
@@ -1117,7 +1108,8 @@ CXTemplateName clang_ASTContext_getQualifiedTemplateName(CXASTContext Ctx,
 
 CXTemplateName clang_ASTContext_getDependentTemplateName(CXASTContext Ctx,
                                                          CXNestedNameSpecifier NNS,
-                                                         CXIdentifierInfo Name);
+                                                         CXIdentifierInfo Name,
+                                                         bool HasTemplateKeyword);
 
 // CXTemplateName clang_ASTContext_getSubstTemplateTemplateParm(
 //     CXASTContext Ctx, CXTemplateTemplateParmDecl param, CXTemplateName replacement);
@@ -1126,10 +1118,9 @@ CXTemplateName clang_ASTContext_getDependentTemplateName(CXASTContext Ctx,
 
 // Same optional-pack-index flattening as clang_ASTContext_getSubstTemplateTypeParmType
 // (MARSHALLING.md §8), and the same documented AssociatedDecl/Index precondition.
-CXTemplateName
-clang_ASTContext_getSubstTemplateTemplateParm(CXASTContext Ctx, CXTemplateName Replacement,
-                                              CXDecl AssociatedDecl, unsigned Index,
-                                              bool HasPackIndex, unsigned PackIndex);
+CXTemplateName clang_ASTContext_getSubstTemplateTemplateParm(
+    CXASTContext Ctx, CXTemplateName Replacement, CXDecl AssociatedDecl, unsigned Index,
+    bool HasPackIndex, unsigned PackIndex, bool Final);
 
 // PRECONDITION: ArgPack must be a TemplateArgument of kind Pack — the storage reads its
 // pack size and element pointer unchecked. Restated as an @assert in the Julia layer.
@@ -1158,12 +1149,6 @@ CXQualType clang_ASTContext_GetBuiltinType(CXASTContext Ctx, unsigned ID,
 CXQualifiers_GC clang_ASTContext_getObjCGCAttrKind(CXASTContext Ctx, CXQualType Ty);
 
 bool clang_ASTContext_areCompatibleVectorTypes(CXASTContext Ctx, CXQualType FirstVec,
-                                               CXQualType SecondVec);
-
-bool clang_ASTContext_areCompatibleSveTypes(CXASTContext Ctx, CXQualType FirstVec,
-                                            CXQualType SecondVec);
-
-bool clang_ASTContext_areLaxCompatibleSveTypes(CXASTContext Ctx, CXQualType FirstVec,
                                                CXQualType SecondVec);
 
 bool clang_ASTContext_areCompatibleRVVTypes(CXASTContext Ctx, CXQualType FirstType,
@@ -1362,15 +1347,9 @@ bool clang_ASTContext_hasSimilarType(CXASTContext Ctx, CXQualType T1, CXQualType
 
 bool clang_ASTContext_hasCvrSimilarType(CXASTContext Ctx, CXQualType T1, CXQualType T2);
 
-CXNestedNameSpecifier
-clang_ASTContext_getCanonicalNestedNameSpecifier(CXASTContext Ctx,
-                                                 CXNestedNameSpecifier NNS);
-
-
 CXCallingConv_ clang_ASTContext_getDefaultCallingConvention(CXASTContext Ctx,
                                                             bool IsVariadic,
-                                                            bool IsCXXMethod,
-                                                            bool IsBuiltin);
+                                                            bool IsCXXMethod);
 
 CXTemplateName clang_ASTContext_getCanonicalTemplateName(CXASTContext Ctx,
                                                          CXTemplateName TemplateName);

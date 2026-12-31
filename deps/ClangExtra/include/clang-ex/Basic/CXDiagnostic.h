@@ -17,8 +17,6 @@ unsigned clang_DiagnosticConsumer_getNumWarnings(CXDiagnosticConsumer DC);
 
 void clang_DiagnosticConsumer_clear(CXDiagnosticConsumer DC);
 
-void clang_DiagnosticConsumer_finish(CXDiagnosticConsumer DC);
-
 bool clang_DiagnosticConsumer_IncludeInDiagnosticCounts(CXDiagnosticConsumer DC);
 
 CXDiagnosticConsumer clang_IgnoringDiagConsumer_create(void);
@@ -236,6 +234,9 @@ void clang_DiagnosticsEngine_Clear(CXDiagnosticsEngine DE);
 
 const char *clang_DiagnosticsEngine_getFlagValue(CXDiagnosticsEngine DE);
 
+// DO is borrowed by reference and must outlive the engine. The engine comes back holding
+// the caller's own reference, so lending it to a CompilerInstance or an ASTUnit cannot free
+// it.
 CXDiagnosticsEngine clang_DiagnosticsEngine_create(CXDiagnosticIDs ID,
                                                    CXDiagnosticOptions DO,
                                                    CXDiagnosticConsumer DC,
@@ -346,7 +347,7 @@ void clang_FixItHint_dispose(CXFixItHint H);
 // mirrors clang::DiagnosticsEngine::ArgumentKind (clang/Basic/Diagnostic.h).
 // Synced by static_assert in lib/Basic/CXEnumSync.cpp.
 typedef enum CXDiagnosticsEngine_ArgumentKind {
-  CXDiagnosticsEngine_ak_std_string = 0,
+  CXDiagnosticsEngine_ak_std_string,
   CXDiagnosticsEngine_ak_c_string,
   CXDiagnosticsEngine_ak_sint,
   CXDiagnosticsEngine_ak_uint,
@@ -360,7 +361,9 @@ typedef enum CXDiagnosticsEngine_ArgumentKind {
   CXDiagnosticsEngine_ak_nestednamespec,
   CXDiagnosticsEngine_ak_declcontext,
   CXDiagnosticsEngine_ak_qualtype_pair,
-  CXDiagnosticsEngine_ak_attr
+  CXDiagnosticsEngine_ak_attr,
+  CXDiagnosticsEngine_ak_expr,
+  CXDiagnosticsEngine_ak_attr_info
 } CXDiagnosticsEngine_ArgumentKind;
 
 // DiagnosticBuilder

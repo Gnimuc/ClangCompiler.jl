@@ -7,7 +7,7 @@
 LLVM_CLANG_C_EXTERN_C_BEGIN
 
 typedef enum CXLangAS : unsigned {
-  CXLangAS_Default = 0,
+  CXLangAS_Default,
   CXLangAS_opencl_global,
   CXLangAS_opencl_local,
   CXLangAS_opencl_constant,
@@ -28,6 +28,11 @@ typedef enum CXLangAS : unsigned {
   CXLangAS_ptr64,
   CXLangAS_hlsl_groupshared,
   CXLangAS_hlsl_constant,
+  CXLangAS_hlsl_private,
+  CXLangAS_hlsl_device,
+  CXLangAS_hlsl_input,
+  CXLangAS_hlsl_output,
+  CXLangAS_hlsl_push_constant,
   CXLangAS_wasm_funcref,
   CXLangAS_FirstTargetAddressSpace
 } CXLangAS;

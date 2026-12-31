@@ -65,33 +65,13 @@ function create_parser(args=String[]; language::Symbol=:cxx, version=JLLEnvs.GCC
     is_cxx = is_cxx_language(language)
     default_args = get_default_args(; is_cxx, version, triple)
 
-    ci = CompilerInstance()
-    setShowColors(ci, false)
-    createDiagnostics(ci)
-    diag = getDiagnostics(ci)
     # `-fincremental-extensions` is what makes the lexer end each buffer with a marker token
     # rather than a hard EOF, so the parser can be handed another one afterwards.
-    all_args = [default_args..., args..., "-x", SOURCE_LANGUAGES[language], "-Xclang", "-fincremental-extensions"]
+    all_args = String[default_args..., args..., "-x", SOURCE_LANGUAGES[language], "-Xclang", "-fincremental-extensions"]
     # The driver needs an input name to build a job for; nothing ever opens it, because the
     # main file is installed below from an empty buffer.
-    setInvocation(ci, createFromCommandLine("<<< inputs >>>", all_args, diag))
-    # The driver reported a rejected argument into `diag`, and `diag` is about to be replaced --
-    # so this is the only moment such an error is observable at all. Unchecked it disappears and
-    # the caller gets a parser built from a partially-parsed invocation, which is the failure
-    # the rebuild below would otherwise introduce while fixing another. clang's own cc1_main
-    # abandons the compilation here for the same reason.
-    nerr = getNumErrors(diag)
-    if nerr > 0
-        dispose(ci)
-        throw(ArgumentError("clang rejected the compiler arguments ($nerr error(s) reported above)"))
-    end
-    # Twice, and both are needed. `createDiagnostics` builds the engine from the instance's
-    # CURRENT DiagnosticOptions, and before `setInvocation` those are the defaults -- so the
-    # first engine exists only to give the driver above somewhere to report a bad command line,
-    # and an engine kept from that point ignores every `-W`/`-Werror` in `args`. Rebuilding here
-    # is what clang's own `cc1_main` does for the same reason: parse argv with a throwaway
-    # engine, then make the real one from what the parse produced. The first engine is
-    # refcounted and released with its client.
+    ci = CompilerInstance(create_invocation("<<< inputs >>>", all_args))
+    setShowColors(ci, false)
     createDiagnostics(ci)
     setTargetAndLangOpts(ci)
     createFileManager(ci)

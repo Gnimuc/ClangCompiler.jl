@@ -914,12 +914,17 @@ function BuildExtVectorType(x::AbstractSema, ty::AbstractQualType, array_size::A
 end
 
 """
-    BuildMemberPointerType(x::AbstractSema, ty, cls, loc, entity=DeclarationName(C_NULL)) -> QualType
-Build a pointer to the member `ty` of the class type `cls`.
+    BuildMemberPointerType(x::AbstractSema, ty, ss::AbstractCXXScopeSpec, cls::AbstractCXXRecordDecl, loc, entity=DeclarationName(C_NULL)) -> QualType
+Build a pointer to the member `ty` of the class `cls`, which `ss` is the written qualifier of.
+
+`cls` may hold `NULL`, in which case the class is the one `ss` names, and `ss` may be unset when
+`cls` is given; one of the two has to say. A null `QualType` comes back when Sema rejects the
+type.
 """
-function BuildMemberPointerType(x::AbstractSema, ty::AbstractQualType, cls::AbstractQualType, loc::SourceLocation, entity::DeclarationName=DeclarationName(C_NULL))
-    @check_ptrs x ty cls
-    return QualType(clang_Sema_BuildMemberPointerType(x, ty, cls, loc, entity))
+function BuildMemberPointerType(x::AbstractSema, ty::AbstractQualType, ss::AbstractCXXScopeSpec, cls::AbstractCXXRecordDecl, loc::SourceLocation, entity::DeclarationName=DeclarationName(C_NULL))
+    @check_ptrs x ty ss
+    @assert cls.ptr != C_NULL || isValid(ss) "the class must be given, or named by the scope specifier"
+    return QualType(clang_Sema_BuildMemberPointerType(x, ty, ss, cls, loc, entity))
 end
 
 """
@@ -1052,18 +1057,19 @@ function CreateBuiltinBinOp(x::AbstractSema, op_loc::SourceLocation, opc::CXBina
 end
 
 """
-    BuildInitList(x::AbstractSema, lbrace_loc, inits, rbrace_loc)
-Build a syntactic `InitListExpr` over `inits`.
+    BuildInitList(x::AbstractSema, lbrace_loc, inits, rbrace_loc, is_explicit::Bool=true)
+Build a syntactic `InitListExpr` over `inits`. `is_explicit` says the braces were written in
+the source rather than made up by the compiler.
 
 The resulting node has the placeholder type `void` until initialization sequences give it a
 real one, matching `clang::Sema::BuildInitList`. Return `nothing` when Sema rejected an
 initializer.
 """
-function BuildInitList(x::AbstractSema, lbrace_loc::SourceLocation, inits::AbstractVector{<:AbstractExpr}, rbrace_loc::SourceLocation)
+function BuildInitList(x::AbstractSema, lbrace_loc::SourceLocation, inits::AbstractVector{<:AbstractExpr}, rbrace_loc::SourceLocation, is_explicit::Bool=true)
     @check_ptrs x
     ptrs = CXExpr[Base.unsafe_convert(CXExpr, e) for e in inits]
     invalid = Ref{Bool}(false)
-    e = clang_Sema_BuildInitList(x, lbrace_loc, ptrs, length(ptrs), rbrace_loc, invalid)
+    e = clang_Sema_BuildInitList(x, lbrace_loc, ptrs, length(ptrs), rbrace_loc, is_explicit, invalid)
     return invalid[] ? nothing : Expr_(e)
 end
 
@@ -1229,25 +1235,33 @@ function DeclareGlobalNewDelete(x::AbstractSema)
 end
 
 """
-    FindUsualDeallocationFunction(x::AbstractSema, loc, can_provide_size, overaligned, name) -> FunctionDecl
+    FindUsualDeallocationFunction(x::AbstractSema, loc, can_provide_size, overaligned, name, diagnose=true) -> FunctionDecl
 The usual deallocation function named `name`, which is an operator name built with
 `getCXXOperatorName(getDeclarationNames(ctx), CXOverloadedOperatorKind_OO_Delete)` or its
 array form. The global `operator new`/`operator delete` set is declared first. The returned
-carrier holds NULL when no overload is viable.
+carrier holds NULL when no overload is viable. `diagnose` says whether to report problems at
+`loc`.
 """
-function FindUsualDeallocationFunction(x::AbstractSema, loc::SourceLocation, can_provide_size::Bool, overaligned::Bool, name::DeclarationName)
+function FindUsualDeallocationFunction(x::AbstractSema, loc::SourceLocation, can_provide_size::Bool, overaligned::Bool, name::DeclarationName, diagnose::Bool=true)
     @check_ptrs x
-    return FunctionDecl(clang_Sema_FindUsualDeallocationFunction(x, loc, can_provide_size, overaligned, name))
+    return FunctionDecl(clang_Sema_FindUsualDeallocationFunction(x, loc, can_provide_size, overaligned, name, diagnose))
 end
 
 """
-    FindDeallocationFunctionForDestructor(x::AbstractSema, loc::SourceLocation, rd) -> FunctionDecl
+    FindDeallocationFunctionForDestructor(x::AbstractSema, loc::SourceLocation, rd, name::DeclarationName; diagnose::Bool=true, look_for_global::Bool=false) -> FunctionDecl
 The `operator delete` that a destructor of `rd` would call. The returned carrier holds NULL
-when none is viable; an ambiguous class-level `operator delete` is diagnosed at `loc`.
+when none is viable. `name` is the operator name to look up, built with
+`getCXXOperatorName(getDeclarationNames(ctx), CXOverloadedOperatorKind_OO_Delete)` or its array
+form.
+
+`diagnose` says whether an ambiguous class-level `operator delete` is reported at `loc`.
+`look_for_global` skips the class and answers the usual global function. `rd` must have a
+definition.
 """
-function FindDeallocationFunctionForDestructor(x::AbstractSema, loc::SourceLocation, rd::AbstractCXXRecordDecl)
-    @check_ptrs x rd
-    return FunctionDecl(clang_Sema_FindDeallocationFunctionForDestructor(x, loc, rd))
+function FindDeallocationFunctionForDestructor(x::AbstractSema, loc::SourceLocation, rd::AbstractCXXRecordDecl, name::DeclarationName; diagnose::Bool=true, look_for_global::Bool=false)
+    @check_ptrs x rd name
+    @assert hasDefinition(rd) "the class must have a definition"
+    return FunctionDecl(clang_Sema_FindDeallocationFunctionForDestructor(x, loc, rd, diagnose, look_for_global, name))
 end
 
 """
@@ -2037,13 +2051,13 @@ function CheckBooleanCondition(x::AbstractSema, loc::SourceLocation, e::Abstract
 end
 
 """
-    VerifyIntegerConstantExpression(x::AbstractSema, e, can_fold=CXAllowFoldKind_NoFold) -> Union{Nothing,Expr_}
+    VerifyIntegerConstantExpression(x::AbstractSema, e, can_fold=CXAllowFoldKind_No) -> Union{Nothing,Expr_}
 Verify that `e` is an integral constant expression, returning it (possibly converted) on
-success and `nothing` on failure, which is diagnosed. `CXAllowFoldKind_AllowFold` downgrades
+success and `nothing` on failure, which is diagnosed. `CXAllowFoldKind_Allow` downgrades
 a foldable non-constant expression to a warning. The value itself is not returned — read it
 with [`EvaluateAsInt`](@ref) on the result.
 """
-function VerifyIntegerConstantExpression(x::AbstractSema, e::AbstractExpr, can_fold::CXAllowFoldKind=CXAllowFoldKind_NoFold)
+function VerifyIntegerConstantExpression(x::AbstractSema, e::AbstractExpr, can_fold::CXAllowFoldKind=CXAllowFoldKind_No)
     @check_ptrs x e
     invalid = Ref{Bool}(false)
     r = clang_Sema_VerifyIntegerConstantExpression(x, e, can_fold, invalid)
@@ -2770,16 +2784,26 @@ function IsQualificationConversion(x::AbstractSema, from_ty::QualType, to_ty::Qu
 end
 
 """
-    IsFunctionConversion(x::AbstractSema, from_ty::QualType, to_ty::QualType)
-        -> (Bool, QualType)
+    IsFunctionConversion(x::AbstractSema, from_ty::QualType, to_ty::QualType) -> Bool
 Return whether `from_ty` converts to `to_ty` by a function-pointer conversion (dropping
-`noexcept`, adding a parameter's default arguments, ...), together with the type it
-converts to. The second element is a null `QualType` when the answer is false.
+`noexcept`, adding a parameter's default arguments, ...). [`TryFunctionConversion`](@ref) also
+answers the converted type.
 """
 function IsFunctionConversion(x::AbstractSema, from_ty::QualType, to_ty::QualType)
     @check_ptrs x from_ty to_ty
+    return clang_Sema_IsFunctionConversion(x, from_ty, to_ty)
+end
+
+"""
+    TryFunctionConversion(x::AbstractSema, from_ty::QualType, to_ty::QualType)
+        -> (Bool, QualType)
+Return [`IsFunctionConversion`](@ref)'s answer together with the type `from_ty` converts to.
+The second element is a null `QualType` when the answer is false.
+"""
+function TryFunctionConversion(x::AbstractSema, from_ty::QualType, to_ty::QualType)
+    @check_ptrs x from_ty to_ty
     result = Ref{CXQualType}(C_NULL)
-    ok = clang_Sema_IsFunctionConversion(x, from_ty, to_ty, result)
+    ok = clang_Sema_TryFunctionConversion(x, from_ty, to_ty, result)
     return ok, QualType(result[])
 end
 
@@ -3894,7 +3918,7 @@ end
 """
     GetFormatStringType(attr::AbstractFormatAttr) -> CXFormatStringType
 Which format-string dialect `attr` names, decoded from its type identifier;
-`CXFormatStringType_FST_Unknown` for a spelling clang does not recognise.
+`CXFormatStringType_Unknown` for a spelling clang does not recognise.
 
 This wraps a static member of `clang::Sema` and therefore takes no `Sema` receiver.
 """
@@ -4588,16 +4612,6 @@ function isInvalid(x::AbstractInstantiatingTemplate)
 end
 
 """
-    isAlreadyInstantiating(x::AbstractInstantiatingTemplate) -> Bool
-Return whether some surrounding active instantiation is already instantiating this same
-specialization.
-"""
-function isAlreadyInstantiating(x::AbstractInstantiatingTemplate)
-    @check_ptrs x
-    return clang_InstantiatingTemplate_isAlreadyInstantiating(x)
-end
-
-"""
     SubstTypeSourceInfo(x::AbstractSema, t::AbstractTypeSourceInfo, template_args, loc,
                         entity=DeclarationName(C_NULL), allow_deduced_tst=false) -> TypeSourceInfo
 Rebuild `t` with `template_args` substituted for the template parameters it mentions,
@@ -5114,13 +5128,13 @@ end
 Apply the default argument promotions to `e` as an argument passed through an ellipsis. `fd`
 is the callee whose ellipsis `e` is passed through and may be `nothing`.
 
-`e`'s type must not be `CXVarArgKind_VAK_Undefined` for a variadic call: clang does not
+`e`'s type must not be `CXVarArgKind_Undefined` for a variadic call: clang does not
 promote such an operand at all, it rewrites it into a call to `__builtin_trap` through a
 parser action that needs a live translation-unit scope.
 """
 function DefaultVariadicArgumentPromotion(x::AbstractSema, e::AbstractExpr, ct::CXVariadicCallType, fd::Union{Nothing,AbstractFunctionDecl}=nothing)
     @check_ptrs x e
-    @assert isValidVarArgType(x, getType(e)) != CXVarArgKind_VAK_Undefined "the operand's type must be valid for a variadic call"
+    @assert isValidVarArgType(x, getType(e)) != CXVarArgKind_Undefined "the operand's type must be valid for a variadic call"
     d = fd === nothing ? CXFunctionDecl(C_NULL) : Base.unsafe_convert(CXFunctionDecl, fd)
     invalid = Ref{Bool}(false)
     r = clang_Sema_DefaultVariadicArgumentPromotion(x, e, ct, d, invalid)
@@ -5164,14 +5178,14 @@ function prepareVectorSplat(x::AbstractSema, vector_ty::QualType, splatted::Abst
 end
 
 """
-    SpecialMemberIsTrivial(x::AbstractSema, md::AbstractCXXMethodDecl, csm::CXCXXSpecialMember, tah=CXTrivialABIHandling_TAH_IgnoreTrivialABI, diagnose::Bool=false) -> Bool
+    SpecialMemberIsTrivial(x::AbstractSema, md::AbstractCXXMethodDecl, csm::CXCXXSpecialMember, tah=CXTrivialABIHandling_IgnoreTrivialABI, diagnose::Bool=false) -> Bool
 Return whether `md` is a trivial `csm` of its class.
 
 `csm` must name a special member and `md` must not be user-provided — clang asserts both.
 `diagnose` reports why a non-trivial member is non-trivial through Sema's
 `DiagnosticsEngine`; the default `false` makes the call a pure query.
 """
-function SpecialMemberIsTrivial(x::AbstractSema, md::AbstractCXXMethodDecl, csm::CXCXXSpecialMember, tah::CXTrivialABIHandling=CXTrivialABIHandling_TAH_IgnoreTrivialABI, diagnose::Bool=false)
+function SpecialMemberIsTrivial(x::AbstractSema, md::AbstractCXXMethodDecl, csm::CXCXXSpecialMember, tah::CXTrivialABIHandling=CXTrivialABIHandling_IgnoreTrivialABI, diagnose::Bool=false)
     @check_ptrs x md
     @assert csm != CXCXXSpecialMember_CXXInvalid "csm must name a special member"
     @assert !isUserProvided(md) "the member must not be user-provided"
@@ -5356,7 +5370,7 @@ Return which flavour of variadic call an argument promotion through `proto` belo
 
 `fd` is the callee declaration when one is known and `fn` the callee expression; clang tests
 both for null itself, so either may be left out. A non-variadic `proto` answers
-`CXVariadicCallType_VariadicDoesNotApply` before either is consulted.
+`CXVariadicCallType_DoesNotApply` before either is consulted.
 """
 function getVariadicCallType(x::AbstractSema, proto::AbstractFunctionProtoType, fd::Union{Nothing,AbstractFunctionDecl}=nothing, fn::Union{Nothing,AbstractExpr}=nothing)
     @check_ptrs x proto
@@ -5587,18 +5601,18 @@ end
 # inserted, or `nothing` when the operands are ill-formed — which clang diagnoses at `loc`.
 
 """
-    CheckMultiplyDivideOperands(x::AbstractSema, lhs, rhs, loc::SourceLocation, is_comp_assign::Bool=false, is_divide::Bool=false) -> Union{Nothing,Tuple{QualType,Expr_,Expr_}}
-Type-check the operands of `*` or `/`, returning the result type and the two converted
-operands. `is_divide` selects the division-specific diagnostics; `is_comp_assign` says the
-caller is checking `*=` or `/=` rather than the plain operator.
+    CheckMultiplyDivideOperands(x::AbstractSema, lhs, rhs, loc::SourceLocation, opc::CXBinaryOperatorKind) -> Union{Nothing,Tuple{QualType,Expr_,Expr_}}
+Type-check the operands of `*`, `/`, `*=` or `/=`, returning the result type and the two
+converted operands. `opc` says which of the four is being checked.
 
 Returns `nothing` when the operands are not both arithmetic, which is diagnosed at `loc`.
 """
-function CheckMultiplyDivideOperands(x::AbstractSema, lhs::AbstractExpr, rhs::AbstractExpr, loc::SourceLocation, is_comp_assign::Bool=false, is_divide::Bool=false)
+function CheckMultiplyDivideOperands(x::AbstractSema, lhs::AbstractExpr, rhs::AbstractExpr, loc::SourceLocation, opc::CXBinaryOperatorKind)
     @check_ptrs x lhs rhs
+    @assert opc in (CXBinaryOperatorKind_BO_Mul, CXBinaryOperatorKind_BO_Div, CXBinaryOperatorKind_BO_MulAssign, CXBinaryOperatorKind_BO_DivAssign) "opc must be a multiplication or a division"
     lhs_io = Ref{CXExpr}(Base.unsafe_convert(CXExpr, lhs))
     rhs_io = Ref{CXExpr}(Base.unsafe_convert(CXExpr, rhs))
-    t = clang_Sema_CheckMultiplyDivideOperands(x, lhs_io, rhs_io, loc, is_comp_assign, is_divide)
+    t = clang_Sema_CheckMultiplyDivideOperands(x, lhs_io, rhs_io, loc, opc)
     (t == C_NULL || lhs_io[] == C_NULL || rhs_io[] == C_NULL) && return nothing
     return QualType(t), Expr_(lhs_io[]), Expr_(rhs_io[])
 end
@@ -5640,7 +5654,7 @@ function CheckAdditionOperands(x::AbstractSema, lhs::AbstractExpr, rhs::Abstract
 end
 
 """
-    CheckSubtractionOperands(x::AbstractSema, lhs, rhs, loc::SourceLocation, is_comp_assign::Bool=false) -> Union{Nothing,Tuple{QualType,Expr_,Expr_,Union{Nothing,QualType}}}
+    CheckSubtractionOperands(x::AbstractSema, lhs, rhs, loc::SourceLocation, opc::CXBinaryOperatorKind, is_comp_assign::Bool=false) -> Union{Nothing,Tuple{QualType,Expr_,Expr_,Union{Nothing,QualType}}}
 Type-check the operands of `-` or `-=`, with the same four-element result as
 [`CheckAdditionOperands`](@ref): the result type, the two converted operands, and — only
 when `is_comp_assign` is set — the left operand's type before the usual arithmetic
@@ -5648,12 +5662,12 @@ conversions.
 
 Returns `nothing` when the operands are ill-formed, which is diagnosed at `loc`.
 """
-function CheckSubtractionOperands(x::AbstractSema, lhs::AbstractExpr, rhs::AbstractExpr, loc::SourceLocation, is_comp_assign::Bool=false)
+function CheckSubtractionOperands(x::AbstractSema, lhs::AbstractExpr, rhs::AbstractExpr, loc::SourceLocation, opc::CXBinaryOperatorKind, is_comp_assign::Bool=false)
     @check_ptrs x lhs rhs
     lhs_io = Ref{CXExpr}(Base.unsafe_convert(CXExpr, lhs))
     rhs_io = Ref{CXExpr}(Base.unsafe_convert(CXExpr, rhs))
     comp = Ref{CXQualType}(C_NULL)
-    t = clang_Sema_CheckSubtractionOperands(x, lhs_io, rhs_io, loc, is_comp_assign, comp)
+    t = clang_Sema_CheckSubtractionOperands(x, lhs_io, rhs_io, loc, opc, is_comp_assign, comp)
     (t == C_NULL || lhs_io[] == C_NULL || rhs_io[] == C_NULL) && return nothing
     return QualType(t), Expr_(lhs_io[]), Expr_(rhs_io[]), is_comp_assign ? QualType(comp[]) : nothing
 end
@@ -5786,24 +5800,25 @@ function CheckExtVectorCast(x::AbstractSema, rng::SourceRange, dest_ty::QualType
 end
 
 """
-    CheckMemberPointerConversion(x::AbstractSema, from::AbstractExpr, to_type::QualType, ignore_base_access::Bool=false) -> (Bool, CXCastKind)
-Return whether converting `from` to the member-pointer type `to_type` is ill-formed,
-together with the cast kind the conversion would use. `ignore_base_access` skips the access
-check on the base step.
+    CheckMemberPointerConversion(x::AbstractSema, from_ty::QualType, to_ty::AbstractMemberPointerType, loc::SourceLocation, range::SourceRange, direction::CXMemberPointerConversionDirection, ignore_base_access::Bool=false) -> (CXMemberPointerConversionResult, CXCastKind)
+Return whether a member pointer of type `from_ty` converts to `to_ty`, together with the cast
+kind the conversion would use. Any answer but `Success` has been diagnosed at `loc`, with
+`range` underlined.
 
-`to_type` must be a member-pointer type — clang reaches it through an unchecked `castAs` —
-and `from` must either have member-pointer type too or be a null pointer constant, which
-clang asserts. The base-specifier path clang fills alongside the cast kind is not exposed.
+`direction` is `Downcast` for the implicit base-to-derived conversion and `Upcast` for the
+reverse one a `static_cast` performs. `ignore_base_access` skips the access check on the base
+step.
+
+`from_ty` must be a member-pointer type or the type of a null pointer constant, `nullptr_t` or
+an integer type. The base-specifier path clang fills alongside the cast kind is not exposed.
 """
-function CheckMemberPointerConversion(x::AbstractSema, from::AbstractExpr, to_type::QualType, ignore_base_access::Bool=false)
-    @check_ptrs x from to_type
-    @assert isMemberPointerType(getTypePtr(to_type)) "to_type must be a member-pointer type"
-    npc = isNullPointerConstant(from, getASTContext(x), CXExpr_NPC_ValueDependentIsNull)
-    from_ok = isMemberPointerType(expr_type_ptr(from)) || npc != CXExpr_NPCK_NotNull
-    @assert from_ok "from must be a member pointer or a null pointer constant"
+function CheckMemberPointerConversion(x::AbstractSema, from_ty::QualType, to_ty::AbstractMemberPointerType, loc::SourceLocation, range::SourceRange, direction::CXMemberPointerConversionDirection, ignore_base_access::Bool=false)
+    @check_ptrs x from_ty to_ty
+    ty = getTypePtr(from_ty)
+    @assert isMemberPointerType(ty) || isNullPtrType(ty) || isIntegerType(ty) "from_ty must be a member pointer or the type of a null pointer constant"
     kind = Ref{CXCastKind}(CXCastKind_CK_Dependent)
-    failed = clang_Sema_CheckMemberPointerConversion(x, from, to_type, kind, ignore_base_access)
-    return failed, kind[]
+    result = clang_Sema_CheckMemberPointerConversion(x, from_ty, to_ty, kind, loc, getBeginLoc(range), getEndLoc(range), ignore_base_access, direction)
+    return result, kind[]
 end
 
 """
@@ -5975,18 +5990,19 @@ end
 
 """
     SubstTemplateName(x::AbstractSema, name::TemplateName, loc::SourceLocation, template_args,
-                      qualifier_loc=NestedNameSpecifierLoc(C_NULL)) -> TemplateName
+                      qualifier_loc=NestedNameSpecifierLoc(C_NULL);
+                      template_kw_loc=SourceLocation()) -> TemplateName
 Rebuild the template name `name` with `template_args` substituted into it. `qualifier_loc`
 is the written nested-name-specifier the name appeared after and defaults to the NULL
-carrier, meaning the name was written unqualified; Clang takes it first, this wrapper takes
-it last so it can be defaulted. A null result means substitution failed.
+carrier, meaning the name was written unqualified. When one is given it is **updated in
+place** to the substituted qualifier. A null result means substitution failed.
 
 Requires a live [`InstantiatingTemplate`](@ref).
 """
-function SubstTemplateName(x::AbstractSema, name::TemplateName, loc::SourceLocation, template_args::AbstractMultiLevelTemplateArgumentList, qualifier_loc::AbstractNestedNameSpecifierLoc=NestedNameSpecifierLoc(C_NULL))
-    @check_ptrs x template_args
+function SubstTemplateName(x::AbstractSema, name::TemplateName, loc::SourceLocation, template_args::AbstractMultiLevelTemplateArgumentList, qualifier_loc::AbstractNestedNameSpecifierLoc=NestedNameSpecifierLoc(C_NULL); template_kw_loc::SourceLocation=SourceLocation())
+    @check_ptrs x name template_args
     @assert getNumCodeSynthesisContexts(x) > 0 "substitution needs a live InstantiatingTemplate"
-    return TemplateName(clang_Sema_SubstTemplateName(x, qualifier_loc, name, loc, template_args))
+    return TemplateName(clang_Sema_SubstTemplateName(x, template_kw_loc, qualifier_loc, name, loc, template_args))
 end
 
 """
@@ -6327,15 +6343,6 @@ Return the number of active cleanup objects when `x` was entered.
 function getNumCleanupObjects(x::AbstractExpressionEvaluationContextRecord)
     @check_ptrs x
     return clang_ExpressionEvaluationContextRecord_getNumCleanupObjects(x)
-end
-
-"""
-    getNumTypos(x::AbstractExpressionEvaluationContextRecord) -> Integer
-Return the number of `TypoExpr`s created inside `x`.
-"""
-function getNumTypos(x::AbstractExpressionEvaluationContextRecord)
-    @check_ptrs x
-    return clang_ExpressionEvaluationContextRecord_getNumTypos(x)
 end
 
 """
@@ -6934,8 +6941,8 @@ end
 
 """
     BuildStdInitializerList(x::AbstractSema, element, loc) -> QualType
-Instantiate `std::initializer_list<element>` and return its written form, which is sugared
-through an `ElaboratedType`.
+Instantiate `std::initializer_list<element>` and return its written form, a
+`TemplateSpecializationType` over the instantiated class.
 
 Requires a declaration of namespace `std` to have been seen, i.e. [`getStdNamespace`](@ref)
 non-null, which is the precondition this wrapper asserts. The remaining failure mode is a
@@ -7548,7 +7555,7 @@ parameter needs its default argument. An ill-formed call is reported through Sem
 `DiagnosticsEngine`, with the same caveat as [`CompleteConstructorCall`](@ref). `call_type`
 says which flavour of variadic call an argument passed through an ellipsis belongs to.
 """
-function GatherArgumentsForCall(x::AbstractSema, call_loc::SourceLocation, fd::AbstractFunctionDecl, proto::AbstractFunctionProtoType, first_param::Integer, args::AbstractVector{<:AbstractExpr}; call_type::CXVariadicCallType=CXVariadicCallType_VariadicDoesNotApply, allow_explicit::Bool=false, list_initialization::Bool=false)
+function GatherArgumentsForCall(x::AbstractSema, call_loc::SourceLocation, fd::AbstractFunctionDecl, proto::AbstractFunctionProtoType, first_param::Integer, args::AbstractVector{<:AbstractExpr}; call_type::CXVariadicCallType=CXVariadicCallType_DoesNotApply, allow_explicit::Bool=false, list_initialization::Bool=false)
     @check_ptrs x fd proto
     buf = CXExpr[Base.unsafe_convert(CXExpr, a) for a in args]
     cap = length(buf) + Int(getNumParams(fd))
@@ -7703,11 +7710,12 @@ function LoadExternalVTableUses(x::AbstractSema)
 end
 
 """
-    EvaluateStaticAssertMessageAsString(x::AbstractSema, message::AbstractExpr,
-                                        ctx::ASTContext,
-                                        error_on_invalid_message::Bool=false)
-        -> Union{Nothing,String}
-Return the text of a `static_assert` message, or `nothing` when it could not be evaluated.
+    EvaluateAsString(x::AbstractSema, message::AbstractExpr, ctx::ASTContext,
+                     eval_context::CXStringEvaluationContext=CXStringEvaluationContext_StaticAssert,
+                     error_on_invalid_message::Bool=false) -> Union{Nothing,String}
+Return the text of a `static_assert` message or of a constant-expression `asm` string, or
+`nothing` when it could not be evaluated. `eval_context` says which of the two diagnostics
+should name.
 
 `message` must be a string literal, or an object of class type modelling the `size()`/`data()`
 protocol of a user-generated message: every other operand is diagnosed at the message's own
@@ -7718,12 +7726,12 @@ what the parser builds for `static_assert`.
 An unevaluated string literal carries a null `QualType`, so the class-type arm of the
 precondition may only read the type once the string-literal arm has been ruled out.
 """
-function EvaluateStaticAssertMessageAsString(x::AbstractSema, message::AbstractExpr, ctx::ASTContext, error_on_invalid_message::Bool=false)
+function EvaluateAsString(x::AbstractSema, message::AbstractExpr, ctx::ASTContext, eval_context::CXStringEvaluationContext=CXStringEvaluationContext_StaticAssert, error_on_invalid_message::Bool=false)
     @check_ptrs x message ctx
     ty = getType(message)
     @assert (resolve(message) isa StringLiteral || (!isNull(ty) && (isRecordType(getTypePtr(ty)) || isReferenceType(getTypePtr(ty))))) "a static_assert message is a string literal or a class object"
     ok = Ref{Bool}(false)
-    s = get_string(clang_Sema_EvaluateStaticAssertMessageAsString(x, message, ctx, error_on_invalid_message, ok))
+    s = get_string(clang_Sema_EvaluateAsString(x, message, ctx, eval_context, error_on_invalid_message, ok))
     return ok[] ? s : nothing
 end
 
@@ -8232,8 +8240,8 @@ end
     getMoreSpecializedTemplate(x::AbstractSema, ft1::AbstractFunctionTemplateDecl,
                                ft2::AbstractFunctionTemplateDecl, loc::SourceLocation,
                                tpoc::CXTPOC, num_call_arguments1::Integer;
-                               raw_obj1_ty::QualType=implicit_object_type(ft1),
-                               raw_obj2_ty::QualType=implicit_object_type(ft2),
+                               raw_obj1_ty::QualType=implicit_object_type(x, ft1),
+                               raw_obj2_ty::QualType=implicit_object_type(x, ft2),
                                reversed::Bool=false) -> Union{FunctionTemplateDecl,Nothing}
 Return whichever of `ft1` and `ft2` is more specialized under partial ordering, or `nothing`
 when neither is.
@@ -8249,7 +8257,7 @@ refused for the orderings that read it: two non-static members, or an overloaded
 other than `()` and `[]` beside a non-static member, unless the member declares its object
 parameter explicitly.
 """
-function getMoreSpecializedTemplate(x::AbstractSema, ft1::AbstractFunctionTemplateDecl, ft2::AbstractFunctionTemplateDecl, loc::SourceLocation, tpoc::CXTPOC, num_call_arguments1::Integer; raw_obj1_ty::QualType=implicit_object_type(ft1), raw_obj2_ty::QualType=implicit_object_type(ft2), reversed::Bool=false)
+function getMoreSpecializedTemplate(x::AbstractSema, ft1::AbstractFunctionTemplateDecl, ft2::AbstractFunctionTemplateDecl, loc::SourceLocation, tpoc::CXTPOC, num_call_arguments1::Integer; raw_obj1_ty::QualType=implicit_object_type(x, ft1), raw_obj2_ty::QualType=implicit_object_type(x, ft2), reversed::Bool=false)
     @check_ptrs x ft1 ft2
     @assert !reversed || tpoc == CXTPOC_TPOC_Call "the reversed form is only defined for call-context ordering"
     if tpoc == CXTPOC_TPOC_Call
@@ -8270,10 +8278,10 @@ is_nonstatic_method(fd::AbstractFunctionDecl) = isCXXMethodDecl(fd) && !isStatic
 
 # The class a member function template belongs to, as a type: what overload resolution passes
 # for a member it found in its own class. Null for anything that has no implicit object.
-function implicit_object_type(ft::AbstractFunctionTemplateDecl)
+function implicit_object_type(x::AbstractSema, ft::AbstractFunctionTemplateDecl)
     fd = getTemplatedDecl(ft)
     is_nonstatic_method(fd) || return QualType(C_NULL)
-    return QualType(getTypeForDecl(getParent(CXXMethodDecl(fd))))
+    return getCanonicalTagType(getASTContext(x), getParent(CXXMethodDecl(fd)))
 end
 
 """
@@ -8429,17 +8437,19 @@ function BuildCXXNew(sema::AbstractSema, alloc_type::QualType; range::SourceRang
 end
 
 """
-    CheckTemplateIdType(sema::AbstractSema, template::TemplateName, template_loc::SourceLocation, template_args::AbstractTemplateArgumentListInfo) -> QualType
+    CheckTemplateIdType(sema::AbstractSema, keyword::CXElaboratedTypeKeyword, template::TemplateName, template_loc::SourceLocation, template_args::AbstractTemplateArgumentListInfo, scope::AbstractScope=Scope(C_NULL); for_nested_name_specifier::Bool=false) -> QualType
 Return the type of the class-template specialization `template` names with `template_args`,
-creating it if this is the first use.
+creating it if this is the first use. `keyword` is the one the type is written with
+(`CXElaboratedTypeKeyword_None` for a bare name), and `scope` is where it is written, which may
+hold `NULL`.
 
 This is the on-demand instantiation entry point. It creates the specialization declaration;
 the *definition* is instantiated only once something requires the type complete, which
 [`RequireCompleteType`](@ref) is how to ask for. A null `QualType` comes back on error.
 """
-function CheckTemplateIdType(sema::AbstractSema, template::TemplateName, template_loc::SourceLocation, template_args::AbstractTemplateArgumentListInfo)
+function CheckTemplateIdType(sema::AbstractSema, keyword::CXElaboratedTypeKeyword, template::TemplateName, template_loc::SourceLocation, template_args::AbstractTemplateArgumentListInfo, scope::AbstractScope=Scope(C_NULL); for_nested_name_specifier::Bool=false)
     @check_ptrs sema template template_args
-    return QualType(clang_Sema_CheckTemplateIdType(sema, template, template_loc, template_args))
+    return QualType(clang_Sema_CheckTemplateIdType(sema, keyword, template, template_loc, template_args, scope, for_nested_name_specifier))
 end
 
 """

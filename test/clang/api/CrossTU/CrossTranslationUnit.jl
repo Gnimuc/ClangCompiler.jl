@@ -83,7 +83,8 @@ end
     end
     @test f(I, "ctu_local_var")
     let d = get_decl(f)
-        @test isempty(CC.generateUSRForDecl(d))     # internal linkage: no cross-TU identity
+        # internal linkage: the identity is the file's, not the program's
+        @test match(r"^c:input_line_\d+@ctu_local_var$", CC.generateUSRForDecl(d)) !== nothing
         @test CC.getLookupName(d) == CC.generateUSRForDecl(d)
     end
 

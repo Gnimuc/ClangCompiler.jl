@@ -9,7 +9,8 @@ typedef enum CXPragmaMSCommentKind {
   CXPragmaMSCommentKind_PCK_Lib,
   CXPragmaMSCommentKind_PCK_Compiler,
   CXPragmaMSCommentKind_PCK_ExeStr,
-  CXPragmaMSCommentKind_PCK_User
+  CXPragmaMSCommentKind_PCK_User,
+  CXPragmaMSCommentKind_PCK_Copyright
 } CXPragmaMSCommentKind;
 
 typedef enum CXPragmaMSStructKind {

@@ -9,7 +9,7 @@
 #include "clang/Frontend/PCHContainerOperations.h"
 #include "clang/Lex/PreprocessorOptions.h"
 #include "clang/Serialization/ASTReader.h"
-#include "clang/Serialization/InMemoryModuleCache.h"
+#include "clang/Serialization/ModuleCache.h"
 #include "llvm/ADT/StringRef.h"
 
 #include <string>
@@ -32,19 +32,22 @@ CXString clang_ASTReader_getOriginalSourceFile(const char *ASTFileName,
 }
 
 bool clang_ASTReader_isAcceptableASTFile(const char *Filename, CXFileManager FileMgr,
-                                         CXLangOptions LangOpts,
+                                         CXLangOptions LangOpts, CXCodeGenOptions CGOpts,
                                          CXTargetOptions TargetOpts,
                                          CXPreprocessorOptions PPOpts,
-                                         const char *ExistingModuleCachePath,
+                                         CXHeaderSearchOptions HSOpts,
+                                         const char *SpecificModuleCachePath,
                                          bool RequireStrictOptionMatches) {
   // Consulted only for the duration of the call (the validator it feeds is a local of
   // ASTReader::isAcceptableASTFile), so a throwaway is exactly right and nothing outlives
   // this frame holding a reference to it.
-  clang::InMemoryModuleCache ModuleCache;
+  std::shared_ptr<clang::ModuleCache> ModCache = clang::createCrossProcessModuleCache();
   return clang::ASTReader::isAcceptableASTFile(
       llvm::StringRef(Filename), *reinterpret_cast<clang::FileManager *>(FileMgr),
-      ModuleCache, pchReader(), *reinterpret_cast<clang::LangOptions *>(LangOpts),
+      *ModCache, pchReader(), *reinterpret_cast<clang::LangOptions *>(LangOpts),
+      *reinterpret_cast<clang::CodeGenOptions *>(CGOpts),
       *reinterpret_cast<clang::TargetOptions *>(TargetOpts),
       *reinterpret_cast<clang::PreprocessorOptions *>(PPOpts),
-      llvm::StringRef(ExistingModuleCachePath), RequireStrictOptionMatches);
+      *reinterpret_cast<clang::HeaderSearchOptions *>(HSOpts),
+      llvm::StringRef(SpecificModuleCachePath), RequireStrictOptionMatches);
 }

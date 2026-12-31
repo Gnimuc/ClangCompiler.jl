@@ -115,11 +115,6 @@ void clang_ToolInvocation_setDiagnosticConsumer(CXToolInvocation TI,
 
 void clang_ToolInvocation_setDiagnosticOptions(CXToolInvocation TI,
                                                CXDiagnosticOptions DiagOpts) {
-  // The invocation stores only the raw pointer, but run() lends the options to a stack
-  // TextDiagnosticPrinter and a stack DiagnosticsEngine, each holding an IntrusiveRefCntPtr
-  // for the length of that run. No pin is needed: clang_DiagnosticOptions_create hands the
-  // object back already holding the caller's own reference, so those borrows run
-  // 1 -> 2 -> 1 and the caller's dispose remains the reference that frees.
   unwrapInvocation(TI)->setDiagnosticOptions(
       reinterpret_cast<clang::DiagnosticOptions *>(DiagOpts));
 }

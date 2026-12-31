@@ -32,6 +32,7 @@ typedef enum CXABIArgInfo_Kind : unsigned char {
   CXABIArgInfo_Ignore,
   CXABIArgInfo_Expand,
   CXABIArgInfo_CoerceAndExpand,
+  CXABIArgInfo_TargetSpecific,
   CXABIArgInfo_InAlloca
 } CXABIArgInfo_Kind;
 

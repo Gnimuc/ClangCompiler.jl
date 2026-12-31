@@ -412,16 +412,40 @@ function getStarLoc(x::AbstractIndirectGotoStmt)
     return SourceLocation(clang_IndirectGotoStmt_getStarLoc(x))
 end
 
-# ContinueStmt
-function getContinueLoc(x::AbstractContinueStmt)
+# LoopControlStmt (ContinueStmt and BreakStmt)
+function getKwLoc(x::AbstractLoopControlStmt)
     @check_ptrs x
-    return SourceLocation(clang_ContinueStmt_getContinueLoc(x))
+    return SourceLocation(clang_LoopControlStmt_getKwLoc(x))
 end
 
-# BreakStmt
-function getBreakLoc(x::AbstractBreakStmt)
+"""
+    hasLabelTarget(x::AbstractLoopControlStmt) -> Bool
+Return whether the statement names the loop or switch it applies to, as C2y's `break outer;`
+does. [`getLabelLoc`](@ref) and [`getLabelDecl`](@ref) are invalid and NULL when it does not.
+"""
+function hasLabelTarget(x::AbstractLoopControlStmt)
     @check_ptrs x
-    return SourceLocation(clang_BreakStmt_getBreakLoc(x))
+    return clang_LoopControlStmt_hasLabelTarget(x)
+end
+
+function getLabelLoc(x::AbstractLoopControlStmt)
+    @check_ptrs x
+    return SourceLocation(clang_LoopControlStmt_getLabelLoc(x))
+end
+
+function getLabelDecl(x::AbstractLoopControlStmt)
+    @check_ptrs x
+    return LabelDecl(clang_LoopControlStmt_getLabelDecl(x))
+end
+
+"""
+    getNamedLoopOrSwitch(x::AbstractLoopControlStmt) -> Stmt
+Return the loop or switch statement a labelled `break` or `continue` applies to; NULL for a
+plain one.
+"""
+function getNamedLoopOrSwitch(x::AbstractLoopControlStmt)
+    @check_ptrs x
+    return Stmt(clang_LoopControlStmt_getNamedLoopOrSwitch(x))
 end
 
 # ReturnStmt
@@ -589,9 +613,24 @@ function getClobber(x::AbstractAsmStmt, i::Integer)
 end
 
 # GCCAsmStmt
+"""
+    getAsmString(x::AbstractGCCAsmStmt) -> String
+Return the assembly template text. [`getAsmStringExpr`](@ref) answers the expression it was
+written as.
+"""
 function getAsmString(x::AbstractGCCAsmStmt)
     @check_ptrs x
-    return StringLiteral(clang_GCCAsmStmt_getAsmString(x))
+    return get_string(clang_GCCAsmStmt_getAsmString(x))
+end
+
+"""
+    getAsmStringExpr(x::AbstractGCCAsmStmt) -> Expr_
+Return the assembly template as written. It, the constraints and the clobbers are each a
+`StringLiteral`, or the parenthesised constant expression C++26 also allows.
+"""
+function getAsmStringExpr(x::AbstractGCCAsmStmt)
+    @check_ptrs x
+    return Expr_(clang_GCCAsmStmt_getAsmStringExpr(x))
 end
 
 """
@@ -835,17 +874,6 @@ function getExprStmt(x::AbstractValueStmt)
 end
 
 # CompoundStmt
-"""
-    getStmtExprResult(x::AbstractCompoundStmt) -> Stmt
-
-Return the result statement of a GNU statement expression: the last non-null
-child. The returned carrier holds a null pointer when the body is empty.
-"""
-function getStmtExprResult(x::AbstractCompoundStmt)
-    @check_ptrs x
-    return Stmt(clang_CompoundStmt_getStmtExprResult(x))
-end
-
 # IndirectGotoStmt
 function getTarget(x::AbstractIndirectGotoStmt)
     @check_ptrs x
@@ -1025,10 +1053,10 @@ function getOutputIdentifier(x::AbstractGCCAsmStmt, i::Integer)
     return IdentifierInfo(clang_GCCAsmStmt_getOutputIdentifier(x, i))
 end
 
-function getOutputConstraintLiteral(x::AbstractGCCAsmStmt, i::Integer)
+function getOutputConstraintExpr(x::AbstractGCCAsmStmt, i::Integer)
     @check_ptrs x
     @assert 0 <= i < getNumOutputs(x) "output operand index out of range"
-    return StringLiteral(clang_GCCAsmStmt_getOutputConstraintLiteral(x, i))
+    return Expr_(clang_GCCAsmStmt_getOutputConstraintExpr(x, i))
 end
 
 """
@@ -1042,10 +1070,10 @@ function getInputIdentifier(x::AbstractGCCAsmStmt, i::Integer)
     return IdentifierInfo(clang_GCCAsmStmt_getInputIdentifier(x, i))
 end
 
-function getInputConstraintLiteral(x::AbstractGCCAsmStmt, i::Integer)
+function getInputConstraintExpr(x::AbstractGCCAsmStmt, i::Integer)
     @check_ptrs x
     @assert 0 <= i < getNumInputs(x) "input operand index out of range"
-    return StringLiteral(clang_GCCAsmStmt_getInputConstraintLiteral(x, i))
+    return Expr_(clang_GCCAsmStmt_getInputConstraintExpr(x, i))
 end
 
 """
@@ -1058,10 +1086,10 @@ function getLabelIdentifier(x::AbstractGCCAsmStmt, i::Integer)
     return IdentifierInfo(clang_GCCAsmStmt_getLabelIdentifier(x, i))
 end
 
-function getClobberStringLiteral(x::AbstractGCCAsmStmt, i::Integer)
+function getClobberExpr(x::AbstractGCCAsmStmt, i::Integer)
     @check_ptrs x
     @assert 0 <= i < getNumClobbers(x) "clobber index out of range"
-    return StringLiteral(clang_GCCAsmStmt_getClobberStringLiteral(x, i))
+    return Expr_(clang_GCCAsmStmt_getClobberExpr(x, i))
 end
 
 # AttributedStmt
@@ -1240,16 +1268,10 @@ function setSubStmt(x::AbstractLabelStmt, sub::AbstractStmt)
     return clang_LabelStmt_setSubStmt(x, sub)
 end
 
-# ContinueStmt
-function setContinueLoc(x::AbstractContinueStmt, loc::SourceLocation)
+# LoopControlStmt
+function setKwLoc(x::AbstractLoopControlStmt, loc::SourceLocation)
     @check_ptrs x
-    return clang_ContinueStmt_setContinueLoc(x, loc)
-end
-
-# BreakStmt
-function setBreakLoc(x::AbstractBreakStmt, loc::SourceLocation)
-    @check_ptrs x
-    return clang_BreakStmt_setBreakLoc(x, loc)
+    return clang_LoopControlStmt_setKwLoc(x, loc)
 end
 
 # ReturnStmt
@@ -1961,9 +1983,9 @@ function getProfileHash(x::AbstractStmt, ctx::ASTContext, canonical::Bool=false,
 end
 
 # GCCAsmStmt
-function setAsmString(x::AbstractGCCAsmStmt, asm_str::StringLiteral)
+function setAsmStringExpr(x::AbstractGCCAsmStmt, asm_str::AbstractExpr)
     @check_ptrs x asm_str
-    return clang_GCCAsmStmt_setAsmString(x, asm_str)
+    return clang_GCCAsmStmt_setAsmStringExpr(x, asm_str)
 end
 
 # MSAsmStmt
@@ -2305,8 +2327,8 @@ end
 """
     GCCAsmStmt(ctx::ASTContext, asm_loc::SourceLocation, is_simple::Bool, is_volatile::Bool,
                num_outputs::Integer, num_inputs::Integer, names::Vector{IdentifierInfo},
-               constraints::Vector{StringLiteral}, exprs::Vector{<:AbstractExpr},
-               asm_str::StringLiteral, clobbers::Vector{StringLiteral},
+               constraints::Vector{<:AbstractExpr}, exprs::Vector{<:AbstractExpr},
+               asm_str::AbstractExpr, clobbers::Vector{<:AbstractExpr},
                rparen_loc::SourceLocation) -> GCCAsmStmt
 Build the GCC-style inline-assembly statement `asm(asm_str : outputs : inputs : clobbers)`
 from its operand arrays.
@@ -2316,11 +2338,11 @@ one symbolic `[name]` for the same slots -- a `names` slot may be a NULL-pointer
 `IdentifierInfo` for an operand carrying none, every other slot may not be null. The number
 of labels is whatever `exprs` has beyond `num_outputs + num_inputs`, and each label slot
 must hold an `AddrLabelExpr`: [`getLabelExpr`](@ref) casts it unchecked. `constraints`
-holds one literal per output and input. Everything is copied into the statement's own arena
+holds one string expression per output and input. Everything is copied into the statement's own arena
 storage, so no vector need outlive the call, and the node is arena-allocated: there is no
 `dispose`.
 """
-function GCCAsmStmt(ctx::ASTContext, asm_loc::SourceLocation, is_simple::Bool, is_volatile::Bool, num_outputs::Integer, num_inputs::Integer, names::Vector{IdentifierInfo}, constraints::Vector{StringLiteral}, exprs::Vector{<:AbstractExpr}, asm_str::StringLiteral, clobbers::Vector{StringLiteral}, rparen_loc::SourceLocation)
+function GCCAsmStmt(ctx::ASTContext, asm_loc::SourceLocation, is_simple::Bool, is_volatile::Bool, num_outputs::Integer, num_inputs::Integer, names::Vector{IdentifierInfo}, constraints::Vector{<:AbstractExpr}, exprs::Vector{<:AbstractExpr}, asm_str::AbstractExpr, clobbers::Vector{<:AbstractExpr}, rparen_loc::SourceLocation)
     @check_ptrs ctx asm_str
     @assert num_outputs >= 0 && num_inputs >= 0 "operand counts are non-negative"
     num_operands = Int(num_outputs) + Int(num_inputs)
@@ -2331,9 +2353,9 @@ function GCCAsmStmt(ctx::ASTContext, asm_loc::SourceLocation, is_simple::Bool, i
     @assert all(c -> c.ptr != C_NULL, constraints) "a constraint list holds no null slot"
     @assert all(c -> c.ptr != C_NULL, clobbers) "a clobber list holds no null slot"
     nbuf = CXIdentifierInfo[Base.unsafe_convert(CXIdentifierInfo, n) for n in names]
-    cbuf = CXStringLiteral[Base.unsafe_convert(CXStringLiteral, c) for c in constraints]
+    cbuf = CXExpr[Base.unsafe_convert(CXExpr, c) for c in constraints]
     ebuf = CXExpr[Base.unsafe_convert(CXExpr, e) for e in exprs]
-    lbuf = CXStringLiteral[Base.unsafe_convert(CXStringLiteral, c) for c in clobbers]
+    lbuf = CXExpr[Base.unsafe_convert(CXExpr, c) for c in clobbers]
     return GCCAsmStmt(clang_GCCAsmStmt_Create(ctx, asm_loc, is_simple, is_volatile, num_outputs, num_inputs, nbuf, cbuf, ebuf, asm_str, length(lbuf), lbuf, length(exprs) - num_operands, rparen_loc))
 end
 

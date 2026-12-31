@@ -40,7 +40,7 @@ clang_CompilerInvocation_getPreprocessorOutputOpts(CXCompilerInvocation CI);
 
 // Hash string uniquely identifying the conditions a module built with this
 // invocation would be built under. Caller frees it with clang_disposeString.
-CXString clang_CompilerInvocation_getModuleHash(CXCompilerInvocation CI);
+CXString clang_CompilerInvocation_computeContextHash(CXCompilerInvocation CI);
 CXCodeGenOptions clang_CompilerInvocation_getCodeGenOpts(CXCompilerInvocation CI);
 
 CXDiagnosticOptions clang_CompilerInvocation_getDiagnosticOpts(CXCompilerInvocation CI);
@@ -75,12 +75,6 @@ void clang_CompilerInvocation_clearImplicitModuleBuildOptions(CXCompilerInvocati
 bool clang_CompilerInvocation_CreateFromArgs(CXCompilerInvocation Res, const char **Args,
                                              int NumArgs, CXDiagnosticsEngine Diags,
                                              const char *Argv0);
-
-// Pure path arithmetic over the located executable — nothing on disk is checked.
-// `MainAddr` may be NULL: it is only consulted by the dladdr fallback inside
-// llvm::sys::fs::getMainExecutable, which macOS, Linux and Windows do not take.
-// Caller frees the string with clang_disposeString.
-CXString clang_CompilerInvocation_GetResourcesPath(const char *Argv0, void *MainAddr);
 
 // Checks that `Args` parses and re-serializes unchanged, reporting every
 // difference through the borrowed engine. Only meaningful for command lines that

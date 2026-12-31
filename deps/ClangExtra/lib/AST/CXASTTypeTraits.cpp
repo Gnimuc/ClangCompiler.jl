@@ -53,7 +53,7 @@ CXDynTypedNode clang_DynTypedNode_createFromTypeLoc(CXTypeLoc TL) {
 
 CXDynTypedNode clang_DynTypedNode_createFromNestedNameSpecifier(CXNestedNameSpecifier NNS) {
   return boxNode(
-      clang::DynTypedNode::create(*reinterpret_cast<clang::NestedNameSpecifier *>(NNS)));
+      clang::DynTypedNode::create(clang::NestedNameSpecifier::getFromVoidPointer(NNS)));
 }
 
 CXDynTypedNode
@@ -103,8 +103,8 @@ CXType_ clang_DynTypedNode_getAsType(CXDynTypedNode N) {
 }
 
 CXNestedNameSpecifier clang_DynTypedNode_getAsNestedNameSpecifier(CXDynTypedNode N) {
-  return reinterpret_cast<CXNestedNameSpecifier>(
-      const_cast<clang::NestedNameSpecifier *>(node(N)->get<clang::NestedNameSpecifier>()));
+  const clang::NestedNameSpecifier *NNS = node(N)->get<clang::NestedNameSpecifier>();
+  return reinterpret_cast<CXNestedNameSpecifier>(NNS ? NNS->getAsVoidPointer() : nullptr);
 }
 
 CXAttr clang_DynTypedNode_getAsAttr(CXDynTypedNode N) {

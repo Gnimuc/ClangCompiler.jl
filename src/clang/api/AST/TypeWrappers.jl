@@ -176,25 +176,11 @@ function DependentSizedExtVectorType(x::AbstractType)
     return DependentSizedExtVectorType(p)
 end
 
-function DependentTemplateSpecializationType(x::AbstractType)
-    @check_ptrs x
-    p = clang_Type_castToDependentTemplateSpecializationType(x)
-    p == C_NULL && _cast_failed(DependentTemplateSpecializationType, x)
-    return DependentTemplateSpecializationType(p)
-end
-
 function DependentVectorType(x::AbstractType)
     @check_ptrs x
     p = clang_Type_castToDependentVectorType(x)
     p == C_NULL && _cast_failed(DependentVectorType, x)
     return DependentVectorType(p)
-end
-
-function ElaboratedType(x::AbstractType)
-    @check_ptrs x
-    p = clang_Type_castToElaboratedType(x)
-    p == C_NULL && _cast_failed(ElaboratedType, x)
-    return ElaboratedType(p)
 end
 
 function FunctionType(x::AbstractType)
@@ -225,11 +211,11 @@ function HLSLAttributedResourceType(x::AbstractType)
     return HLSLAttributedResourceType(p)
 end
 
-function InjectedClassNameType(x::AbstractType)
+function HLSLInlineSpirvType(x::AbstractType)
     @check_ptrs x
-    p = clang_Type_castToInjectedClassNameType(x)
-    p == C_NULL && _cast_failed(InjectedClassNameType, x)
-    return InjectedClassNameType(p)
+    p = clang_Type_castToHLSLInlineSpirvType(x)
+    p == C_NULL && _cast_failed(HLSLInlineSpirvType, x)
+    return HLSLInlineSpirvType(p)
 end
 
 function MacroQualifiedType(x::AbstractType)
@@ -295,6 +281,13 @@ function ObjCTypeParamType(x::AbstractType)
     return ObjCTypeParamType(p)
 end
 
+function OverflowBehaviorType(x::AbstractType)
+    @check_ptrs x
+    p = clang_Type_castToOverflowBehaviorType(x)
+    p == C_NULL && _cast_failed(OverflowBehaviorType, x)
+    return OverflowBehaviorType(p)
+end
+
 function PackExpansionType(x::AbstractType)
     @check_ptrs x
     p = clang_Type_castToPackExpansionType(x)
@@ -330,6 +323,13 @@ function PointerType(x::AbstractType)
     return PointerType(p)
 end
 
+function PredefinedSugarType(x::AbstractType)
+    @check_ptrs x
+    p = clang_Type_castToPredefinedSugarType(x)
+    p == C_NULL && _cast_failed(PredefinedSugarType, x)
+    return PredefinedSugarType(p)
+end
+
 function ReferenceType(x::AbstractType)
     @check_ptrs x
     p = clang_Type_castToReferenceType(x)
@@ -349,6 +349,20 @@ function RValueReferenceType(x::AbstractType)
     p = clang_Type_castToRValueReferenceType(x)
     p == C_NULL && _cast_failed(RValueReferenceType, x)
     return RValueReferenceType(p)
+end
+
+function SubstPackType(x::AbstractType)
+    @check_ptrs x
+    p = clang_Type_castToSubstPackType(x)
+    p == C_NULL && _cast_failed(SubstPackType, x)
+    return SubstPackType(p)
+end
+
+function SubstBuiltinTemplatePackType(x::AbstractType)
+    @check_ptrs x
+    p = clang_Type_castToSubstBuiltinTemplatePackType(x)
+    p == C_NULL && _cast_failed(SubstBuiltinTemplatePackType, x)
+    return SubstBuiltinTemplatePackType(p)
 end
 
 function SubstTemplateTypeParmPackType(x::AbstractType)
@@ -377,6 +391,13 @@ function EnumType(x::AbstractType)
     p = clang_Type_castToEnumType(x)
     p == C_NULL && _cast_failed(EnumType, x)
     return EnumType(p)
+end
+
+function InjectedClassNameType(x::AbstractType)
+    @check_ptrs x
+    p = clang_Type_castToInjectedClassNameType(x)
+    p == C_NULL && _cast_failed(InjectedClassNameType, x)
+    return InjectedClassNameType(p)
 end
 
 function RecordType(x::AbstractType)

@@ -20,7 +20,7 @@ dispose(x::CorrectionCandidateCallback) = clang_CorrectionCandidateCallback_disp
 
 # TypoCorrection
 """
-    CorrectTypo(sema::AbstractSema, typo::AbstractDeclarationNameInfo, lookup_kind::CXLookupNameKind, scope::AbstractScope, ss::AbstractCXXScopeSpec, ccc::AbstractCorrectionCandidateCallback; mode::CXCorrectTypoKind=LibClangEx.CXCorrectTypoKind_CTK_ErrorRecovery, member_context=nothing, entering_context::Bool=false, record_failure::Bool=true) -> TypoCorrection
+    CorrectTypo(sema::AbstractSema, typo::AbstractDeclarationNameInfo, lookup_kind::CXLookupNameKind, scope::AbstractScope, ss::AbstractCXXScopeSpec, ccc::AbstractCorrectionCandidateCallback; mode::CXCorrectTypoKind=LibClangEx.CXCorrectTypoKind_ErrorRecovery, member_context=nothing, entering_context::Bool=false, record_failure::Bool=true) -> TypoCorrection
 Look for a declaration whose name is near `typo`'s and that `ccc` accepts — the "did you
 mean" suggestion clang makes for a failed lookup.
 
@@ -31,7 +31,7 @@ same name are suppressed.
 This function allocates and one should call `dispose` to release the resources after using
 this object.
 """
-function CorrectTypo(sema::AbstractSema, typo::AbstractDeclarationNameInfo, lookup_kind::CXLookupNameKind, scope::AbstractScope, ss::AbstractCXXScopeSpec, ccc::AbstractCorrectionCandidateCallback; mode::CXCorrectTypoKind=LibClangEx.CXCorrectTypoKind_CTK_ErrorRecovery, member_context::AnyDeclContext=DeclContext(C_NULL), entering_context::Bool=false, record_failure::Bool=true)
+function CorrectTypo(sema::AbstractSema, typo::AbstractDeclarationNameInfo, lookup_kind::CXLookupNameKind, scope::AbstractScope, ss::AbstractCXXScopeSpec, ccc::AbstractCorrectionCandidateCallback; mode::CXCorrectTypoKind=LibClangEx.CXCorrectTypoKind_ErrorRecovery, member_context::AnyDeclContext=DeclContext(C_NULL), entering_context::Bool=false, record_failure::Bool=true)
     @check_ptrs sema typo scope ss ccc
     return TypoCorrection(clang_Sema_CorrectTypo(sema, typo, lookup_kind, scope, ss, ccc, mode, member_context, entering_context, record_failure))
 end

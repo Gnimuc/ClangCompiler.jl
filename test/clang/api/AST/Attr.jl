@@ -92,7 +92,6 @@ const LX = CC.LibClangEx
     # AsmLabelAttr
     asml = findattr(look("fasm"), CC.AsmLabelAttr)
     @test CC.getLabel(asml) == "real_fasm"
-    @test CC.getIsLiteralLabel(asml)
 
     # AnnotateAttr
     ann = findattr(look("gann"), CC.AnnotateAttr)
@@ -100,8 +99,14 @@ const LX = CC.LibClangEx
     @test CC.args_size(ann) == 0
 
     # Constructor/Destructor priorities
-    @test CC.getPriority(findattr(look("ctorfn"), CC.ConstructorAttr)) == 200
-    @test CC.getPriority(findattr(look("dtorfn"), CC.DestructorAttr)) == 201
+    function prio(at)
+        gv = CC.LLVM.adopt(CC.LLVM.GenericValue(CC.EvaluateKnownConstInt(CC.getPriority(at), CC.get_ast_context(I))))
+        v = convert(Int, gv)
+        CC.LLVM.dispose(gv)
+        return v
+    end
+    @test prio(findattr(look("ctorfn"), CC.ConstructorAttr)) == 200
+    @test prio(findattr(look("dtorfn"), CC.DestructorAttr)) == 201
 
     # UnavailableAttr
     @test CC.getMessage(findattr(look("gunavail"), CC.UnavailableAttr)) == "gone-msg"

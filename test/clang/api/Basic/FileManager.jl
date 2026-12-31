@@ -12,10 +12,6 @@ using Test
 @testset "file manager, entries, buffers" begin
     fm = CC.FileManager()
 
-    dir = CC.getDirectory(fm, @__DIR__)
-    @test dir isa CC.DirectoryEntry
-    @test dir.ptr != C_NULL
-
     file = @__FILE__
     fe = CC.getFileEntry(fm, file)
     @test CC.getModificationTime(fe) > 0

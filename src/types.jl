@@ -39,15 +39,16 @@ clty_to_jlty(x::T) where {T<:AbstractBuiltinType} = x
 
 # Clang types
 clty_to_jlty(x::BuiltinType) = clty_to_jlty(resolve(x))
-clty_to_jlty(x::ElaboratedType) = x
 clty_to_jlty(x::TypedefType) = x
 clty_to_jlty(x::UsingType) = x
+clty_to_jlty(x::PredefinedSugarType) = x
 clty_to_jlty(x::PointerType) = x
 
-# `TagType`s are resolved to `RecordType` or `EnumType`.
+# `TagType`s are resolved to `RecordType`, `EnumType`, or `InjectedClassNameType`.
 clty_to_jlty(x::TagType) = clty_to_jlty(resolve(x))
 clty_to_jlty(x::RecordType) = x
 clty_to_jlty(x::EnumType) = x
+clty_to_jlty(x::InjectedClassNameType) = x
 
 # `FunctionType`s are resolved to `FunctionProtoType` or `FunctionNoProtoType`.
 clty_to_jlty(x::FunctionType) = clty_to_jlty(resolve(x))
@@ -72,7 +73,6 @@ clty_to_jlty(x::SubstTemplateTypeParmType) = x
 clty_to_jlty(x::SubstTemplateTypeParmPackType) = x
 clty_to_jlty(x::TemplateSpecializationType) = x
 clty_to_jlty(x::DependentNameType) = x
-clty_to_jlty(x::DependentTemplateSpecializationType) = x
 
 # CXTypeClass value -> concrete Julia carrier type, built from the vendored
 # TypeNodes.inc table (the same table the C CXTypeClass enum is stamped from), so
@@ -133,6 +133,7 @@ function resolve(ty::AbstractBuiltinType)
 end
 
 function resolve(ty::AbstractTagType)
+    is_injected_class_name_type(ty) && return unchecked_cast(InjectedClassNameType, ty)
     is_record_type(ty) && return unchecked_cast(RecordType, ty)
     is_enum_type(ty) && return unchecked_cast(EnumType, ty)
     return resolve(UnexposedType(ty))

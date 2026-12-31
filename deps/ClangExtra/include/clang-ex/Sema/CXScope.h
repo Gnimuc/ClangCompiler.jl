@@ -64,10 +64,6 @@ bool clang_Scope_isClassScope(CXScope S);
 // Walks the parent chain looking for a function prototype scope.
 bool clang_Scope_containedInPrototypeScope(CXScope S);
 
-// Statement-kind and error-state predicates. Each is a flag test on the scope's own
-// flag word except where noted; none of them mutate the scope.
-bool clang_Scope_isConditionVarScope(CXScope S);
-
 // Reads the scope's DiagnosticErrorTrap, which every Scope constructor initialises from
 // the DiagnosticsEngine, so this is defined on any scope.
 bool clang_Scope_hasUnrecoverableErrorOccurred(CXScope S);
@@ -178,7 +174,7 @@ typedef enum CXScopeFlags {
   CXScopeFlags_CompoundStmtScope = 0x400000,
   CXScopeFlags_ClassInheritanceScope = 0x800000,
   CXScopeFlags_CatchScope = 0x1000000,
-  CXScopeFlags_ConditionVarScope = 0x2000000,
+  CXScopeFlags_ExpansionStmtScope = 0x2000000,
   CXScopeFlags_OpenMPOrderClauseScope = 0x4000000,
   CXScopeFlags_LambdaScope = 0x8000000
 } CXScopeFlags;
@@ -197,14 +193,6 @@ void clang_Scope_dispose(CXScope S);
 // parent: the depth, the break and continue parents, the prototype depth and the Microsoft
 // mangling parent.
 void clang_Scope_setFlags(CXScope S, unsigned F);
-
-// ORs Flags into the scope's flags and updates the break/continue parent links accordingly.
-// Unlike clang_Scope_setFlags, which overwrites, this preserves what is already set.
-// PRECONDITION: Flags may only be BreakScope and/or ContinueScope, and none of them may
-// already be set -- clang asserts both.
-void clang_Scope_AddFlags(CXScope S, unsigned Flags);
-
-void clang_Scope_setIsConditionVarScope(CXScope S, bool InConditionVarScope);
 
 // Returns the number of parameters declared in this prototype so far and increments it.
 // Precondition: clang_Scope_isFunctionPrototypeScope(S) -- the method asserts it.

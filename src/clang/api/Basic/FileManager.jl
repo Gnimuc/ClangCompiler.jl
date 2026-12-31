@@ -105,24 +105,12 @@ function getBufferForFile(filemgr::FileManager, entry::FileEntryRef; is_volatile
 end
 
 """
-    getDirectory(filemgr::FileManager, dirname::AbstractString; cache_failure::Bool=true) -> DirectoryEntry
-Look up a directory entry. The directory must exist: the C shim dereferences the lookup
-result unchecked, so passing a non-existent directory is undefined behaviour.
-"""
-function getDirectory(filemgr::FileManager, dirname::AbstractString; cache_failure::Bool=true)
-    @check_ptrs filemgr
-    return DirectoryEntry(clang_FileManager_getDirectory(filemgr, dirname, cache_failure))
-end
-
-"""
     getOptionalDirectoryRef(filemgr::FileManager, dirname::AbstractString;
                             cache_failure::Bool=true) -> Union{DirectoryEntryRef,Nothing}
 Return a heap-boxed `clang::DirectoryEntryRef` for `dirname`, or `nothing` when no such
 directory exists. With `cache_failure=true` a failed lookup is remembered.
 
-This is the reference form [`DirectoryLookup`](@ref) needs; [`getDirectory`](@ref) hands back
-a bare `DirectoryEntry`, which cannot be turned back into one. A non-`nothing` result allocates
-and one should call `dispose` to release the resources after using this object.
+This is the form [`DirectoryLookup`](@ref) needs. A non-`nothing` result allocates and one should call `dispose` to release the resources after using this object.
 """
 function getOptionalDirectoryRef(filemgr::FileManager, dirname::AbstractString; cache_failure::Bool=true)
     @check_ptrs filemgr

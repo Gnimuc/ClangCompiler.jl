@@ -31,10 +31,9 @@ typedef enum CXTargetInfo_IntType {
 
 // Mirrors TargetInfo::BuiltinVaListKind.
 typedef enum CXTargetInfo_BuiltinVaListKind {
-  CXTargetInfo_CharPtrBuiltinVaList = 0,
+  CXTargetInfo_CharPtrBuiltinVaList,
   CXTargetInfo_VoidPtrBuiltinVaList,
   CXTargetInfo_AArch64ABIBuiltinVaList,
-  CXTargetInfo_PNaClABIBuiltinVaList,
   CXTargetInfo_PowerABIBuiltinVaList,
   CXTargetInfo_X86_64ABIBuiltinVaList,
   CXTargetInfo_AAPCSABIBuiltinVaList,
@@ -55,10 +54,17 @@ typedef enum CXOpenCLTypeKind : unsigned char {
   CXOpenCLTypeKind_OCLTK_Sampler
 } CXOpenCLTypeKind;
 
+// clang/Basic/TargetInfo.h: enum class TargetInfo::ArmStreamingKind
+typedef enum CXTargetInfo_ArmStreamingKind {
+  CXTargetInfo_ArmStreamingKind_NotStreaming,
+  CXTargetInfo_ArmStreamingKind_StreamingCompatible,
+  CXTargetInfo_ArmStreamingKind_Streaming
+} CXTargetInfo_ArmStreamingKind;
+
 // The target comes back holding the caller's own reference, so lending it to a
 // CompilerInstance cannot free it and one dispose at the end does (MARSHALLING.md section
-// 12). Returns null when the triple names no known target. `Opts` is absorbed: the target
-// keeps it in a shared_ptr and frees it, so it must not be disposed separately.
+// 12). Returns null when the triple names no known target. `Opts` is borrowed: clang fills
+// it in and the target keeps a pointer to it, so it must outlive the target.
 CXTargetInfo_ clang_TargetInfo_CreateTargetInfo(CXDiagnosticsEngine DE,
                                                 CXTargetOptions Opts);
 
@@ -128,7 +134,7 @@ unsigned clang_TargetInfo_getInt128Align(CXTargetInfo_ TI);
 bool clang_TargetInfo_hasInt128Type(CXTargetInfo_ TI);
 bool clang_TargetInfo_hasBitIntType(CXTargetInfo_ TI);
 size_t clang_TargetInfo_getMaxBitIntWidth(CXTargetInfo_ TI);
-bool clang_TargetInfo_hasLegalHalfType(CXTargetInfo_ TI);
+bool clang_TargetInfo_hasFastHalfType(CXTargetInfo_ TI);
 bool clang_TargetInfo_allowHalfArgsAndReturns(CXTargetInfo_ TI);
 bool clang_TargetInfo_hasFloat128Type(CXTargetInfo_ TI);
 bool clang_TargetInfo_hasFloat16Type(CXTargetInfo_ TI);
@@ -205,7 +211,6 @@ const char *clang_TargetInfo_getTypeFormatModifier(CXTargetInfo_IntType T);
 // enumerator, CXFloatModeKind_NoFloat included.
 bool clang_TargetInfo_useObjCFPRetForRealType(CXTargetInfo_ TI, CXFloatModeKind T);
 bool clang_TargetInfo_useObjCFP2RetForComplexLongDouble(CXTargetInfo_ TI);
-bool clang_TargetInfo_useFP16ConversionIntrinsics(CXTargetInfo_ TI);
 bool clang_TargetInfo_useAddressSpaceMapMangling(CXTargetInfo_ TI);
 // The target's own `#define` block, as the text a MacroBuilder would emit -- the same text
 // clang folds into the predefines buffer during InitializePreprocessor, reachable here from
@@ -214,15 +219,15 @@ bool clang_TargetInfo_useAddressSpaceMapMangling(CXTargetInfo_ TI);
 // the same TargetOpts precondition as clang_TargetInfo_getTargetOpts applies. Targets read
 // the LangOptions they are handed, and clang always calls this after adjust().
 CXString clang_TargetInfo_getTargetDefines(CXTargetInfo_ TI, CXLangOptions LO);
-bool clang_TargetInfo_getVScaleRange(CXTargetInfo_ TI, CXLangOptions LO, unsigned *Min,
+bool clang_TargetInfo_getVScaleRange(CXTargetInfo_ TI, CXLangOptions LO,
+                                     CXTargetInfo_ArmStreamingKind Mode, unsigned *Min,
                                      unsigned *Max);
 bool clang_TargetInfo_isCLZForZeroUndef(CXTargetInfo_ TI);
 CXTargetInfo_BuiltinVaListKind clang_TargetInfo_getBuiltinVaListKind(CXTargetInfo_ TI);
 bool clang_TargetInfo_hasBuiltinMSVaList(CXTargetInfo_ TI);
 bool clang_TargetInfo_isRenderScriptTarget(CXTargetInfo_ TI);
-bool clang_TargetInfo_hasAArch64SVETypes(CXTargetInfo_ TI);
+bool clang_TargetInfo_hasAArch64ACLETypes(CXTargetInfo_ TI);
 bool clang_TargetInfo_hasRISCVVTypes(CXTargetInfo_ TI);
-bool clang_TargetInfo_allowAMDGPUUnsafeFPAtomics(CXTargetInfo_ TI);
 uint32_t clang_TargetInfo_getARMCDECoprocMask(CXTargetInfo_ TI);
 bool clang_TargetInfo_isValidClobber(CXTargetInfo_ TI, const char *Name);
 bool clang_TargetInfo_isValidGCCRegisterName(CXTargetInfo_ TI, const char *Name);
@@ -330,10 +335,6 @@ CXString clang_TargetInfo_getClobbers(CXTargetInfo_ TI);
 bool clang_TargetInfo_isNan2008(CXTargetInfo_ TI);
 // Returns the triple string, borrowed from the llvm::Triple owned by the target.
 const char *clang_TargetInfo_getTriple(CXTargetInfo_ TI);
-// The target ID (the AMDGPU "processor:feature" form), or the empty string when the
-// target exposes none -- the disengaged optional and an engaged empty string are
-// deliberately conflated.
-CXString clang_TargetInfo_getTargetID(CXTargetInfo_ TI);
 const char *clang_TargetInfo_getDataLayoutString(CXTargetInfo_ TI);
 bool clang_TargetInfo_hasProtectedVisibility(CXTargetInfo_ TI);
 bool clang_TargetInfo_shouldDLLImportComdatSymbols(CXTargetInfo_ TI);
@@ -343,9 +344,10 @@ bool clang_TargetInfo_hasPS4DLLImportExport(CXTargetInfo_ TI);
 // exactly once, between CreateTargetInfo and the target's first use;
 // clang_CompilerInstance_createTarget and clang_CompilerInstance_setTargetAndLangOpts
 // already do so for the target they build. Idempotent in the fields it sets, but not in its
-// diagnostics -- a second call re-emits them.
+// diagnostics -- a second call re-emits them. Aux is the auxiliary target of an offloading
+// compilation and is null otherwise.
 void clang_TargetInfo_adjust(CXTargetInfo_ TI, CXDiagnosticsEngine Diags,
-                             CXLangOptions Opts);
+                             CXLangOptions Opts, CXTargetInfo_ Aux);
 CXString clang_TargetInfo_getABI(CXTargetInfo_ TI);
 CXTargetCXXABI_Kind clang_TargetInfo_getCXXABI(CXTargetInfo_ TI);
 // The caller owns the returned set (freed via libclang's clang_disposeStringSet).

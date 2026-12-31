@@ -11,7 +11,6 @@ using Test
     @test f(I, "ctn_b")
     qt = CC.getType(CC.VarDecl(get_decl(f)))
     t0 = CC.resolve(CC.getTypePtr(qt))
-    t0 isa CC.ElaboratedType && (t0 = CC.resolve(CC.getTypePtr(CC.desugar(t0))))
     @test t0 isa CC.TemplateSpecializationType
 
     tn = CC.getTemplateName(t0)
@@ -47,10 +46,8 @@ end
     ctx = CC.get_ast_context(I)
     f = DeclFinder(I)
 
-    # A written type name carries its qualifier in an ElaboratedType wrapper; strip it.
     tst_of(qt) = begin
         t = CC.resolve(CC.getTypePtr(qt))
-        t isa CC.ElaboratedType && (t = CC.resolve(CC.getTypePtr(CC.getNamedType(t))))
         return t
     end
 
@@ -58,7 +55,7 @@ end
     outer = tst_of(CC.getType(CC.VarDecl(get_decl(f))))
     @test outer isa CC.TemplateSpecializationType
 
-    # A template template argument has no ElaboratedType to hold its qualifier, so
+    # A template template argument is no type and has no node to hold its qualifier, so
     # "TnNS::TnBox" is a QualifiedTemplateName in the argument itself.
     qarg = CC.getArg(outer, 0)
     @test CC.getKind(qarg) == CC.LibClangEx.CXTemplateArgument_Template
@@ -141,11 +138,9 @@ end
     @test CC.getDependence(tn_d) != 0
     dtn = CC.getAsDependentTemplateName(tn_d)
     @test !CC.is_null_handle(CC.getQualifier(dtn))
-    @test CC.isIdentifier(dtn)
-    @test CC.isOverloadedOperator(dtn) == false
+    # the name is an identifier or an operator, and the accessor for the other one is empty
     @test CC.getName(CC.getIdentifier(dtn)) == "Inner"
-    # getOperator reads the other arm of the name union; the wrapper refuses the call.
-    @test_throws AssertionError CC.getOperator(dtn)
+    @test CC.getOperator(dtn) == CC.CXOverloadedOperatorKind_OO_None
 
     dispose(f)
     dispose(I)

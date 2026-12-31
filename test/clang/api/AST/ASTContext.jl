@@ -141,12 +141,12 @@ end
     # ---- builders: implicit record + implicit typedef ----
     rec = CC.buildImplicitRecord(ctx, "SCFImplicitRec")
     @test rec.ptr != C_NULL && CC.get_name(rec) == "SCFImplicitRec"
-    rectype = CC.getRecordType(ctx, rec)
+    rectype = CC.getCanonicalTagType(ctx, rec)
     tdef = CC.buildImplicitTypedef(ctx, rectype, "SCFImplicitTypedef")
     @test tdef.ptr != C_NULL && CC.get_name(tdef) == "SCFImplicitTypedef"
 
     # ---- CFConstantStringType: a typedef-of-record round-trips through the CF getters ----
-    tdeftype = CC.getTypedefType(ctx, tdef, CC.QualType(C_NULL))
+    tdeftype = CC.getTypedefType(ctx, CC.CXElaboratedTypeKeyword_None, CC.NestedNameSpecifier(C_NULL), tdef)
     CC.setCFConstantStringType(ctx, tdeftype)
     @test CC.getCFConstantStringTagDecl(ctx).ptr == rec.ptr
     @test CC.getCFConstantStringDecl(ctx).ptr == tdef.ptr
@@ -221,14 +221,14 @@ using ClangCompiler: get_tag
     ctx = CC.get_ast_context(I)
     f = DeclFinder(I)
     getdecl(name) = (@assert f(I, name) "lookup failed: $name"; get_decl(f))
-    unwrap(t) = t isa CC.ElaboratedType ? CC.resolve(CC.getTypePtr(CC.getNamedType(t))) : t
 
     int_qt = CC.get_qual_type(CC.IntTy(ctx))
 
     # ---------- simple type-query overloads ----------
     @test CC.getTypeSize(ctx, CC.getTypePtr(int_qt)) == 32   # AbstractType overload
-    pt_qt = CC.getType(CC.VarDecl(getdecl("cta_pt_var")))
-    @test CC.get_name(CC.getMemberPointerType(ctx, int_qt, pt_qt)) == "int CtaPt::*"   # QualType-class overload
+    pt_rd = CC.getAsCXXRecordDecl(CC.getTypePtr(CC.getType(CC.VarDecl(getdecl("cta_pt_var")))))
+    pt_nns = CC.NestedNameSpecifier(CC.getTypePtr(CC.getCanonicalTagType(ctx, pt_rd)))
+    @test CC.get_name(CC.getMemberPointerType(ctx, int_qt, pt_nns, pt_rd)) == "int CtaPt::*"
     # scalable vectors exist only on AArch64 (SVE) and RISC-V (RVV), so this is a null
     # QualType on some runners and a real one on others
     @test CC.getScalableVectorType(ctx, int_qt, 4) isa CC.QualType  # shape-only: the target decides it
@@ -263,7 +263,7 @@ using ClangCompiler: get_tag
         ft isa CC.TemplateTypeParmType && (ttpt = ft)
         ft isa CC.DependentSizedArrayType && (dsaty = ft)
         if ft isa CC.PointerType
-            pn = unwrap(CC.resolve(CC.getTypePtr(CC.getPointeeType(ft))))
+            pn = CC.resolve(CC.getTypePtr(CC.getPointeeType(ft)))
             pn isa CC.InjectedClassNameType && (injt = pn)
         end
     end
@@ -271,7 +271,7 @@ using ClangCompiler: get_tag
     @test injt isa CC.InjectedClassNameType
     @test dsaty isa CC.DependentSizedArrayType
 
-    tn = CC.getTemplateName(injt)
+    tn = CC.getTemplateName(injt, ctx)
     @test !CC.is_null_handle(CC.getCanonicalTemplateName(ctx, tn))
     # Reflexive over any template name, and consistent with canonicalisation — invariants
     # that hold for whatever AST this file happens to build, with no captured value.
@@ -283,11 +283,12 @@ using ClangCompiler: get_tag
     # the language mode the context was built with, so it is an equality on every target.
     @test CC.isDependenceAllowed(ctx)
     @test CC.hasSameTempalteName(ctx, tn, tn)
-    @test !CC.is_null_handle(CC.getDeducedTemplateSpecializationType(ctx, tn, int_qt, false))
+    dtst = CC.getDeducedTemplateSpecializationType(ctx, CC.CXDeducedKind_Deduced, int_qt,
+                                                   CC.CXElaboratedTypeKeyword_None, tn)
+    @test !CC.is_null_handle(dtst)
 
-    prd = CC.getDecl(injt)   # the pattern CXXRecordDecl; its TypeForDecl is the injected-class-name type
-    tst_qt = CC.getInjectedSpecializationType(injt)
-    @test !CC.is_null_handle(CC.getInjectedClassNameType(ctx, prd, tst_qt))
+    prd = CC.getDecl(injt)   # the pattern CXXRecordDecl; its canonical tag type is the injected-class-name type
+    @test CC.resolve(CC.getTypePtr(CC.getCanonicalTagType(ctx, prd))) isa CC.InjectedClassNameType
 
     ttpd = CC.getDecl(ttpt)
     @test !CC.is_null_handle(CC.getTemplateTypeParmType(ctx, CC.getDepth(ttpd), CC.getIndex(ttpd),
@@ -309,11 +310,11 @@ using ClangCompiler: get_tag
     @test dnty isa CC.DependentNameType
     @test !CC.is_null_handle(CC.getDependentTemplateName(ctx, CC.getQualifier(dnty), CC.getIdentifier(dnty)))
 
-    # namespace-qualified NNS from `cta_ns::S cta_ns_sv;`
+    # namespace-qualified NNS from `cta_ns::S cta_ns_sv;`, which is canonical as written
     ety = CC.resolve(CC.getTypePtr(CC.getType(CC.VarDecl(getdecl("cta_ns_sv")))))
-    @test ety isa CC.ElaboratedType
+    @test ety isa CC.RecordType
     nns = CC.getQualifier(ety)
-    @test !CC.is_null_handle(CC.getCanonicalNestedNameSpecifier(ctx, nns))
+    @test CC.getCanonical(nns).ptr == nns.ptr
 
     # ---------- DeclarationName / IdentifierInfo consumers ----------
     plain_fd = CC.FunctionDecl(getdecl("cta_plain"))
@@ -355,7 +356,7 @@ using ClangCompiler: get_tag
     ded_fd = CC.FunctionDecl(getdecl("cta_dedret"))
     @test CC.adjustDeducedFunctionResultType(ctx, ded_fd, CC.getReturnType(ded_fd)) === nothing
 
-    @test CC.deduplicateMergedDefinitonsFor(ctx, plain_fd) === nothing
+    @test CC.deduplicateMergedDefinitionsFor(ctx, plain_fd) === nothing
     @test CC.eraseDeclAttrs(ctx, plain_fd) === nothing
 
     # BOOL typedef registration + getBOOLType
@@ -472,7 +473,7 @@ end
     ptr_qt = CC.getPointerType(ctx, int_qt)
     array_qt = CC.getType(arr_vd)                       # int[5]
     func_qt = CC.getType(add_fd)                        # int(int,int)
-    record_qt = CC.getRecordType(ctx, CC.RecordDecl(point))
+    record_qt = CC.getCanonicalTagType(ctx, CC.RecordDecl(point))
     noproto_qt = CC.getFunctionNoProtoType(ctx, int_qt) # int()
     block_qt = CC.getBlockPointerType(ctx, func_qt)
     @test !CC.is_null_handle(ptr_qt)
@@ -500,7 +501,7 @@ end
     # ---- type builders taking one QualType ----
     @test !CC.is_null_handle(CC.getLValueReferenceType(ctx, int_qt))
     @test !CC.is_null_handle(CC.getRValueReferenceType(ctx, int_qt))
-    @test !CC.is_null_handle(CC.getMemberPointerType(ctx, int_qt, CC.get_type_ptr(record_qt)))
+    @test !CC.is_null_handle(CC.getMemberPointerType(ctx, int_qt, CC.NestedNameSpecifier(CC.get_type_ptr(record_qt))))
     @test !CC.is_null_handle(CC.getComplexType(ctx, float_qt))
     @test !CC.is_null_handle(CC.getConstType(ctx, int_qt))
     @test !CC.is_null_handle(CC.getVolatileType(ctx, int_qt))
@@ -560,9 +561,7 @@ end
     @test CC.hasSameNullabilityTypeQualifier(ctx, int_qt, int_qt, 0) == true
     @test CC.hasSameFunctionTypeIgnoringExceptionSpec(ctx, func_qt, func_qt) == true
     @test CC.hasSameFunctionTypeIgnoringPtrSizes(ctx, func_qt, func_qt) == true
-    @test CC.areCompatibleSveTypes(ctx, int_qt, int_qt) == false
     @test CC.areCompatibleVectorTypes(ctx, int_qt, int_qt) == true
-    @test CC.areLaxCompatibleSveTypes(ctx, int_qt, int_qt) == false
     @test CC.typesAreBlockPointerCompatible(ctx, block_qt, block_qt) == true
     @test CC.typesAreCompatible(ctx, int_qt, int_qt, 0) == true
     @test CC.propertyTypesAreCompatible(ctx, int_qt, int_qt) == true
@@ -620,25 +619,26 @@ end
     @test !CC.is_null_handle(CC.getObjCInstanceTypeDecl(ctx))
     @test !CC.is_null_handle(CC.getCFConstantStringDecl(ctx))
     @test !CC.is_null_handle(CC.getCFConstantStringTagDecl(ctx))
-    @test !CC.is_null_handle(CC.getMakeIntegerSeqDecl(ctx))
-    @test !CC.is_null_handle(CC.getTypePackElementDecl(ctx))
+    @test !CC.is_null_handle(CC.get__make_integer_seqDecl(ctx))
+    @test !CC.is_null_handle(CC.get__type_pack_elementDecl(ctx))
     msgt = CC.getMSGuidTagDecl(ctx)
     @test CC.is_null_handle(msgt)                # no -fms-extensions on this interpreter; the non-null arm is the MS GUID testset
     @test CC.is_null_handle(CC.getcudaConfigureCallDecl(ctx))
 
     # ---- identifier-name getters ----
     @test CC.getName(CC.getBoolName(ctx)) == "bool"
-    @test CC.getName(CC.getMakeIntegerSeqName(ctx)) == "__make_integer_seq"
-    @test CC.getName(CC.getTypePackElementName(ctx)) == "__type_pack_element"
+    @test CC.getName(CC.get__make_integer_seqName(ctx)) == "__make_integer_seq"
+    @test CC.getName(CC.get__type_pack_elementName(ctx)) == "__type_pack_element"
     @test CC.getName(CC.getNSCopyingName(ctx)) == "NSCopying"
 
     # ---- decl-argument accessors ----
     @test occursin("MyInt", CC.get_name(CC.getTypeDeclType(ctx, mytypedef)))
-    @test occursin("Point", CC.get_name(CC.getRecordType(ctx, CC.RecordDecl(point))))
-    @test occursin("Point", CC.get_name(CC.getTagDeclType(ctx, point)))
-    @test occursin("Color", CC.get_name(CC.getTagDeclType(ctx, color)))
-    @test occursin("Color", CC.get_name(CC.getEnumType(ctx, color)))
-    @test occursin("MyInt", CC.get_name(CC.getTypedefType(ctx, mytypedef, int_qt)))
+    @test occursin("Point", CC.get_name(CC.getCanonicalTagType(ctx, CC.RecordDecl(point))))
+    no_kw, no_nns = CC.CXElaboratedTypeKeyword_None, CC.NestedNameSpecifier(C_NULL)
+    @test occursin("Point", CC.get_name(CC.getTagType(ctx, no_kw, no_nns, point)))
+    @test occursin("Color", CC.get_name(CC.getTagType(ctx, no_kw, no_nns, color)))
+    @test occursin("Color", CC.get_name(CC.getCanonicalTagType(ctx, color)))
+    @test occursin("MyInt", CC.get_name(CC.getTypedefType(ctx, no_kw, no_nns, mytypedef, int_qt)))
     @test CC.getFieldOffset(ctx, field) == 0
     @test CC.is_null_handle(CC.getInstantiatedFromUnnamedFieldDecl(ctx, field))
     @test CC.getManglingNumber(ctx, add_nd) == 1
@@ -678,20 +678,19 @@ end
     @test f(I, "tstb_v")
     qt = CC.getType(CC.VarDecl(get_decl(f)))
     t0 = CC.resolve(CC.getTypePtr(qt))
-    t0 isa CC.ElaboratedType && (t0 = CC.resolve(CC.getTypePtr(CC.desugar(t0))))
     @test t0 isa CC.TemplateSpecializationType
     tn = CC.getTemplateName(t0)
 
     # rebuild the same specialization: TstB<int>
     int_qt = CC.get_qual_type(CC.IntTy(ctx))
     arg_int = CC.TemplateArgument(int_qt, false)
-    same = CC.getTemplateSpecializationType(ctx, tn, [arg_int])
+    same = CC.getTemplateSpecializationType(ctx, CC.CXElaboratedTypeKeyword_None, tn, [arg_int], [arg_int])
     @test CC.get_name(same) == "TstB<int>"
 
     # and a fresh one the source never spelled: TstB<double>
     dbl_qt = CC.get_qual_type(CC.DoubleTy(ctx))
     arg_dbl = CC.TemplateArgument(dbl_qt, false)
-    fresh = CC.getTemplateSpecializationType(ctx, tn, [arg_dbl])
+    fresh = CC.getTemplateSpecializationType(ctx, CC.CXElaboratedTypeKeyword_None, tn, [arg_dbl], [arg_dbl])
     @test CC.get_name(fresh) == "TstB<double>"
 
     dispose(arg_int)
@@ -799,7 +798,7 @@ end
 
     # ---- calling convention is target-decided: only the shape is asserted ----
     @test CC.getDefaultCallingConvention(ctx, false, false) == CC.LibClangEx.CXCallingConv_CC_C
-    @test CC.getDefaultCallingConvention(ctx, true, true, true) == CC.LibClangEx.CXCallingConv_CC_C
+    @test CC.getDefaultCallingConvention(ctx, true, true) == CC.LibClangEx.CXCallingConv_CC_C
 
     # ---- context-wide singletons reachable from any translation unit ----
     @test !CC.is_null_handle(CC.getNSObjectName(ctx))
@@ -938,16 +937,19 @@ end
     @test !CC.is_null_handle(vec)
     @test occursin("float", CC.get_name(vec))
 
-    # ---- getElaboratedType: "struct ECRec" sugar over a record type ----
+    # ---- getTagType: the record written "struct ECRec", told from the bare "ECRec" ----
     CC.parse(I, "struct ECRec { int a; };")
     f = DeclFinder(I)
     @test f(I, "ECRec")
     rd = CC.RecordDecl(get_decl(f))
-    rectype = CC.getRecordType(ctx, rd)
-    elab = CC.getElaboratedType(ctx, CC.LibClangEx.CXElaboratedTypeKeyword_Struct, CC.NestedNameSpecifier(C_NULL),
-                                rectype)
-    @test !CC.is_null_handle(elab)
-    @test occursin("ECRec", CC.get_name(elab))
+    none = CC.NestedNameSpecifier(C_NULL)
+    bare = CC.getTagType(ctx, CC.CXElaboratedTypeKeyword_None, none, rd)
+    elab = CC.getTagType(ctx, CC.CXElaboratedTypeKeyword_Struct, none, rd)
+    @test CC.getKeyword(CC.resolve(CC.getTypePtr(elab))) == CC.CXElaboratedTypeKeyword_Struct
+    @test CC.getKeyword(CC.resolve(CC.getTypePtr(bare))) == CC.CXElaboratedTypeKeyword_None
+    @test CC.get_name(elab) == "struct ECRec"
+    @test elab.ptr != bare.ptr
+    @test CC.getCanonicalType(ctx, elab).ptr == CC.getCanonicalTagType(ctx, rd).ptr
 
     # ---- getPackExpansionType: non-pack pattern with expect_pack=false (MARSHALLING section 8) ----
     int_t = CC.get_qual_type(CC.IntTy(ctx))
@@ -1095,20 +1097,19 @@ end
     n_vd = CC.VarDecl(getdecl("ctae_n"))
     n_init = CC.getInit(n_vd)                       # Expr_ (IntegerLiteral 4)
     loc = CC.getLocation(n_vd)
-    brackets = CC.SourceRange(loc, loc)
 
     # ---------- array / vector builders (the size expr is stored, not evaluated) ----------
-    vla = CC.getVariableArrayType(ctx, int_qt, n_init, brackets)
+    vla = CC.getVariableArrayType(ctx, int_qt, n_init)
     @test CC.resolve(CC.getTypePtr(vla)) isa CC.VariableArrayType
 
-    dsa = CC.getDependentSizedArrayType(ctx, int_qt, n_init, brackets)
+    dsa = CC.getDependentSizedArrayType(ctx, int_qt, n_init)
     @test CC.getTypePtr(dsa).ptr != C_NULL
 
     dvt = CC.getDependentVectorType(ctx, int_qt, n_init, loc)
     @test CC.getTypePtr(dvt).ptr != C_NULL
 
     # ---------- unary type transform: __underlying_type(CtaeColor) ----------
-    color_qt = CC.getEnumType(ctx, CC.EnumDecl(getdecl("CtaeColor")))
+    color_qt = CC.getCanonicalTagType(ctx, CC.EnumDecl(getdecl("CtaeColor")))
     utt = CC.getUnaryTransformType(ctx, color_qt, int_qt, LXE.CXUTTKind_EnumUnderlyingType)
     @test CC.isa_UnaryTransformType(CC.getTypePtr(utt))
 
@@ -1119,12 +1120,12 @@ end
 
     # ---------- qualified template name: CtaeNS::CtaeTpl ----------
     tv_ty = CC.resolve(CC.getTypePtr(CC.getType(CC.VarDecl(getdecl("ctae_tv")))))
-    @test tv_ty isa CC.ElaboratedType
-    nns = CC.getQualifier(tv_ty)
-    named = CC.resolve(CC.getTypePtr(CC.getNamedType(tv_ty)))
-    @test !CC.is_null_handle(nns)
-    @test named isa CC.TemplateSpecializationType
-    bare = CC.getTemplateName(named)
+    @test tv_ty isa CC.TemplateSpecializationType
+    # the qualifier belongs to the template name, which is what the type has as its prefix
+    nns = CC.getPrefix(tv_ty)
+    @test CC.getName(nns) == "CtaeNS::"
+    # the canonical name is the template declaration itself, with no qualifier around it
+    bare = CC.getCanonicalTemplateName(ctx, CC.getTemplateName(tv_ty))
     qtn = CC.getQualifiedTemplateName(ctx, nns, false, bare)
     @test qtn.ptr != C_NULL
     # The case hasSameTemplateName exists for: a QualifiedTemplateName and the bare
@@ -1164,7 +1165,8 @@ end
     @test f(I, "CtaeDerived")
     patt = CC.getTemplatedDecl(CC.ClassTemplateDecl(get_decl(f)))
     uut = first(d for d in CC.decls_in(CC.castToDeclContext(patt)) if d isa CC.UnresolvedUsingTypenameDecl)
-    @test CC.getTypePtr(CC.getUnresolvedUsingType(ctx, uut)).ptr != C_NULL
+    uut_ty = CC.getUnresolvedUsingType(ctx, CC.CXElaboratedTypeKeyword_None, CC.NestedNameSpecifier(C_NULL), uut)
+    @test CC.getTypePtr(uut_ty).ptr != C_NULL
 
     # ---------- ArrayInitLoopExpr element count (the lambda's `int a[3]` capture) ----------
     body = CC.getBody(CC.FunctionDecl(getdecl("ctae_lambda")))
@@ -1174,7 +1176,6 @@ end
     @test all(e -> CC.getArrayInitLoopExprElementCount(ctx, e) == 3, loops)
 
     # ---------- signature-only coverage for what a test cannot legally construct ----------
-    @test hasmethod(CC.getUsingType, (CC.ASTContext, CC.UsingShadowDecl, CC.QualType))
     @test hasmethod(CC.getNextLocalImport, (CC.ImportDecl,))
 
     dispose(f)
@@ -1265,12 +1266,11 @@ end
 
     @test f(I, "acf_box_v")
     box_ty = CC.resolve(CC.getTypePtr(CC.getType(CC.VarDecl(get_decl(f)))))
-    box_ty isa CC.ElaboratedType && (box_ty = CC.resolve(CC.getTypePtr(CC.desugar(box_ty))))
     @test box_ty isa CC.TemplateSpecializationType
     canon_tn = CC.getCanonicalTemplateName(ctx, CC.getTemplateName(box_ty))
     arg = CC.TemplateArgument(int_qt)
     canon_arg = CC.getCanonicalTemplateArgument(ctx, arg)
-    canon_tst = CC.getCanonicalTemplateSpecializationType(ctx, canon_tn, [canon_arg])
+    canon_tst = CC.getCanonicalTemplateSpecializationType(ctx, CC.CXElaboratedTypeKeyword_None, canon_tn, [canon_arg])
     @test canon_tst.ptr != C_NULL
     @test CC.resolve(CC.getTypePtr(canon_tst)) isa CC.TemplateSpecializationType
 
@@ -1328,18 +1328,18 @@ end
     @test !CC.AnyObjCImplementation(ctx)
 
     # ---- getAutoType: a deduced `auto` canonicalises to what it was deduced as ----
-    auto_int = CC.getAutoType(ctx, int_qt, LX.CXAutoTypeKeyword_Auto, false)
+    auto_int = CC.getAutoType(ctx, LX.CXDeducedKind_Deduced, int_qt, LX.CXAutoTypeKeyword_Auto)
     @test !CC.is_null_handle(auto_int)
     @test auto_int.ptr != C_NULL
     @test CC.getCanonicalType(ctx, auto_int).ptr == CC.getCanonicalType(ctx, int_qt).ptr
     # AutoType nodes are uniqued on their parameters
-    @test CC.getAutoType(ctx, int_qt, LX.CXAutoTypeKeyword_Auto, false).ptr == auto_int.ptr
+    @test CC.getAutoType(ctx, LX.CXDeducedKind_Deduced, int_qt, LX.CXAutoTypeKeyword_Auto).ptr == auto_int.ptr
     # a null deduced type builds the undeduced placeholder; decltype(auto) is a distinct node
-    undeduced = CC.getAutoType(ctx, CC.QualType(C_NULL), LX.CXAutoTypeKeyword_Auto, false)
+    undeduced = CC.getAutoType(ctx, LX.CXDeducedKind_Undeduced, CC.QualType(C_NULL), LX.CXAutoTypeKeyword_Auto)
     @test !CC.is_null_handle(undeduced)
     @test undeduced.ptr != C_NULL
     @test undeduced.ptr != auto_int.ptr
-    decl_auto = CC.getAutoType(ctx, CC.QualType(C_NULL), LX.CXAutoTypeKeyword_DecltypeAuto, false)
+    decl_auto = CC.getAutoType(ctx, LX.CXDeducedKind_Undeduced, CC.QualType(C_NULL), LX.CXAutoTypeKeyword_DecltypeAuto)
     @test decl_auto.ptr != undeduced.ptr
 
     # ---- merged definitions: nothing is merged outside a modules build ----
@@ -1484,12 +1484,17 @@ end
     dnty = CC.resolve(CC.getTypePtr(CC.getType(first(CC.getFields(dep_patt)))))
     @test dnty isa CC.DependentNameType
     arg = CC.TemplateArgument(int_qt, false)
-    dtst = CC.getDependentTemplateSpecializationType(ctx, CC.getKeyword(dnty), CC.getQualifier(dnty),
-                                                     CC.getIdentifier(dnty), [arg])
-    @test CC.resolve(CC.getTypePtr(dtst)) isa CC.DependentTemplateSpecializationType
-    # the node is uniqued on the whole quadruple, so rebuilding it returns the same type
-    again = CC.getDependentTemplateSpecializationType(ctx, CC.getKeyword(dnty), CC.getQualifier(dnty),
-                                                      CC.getIdentifier(dnty), [arg])
+    written_tn = CC.getDependentTemplateName(ctx, CC.getQualifier(dnty), CC.getIdentifier(dnty))
+    # `T::` is spelled through the parameter's own name, so the name built on it is not canonical
+    @test_throws AssertionError CC.getCanonicalTemplateSpecializationType(ctx, CC.getKeyword(dnty), written_tn, [arg])
+    dep_tn = CC.getCanonicalTemplateName(ctx, written_tn)
+    @test CC.getKind(dep_tn) == CC.CXTemplateName_DependentTemplate
+    dtst = CC.getCanonicalTemplateSpecializationType(ctx, CC.getKeyword(dnty), dep_tn, [arg])
+    dtst_ty = CC.resolve(CC.getTypePtr(dtst))
+    @test dtst_ty isa CC.TemplateSpecializationType
+    @test CC.getKind(CC.getTemplateName(dtst_ty)) == CC.CXTemplateName_DependentTemplate
+    # canonical nodes are uniqued, so rebuilding it returns the same type
+    again = CC.getCanonicalTemplateSpecializationType(ctx, CC.getKeyword(dnty), dep_tn, [arg])
     @test CC.getTypePtr(again).ptr == CC.getTypePtr(dtst).ptr
     dispose(arg)
 
@@ -1621,7 +1626,6 @@ end
     # the template name and the decl that owns its parameter list
     @test f(I, "ack_box_v")
     box_ty = CC.resolve(CC.getTypePtr(CC.getType(CC.VarDecl(get_decl(f)))))
-    box_ty isa CC.ElaboratedType && (box_ty = CC.resolve(CC.getTypePtr(CC.desugar(box_ty))))
     @test box_ty isa CC.TemplateSpecializationType
     tn = CC.getTemplateName(box_ty)
     assoc = CC.getAsTemplateDecl(tn)
@@ -1662,7 +1666,8 @@ end
 
     # ---- a TypeSourceInfo for a written specialization ----
     tali = CC.TemplateArgumentListInfo(CC.SourceLocation(C_NULL), CC.SourceLocation(C_NULL))
-    tsi = CC.getTemplateSpecializationTypeInfo(ctx, tn, CC.SourceLocation(C_NULL), tali)
+    tsi = CC.getTemplateSpecializationTypeInfo(ctx, CC.CXElaboratedTypeKeyword_None, tn, CC.SourceLocation(C_NULL),
+                                               tali)
     @test tsi.ptr != C_NULL
     @test occursin("AckBox", CC.get_name(CC.getType(tsi)))
     dispose(tali)
@@ -1742,14 +1747,14 @@ end
     # an interpreter's context is incremental -- that is the gate addTranslationUnitDecl asserts
     @test CC.getTranslationUnitKind(ctx) == CC.CXTranslationUnitKind_TU_Incremental
 
-    # getRawCommentForDeclNoCache attaches the comment to the declaration it was written above
+    # getRawCommentNoCache attaches the comment to the declaration it was written above
     # and to no other, where getRawCommentForAnyRedecl answers the same comment for both
     f = DeclFinder(I)
     @test f(I, "astctx_probe")
     fd = CC.FunctionDecl(get_decl(f))
     chain = collect(CC.redecls(fd))
     @test length(chain) == 2
-    direct = [CC.getRawCommentForDeclNoCache(ctx, d) for d in chain]
+    direct = [CC.getRawCommentNoCache(ctx, d) for d in chain]
     @test count(c -> !CC.is_null_handle(c), direct) == 1
     anyredecl = [CC.getRawCommentForAnyRedecl(ctx, d) for d in chain]
     @test all(c -> !CC.is_null_handle(c), anyredecl)

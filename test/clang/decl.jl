@@ -248,7 +248,7 @@ end
     @test !isempty(quals)
     @test quals[1].ptr == nns.ptr
     @test allunique(q.ptr for q in quals)
-    @test CC.is_null_handle(CC.getPrefix(last(quals)))
+    @test CC.getName.(quals) == ["chainQ::R::", "chainQ::"]
 
     dispose(I)
 end

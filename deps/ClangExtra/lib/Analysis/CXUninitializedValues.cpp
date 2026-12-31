@@ -17,7 +17,6 @@ struct UninitUseRecord {
   const clang::VarDecl *VD = nullptr;
   const clang::Expr *User = nullptr;
   clang::UninitUse::Kind Kind = clang::UninitUse::Maybe;
-  bool ConstRef = false;
   std::vector<const clang::Stmt *> BranchTerminators;
   std::vector<unsigned> BranchOutputs;
 };
@@ -32,12 +31,11 @@ struct UninitVariablesResult {
 class CollectingUninitHandler : public clang::UninitVariablesHandler {
   UninitVariablesResult &R;
 
-  void record(const clang::VarDecl *vd, const clang::UninitUse &use, bool ConstRef) {
+  void record(const clang::VarDecl *vd, const clang::UninitUse &use) {
     UninitUseRecord Rec;
     Rec.VD = vd;
     Rec.User = use.getUser();
     Rec.Kind = use.getKind();
-    Rec.ConstRef = ConstRef;
     for (clang::UninitUse::branch_iterator I = use.branch_begin(), E = use.branch_end();
          I != E; ++I) {
       Rec.BranchTerminators.push_back(I->Terminator);
@@ -51,12 +49,7 @@ public:
 
   void handleUseOfUninitVariable(const clang::VarDecl *vd,
                                  const clang::UninitUse &use) override {
-    record(vd, use, /*ConstRef=*/false);
-  }
-
-  void handleConstRefUseOfUninitVariable(const clang::VarDecl *vd,
-                                         const clang::UninitUse &use) override {
-    record(vd, use, /*ConstRef=*/true);
+    record(vd, use);
   }
 
   void handleSelfInit(const clang::VarDecl *vd) override { R.SelfInits.push_back(vd); }
@@ -103,10 +96,6 @@ CXExpr clang_UninitVariablesResult_getUser(CXUninitVariablesResult R, unsigned I
 CXUninitUseKind clang_UninitVariablesResult_getKind(CXUninitVariablesResult R, unsigned I) {
   return static_cast<CXUninitUseKind>(
       reinterpret_cast<UninitVariablesResult *>(R)->Uses[I].Kind);
-}
-
-bool clang_UninitVariablesResult_isConstRefUse(CXUninitVariablesResult R, unsigned I) {
-  return reinterpret_cast<UninitVariablesResult *>(R)->Uses[I].ConstRef;
 }
 
 unsigned clang_UninitVariablesResult_getNumBranches(CXUninitVariablesResult R, unsigned I) {

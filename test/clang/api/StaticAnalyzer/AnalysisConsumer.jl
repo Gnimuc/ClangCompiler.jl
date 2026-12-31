@@ -16,11 +16,11 @@ using Test
     ci = CC.CompilerInstance()
     CC.createDiagnostics(ci)
     CC.createFileManager(ci)
-    CC.createSourceManager(ci, CC.getFileManager(ci))
+    CC.createSourceManager(ci)
 
     target_opts = CC.TargetOptions()
     CC.setTriple(target_opts, "x86_64-apple-darwin11.1.0")
-    CC.setTarget(ci, CC.TargetInfo(target_opts, CC.getDiagnostics(ci)))  # absorbs target_opts
+    CC.setTarget(ci, CC.TargetInfo(target_opts, CC.getDiagnostics(ci)))  # borrows target_opts
     CC.createPreprocessor(ci)
     # Still short of an AST context, which the cross-TU context inside the consumer binds to.
     @test CC.hasASTContext(ci) == false
@@ -43,4 +43,5 @@ using Test
     @test CC.getASTConsumer(ci).ptr == csr.ptr
 
     dispose(ci)
+    dispose(target_opts)
 end

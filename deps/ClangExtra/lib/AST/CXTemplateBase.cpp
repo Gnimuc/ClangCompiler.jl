@@ -276,9 +276,11 @@ clang_TemplateArgumentLoc_getSourceStructuralValueExpression(CXTemplateArgumentL
 
 CXNestedNameSpecifier
 clang_TemplateArgumentLoc_getTemplateQualifier(CXTemplateArgumentLoc TAL) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::TemplateArgumentLoc *>(TAL)
-      ->getTemplateQualifierLoc()
-      .getNestedNameSpecifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::TemplateArgumentLoc *>(TAL)
+          ->getTemplateQualifierLoc()
+          .getNestedNameSpecifier()
+          .getAsVoidPointer());
 }
 
 CXSourceLocation_ clang_TemplateArgumentLoc_getTemplateNameLoc(CXTemplateArgumentLoc TAL) {

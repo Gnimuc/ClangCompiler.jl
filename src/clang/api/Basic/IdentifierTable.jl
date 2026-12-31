@@ -284,14 +284,22 @@ function setOutOfDate(x::AbstractIdentifierInfo, ood::Bool)
     return clang_IdentifierInfo_setOutOfDate(x, ood)
 end
 
-function isModulesImport(x::AbstractIdentifierInfo)
+"""
+    isImportKeyword(x::AbstractIdentifierInfo) -> Bool
+Whether this identifier is the contextual keyword `import`.
+"""
+function isImportKeyword(x::AbstractIdentifierInfo)
     @check_ptrs x
-    return clang_IdentifierInfo_isModulesImport(x)
+    return clang_IdentifierInfo_isImportKeyword(x)
 end
 
-function setModulesImport(x::AbstractIdentifierInfo, i::Bool)
+"""
+    setKeywordImport(x::AbstractIdentifierInfo, i::Bool)
+Set whether this identifier is the contextual keyword `import`.
+"""
+function setKeywordImport(x::AbstractIdentifierInfo, i::Bool)
     @check_ptrs x
-    return clang_IdentifierInfo_setModulesImport(x, i)
+    return clang_IdentifierInfo_setKeywordImport(x, i)
 end
 
 """
@@ -545,23 +553,6 @@ Return the family of Objective-C methods whose initially-`id` result type is a c
 `instancetype`, as implied by this selector name.
 """
 getInstTypeMethodFamily(x::AbstractSelector) = clang_Selector_getInstTypeMethodFamily(x)
-
-"""
-    getEmptyMarker() -> Selector
-Return the sentinel selector `llvm::DenseMap` uses as its empty key.
-
-The result is a sentinel encoding, not a real selector: only [`isNull`](@ref), which merely
-compares the encoding, is defined on it. Every accessor that reads through the encoding —
-`getNumArgs`, `getNameForSlot`, `getMethodFamily`, ... — is undefined behaviour.
-"""
-getEmptyMarker() = Selector(clang_Selector_getEmptyMarker())
-
-"""
-    getTombstoneMarker() -> Selector
-Return the sentinel selector `llvm::DenseMap` uses as its tombstone key. The same caveat as
-[`getEmptyMarker`](@ref) applies.
-"""
-getTombstoneMarker() = Selector(clang_Selector_getTombstoneMarker())
 
 # SelectorTable
 """

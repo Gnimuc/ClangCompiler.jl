@@ -8,17 +8,14 @@ so a build system or IDE gets structured diagnostics without parsing clang's tex
 new one, which is what clang does for a driver run whose `cc1` subprocesses each wrote their
 own file.
 
-The file is finished in the consumer's `finish()`, which [`finish`](@ref) reaches: a caller
-driving the pipeline by hand should call it before reading the file.
+The file is written when the consumer is destroyed: [`dispose`](@ref) it, or the engine that
+owns it, before reading the file.
 
 This function allocates and one should call `dispose` to release the resources after using
 this object — unless an engine that owns its client has since taken it.
 
-`opts` stays the caller's. The writer keeps them in its shared state through an
-`IntrusiveRefCntPtr` for exactly as long as it lives, and because [`DiagnosticOptions`](@ref)
-hands back an object already holding the caller's own reference (MARSHALLING.md §12) that
-borrow runs 1 → 2 → 1. Dispose them when you are done, in either order relative to this
-consumer.
+`opts` stays the caller's. The writer keeps a plain reference to them, so they have to outlive
+this consumer.
 """
 function SerializedDiagnosticPrinter(output_file::AbstractString, opts::AbstractDiagnosticOptions; merge_child_records::Bool=false)
     @check_ptrs opts

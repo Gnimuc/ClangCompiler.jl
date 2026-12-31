@@ -5,10 +5,9 @@ DiagnosticOptions() = DiagnosticOptions(create_diagnostic_opts())
     create_diagnostic_opts() -> CXDiagnosticOptions
 Return a pointer to a `clang::DiagnosticOptions` object.
 
-The options come back already holding the caller's reference, so they survive being lent to a
-printer, an engine or a tool invocation and one [`dispose`](@ref) at the end still frees them
-(MARSHALLING.md §12). Several consumers may hold the same options at once, and the order they
-are disposed in relative to those consumers does not matter.
+The options are not reference counted. A printer, an engine or a tool invocation keeps a
+plain reference to the ones it is given, so several may share the same options at once, but
+[`dispose`](@ref) the options only after every one of them is gone.
 """
 function create_diagnostic_opts()
     opts = clang_DiagnosticOptions_create()
@@ -21,9 +20,18 @@ function PrintStats(x::DiagnosticOptions)
     return clang_DiagnosticOptions_PrintStats(x)
 end
 
-function setShowColors(x::DiagnosticOptions, should_show::Bool)
+"""
+    setShowColors(x::DiagnosticOptions, kind::CXShowColorsKind)
+    setShowColors(x::DiagnosticOptions, should_show::Bool)
+Choose whether diagnostics are printed in colour. `CXShowColorsKind_Auto` leaves it to
+whether the output is a terminal; `true` and `false` are `On` and `Off`.
+"""
+function setShowColors(x::DiagnosticOptions, kind::CXShowColorsKind)
     @check_ptrs x
-    return clang_DiagnosticOptions_setShowColors(x, should_show)
+    return clang_DiagnosticOptions_setShowColors(x, kind)
+end
+function setShowColors(x::DiagnosticOptions, should_show::Bool)
+    return setShowColors(x, should_show ? CXShowColorsKind_On : CXShowColorsKind_Off)
 end
 
 function setShowPresumedLoc(x::DiagnosticOptions, should_show::Bool)

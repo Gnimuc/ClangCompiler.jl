@@ -10,10 +10,9 @@ const LXB_FT = CC.LibClangEx
         src = joinpath(dir, "cfa_input.cpp")
         write(src, "int cfa_value = 5;\n")
 
-        ci = CC.CompilerInstance()
+        invok = CC.create_invocation(src, ["-std=c++17"])
+        ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
         CC.createDiagnostics(ci)
-        invok = CC.createFromCommandLine(src, ["-std=c++17"], CC.getDiagnostics(ci))
-        CC.setInvocation(ci, invok)  # adopted by the instance -- no dispose
         feo = CC.getFrontendOpts(ci)
 
         # The class clang picks is not observable directly, but its overrides are: a
@@ -52,10 +51,9 @@ end
         pre = joinpath(dir, "eci_input.ii")
 
         # -emit-pch, chosen entirely through the options rather than through a factory.
-        ci = CC.CompilerInstance()
+        invok = CC.create_invocation(src, ["-std=c++17"])
+        ci = CC.CompilerInstance(invok)  # adopts invok -- no dispose
         CC.createDiagnostics(ci)
-        invok = CC.createFromCommandLine(src, ["-std=c++17"], CC.getDiagnostics(ci))
-        CC.setInvocation(ci, invok)
         feo = CC.getFrontendOpts(ci)
         CC.setProgramAction(feo, LXB_FT.CXActionKind_GeneratePCH)
         CC.setOutputFile(feo, pch)
@@ -68,10 +66,9 @@ end
 
         # -E over the same source, again selected only by ProgramAction. The two runs write
         # different things, which is the whole point of the switch.
-        ci2 = CC.CompilerInstance()
+        invok2 = CC.create_invocation(src, ["-std=c++17"])
+        ci2 = CC.CompilerInstance(invok2)  # adopts invok2 -- no dispose
         CC.createDiagnostics(ci2)
-        invok2 = CC.createFromCommandLine(src, ["-std=c++17"], CC.getDiagnostics(ci2))
-        CC.setInvocation(ci2, invok2)
         feo2 = CC.getFrontendOpts(ci2)
         CC.setProgramAction(feo2, LXB_FT.CXActionKind_PrintPreprocessedInput)
         CC.setOutputFile(feo2, pre)
@@ -102,12 +99,9 @@ end
     @test_throws AssertionError CC.ExecuteCompilerInvocation(ci)
 
     CC.createDiagnostics(ci)
-    # Diagnostics are the only gate either entry point is missing here: clang 18's
-    # CompilerInstance default-constructs an invocation, so hasInvocation is true from the
-    # moment the instance exists -- before createDiagnostics as well as after. Once the
-    # diagnostics are there, CreateFrontendAction is satisfied and builds the action the
-    # default invocation names.
-    @test CC.hasInvocation(ci) == true
+    # Diagnostics are the only gate either entry point is missing here: an instance always has
+    # an invocation. Once the diagnostics are there, CreateFrontendAction is satisfied and
+    # builds the action the default invocation names.
     act = CC.CreateFrontendAction(ci)
     # the default ProgramAction is ParseSyntaxOnly, which is the one action that
     # offers code completion -- so this is the class clang built, not merely a

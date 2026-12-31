@@ -131,19 +131,19 @@ function setSuppressDefaultTemplateArgs(x::AbstractPrintingPolicy, value::Bool)
 end
 
 """
-    getPrintCanonicalTypes(x::AbstractPrintingPolicy) -> Bool
+    getPrintAsCanonical(x::AbstractPrintingPolicy) -> Bool
 Return whether types print canonically, with sugar stripped.
 """
-function getPrintCanonicalTypes(x::AbstractPrintingPolicy)
+function getPrintAsCanonical(x::AbstractPrintingPolicy)
     @check_ptrs x
-    return clang_PrintingPolicy_getPrintCanonicalTypes(x)
+    return clang_PrintingPolicy_getPrintAsCanonical(x)
 end
 
 """
-    setPrintCanonicalTypes(x::AbstractPrintingPolicy, value::Bool)
+    setPrintAsCanonical(x::AbstractPrintingPolicy, value::Bool)
 Choose whether types print canonically, with sugar (typedefs, using-aliases) stripped.
 """
-function setPrintCanonicalTypes(x::AbstractPrintingPolicy, value::Bool)
+function setPrintAsCanonical(x::AbstractPrintingPolicy, value::Bool)
     @check_ptrs x
-    return clang_PrintingPolicy_setPrintCanonicalTypes(x, value)
+    return clang_PrintingPolicy_setPrintAsCanonical(x, value)
 end

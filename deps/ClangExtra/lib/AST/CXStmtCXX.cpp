@@ -264,9 +264,11 @@ CXSourceRange_ clang_MSDependentExistsStmt_getQualifierRange(CXMSDependentExists
 
 CXNestedNameSpecifier
 clang_MSDependentExistsStmt_getQualifier(CXMSDependentExistsStmt MSS) {
-  return reinterpret_cast<CXNestedNameSpecifier>(reinterpret_cast<clang::MSDependentExistsStmt *>(MSS)
-      ->getQualifierLoc()
-      .getNestedNameSpecifier());
+  return reinterpret_cast<CXNestedNameSpecifier>(
+      reinterpret_cast<clang::MSDependentExistsStmt *>(MSS)
+          ->getQualifierLoc()
+          .getNestedNameSpecifier()
+          .getAsVoidPointer());
 }
 
 CXDeclarationNameInfo clang_MSDependentExistsStmt_getNameInfo(CXMSDependentExistsStmt MSS) {

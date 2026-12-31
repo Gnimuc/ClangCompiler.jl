@@ -123,7 +123,17 @@ function create_irgenerator(code::AbstractString; args=String[], language::Symbo
     default_args = get_default_args(; is_cxx=is_cxx_language(language), version, triple)
     name = String(filename)
 
-    ci = CompilerInstance()
+    # A consumer arrives having been used before, and clang's are latches: a
+    # `DiagnosticConsumer` counts its own warnings and errors and only `clear` zeroes them. That
+    # matters here beyond tidiness, because `CompilerInstance::ExecuteAction` reports success
+    # from the CLIENT's error count rather than the engine's -- so a count left by an earlier
+    # call would condemn a snippet that compiled. Clearing is what makes every answer below this
+    # call's own; a recording consumer keeps its messages, since `clear` zeroes the counts
+    # without emptying it.
+    diag_consumer === nothing || clear(diag_consumer)
+    mark = _diagnostic_mark(diag_consumer)
+    all_args = String[default_args..., args..., "-x", SOURCE_LANGUAGES[language]]
+    ci = CompilerInstance(create_invocation(name, all_args; show_colors, consumer=diag_consumer))
     ts_ctx = nothing
     buffer = nothing
     act = nothing
@@ -135,48 +145,6 @@ function create_irgenerator(code::AbstractString; args=String[], language::Symbo
     failure = ""
     try
         setShowColors(ci, show_colors)
-        createDiagnostics(ci)
-        # A consumer arrives having been used before, and clang's are latches: a
-        # `DiagnosticConsumer` counts its own warnings and errors and only `clear` zeroes
-        # them. That matters here beyond tidiness, because `CompilerInstance::ExecuteAction`
-        # reports success from the CLIENT's error count rather than the engine's -- so a count
-        # left by an earlier call would condemn a snippet that compiled. Clearing is what makes
-        # every answer below this call's own; a recording consumer keeps its messages, since
-        # `clear` zeroes the counts without emptying it.
-        diag_consumer === nothing || clear(diag_consumer)
-        _install_consumer!(ci, diag_consumer)
-        mark = _diagnostic_mark(diag_consumer)
-        diag = getDiagnostics(ci)
-        all_args = [default_args..., args..., "-x", SOURCE_LANGUAGES[language]]
-        # A driver-only flag -- `-###`, `--version`, `-help` -- makes clang print and build no
-        # compilation job at all, and `createFromCommandLine` has nothing to hand back. That is
-        # a rejected argument list like any other from a caller's point of view, so it is
-        # reported as one rather than as the assertion the wrapper raises.
-        invocation = try
-            createFromCommandLine(name, all_args, diag)
-        catch e
-            e isa AssertionError || rethrow()
-            throw(ArgumentError("clang built no compilation job from these arguments — a \
-                                 driver-only flag such as `-###`, `--version` or `-help` makes \
-                                 it print instead of compile"))
-        end
-        setInvocation(ci, invocation)
-        # The driver reported a rejected argument into `diag`, and `diag` is about to be
-        # replaced -- so this is the only moment such an error is observable at all. Unchecked
-        # it disappears and the caller gets a generator built from a partially-parsed
-        # invocation. clang's own cc1_main abandons the compilation here for the same reason.
-        nerr = getNumErrors(diag)
-        if nerr > 0
-            throw(ArgumentError("clang rejected the compiler arguments ($nerr error(s))" *
-                                _diagnostic_detail(diag_consumer, mark)))
-        end
-        # Twice, and both are needed. `createDiagnostics` builds the engine from the instance's
-        # CURRENT DiagnosticOptions, and before `setInvocation` those are the defaults -- so the
-        # first engine exists only to give the driver above somewhere to report a bad command
-        # line, and an engine kept from that point ignores every `-W`/`-Werror` in `args`.
-        # Rebuilding here is what clang's own `cc1_main` does for the same reason. The first
-        # engine is refcounted and released with its client; the caller's consumer is not owned
-        # by either engine, so it survives the swap and has to be installed on the new one.
         createDiagnostics(ci)
         _install_consumer!(ci, diag_consumer)
         # The driver puts `-disable-free` on every cc1 line it builds, and the invocation

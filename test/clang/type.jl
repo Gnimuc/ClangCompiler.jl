@@ -59,7 +59,6 @@ end
     @test f(I, "gta_v")
     qt = CC.getType(CC.VarDecl(get_decl(f)))
     ty = CC.resolve(CC.getTypePtr(qt))
-    ty isa CC.ElaboratedType && (ty = CC.resolve(CC.getTypePtr(CC.desugar(ty))))
     @test ty isa CC.TemplateSpecializationType
     args = CC.get_template_args(ty)
     # every element must be readable — the old Ptr-stride walk returned garbage
@@ -130,7 +129,6 @@ using ClangCompiler: get_tag
     qtof(name) = CC.getType(CC.VarDecl(getdecl(name)))
     tpof(name) = CC.getTypePtr(qtof(name))
     canon(tp) = CC.getTypePtr(CC.get_qual_type(tp))
-    unwrap(tp) = (r=CC.resolve(tp); r isa CC.ElaboratedType ? CC.getTypePtr(CC.getNamedType(r)) : tp)
     function patfield(name)
         r = f(I, name)
         @assert r "lookup failed: $name"
@@ -206,7 +204,7 @@ using ClangCompiler: get_tag
     mpt = CC.resolve(mtp)
     @test mpt isa CC.MemberPointerType
     @test CC.get_name(CC.get_pointee_type(mpt)) == "int"
-    @test CC.getName(CC.getAsCXXRecordDecl(CC.get_class(mpt))) == "TmidRec"
+    @test CC.getName(CC.get_class(mpt)) == "TmidRec"
 
     # ConstantArrayType / IncompleteArrayType
     atp = tpof("tmid_arr")
@@ -260,8 +258,7 @@ using ClangCompiler: get_tag
     @test CC.is_function_proto_type(CC.getTypePtr(npqt)) === false
 
     # TypedefType
-    elab = CC.resolve(tpof("tmid_tdv"))
-    tdtp = elab isa CC.ElaboratedType ? CC.getTypePtr(CC.desugar(elab)) : tpof("tmid_tdv")
+    tdtp = tpof("tmid_tdv")
     @test CC.is_typedef_type(tdtp) === true
     @test CC.is_typedef_type(tpof("tmid_g")) === false
     tdt = CC.resolve(tdtp)
@@ -302,38 +299,35 @@ using ClangCompiler: get_tag
     @test CC.is_subst_template_type_parm_pack_type(tpof("tmid_g")) === false
 
     # TemplateSpecializationType
-    tstp = unwrap(tpof("tmid_tpv"))
+    tstp = tpof("tmid_tpv")
     @test CC.is_template_specialization_type(tstp) === true
     @test CC.is_template_specialization_type(tpof("tmid_g")) === false
     tst = CC.resolve(tstp)
     @test tst isa CC.TemplateSpecializationType
     @test CC.is_sugared(tst) === true
     @test CC.resolve(CC.getTypePtr(CC.desugar(tst))) isa CC.RecordType
-    dep_tstp = unwrap(patfield("TmidDepTST"))
+    dep_tstp = patfield("TmidDepTST")
     @test CC.is_template_specialization_type(dep_tstp) === true
     dep_tst = CC.resolve(dep_tstp)
     @test dep_tst isa CC.TemplateSpecializationType
     @test CC.is_sugared(dep_tst) === false
 
-    # ElaboratedType
-    @test CC.is_elaborated_type(tpof("tmid_rc")) === true
-    @test CC.is_elaborated_type(tpof("tmid_g")) === false
-    el = CC.resolve(tpof("tmid_rc"))
-    @test el isa CC.ElaboratedType
-
     # DependentNameType
-    dntp = unwrap(patfield("TmidDN"))
+    dntp = patfield("TmidDN")
     @test CC.is_dependent_name_type(dntp) === true
     @test CC.is_dependent_name_type(tpof("tmid_g")) === false
     dnt = CC.resolve(dntp)
     @test dnt isa CC.DependentNameType
 
-    # DependentTemplateSpecializationType
-    dtsp = unwrap(patfield("TmidS4"))
-    @test CC.is_dependent_template_specilization_type(dtsp) === true
-    @test CC.is_dependent_template_specilization_type(dntp) === false
+    # a specialization of a dependent name, `T::template X<int>`: the same node class, told
+    # apart by the kind of its template name
+    dtsp = patfield("TmidS4")
+    @test CC.is_template_specialization_type(dtsp) === true
+    @test CC.is_template_specialization_type(dntp) === false
     dtt = CC.resolve(dtsp)
-    @test dtt isa CC.DependentTemplateSpecializationType
+    @test dtt isa CC.TemplateSpecializationType
+    @test CC.getKind(CC.getTemplateName(dtt)) == CC.CXTemplateName_DependentTemplate
+    @test CC.getKind(CC.getTemplateName(dep_tst)) != CC.CXTemplateName_DependentTemplate
 
     # AtomicType via the ASTContext builder
     atomtp = CC.getTypePtr(CC.getAtomicType(ctx, CC.get_qual_type(CC.IntTy(ctx))))
@@ -354,7 +348,7 @@ using ClangCompiler: get_tag
     # InjectedClassNameType via the pattern's self pointer
     icp = CC.resolve(patfield("TmidIC"))
     @test icp isa CC.PointerType
-    icin = unwrap(CC.getTypePtr(CC.get_pointee_type(icp)))
+    icin = (CC.getTypePtr(CC.get_pointee_type(icp)))
     @test CC.is_injected_class_name_type(icin) === true
     @test CC.is_injected_class_name_type(rctp) === false
     ict = CC.resolve(icin)
@@ -416,18 +410,18 @@ using ClangCompiler: get_tag
     @test dt isa CC.DeducedType
 
     # DeducedTemplateSpecializationType via CTAD
-    cttp = unwrap(tpof("tmid_ctv"))
+    cttp = (tpof("tmid_ctv"))
     @test CC.is_deduced_template_specialization_type(cttp) === true
     @test CC.is_deduced_template_specialization_type(tstp) === false
     ctt = CC.resolve(cttp)
     @test ctt isa CC.DeducedTemplateSpecializationType
 
     # UnresolvedUsingType / UsingType
-    uutp = unwrap(patfield("TmidUU"))
+    uutp = (patfield("TmidUU"))
     @test CC.is_unresolved_using_type(uutp) === true
     @test CC.is_unresolved_using_type(tpof("tmid_g")) === false
     @test CC.resolve(uutp) isa CC.UnresolvedUsingType
-    ustp = unwrap(tpof("tmid_usv"))
+    ustp = (tpof("tmid_usv"))
     @test CC.is_using_type(ustp) === true
     @test CC.is_using_type(tpof("tmid_g")) === false
     @test CC.resolve(ustp) isa CC.UsingType

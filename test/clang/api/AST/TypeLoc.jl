@@ -146,14 +146,11 @@ const TLX = CC.LibClangEx
     CC.dispose(q)
     CC.dispose(tl)
 
-    # template specialization (written under elaborated sugar, no keyword)
+    # template specialization, written with no keyword
     tl = tl_of("tbox")
-    el = CC.resolve(tl)
-    @test el isa CC.ElaboratedTypeLoc
-    @test CC.is_null_handle(CC.getElaboratedKeywordLoc(el))
-    nxt2 = CC.getNextTypeLoc(el)
-    ts = CC.resolve(nxt2)
+    ts = CC.resolve(tl)
     @test ts isa CC.TemplateSpecializationTypeLoc
+    @test !CC.isValid(CC.getElaboratedKeywordLoc(ts))
     @test CC.getNumArgs(ts) == 1
     @test CC.isValid(CC.getTemplateNameLoc(ts))
     la = CC.getLAngleLoc(ts)
@@ -161,22 +158,18 @@ const TLX = CC.LibClangEx
     @test CC.isValid(la) && CC.isValid(ra)
     @test UInt(la.ptr) < UInt(ra.ptr)
     CC.dispose(ts)
-    CC.dispose(nxt2)
-    CC.dispose(el)
     CC.dispose(tl)
 
-    # elaborated with keyword -> record name loc through TypeSpecTypeLoc
+    # a record written with its keyword carries both locations itself
     tl = tl_of("sval")
     se = CC.resolve(tl)
-    @test se isa CC.ElaboratedTypeLoc
-    @test CC.isValid(CC.getElaboratedKeywordLoc(se))
-    rn = CC.getNextTypeLoc(se)
-    @test CC.getTypeLocClass(rn) == TLX.CXTypeLocClass_Record
-    tspec = CC.resolve(rn)
-    @test tspec isa CC.TypeSpecTypeLoc
-    @test CC.isValid(CC.getNameLoc(tspec))
-    CC.dispose(tspec)
-    CC.dispose(rn)
+    @test CC.getTypeLocClass(tl) == TLX.CXTypeLocClass_Record
+    @test se isa CC.AbstractTagTypeLoc
+    kw_loc = CC.getElaboratedKeywordLoc(se)
+    name_loc = CC.getNameLoc(se)
+    @test CC.isValid(kw_loc)
+    @test CC.isValid(name_loc)
+    @test UInt(kw_loc.ptr) < UInt(name_loc.ptr)
     CC.dispose(se)
     CC.dispose(tl)
 
@@ -215,5 +208,64 @@ end
     CC.dispose(nxt)
     CC.dispose(tl)
     dispose(f)
+    dispose(I)
+end
+
+@testset "the keyword, qualifier and name every named type location carries" begin
+    I = create_interpreter(["-std=c++20"])
+    CC.parse(I, """
+        namespace tlk { typedef int Td; template <class T> struct Ct { Ct(T); }; }
+        namespace tlu { using tlk::Td; }
+        typedef int TlkTd;
+        using tlu::Td;
+        using tlk::Ct;
+        template <class T> struct TlkBase { typedef T type; };
+        template <class T> struct TlkDep : TlkBase<T> {
+            using typename TlkBase<T>::type;
+            type uu;
+            typename T::x dn_kw;
+            T::x dn;
+        };
+        TlkTd td_bare; typename tlk::Td td_kw;
+        Td us_bare; tlu::Td us_qual;
+        tlk::Ct ct_qual(1); typename tlk::Ct ct_kw(1);
+        struct TlkRec {}; TlkRec rec_bare; struct ::TlkRec rec_kw;
+    """)
+    fields = CC.getFields(CC.getTemplatedDecl(CC.ClassTemplateDecl(CC.find_decl(I, "TlkDep"))))
+    field(name) = only(d for d in fields if CC.getName(d) == name)
+
+    # one row per declaration: its location class, whether a keyword and a qualifier are written
+    rows = [(CC.find_decl(I, "td_bare"), CC.TypedefTypeLoc, false, false),
+            (CC.find_decl(I, "td_kw"), CC.TypedefTypeLoc, true, true),
+            (CC.find_decl(I, "us_bare"), CC.UsingTypeLoc, false, false),
+            (CC.find_decl(I, "us_qual"), CC.UsingTypeLoc, false, true),
+            (CC.find_decl(I, "ct_qual"), CC.DeducedTemplateSpecializationTypeLoc, false, true),
+            (CC.find_decl(I, "ct_kw"), CC.DeducedTemplateSpecializationTypeLoc, true, true),
+            (CC.find_decl(I, "rec_bare"), CC.TagTypeLoc, false, false),
+            (CC.find_decl(I, "rec_kw"), CC.TagTypeLoc, true, true),
+            (field("uu"), CC.UnresolvedUsingTypeLoc, false, false),
+            (field("dn_kw"), CC.DependentNameTypeLoc, true, true), (field("dn"), CC.DependentNameTypeLoc, false, true)]
+    for (d, T, has_keyword, has_qualifier) in rows
+        @testset "$(CC.getName(d))" begin
+            decl = CC.DeclaratorDecl(d)
+            tl = CC.getTypeLoc(CC.getTypeSourceInfo(decl))
+            r = CC.resolve(tl)
+            @test typeof(r) == T
+            kw = CC.getElaboratedKeywordLoc(r)
+            @test CC.isValid(kw) == has_keyword
+            has_keyword && @test CC.getRawEncoding(kw) == CC.getRawEncoding(CC.getBeginLoc(tl))
+            prefix = CC.getPrefix(tl)
+            @test CC.hasQualifier(prefix) == has_qualifier
+            if !(r isa CC.DeducedTemplateSpecializationTypeLoc)
+                # the name is the last thing written in the type
+                @test CC.getRawEncoding(CC.getNameLoc(r)) == CC.getRawEncoding(CC.getEndLoc(tl))
+            end
+            # the checked cast agrees with `resolve`, and refuses the class next to it
+            again = T(tl)
+            @test CC.getRawEncoding(CC.getElaboratedKeywordLoc(again)) == CC.getRawEncoding(kw)
+            @test_throws CC.CastError (T === CC.TagTypeLoc ? CC.TypedefTypeLoc : CC.TagTypeLoc)(tl)
+            foreach(CC.dispose, (again, prefix, r, tl))
+        end
+    end
     dispose(I)
 end

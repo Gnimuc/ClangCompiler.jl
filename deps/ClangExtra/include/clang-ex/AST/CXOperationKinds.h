@@ -73,7 +73,10 @@ typedef enum CXCastKind {
   CXCastKind_CK_AddressSpaceConversion,
   CXCastKind_CK_IntToOCLSampler,
   CXCastKind_CK_HLSLVectorTruncation,
-  CXCastKind_CK_HLSLArrayRValue
+  CXCastKind_CK_HLSLMatrixTruncation,
+  CXCastKind_CK_HLSLArrayRValue,
+  CXCastKind_CK_HLSLElementwiseCast,
+  CXCastKind_CK_HLSLAggregateSplatCast
 } CXCastKind;
 
 // mirrors clang::BinaryOperatorKind (clang/AST/OperationKinds.def order;

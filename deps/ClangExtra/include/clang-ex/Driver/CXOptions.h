@@ -44,7 +44,11 @@ typedef enum CXClangVisibility {
 // clang::driver::getDriverOptTable() — the table of every option clang's driver
 // understands, generated from Options.td. It is a function-local singleton with static
 // storage duration: the handle is borrowed and there is no dispose.
-CXOptTable clang_driver_getDriverOptTable(void);
+CXOptTable clang_getDriverOptTable(void);
+
+// The directory holding the compiler headers, relative to the compiler binary at
+// BinaryPath. Pure path arithmetic: nothing on disk is checked.
+CXString clang_GetResourcesPath(const char *BinaryPath);
 
 // The number of options in the table. Valid option IDs run from 1 to this value inclusive
 // (0 is OPT_INVALID); the table is indexed with no bounds check, so every id-taking entry

@@ -239,16 +239,18 @@ Julia side spells it `num_expanded::Union{Nothing,Integer}=nothing`.
 **Opaque handle + a dedicated accessor family.** Ownership is not uniform across the three, and
 guessing it wrong leaks or double-frees: a class clang hands back **by pointer** into its arena
 is borrowed and has no `dispose`, while one it returns **by value** has to be heap-boxed and is
-therefore owned. `NestedNameSpecifier` and `ASTRecordLayout` are the first kind; `TypeLoc` is
-the second, and so is `NestedNameSpecifierLoc` inside the otherwise-borrowed
-`CXNestedNameSpecifier` family (`clang_TypeLoc_dispose`,
-`clang_NestedNameSpecifierLoc_dispose`). `NestedNameSpecifier*` → `CXNestedNameSpecifier`
-(family already exists). `ASTRecordLayout` → `CXASTRecordLayout` + `getSize`/`getFieldOffset(i)`/
+therefore owned — unless the value is itself one word that converts to a `void *` and back, in
+which case the word is the handle and there is nothing to free. `ASTRecordLayout` is the first
+kind; `TypeLoc` is the second, and so is `NestedNameSpecifierLoc` (`clang_TypeLoc_dispose`,
+`clang_NestedNameSpecifierLoc_dispose`); `NestedNameSpecifier` is the third, like `QualType`.
+It crosses with `getAsVoidPointer`/`getFromVoidPointer`, and a `NULL` `CXNestedNameSpecifier` is
+a legal value: the empty specifier, of kind `CXNestedNameSpecifierKind_Null`. So the Julia layer
+must not `@check_ptrs` one where an unqualified name is allowed. `ASTRecordLayout` → `CXASTRecordLayout` + `getSize`/`getFieldOffset(i)`/
 `getBaseClassOffset` accessors and an `AbstractASTRecordLayout` carrier. `TypeLoc` → at minimum
 an opaque handle + source-range floor.
 
-**In the tree.** `NestedNameSpecifier` → `clang_NestedNameSpecifier_getPrefix` + the
-`CXNestedNameSpecifier` family (`lib/AST/CXNestedNameSpecifier.cpp`), borrowed;
+**In the tree.** `NestedNameSpecifier` → `clang_NestedNameSpecifier_getAsNamespaceAndPrefix` + the
+`CXNestedNameSpecifier` family (`lib/AST/CXNestedNameSpecifier.cpp`), a one-word value;
 `TypeLoc` → the `CXTypeLoc` floor from `clang_TypeSourceInfo_getTypeLoc`
 (`lib/AST/CXTypeLoc.cpp`), *owned* with a `dispose` because a `TypeLoc` is a
 by-value object; `ASTRecordLayout` → the borrowed entry point
@@ -389,11 +391,13 @@ there are still references to this."` — a `delete` cannot destroy a pinned
 object. Seven such pins accumulated in this tree, each papering over one symptom
 of the same hole, and all seven came out when the create functions were fixed.
 
-**In the tree.** `FileManager`, `DiagnosticIDs`, `DiagnosticOptions`,
-`DiagnosticsEngine`, `SourceManager` and `TargetInfo` all follow the
-retain-at-create pattern; see `lib/Basic/CXFileManager.cpp` for the canonical
+**In the tree.** `FileManager`, `DiagnosticIDs`, `DiagnosticsEngine`,
+`SourceManager` and `TargetInfo` all follow the retain-at-create pattern; see `lib/Basic/CXFileManager.cpp` for the canonical
 shape. `TargetInfo` is the one whose factory is clang's rather than the shim's
 own `new`, and the pin goes on the returned pointer just the same.
+`DiagnosticOptions` and `TargetOptions` are *not* in this list: neither is reference counted, and
+an engine or a target keeps a plain reference to the one it was built from. `_dispose` deletes
+them, so they go last, after everything built from them.
 
 **Two consequences worth stating.** A Julia constructor that mints one of these
 into a local and returns only the consumer must release its own reference before
@@ -419,11 +423,10 @@ not fallible and not partial in the `castAs<>` sense — they are plain UB, and 
 symptom is platform-dependent: a garbage enum on one host, a clean zero on
 another, a segfault on a third.
 
-Four found so far, each caught by a test run rather than by the compiler:
+Those found so far, each caught by a test run rather than by the compiler:
 
 | method | reads | populated only when | symptom |
 | --- | --- | --- | --- |
-| `Driver::getOffloadLTOMode()` | `OffloadLTOMode` only | `BuildCompilation` has run `setLTOMode` | enum outside its own range |
 | `Preprocessor::PoisonSEHIdentifiers` | nine SEH `IdentifierInfo *` members | `-fborland-extensions` (`LangOpts.Borland`) | segfault |
 | `CXXRecordDecl::nullFieldOffsetIsZero` | the `MSInheritanceAttr` inheritance model | the target uses the Microsoft C++ ABI | segfault |
 | `ASTUnit::getPreprocessor` | `*PP`, an empty `std::shared_ptr` | a parse has installed a preprocessor | SIGABRT — **Windows only** |
@@ -478,21 +481,16 @@ one whose docstring asks the caller not to make it.
 
 **Third option: export the operation that establishes the state.** Sometimes the
 member is not gated by a flag at all — it is simply written by a method the caller
-was supposed to have run first. `Driver::getLTOMode` was this file's document-only
-example precisely because a `Driver` exposes no "arguments processed" flag; what it
-does expose is `BuildCompilation`, the call that writes `LTOMode`, `SaveTemps`,
-`BitcodeEmbed` and `CXX20HeaderType`.
+was supposed to have run first. A `Driver` exposes no "arguments processed" flag; what it
+does expose is `BuildCompilation`, the call that writes `SaveTemps`, `BitcodeEmbed` and
+`CXX20HeaderType`. Wrapping *that* (`clang_Driver_BuildCompilation`, returning the owned
+`CXCompilation`) makes the whole family meaningful, and the ordering requirement moves into
+the docstring and the test rather than into an assert the wrapper cannot make. Prefer this to
+document-only whenever the establishing operation is itself wrappable.
 
-Be precise about which member: only the *offload* one is uninitialized. `Driver`'s sole
-constructor mem-init list contains `LTOMode(LTOK_None)` but nothing for `OffloadLTOMode`, which
-`Driver::setLTOMode` alone writes (`clang/lib/Driver/Driver.cpp`).
-So `getLTOMode()` on a fresh `Driver` reads a defined `LTOK_None`; it is `getOffloadLTOMode()`,
-which the shim reaches as `clang_Driver_getLTOMode(D, true)`, that reads uninitialized memory. Checking which members a constructor actually initialises is the
-whole of this determination — the class having an "unset" phase is not enough. Wrapping *that* (`clang_Driver_BuildCompilation`,
-returning the owned `CXCompilation`) turns the whole family from UB reads into defined
-ones, and the ordering requirement moves into the docstring and the test rather than
-into an assert the wrapper cannot make. Prefer this to document-only whenever the
-establishing operation is itself wrappable.
+Check which members the constructor actually initialises before calling any of them undefined:
+the class having an "unset" phase is not enough. Up to LLVM 20, `Driver` initialised its host
+LTO mode and left the offload one out, so of two accessors that looked alike only one was UB.
 
 **When the gate is unreachable, synthesize one in the box.** A value type that
 already has to be heap-boxed can carry the missing state alongside the value.
@@ -508,7 +506,7 @@ document-only whenever the type is already boxed.
 
 Only fall back to a documented-precondition-with-no-assert when the state has no
 observable proxy AND nothing is being boxed to hang one on — `Driver` exposes no
-"arguments processed" flag and is not boxed, so `getLTOMode` documents and
+"arguments processed" flag and is not boxed, so `isSaveTempsEnabled` documents and
 cannot check. Say so explicitly in the docstring when that happens, so the gap
 is a known one rather than an oversight.
 

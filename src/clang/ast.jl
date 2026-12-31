@@ -29,7 +29,6 @@ function get_builtin_type(ctx::ASTContext, ::Type{T}) where {T<:AbstractBuiltinT
 end
 
 get_decl_type(x::ASTContext, decl) = getTypeDeclType(x, decl)
-get_decl_type(x::ASTContext, decl, prev) = getTypeDeclType(x, decl, prev)
 
 get_pointer_type(x::ASTContext, ty::QualType) = getPointerType(x, ty)
 get_lvalue_reference_type(x::ASTContext, ty::QualType) = getLValueReferenceType(x, ty)
@@ -154,7 +153,16 @@ redecls(x::AbstractDecl) = Iterators.map(resolve, ChainIterator(getMostRecentDec
     qualifiers(x::AbstractNestedNameSpecifier) -> ChainIterator
 Iterate a nested-name-specifier outward: for `A::B::C`, `C` then `B` then `A`.
 """
-qualifiers(x::AbstractNestedNameSpecifier) = ChainIterator(x, getPrefix)
+qualifiers(x::AbstractNestedNameSpecifier) = ChainIterator(x, _outer_qualifier)
+
+# A specifier holds only its last component. What was written before a namespace comes back with
+# it, and what was written before a type is part of that type.
+function _outer_qualifier(x::AbstractNestedNameSpecifier)
+    kind = getKind(x)
+    kind == CXNestedNameSpecifierKind_Namespace && return last(getAsNamespaceAndPrefix(x))
+    kind == CXNestedNameSpecifierKind_Type && return getPrefix(getAsType(x))
+    return NestedNameSpecifier(C_NULL)
+end
 
 """
     parents(x::AnyDeclContext) -> ChainIterator

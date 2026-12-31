@@ -42,6 +42,9 @@ typedef enum CXTypeClass {
 
 CXTypeClass clang_Type_getTypeClass(CXType_ T);
 
+// The written nested-name-specifier of a type that has one of its own, else NULL.
+CXNestedNameSpecifier clang_Type_getPrefix(CXType_ T);
+
 // Qualifiers
 // The Qualifiers value type has no handle of its own: it crosses as the opaque
 // unsigned encoding of MARSHALLING.md §7 — the same encoding
@@ -488,8 +491,6 @@ bool clang_QualType_isTriviallyCopyableType(CXQualType OpaquePtr, CXASTContext C
 bool clang_QualType_isTriviallyCopyConstructibleType(CXQualType OpaquePtr,
                                                      CXASTContext Ctx);
 
-bool clang_QualType_isTriviallyRelocatableType(CXQualType OpaquePtr, CXASTContext Ctx);
-
 // isTriviallyEqualityComparableType
 
 CXString clang_QualType_getAsString(CXQualType OpaquePtr);
@@ -507,7 +508,7 @@ CXString clang_QualType_dumpToString(CXQualType OpaquePtr, CXASTContext Ctx);
 
 // clang_QualType_getAsString and _printAsString both spell the type under the ASTContext's
 // own policy. These take a caller-built policy instead, which is what makes
-// SuppressDefaultTemplateArgs and PrintCanonicalTypes reachable.
+// SuppressDefaultTemplateArgs and PrintAsCanonical reachable.
 CXString clang_QualType_getAsStringWithPolicy(CXQualType OpaquePtr,
                                               CXPrintingPolicy_ Policy);
 
@@ -577,6 +578,7 @@ typedef enum CXPrimitiveCopyKind {
   CXPrimitiveCopyKind_PCK_VolatileTrivial,
   CXPrimitiveCopyKind_PCK_ARCStrong,
   CXPrimitiveCopyKind_PCK_ARCWeak,
+  CXPrimitiveCopyKind_PCK_PtrAuth,
   CXPrimitiveCopyKind_PCK_Struct
 } CXPrimitiveCopyKind;
 
@@ -1201,11 +1203,7 @@ bool clang_isa_DeducedTemplateSpecializationType(CXType_ T);
 
 bool clang_isa_TemplateSpecializationType(CXType_ T);
 
-bool clang_isa_ElaboratedType(CXType_ T);
-
 bool clang_isa_DependentNameType(CXType_ T);
-
-bool clang_isa_DependentTemplateSpecializationType(CXType_ T);
 
 bool clang_isa_AtomicType(CXType_ T);
 
@@ -1395,7 +1393,9 @@ bool clang_MemberPointerType_isMemberFunctionPointer(CXMemberPointerType T);
 
 bool clang_MemberPointerType_isMemberDataPointer(CXMemberPointerType T);
 
-CXType_ clang_MemberPointerType_getClass(CXMemberPointerType T);
+// The class the pointee is a member of, as the specifier it was written with: a type
+// for `int S::*`, whose record is clang_MemberPointerType_getMostRecentCXXRecordDecl.
+CXNestedNameSpecifier clang_MemberPointerType_getQualifier(CXMemberPointerType T);
 
 CXCXXRecordDecl clang_MemberPointerType_getMostRecentCXXRecordDecl(CXMemberPointerType T);
 
@@ -1453,13 +1453,7 @@ bool clang_IncompleteArrayType_isSugared(CXIncompleteArrayType T);
 CXQualType clang_IncompleteArrayType_desugar(CXIncompleteArrayType T);
 
 // VariableArrayType
-CXSourceRange_ clang_VariableArrayType_getBracketsRange(CXVariableArrayType T);
 
-CXSourceLocation_ clang_VariableArrayType_getLBracketLoc(CXVariableArrayType T);
-
-CXSourceLocation_ clang_VariableArrayType_getRBracketLoc(CXVariableArrayType T);
-// getLBracketLoc
-// getRBracketLoc
 CXExpr clang_VariableArrayType_getSizeExpr(CXVariableArrayType T);
 
 bool clang_VariableArrayType_isSugared(CXVariableArrayType T);
@@ -1467,14 +1461,7 @@ bool clang_VariableArrayType_isSugared(CXVariableArrayType T);
 CXQualType clang_VariableArrayType_desugar(CXVariableArrayType T);
 
 // DependentSizedArrayType
-CXSourceRange_
-clang_DependentSizedArrayType_getBracketsRange(CXDependentSizedArrayType T);
 
-CXSourceLocation_ clang_DependentSizedArrayType_getLBracketLoc(CXDependentSizedArrayType T);
-
-CXSourceLocation_ clang_DependentSizedArrayType_getRBracketLoc(CXDependentSizedArrayType T);
-// getLBracketLoc
-// getRBracketLoc
 CXExpr clang_DependentSizedArrayType_getSizeExpr(CXDependentSizedArrayType T);
 
 bool clang_DependentSizedArrayType_isSugared(CXDependentSizedArrayType T);
@@ -1581,7 +1568,7 @@ CXQualType clang_ExtVectorType_desugar(CXExtVectorType T);
 // receiver.
 // PRECONDITION (Invariant 3): T must be non-null; MatrixType::isValidElementType reaches
 // the type with operator->. The Julia wrapper restates it.
-bool clang_MatrixType_isValidElementType(CXQualType T);
+bool clang_MatrixType_isValidElementType(CXQualType T, CXLangOptions LO);
 
 CXQualType clang_MatrixType_getElementType(CXMatrixType T);
 
@@ -1589,12 +1576,6 @@ bool clang_MatrixType_isSugared(CXMatrixType T);
 
 CXQualType clang_MatrixType_desugar(CXMatrixType T);
 
-// ConstantMatrixType
-// Static: the per-dimension element cap and its validity predicate. Neither takes a
-// ConstantMatrixType receiver.
-unsigned clang_ConstantMatrixType_getMaxElementsPerDimension(void);
-
-bool clang_ConstantMatrixType_isDimensionValid(size_t NumElements);
 // getNumRows
 // getNumColumns
 // getNumElementsFlattened
@@ -1797,18 +1778,18 @@ bool clang_UnresolvedUsingType_isSugared(CXUnresolvedUsingType T);
 CXQualType clang_UnresolvedUsingType_desugar(CXUnresolvedUsingType T);
 
 // UsingType
-CXUsingShadowDecl clang_UsingType_getFoundDecl(CXUsingType T);
+CXUsingShadowDecl clang_UsingType_getDecl(CXUsingType T);
 
-CXQualType clang_UsingType_getUnderlyingType(CXUsingType T);
+CXNestedNameSpecifier clang_UsingType_getQualifier(CXUsingType T);
 
 bool clang_UsingType_isSugared(CXUsingType T);
 
 CXQualType clang_UsingType_desugar(CXUsingType T);
 
-bool clang_UsingType_typeMatchesDecl(CXUsingType T);
-
 // TypedefType
 CXTypedefNameDecl clang_TypedefType_getDecl(CXTypedefType T);
+
+CXNestedNameSpecifier clang_TypedefType_getQualifier(CXTypedefType T);
 
 bool clang_TypedefType_isSugared(CXTypedefType T);
 
@@ -1903,9 +1884,23 @@ CXUTTKind clang_UnaryTransformType_getUTTKind(CXUnaryTransformType T);
 // DependentUnaryTransformType
 
 // TagType
+// Any declaration of the entity, not necessarily its definition; go through
+// clang_TagDecl_getDefinition for that.
 CXTagDecl clang_TagType_getDecl(CXTagType T);
 
-bool clang_TagType_isBeingDefined(CXTagType T);
+CXNestedNameSpecifier clang_TagType_getQualifier(CXTagType T);
+
+// Whether the type specifier also declared the tag, as in `struct S { ... } s;`.
+bool clang_TagType_isTagOwned(CXTagType T);
+
+// Whether the type was named through the injected-class-name.
+bool clang_TagType_isInjected(CXTagType T);
+
+// The class template this is a specialization or the pattern of; NULL for any other tag.
+CXClassTemplateDecl clang_TagType_getTemplateDecl(CXTagType T);
+
+// NULL when getTemplateDecl is.
+CXTemplateName clang_TagType_getTemplateName(CXTagType T, CXASTContext Ctx);
 
 // isBeingDefined
 
@@ -2035,6 +2030,15 @@ CXQualType clang_DeducedType_getDeducedType(CXDeducedType T);
 bool clang_DeducedType_isDeduced(CXDeducedType T);
 
 // AutoType
+// mirrors clang::DeducedKind (clang/AST/TypeBase.h). Deduced is the only state in which
+// the type is sugar; DeducedAsPack arises only for a lambda init-capture pack.
+typedef enum CXDeducedKind {
+  CXDeducedKind_Undeduced,
+  CXDeducedKind_Deduced,
+  CXDeducedKind_DeducedAsDependent,
+  CXDeducedKind_DeducedAsPack
+} CXDeducedKind;
+
 typedef enum CXAutoTypeKeyword {
   CXAutoTypeKeyword_Auto,
   CXAutoTypeKeyword_DecltypeAuto,
@@ -2044,7 +2048,9 @@ typedef enum CXAutoTypeKeyword {
 // Borrowed CXArrayRef view of the AST-owned TemplateArgument array behind the type
 // constraint; empty for an unconstrained `auto`, and never freed.
 CXArrayRef clang_AutoType_getTypeConstraintArguments(CXAutoType T);
-CXConceptDecl clang_AutoType_getTypeConstraintConcept(CXAutoType T);
+// The constraining concept; null for an unconstrained `auto`. A ConceptDecl, or a
+// TemplateTemplateParmDecl where a concept template parameter is named.
+CXTemplateDecl clang_AutoType_getTypeConstraintConcept(CXAutoType T);
 
 bool clang_AutoType_isConstrained(CXAutoType T);
 
@@ -2087,13 +2093,6 @@ bool clang_TemplateSpecializationType_isSugared(CXTemplateSpecializationType T);
 CXQualType clang_TemplateSpecializationType_desugar(CXTemplateSpecializationType T);
 
 // InjectedClassNameType
-CXQualType
-clang_InjectedClassNameType_getInjectedSpecializationType(CXInjectedClassNameType T);
-
-CXTemplateSpecializationType
-clang_InjectedClassNameType_getInjectedTST(CXInjectedClassNameType T);
-
-CXTemplateName clang_InjectedClassNameType_getTemplateName(CXInjectedClassNameType T);
 
 CXCXXRecordDecl clang_InjectedClassNameType_getDecl(CXInjectedClassNameType T);
 
@@ -2101,18 +2100,16 @@ bool clang_InjectedClassNameType_isSugared(CXInjectedClassNameType T);
 
 CXQualType clang_InjectedClassNameType_desugar(CXInjectedClassNameType T);
 
+// PredefinedSugarType
+// `__size_t`, `__ptrdiff_t` and `__signed_size_t`: the types sizeof, pointer subtraction
+// and their relatives produce, sugar over a plain integer type.
+bool clang_PredefinedSugarType_isSugared(CXPredefinedSugarType T);
+
+CXQualType clang_PredefinedSugarType_desugar(CXPredefinedSugarType T);
+
+CXIdentifierInfo clang_PredefinedSugarType_getIdentifier(CXPredefinedSugarType T);
+
 // TypeWithKeyword
-
-// ElaboratedType
-CXNestedNameSpecifier clang_ElaboratedType_getQualifier(CXElaboratedType T);
-
-CXQualType clang_ElaboratedType_getNamedType(CXElaboratedType T);
-
-CXQualType clang_ElaboratedType_desugar(CXElaboratedType T);
-
-bool clang_ElaboratedType_isSugared(CXElaboratedType T);
-
-CXTagDecl clang_ElaboratedType_getOwnedTagDecl(CXElaboratedType T);
 
 // DependentNameType
 CXNestedNameSpecifier clang_DependentNameType_getQualifier(CXDependentNameType T);
@@ -2122,22 +2119,6 @@ CXIdentifierInfo clang_DependentNameType_getIdentifier(CXDependentNameType T);
 bool clang_DependentNameType_isSugared(CXDependentNameType T);
 
 CXQualType clang_DependentNameType_desugar(CXDependentNameType T);
-
-// DependentTemplateSpecializationType
-CXNestedNameSpecifier clang_DependentTemplateSpecializationType_getQualifier(
-    CXDependentTemplateSpecializationType T);
-
-CXIdentifierInfo clang_DependentTemplateSpecializationType_getIdentifier(
-    CXDependentTemplateSpecializationType T);
-
-CXArrayRef clang_DependentTemplateSpecializationType_template_arguments(
-    CXDependentTemplateSpecializationType T);
-
-bool clang_DependentTemplateSpecializationType_isSugared(
-    CXDependentTemplateSpecializationType T);
-
-CXQualType
-clang_DependentTemplateSpecializationType_desugar(CXDependentTemplateSpecializationType T);
 
 // PackExpansionType
 CXQualType clang_PackExpansionType_getPattern(CXPackExpansionType T);

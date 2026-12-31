@@ -7,6 +7,7 @@ passed wherever a [`DeclContext`](@ref) is wanted. Dispatch admits exactly these
 what stops a decl that is not a context from ever reaching `castToDeclContext`'s assert.
 """
 const AbstractDeclContextDecl = Union{AbstractBlockDecl,
+                                      AbstractCXXExpansionStmtDecl,
                                       AbstractCapturedDecl,
                                       AbstractExportDecl,
                                       AbstractExternCContextDecl,

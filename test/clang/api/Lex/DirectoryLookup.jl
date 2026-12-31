@@ -94,18 +94,16 @@ end
     # the module cache name: empty without a cache path, under the cache path with one
     mmdir = mktempdir()
     mmp = joinpath(mmdir, "a.modulemap")   # the parent must exist; the file need not
-    old = CC.getModuleCachePath(hs)
-    CC.setModuleCachePath(hs, "")
     @test CC.getCachedModuleFileName(hs, "Foo", mmp) == ""
     cache = mktempdir()
-    CC.setModuleCachePath(hs, cache)
+    CC.setModuleCachePath(CC.getHeaderSearchOpts(hs), cache)
+    CC.initializeModuleCachePath(hs, "dl-hash")
     a = CC.getCachedModuleFileName(hs, "Foo", mmp)
     @test !isempty(a)
-    @test startswith(a, cache)
+    @test startswith(a, CC.getSpecificModuleCachePath(hs))
     @test a == CC.getCachedModuleFileName(hs, "Foo", mmp)
     # same directory, so only the module name varies the answer
     @test a != CC.getCachedModuleFileName(hs, "Bar", mmp)
-    CC.setModuleCachePath(hs, old)
 
     # ShouldEnterIncludeFile: a header the search has never seen is entered, and is first
     hdr = joinpath(mmdir, "once_probe.h")

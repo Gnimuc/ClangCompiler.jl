@@ -62,9 +62,19 @@ function getCompilerInstance(x::AbstractInterpreter)
     return CompilerInstance(clang_Interpreter_getCompilerInstance(x))
 end
 
+"""
+    getExecutionEngine(x::AbstractInterpreter) -> LLVM.LLJIT
+The ORC JIT behind `x`, borrowed: it dies with the interpreter.
+
+Clang keeps its JIT behind an `IncrementalExecutor`, which has other implementations -- an
+interpreter compiling to WebAssembly has no `LLJIT` at all -- and this asserts that `x`'s is the
+ORC one.
+"""
 function getExecutionEngine(x::AbstractInterpreter)
     @check_ptrs x
-    return LLVM.LLJIT(clang_Interpreter_getExecutionEngine(x))
+    jit = clang_Interpreter_getExecutionEngine(x)
+    @assert jit != C_NULL "the interpreter has no ORC JIT"
+    return LLVM.LLJIT(jit)
 end
 
 """

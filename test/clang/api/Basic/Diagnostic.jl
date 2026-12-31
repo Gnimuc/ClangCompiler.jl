@@ -7,8 +7,8 @@ using Test
     opts = CC.DiagnosticOptions()
     client = CC.IgnoringDiagConsumer()
     ids = CC.DiagnosticIDs()
-    # The engine takes its own reference to the ids and the options, so ours outlive it and
-    # are disposed below. `client` is the one thing it really owns, via should_own_client.
+    # The engine takes its own reference to the ids and only borrows the options, so both are
+    # disposed below, after it. `client` is the one thing it owns, via should_own_client.
     engine = CC.DiagnosticsEngine(ids, opts, client, true)
 
     # borrowed accessors
@@ -27,7 +27,6 @@ using Test
     @test CC.getNumWarnings(consumer) == 0
     @test CC.IncludeInDiagnosticCounts(consumer)
     CC.clear(consumer)
-    CC.finish(consumer)
 
     # boolean state round-trips
     CC.setIgnoreAllWarnings(engine, true)
@@ -377,7 +376,7 @@ end
     ident = CC.getIdentifier(probe)
     @test CC.getNameStart(ident) == "diag_probe"
 
-    engine = CC.DiagnosticsEngine(CC.DiagnosticIDs(), CC.DiagnosticOptions(), CC.IgnoringDiagConsumer(), true)  # engine adopts all three
+    engine = CC.DiagnosticsEngine(CC.DiagnosticIDs(), CC.DiagnosticOptions(), CC.IgnoringDiagConsumer(), true)
     CC.setSourceManager(engine, sm)
     warn_id = CC.getCustomDiagID(engine, CC.CXDiagnosticsEngine_Warning, "probe %0 saw %1 and %2")
 

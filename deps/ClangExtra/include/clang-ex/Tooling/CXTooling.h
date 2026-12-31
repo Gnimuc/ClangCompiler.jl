@@ -78,10 +78,7 @@ void clang_ToolInvocation_dispose(CXToolInvocation TI);
 void clang_ToolInvocation_setDiagnosticConsumer(CXToolInvocation TI,
                                                 CXDiagnosticConsumer DiagConsumer);
 
-// Borrowed, and used for driver command-line parsing. Must outlive the invocation. No pin is
-// needed: clang_DiagnosticOptions_create hands the options back already holding the caller's
-// reference, so the printer and engine run() builds on the stack borrow them 1 -> 2 -> 1 and
-// the caller's own dispose still frees.
+// Borrowed, and used for driver command-line parsing. Must outlive the invocation.
 void clang_ToolInvocation_setDiagnosticOptions(CXToolInvocation TI,
                                                CXDiagnosticOptions DiagOpts);
 

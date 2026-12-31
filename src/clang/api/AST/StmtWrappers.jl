@@ -90,18 +90,6 @@ function UnaryExprOrTypeTraitExpr(x::AbstractStmt)
     return UnaryExprOrTypeTraitExpr(p)
 end
 
-function isTypoExpr(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isTypoExpr(x)
-end
-
-function TypoExpr(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToTypoExpr(x)
-    p == C_NULL && _cast_failed(TypoExpr, x)
-    return TypoExpr(p)
-end
-
 function isTypeTraitExpr(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isTypeTraitExpr(x)
@@ -390,18 +378,6 @@ function ObjCSubscriptRefExpr(x::AbstractStmt)
     return ObjCSubscriptRefExpr(p)
 end
 
-function isObjCStringLiteral(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isObjCStringLiteral(x)
-end
-
-function ObjCStringLiteral(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToObjCStringLiteral(x)
-    p == C_NULL && _cast_failed(ObjCStringLiteral, x)
-    return ObjCStringLiteral(p)
-end
-
 function isObjCSelectorExpr(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isObjCSelectorExpr(x)
@@ -436,6 +412,66 @@ function ObjCPropertyRefExpr(x::AbstractStmt)
     p = clang_Stmt_castToObjCPropertyRefExpr(x)
     p == C_NULL && _cast_failed(ObjCPropertyRefExpr, x)
     return ObjCPropertyRefExpr(p)
+end
+
+function isObjCObjectLiteral(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isObjCObjectLiteral(x)
+end
+
+function ObjCObjectLiteral(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToObjCObjectLiteral(x)
+    p == C_NULL && _cast_failed(ObjCObjectLiteral, x)
+    return ObjCObjectLiteral(p)
+end
+
+function isObjCStringLiteral(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isObjCStringLiteral(x)
+end
+
+function ObjCStringLiteral(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToObjCStringLiteral(x)
+    p == C_NULL && _cast_failed(ObjCStringLiteral, x)
+    return ObjCStringLiteral(p)
+end
+
+function isObjCDictionaryLiteral(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isObjCDictionaryLiteral(x)
+end
+
+function ObjCDictionaryLiteral(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToObjCDictionaryLiteral(x)
+    p == C_NULL && _cast_failed(ObjCDictionaryLiteral, x)
+    return ObjCDictionaryLiteral(p)
+end
+
+function isObjCBoxedExpr(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isObjCBoxedExpr(x)
+end
+
+function ObjCBoxedExpr(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToObjCBoxedExpr(x)
+    p == C_NULL && _cast_failed(ObjCBoxedExpr, x)
+    return ObjCBoxedExpr(p)
+end
+
+function isObjCArrayLiteral(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isObjCArrayLiteral(x)
+end
+
+function ObjCArrayLiteral(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToObjCArrayLiteral(x)
+    p == C_NULL && _cast_failed(ObjCArrayLiteral, x)
+    return ObjCArrayLiteral(p)
 end
 
 function isObjCMessageExpr(x::AbstractStmt)
@@ -498,30 +534,6 @@ function ObjCEncodeExpr(x::AbstractStmt)
     return ObjCEncodeExpr(p)
 end
 
-function isObjCDictionaryLiteral(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isObjCDictionaryLiteral(x)
-end
-
-function ObjCDictionaryLiteral(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToObjCDictionaryLiteral(x)
-    p == C_NULL && _cast_failed(ObjCDictionaryLiteral, x)
-    return ObjCDictionaryLiteral(p)
-end
-
-function isObjCBoxedExpr(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isObjCBoxedExpr(x)
-end
-
-function ObjCBoxedExpr(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToObjCBoxedExpr(x)
-    p == C_NULL && _cast_failed(ObjCBoxedExpr, x)
-    return ObjCBoxedExpr(p)
-end
-
 function isObjCBoolLiteralExpr(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isObjCBoolLiteralExpr(x)
@@ -544,18 +556,6 @@ function ObjCAvailabilityCheckExpr(x::AbstractStmt)
     p = clang_Stmt_castToObjCAvailabilityCheckExpr(x)
     p == C_NULL && _cast_failed(ObjCAvailabilityCheckExpr, x)
     return ObjCAvailabilityCheckExpr(p)
-end
-
-function isObjCArrayLiteral(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isObjCArrayLiteral(x)
-end
-
-function ObjCArrayLiteral(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToObjCArrayLiteral(x)
-    p == C_NULL && _cast_failed(ObjCArrayLiteral, x)
-    return ObjCArrayLiteral(p)
 end
 
 function isOMPIteratorExpr(x::AbstractStmt)
@@ -616,6 +616,30 @@ function MatrixSubscriptExpr(x::AbstractStmt)
     p = clang_Stmt_castToMatrixSubscriptExpr(x)
     p == C_NULL && _cast_failed(MatrixSubscriptExpr, x)
     return MatrixSubscriptExpr(p)
+end
+
+function isMatrixSingleSubscriptExpr(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isMatrixSingleSubscriptExpr(x)
+end
+
+function MatrixSingleSubscriptExpr(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToMatrixSingleSubscriptExpr(x)
+    p == C_NULL && _cast_failed(MatrixSingleSubscriptExpr, x)
+    return MatrixSingleSubscriptExpr(p)
+end
+
+function isMatrixElementExpr(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isMatrixElementExpr(x)
+end
+
+function MatrixElementExpr(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToMatrixElementExpr(x)
+    p == C_NULL && _cast_failed(MatrixElementExpr, x)
+    return MatrixElementExpr(p)
 end
 
 function isMaterializeTemporaryExpr(x::AbstractStmt)
@@ -1326,6 +1350,18 @@ function CXXRewrittenBinaryOperator(x::AbstractStmt)
     return CXXRewrittenBinaryOperator(p)
 end
 
+function isCXXReflectExpr(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isCXXReflectExpr(x)
+end
+
+function CXXReflectExpr(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToCXXReflectExpr(x)
+    p == C_NULL && _cast_failed(CXXReflectExpr, x)
+    return CXXReflectExpr(p)
+end
+
 function isCXXPseudoDestructorExpr(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isCXXPseudoDestructorExpr(x)
@@ -1408,6 +1444,18 @@ function CXXFoldExpr(x::AbstractStmt)
     p = clang_Stmt_castToCXXFoldExpr(x)
     p == C_NULL && _cast_failed(CXXFoldExpr, x)
     return CXXFoldExpr(p)
+end
+
+function isCXXExpansionSelectExpr(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isCXXExpansionSelectExpr(x)
+end
+
+function CXXExpansionSelectExpr(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToCXXExpansionSelectExpr(x)
+    p == C_NULL && _cast_failed(CXXExpansionSelectExpr, x)
+    return CXXExpansionSelectExpr(p)
 end
 
 function isCXXDependentScopeMemberExpr(x::AbstractStmt)
@@ -1679,6 +1727,18 @@ function AttributedStmt(x::AbstractStmt)
     return AttributedStmt(p)
 end
 
+function isUnresolvedSYCLKernelCallStmt(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isUnresolvedSYCLKernelCallStmt(x)
+end
+
+function UnresolvedSYCLKernelCallStmt(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToUnresolvedSYCLKernelCallStmt(x)
+    p == C_NULL && _cast_failed(UnresolvedSYCLKernelCallStmt, x)
+    return UnresolvedSYCLKernelCallStmt(p)
+end
+
 function isSwitchStmt(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isSwitchStmt(x)
@@ -1895,6 +1955,18 @@ function OpenACCEnterDataConstruct(x::AbstractStmt)
     return OpenACCEnterDataConstruct(p)
 end
 
+function isOpenACCCacheConstruct(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOpenACCCacheConstruct(x)
+end
+
+function OpenACCCacheConstruct(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOpenACCCacheConstruct(x)
+    p == C_NULL && _cast_failed(OpenACCCacheConstruct, x)
+    return OpenACCCacheConstruct(p)
+end
+
 function isOpenACCAssociatedStmtConstruct(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isOpenACCAssociatedStmtConstruct(x)
@@ -1965,6 +2037,18 @@ function OpenACCCombinedConstruct(x::AbstractStmt)
     p = clang_Stmt_castToOpenACCCombinedConstruct(x)
     p == C_NULL && _cast_failed(OpenACCCombinedConstruct, x)
     return OpenACCCombinedConstruct(p)
+end
+
+function isOpenACCAtomicConstruct(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOpenACCAtomicConstruct(x)
+end
+
+function OpenACCAtomicConstruct(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOpenACCAtomicConstruct(x)
+    p == C_NULL && _cast_failed(OpenACCAtomicConstruct, x)
+    return OpenACCAtomicConstruct(p)
 end
 
 function isObjCForCollectionStmt(x::AbstractStmt)
@@ -2387,66 +2471,6 @@ function OMPLoopBasedDirective(x::AbstractStmt)
     return OMPLoopBasedDirective(p)
 end
 
-function isOMPLoopTransformationDirective(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isOMPLoopTransformationDirective(x)
-end
-
-function OMPLoopTransformationDirective(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToOMPLoopTransformationDirective(x)
-    p == C_NULL && _cast_failed(OMPLoopTransformationDirective, x)
-    return OMPLoopTransformationDirective(p)
-end
-
-function isOMPUnrollDirective(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isOMPUnrollDirective(x)
-end
-
-function OMPUnrollDirective(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToOMPUnrollDirective(x)
-    p == C_NULL && _cast_failed(OMPUnrollDirective, x)
-    return OMPUnrollDirective(p)
-end
-
-function isOMPTileDirective(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isOMPTileDirective(x)
-end
-
-function OMPTileDirective(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToOMPTileDirective(x)
-    p == C_NULL && _cast_failed(OMPTileDirective, x)
-    return OMPTileDirective(p)
-end
-
-function isOMPReverseDirective(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isOMPReverseDirective(x)
-end
-
-function OMPReverseDirective(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToOMPReverseDirective(x)
-    p == C_NULL && _cast_failed(OMPReverseDirective, x)
-    return OMPReverseDirective(p)
-end
-
-function isOMPInterchangeDirective(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isOMPInterchangeDirective(x)
-end
-
-function OMPInterchangeDirective(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToOMPInterchangeDirective(x)
-    p == C_NULL && _cast_failed(OMPInterchangeDirective, x)
-    return OMPInterchangeDirective(p)
-end
-
 function isOMPLoopDirective(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isOMPLoopDirective(x)
@@ -2867,6 +2891,90 @@ function OMPDistributeDirective(x::AbstractStmt)
     return OMPDistributeDirective(p)
 end
 
+function isOMPCanonicalLoopNestTransformationDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPCanonicalLoopNestTransformationDirective(x)
+end
+
+function OMPCanonicalLoopNestTransformationDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPCanonicalLoopNestTransformationDirective(x)
+    p == C_NULL && _cast_failed(OMPCanonicalLoopNestTransformationDirective, x)
+    return OMPCanonicalLoopNestTransformationDirective(p)
+end
+
+function isOMPUnrollDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPUnrollDirective(x)
+end
+
+function OMPUnrollDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPUnrollDirective(x)
+    p == C_NULL && _cast_failed(OMPUnrollDirective, x)
+    return OMPUnrollDirective(p)
+end
+
+function isOMPTileDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPTileDirective(x)
+end
+
+function OMPTileDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPTileDirective(x)
+    p == C_NULL && _cast_failed(OMPTileDirective, x)
+    return OMPTileDirective(p)
+end
+
+function isOMPStripeDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPStripeDirective(x)
+end
+
+function OMPStripeDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPStripeDirective(x)
+    p == C_NULL && _cast_failed(OMPStripeDirective, x)
+    return OMPStripeDirective(p)
+end
+
+function isOMPSplitDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPSplitDirective(x)
+end
+
+function OMPSplitDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPSplitDirective(x)
+    p == C_NULL && _cast_failed(OMPSplitDirective, x)
+    return OMPSplitDirective(p)
+end
+
+function isOMPReverseDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPReverseDirective(x)
+end
+
+function OMPReverseDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPReverseDirective(x)
+    p == C_NULL && _cast_failed(OMPReverseDirective, x)
+    return OMPReverseDirective(p)
+end
+
+function isOMPInterchangeDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPInterchangeDirective(x)
+end
+
+function OMPInterchangeDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPInterchangeDirective(x)
+    p == C_NULL && _cast_failed(OMPInterchangeDirective, x)
+    return OMPInterchangeDirective(p)
+end
+
 function isOMPInteropDirective(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isOMPInteropDirective(x)
@@ -2937,6 +3045,30 @@ function OMPCriticalDirective(x::AbstractStmt)
     p = clang_Stmt_castToOMPCriticalDirective(x)
     p == C_NULL && _cast_failed(OMPCriticalDirective, x)
     return OMPCriticalDirective(p)
+end
+
+function isOMPCanonicalLoopSequenceTransformationDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPCanonicalLoopSequenceTransformationDirective(x)
+end
+
+function OMPCanonicalLoopSequenceTransformationDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPCanonicalLoopSequenceTransformationDirective(x)
+    p == C_NULL && _cast_failed(OMPCanonicalLoopSequenceTransformationDirective, x)
+    return OMPCanonicalLoopSequenceTransformationDirective(p)
+end
+
+function isOMPFuseDirective(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isOMPFuseDirective(x)
+end
+
+function OMPFuseDirective(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToOMPFuseDirective(x)
+    p == C_NULL && _cast_failed(OMPFuseDirective, x)
+    return OMPFuseDirective(p)
 end
 
 function isOMPCancellationPointDirective(x::AbstractStmt)
@@ -3035,6 +3167,42 @@ function MSDependentExistsStmt(x::AbstractStmt)
     return MSDependentExistsStmt(p)
 end
 
+function isLoopControlStmt(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isLoopControlStmt(x)
+end
+
+function LoopControlStmt(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToLoopControlStmt(x)
+    p == C_NULL && _cast_failed(LoopControlStmt, x)
+    return LoopControlStmt(p)
+end
+
+function isContinueStmt(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isContinueStmt(x)
+end
+
+function ContinueStmt(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToContinueStmt(x)
+    p == C_NULL && _cast_failed(ContinueStmt, x)
+    return ContinueStmt(p)
+end
+
+function isBreakStmt(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isBreakStmt(x)
+end
+
+function BreakStmt(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToBreakStmt(x)
+    p == C_NULL && _cast_failed(BreakStmt, x)
+    return BreakStmt(p)
+end
+
 function isIndirectGotoStmt(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isIndirectGotoStmt(x)
@@ -3095,6 +3263,18 @@ function DoStmt(x::AbstractStmt)
     return DoStmt(p)
 end
 
+function isDeferStmt(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isDeferStmt(x)
+end
+
+function DeferStmt(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToDeferStmt(x)
+    p == C_NULL && _cast_failed(DeferStmt, x)
+    return DeferStmt(p)
+end
+
 function isDeclStmt(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isDeclStmt(x)
@@ -3129,18 +3309,6 @@ function CoreturnStmt(x::AbstractStmt)
     p = clang_Stmt_castToCoreturnStmt(x)
     p == C_NULL && _cast_failed(CoreturnStmt, x)
     return CoreturnStmt(p)
-end
-
-function isContinueStmt(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isContinueStmt(x)
-end
-
-function ContinueStmt(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToContinueStmt(x)
-    p == C_NULL && _cast_failed(ContinueStmt, x)
-    return ContinueStmt(p)
 end
 
 function isCompoundStmt(x::AbstractStmt)
@@ -3191,6 +3359,30 @@ function CXXForRangeStmt(x::AbstractStmt)
     return CXXForRangeStmt(p)
 end
 
+function isCXXExpansionStmtPattern(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isCXXExpansionStmtPattern(x)
+end
+
+function CXXExpansionStmtPattern(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToCXXExpansionStmtPattern(x)
+    p == C_NULL && _cast_failed(CXXExpansionStmtPattern, x)
+    return CXXExpansionStmtPattern(p)
+end
+
+function isCXXExpansionStmtInstantiation(x::AbstractStmt)
+    @check_ptrs x
+    return clang_Stmt_isCXXExpansionStmtInstantiation(x)
+end
+
+function CXXExpansionStmtInstantiation(x::AbstractStmt)
+    @check_ptrs x
+    p = clang_Stmt_castToCXXExpansionStmtInstantiation(x)
+    p == C_NULL && _cast_failed(CXXExpansionStmtInstantiation, x)
+    return CXXExpansionStmtInstantiation(p)
+end
+
 function isCXXCatchStmt(x::AbstractStmt)
     @check_ptrs x
     return clang_Stmt_isCXXCatchStmt(x)
@@ -3201,18 +3393,6 @@ function CXXCatchStmt(x::AbstractStmt)
     p = clang_Stmt_castToCXXCatchStmt(x)
     p == C_NULL && _cast_failed(CXXCatchStmt, x)
     return CXXCatchStmt(p)
-end
-
-function isBreakStmt(x::AbstractStmt)
-    @check_ptrs x
-    return clang_Stmt_isBreakStmt(x)
-end
-
-function BreakStmt(x::AbstractStmt)
-    @check_ptrs x
-    p = clang_Stmt_castToBreakStmt(x)
-    p == C_NULL && _cast_failed(BreakStmt, x)
-    return BreakStmt(p)
 end
 
 function isAsmStmt(x::AbstractStmt)

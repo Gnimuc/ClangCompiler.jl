@@ -453,7 +453,8 @@ typedef enum CXDeclInfo_DeclKind {
   CXDeclInfo_VariableKind,
   CXDeclInfo_NamespaceKind,
   CXDeclInfo_TypedefKind,
-  CXDeclInfo_EnumKind
+  CXDeclInfo_EnumKind,
+  CXDeclInfo_ConceptKind
 } CXDeclInfo_DeclKind;
 
 // clang/AST/Comment.h: enum TemplateDeclKind (nested in clang::comments::DeclInfo)

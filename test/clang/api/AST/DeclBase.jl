@@ -253,7 +253,7 @@ end
 
     # DeclarationNameInfo: each location-union setter, on the name kind it asserts
     tbl = CC.getDeclarationNames(ctx)
-    rec_ty = CC.getCanonicalType(ctx, CC.getRecordType(ctx, rd))
+    rec_ty = CC.getCanonicalTagType(ctx, rd)
     loc = CC.getLocation(rd)
     ni = CC.DeclarationNameInfo(CC.getCXXConstructorName(tbl, rec_ty), loc)
     @test CC.getNamedTypeInfo(ni).ptr == C_NULL
@@ -274,15 +274,16 @@ end
     @test CC.getCXXLiteralOperatorNameLoc(nlit).ptr == loc.ptr
     dispose(nlit)
 
-    # NestedNameSpecifier static builders, all interned in the context's arena
-    g = CC.GlobalSpecifier(ctx)
+    # NestedNameSpecifier builders: the global scope, `__super`, and a type
+    g = CC.getGlobal(CC.NestedNameSpecifier)
     @test CC.getKind(g) == CC.LibClangEx.CXNestedNameSpecifierKind_Global
-    sup = CC.SuperSpecifier(ctx, rd)
-    @test CC.getKind(sup) == CC.LibClangEx.CXNestedNameSpecifierKind_Super
+    sup = CC.NestedNameSpecifier(CC.CXXRecordDecl(rd))
+    @test CC.getKind(sup) == CC.LibClangEx.CXNestedNameSpecifierKind_MicrosoftSuper
     @test CC.getAsRecordDecl(sup).ptr == rd.ptr
-    nns = CC.NestedNameSpecifier(ctx, CC.NestedNameSpecifier(C_NULL), ii)
-    @test CC.getKind(nns) == CC.LibClangEx.CXNestedNameSpecifierKind_Identifier
-    @test CC.getAsIdentifier(nns).ptr == ii.ptr
+    @test CC.getAsMicrosoftSuper(sup).ptr == rd.ptr
+    nns = CC.NestedNameSpecifier(CC.getTypePtr(rec_ty))
+    @test CC.getKind(nns) == CC.LibClangEx.CXNestedNameSpecifierKind_Type
+    @test CC.getAsType(nns).ptr == CC.getTypePtr(rec_ty).ptr
 
     # the identifier-namespace mutators, each on a declaration written only for it
     # and looked up before it is mutated

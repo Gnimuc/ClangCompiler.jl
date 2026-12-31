@@ -36,8 +36,8 @@ end
 Register `ci` as the compiler instance the action runs from.
 
 This is not an adoption: the action stores the raw pointer and never frees it, so `ci`
-still needs its own `dispose`. It differs from `setInvocation`/`setPreprocessor`, which
-rewrap their argument in a fresh `shared_ptr`, and from `setASTConsumer`, which rewraps
+still needs its own `dispose`. It differs from `setPreprocessor`, which rewraps
+its argument in a fresh `shared_ptr`, and from `setASTConsumer`, which rewraps
 it in a `unique_ptr` — after those the argument's own `dispose` is a double free.
 """
 function setCompilerInstance(x::AbstractFrontendAction, ci::CompilerInstance)

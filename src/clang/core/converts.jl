@@ -63,8 +63,6 @@ function Base.unsafe_convert(::Type{CXAMDGPUFlatWorkGroupSizeAttr},
     return CXAMDGPUFlatWorkGroupSizeAttr(x.ptr)
 end
 Base.cconvert(::Type{CXAMDGPUFlatWorkGroupSizeAttr}, x::AbstractAMDGPUFlatWorkGroupSizeAttr) = x
-Base.unsafe_convert(::Type{CXAMDGPUKernelCallAttr}, x::AbstractAMDGPUKernelCallAttr) = CXAMDGPUKernelCallAttr(x.ptr)
-Base.cconvert(::Type{CXAMDGPUKernelCallAttr}, x::AbstractAMDGPUKernelCallAttr) = x
 function Base.unsafe_convert(::Type{CXAMDGPUMaxNumWorkGroupsAttr},
                              x::AbstractAMDGPUMaxNumWorkGroupsAttr)
     return CXAMDGPUMaxNumWorkGroupsAttr(x.ptr)
@@ -78,6 +76,13 @@ Base.unsafe_convert(::Type{CXAMDGPUWavesPerEUAttr}, x::AbstractAMDGPUWavesPerEUA
 Base.cconvert(::Type{CXAMDGPUWavesPerEUAttr}, x::AbstractAMDGPUWavesPerEUAttr) = x
 Base.unsafe_convert(::Type{CXARMInterruptAttr}, x::AbstractARMInterruptAttr) = CXARMInterruptAttr(x.ptr)
 Base.cconvert(::Type{CXARMInterruptAttr}, x::AbstractARMInterruptAttr) = x
+function Base.unsafe_convert(::Type{CXARMInterruptSaveFPAttr},
+                             x::AbstractARMInterruptSaveFPAttr)
+    return CXARMInterruptSaveFPAttr(x.ptr)
+end
+Base.cconvert(::Type{CXARMInterruptSaveFPAttr}, x::AbstractARMInterruptSaveFPAttr) = x
+Base.unsafe_convert(::Type{CXARMSaveFPAttr}, x::AbstractARMSaveFPAttr) = CXARMSaveFPAttr(x.ptr)
+Base.cconvert(::Type{CXARMSaveFPAttr}, x::AbstractARMSaveFPAttr) = x
 Base.unsafe_convert(::Type{CXAVRInterruptAttr}, x::AbstractAVRInterruptAttr) = CXAVRInterruptAttr(x.ptr)
 Base.cconvert(::Type{CXAVRInterruptAttr}, x::AbstractAVRInterruptAttr) = x
 Base.unsafe_convert(::Type{CXAVRSignalAttr}, x::AbstractAVRSignalAttr) = CXAVRSignalAttr(x.ptr)
@@ -176,15 +181,10 @@ Base.unsafe_convert(::Type{CXAsmLabelAttr}, x::AbstractAsmLabelAttr) = CXAsmLabe
 Base.cconvert(::Type{CXAsmLabelAttr}, x::AbstractAsmLabelAttr) = x
 Base.unsafe_convert(::Type{CXAssertCapabilityAttr}, x::AbstractAssertCapabilityAttr) = CXAssertCapabilityAttr(x.ptr)
 Base.cconvert(::Type{CXAssertCapabilityAttr}, x::AbstractAssertCapabilityAttr) = x
-function Base.unsafe_convert(::Type{CXAssertExclusiveLockAttr},
-                             x::AbstractAssertExclusiveLockAttr)
-    return CXAssertExclusiveLockAttr(x.ptr)
-end
-Base.cconvert(::Type{CXAssertExclusiveLockAttr}, x::AbstractAssertExclusiveLockAttr) = x
-Base.unsafe_convert(::Type{CXAssertSharedLockAttr}, x::AbstractAssertSharedLockAttr) = CXAssertSharedLockAttr(x.ptr)
-Base.cconvert(::Type{CXAssertSharedLockAttr}, x::AbstractAssertSharedLockAttr) = x
 Base.unsafe_convert(::Type{CXAssumeAlignedAttr}, x::AbstractAssumeAlignedAttr) = CXAssumeAlignedAttr(x.ptr)
 Base.cconvert(::Type{CXAssumeAlignedAttr}, x::AbstractAssumeAlignedAttr) = x
+Base.unsafe_convert(::Type{CXAtomicAttr}, x::AbstractAtomicAttr) = CXAtomicAttr(x.ptr)
+Base.cconvert(::Type{CXAtomicAttr}, x::AbstractAtomicAttr) = x
 Base.unsafe_convert(::Type{CXAvailabilityAttr}, x::AbstractAvailabilityAttr) = CXAvailabilityAttr(x.ptr)
 Base.cconvert(::Type{CXAvailabilityAttr}, x::AbstractAvailabilityAttr) = x
 function Base.unsafe_convert(::Type{CXAvailableOnlyInDefaultEvalMethodAttr},
@@ -231,6 +231,13 @@ function Base.unsafe_convert(::Type{CXCFICanonicalJumpTableAttr},
     return CXCFICanonicalJumpTableAttr(x.ptr)
 end
 Base.cconvert(::Type{CXCFICanonicalJumpTableAttr}, x::AbstractCFICanonicalJumpTableAttr) = x
+Base.unsafe_convert(::Type{CXCFISaltAttr}, x::AbstractCFISaltAttr) = CXCFISaltAttr(x.ptr)
+Base.cconvert(::Type{CXCFISaltAttr}, x::AbstractCFISaltAttr) = x
+function Base.unsafe_convert(::Type{CXCFIUncheckedCalleeAttr},
+                             x::AbstractCFIUncheckedCalleeAttr)
+    return CXCFIUncheckedCalleeAttr(x.ptr)
+end
+Base.cconvert(::Type{CXCFIUncheckedCalleeAttr}, x::AbstractCFIUncheckedCalleeAttr) = x
 function Base.unsafe_convert(::Type{CXCFReturnsNotRetainedAttr},
                              x::AbstractCFReturnsNotRetainedAttr)
     return CXCFReturnsNotRetainedAttr(x.ptr)
@@ -244,6 +251,8 @@ Base.unsafe_convert(::Type{CXCPUDispatchAttr}, x::AbstractCPUDispatchAttr) = CXC
 Base.cconvert(::Type{CXCPUDispatchAttr}, x::AbstractCPUDispatchAttr) = x
 Base.unsafe_convert(::Type{CXCPUSpecificAttr}, x::AbstractCPUSpecificAttr) = CXCPUSpecificAttr(x.ptr)
 Base.cconvert(::Type{CXCPUSpecificAttr}, x::AbstractCPUSpecificAttr) = x
+Base.unsafe_convert(::Type{CXCUDAClusterDimsAttr}, x::AbstractCUDAClusterDimsAttr) = CXCUDAClusterDimsAttr(x.ptr)
+Base.cconvert(::Type{CXCUDAClusterDimsAttr}, x::AbstractCUDAClusterDimsAttr) = x
 Base.unsafe_convert(::Type{CXCUDAConstantAttr}, x::AbstractCUDAConstantAttr) = CXCUDAConstantAttr(x.ptr)
 Base.cconvert(::Type{CXCUDAConstantAttr}, x::AbstractCUDAConstantAttr) = x
 Base.unsafe_convert(::Type{CXCUDADeviceAttr}, x::AbstractCUDADeviceAttr) = CXCUDADeviceAttr(x.ptr)
@@ -268,6 +277,8 @@ Base.unsafe_convert(::Type{CXCUDAInvalidTargetAttr}, x::AbstractCUDAInvalidTarge
 Base.cconvert(::Type{CXCUDAInvalidTargetAttr}, x::AbstractCUDAInvalidTargetAttr) = x
 Base.unsafe_convert(::Type{CXCUDALaunchBoundsAttr}, x::AbstractCUDALaunchBoundsAttr) = CXCUDALaunchBoundsAttr(x.ptr)
 Base.cconvert(::Type{CXCUDALaunchBoundsAttr}, x::AbstractCUDALaunchBoundsAttr) = x
+Base.unsafe_convert(::Type{CXCUDANoClusterAttr}, x::AbstractCUDANoClusterAttr) = CXCUDANoClusterAttr(x.ptr)
+Base.cconvert(::Type{CXCUDANoClusterAttr}, x::AbstractCUDANoClusterAttr) = x
 Base.unsafe_convert(::Type{CXCUDASharedAttr}, x::AbstractCUDASharedAttr) = CXCUDASharedAttr(x.ptr)
 Base.cconvert(::Type{CXCUDASharedAttr}, x::AbstractCUDASharedAttr) = x
 Base.unsafe_convert(::Type{CXCXX11NoReturnAttr}, x::AbstractCXX11NoReturnAttr) = CXCXX11NoReturnAttr(x.ptr)
@@ -356,6 +367,8 @@ Base.unsafe_convert(::Type{CXCountedByOrNullAttr}, x::AbstractCountedByOrNullAtt
 Base.cconvert(::Type{CXCountedByOrNullAttr}, x::AbstractCountedByOrNullAttr) = x
 Base.unsafe_convert(::Type{CXDLLExportAttr}, x::AbstractDLLExportAttr) = CXDLLExportAttr(x.ptr)
 Base.cconvert(::Type{CXDLLExportAttr}, x::AbstractDLLExportAttr) = x
+Base.unsafe_convert(::Type{CXDLLExportOnDeclAttr}, x::AbstractDLLExportOnDeclAttr) = CXDLLExportOnDeclAttr(x.ptr)
+Base.cconvert(::Type{CXDLLExportOnDeclAttr}, x::AbstractDLLExportOnDeclAttr) = x
 function Base.unsafe_convert(::Type{CXDLLExportStaticLocalAttr},
                              x::AbstractDLLExportStaticLocalAttr)
     return CXDLLExportStaticLocalAttr(x.ptr)
@@ -372,6 +385,8 @@ Base.unsafe_convert(::Type{CXDeprecatedAttr}, x::AbstractDeprecatedAttr) = CXDep
 Base.cconvert(::Type{CXDeprecatedAttr}, x::AbstractDeprecatedAttr) = x
 Base.unsafe_convert(::Type{CXDestructorAttr}, x::AbstractDestructorAttr) = CXDestructorAttr(x.ptr)
 Base.cconvert(::Type{CXDestructorAttr}, x::AbstractDestructorAttr) = x
+Base.unsafe_convert(::Type{CXDeviceKernelAttr}, x::AbstractDeviceKernelAttr) = CXDeviceKernelAttr(x.ptr)
+Base.cconvert(::Type{CXDeviceKernelAttr}, x::AbstractDeviceKernelAttr) = x
 Base.unsafe_convert(::Type{CXDiagnoseAsBuiltinAttr}, x::AbstractDiagnoseAsBuiltinAttr) = CXDiagnoseAsBuiltinAttr(x.ptr)
 Base.cconvert(::Type{CXDiagnoseAsBuiltinAttr}, x::AbstractDiagnoseAsBuiltinAttr) = x
 Base.unsafe_convert(::Type{CXDiagnoseIfAttr}, x::AbstractDiagnoseIfAttr) = CXDiagnoseIfAttr(x.ptr)
@@ -400,13 +415,10 @@ function Base.unsafe_convert(::Type{CXExcludeFromExplicitInstantiationAttr},
     return CXExcludeFromExplicitInstantiationAttr(x.ptr)
 end
 Base.cconvert(::Type{CXExcludeFromExplicitInstantiationAttr}, x::AbstractExcludeFromExplicitInstantiationAttr) = x
-function Base.unsafe_convert(::Type{CXExclusiveTrylockFunctionAttr},
-                             x::AbstractExclusiveTrylockFunctionAttr)
-    return CXExclusiveTrylockFunctionAttr(x.ptr)
-end
-Base.cconvert(::Type{CXExclusiveTrylockFunctionAttr}, x::AbstractExclusiveTrylockFunctionAttr) = x
 Base.unsafe_convert(::Type{CXExplicitInitAttr}, x::AbstractExplicitInitAttr) = CXExplicitInitAttr(x.ptr)
 Base.cconvert(::Type{CXExplicitInitAttr}, x::AbstractExplicitInitAttr) = x
+Base.unsafe_convert(::Type{CXExtVectorTypeAttr}, x::AbstractExtVectorTypeAttr) = CXExtVectorTypeAttr(x.ptr)
+Base.cconvert(::Type{CXExtVectorTypeAttr}, x::AbstractExtVectorTypeAttr) = x
 function Base.unsafe_convert(::Type{CXExternalSourceSymbolAttr},
                              x::AbstractExternalSourceSymbolAttr)
     return CXExternalSourceSymbolAttr(x.ptr)
@@ -426,11 +438,15 @@ Base.unsafe_convert(::Type{CXFormatArgAttr}, x::AbstractFormatArgAttr) = CXForma
 Base.cconvert(::Type{CXFormatArgAttr}, x::AbstractFormatArgAttr) = x
 Base.unsafe_convert(::Type{CXFormatAttr}, x::AbstractFormatAttr) = CXFormatAttr(x.ptr)
 Base.cconvert(::Type{CXFormatAttr}, x::AbstractFormatAttr) = x
+Base.unsafe_convert(::Type{CXFormatMatchesAttr}, x::AbstractFormatMatchesAttr) = CXFormatMatchesAttr(x.ptr)
+Base.cconvert(::Type{CXFormatMatchesAttr}, x::AbstractFormatMatchesAttr) = x
 function Base.unsafe_convert(::Type{CXFunctionReturnThunksAttr},
                              x::AbstractFunctionReturnThunksAttr)
     return CXFunctionReturnThunksAttr(x.ptr)
 end
 Base.cconvert(::Type{CXFunctionReturnThunksAttr}, x::AbstractFunctionReturnThunksAttr) = x
+Base.unsafe_convert(::Type{CXGCCStructAttr}, x::AbstractGCCStructAttr) = CXGCCStructAttr(x.ptr)
+Base.cconvert(::Type{CXGCCStructAttr}, x::AbstractGCCStructAttr) = x
 Base.unsafe_convert(::Type{CXGNUInlineAttr}, x::AbstractGNUInlineAttr) = CXGNUInlineAttr(x.ptr)
 Base.cconvert(::Type{CXGNUInlineAttr}, x::AbstractGNUInlineAttr) = x
 Base.unsafe_convert(::Type{CXGuardedByAttr}, x::AbstractGuardedByAttr) = CXGuardedByAttr(x.ptr)
@@ -439,6 +455,18 @@ Base.unsafe_convert(::Type{CXGuardedVarAttr}, x::AbstractGuardedVarAttr) = CXGua
 Base.cconvert(::Type{CXGuardedVarAttr}, x::AbstractGuardedVarAttr) = x
 Base.unsafe_convert(::Type{CXHIPManagedAttr}, x::AbstractHIPManagedAttr) = CXHIPManagedAttr(x.ptr)
 Base.cconvert(::Type{CXHIPManagedAttr}, x::AbstractHIPManagedAttr) = x
+function Base.unsafe_convert(::Type{CXHLSLAppliedSemanticAttr},
+                             x::AbstractHLSLAppliedSemanticAttr)
+    return CXHLSLAppliedSemanticAttr(x.ptr)
+end
+Base.cconvert(::Type{CXHLSLAppliedSemanticAttr}, x::AbstractHLSLAppliedSemanticAttr) = x
+function Base.unsafe_convert(::Type{CXHLSLAssociatedResourceDeclAttr},
+                             x::AbstractHLSLAssociatedResourceDeclAttr)
+    return CXHLSLAssociatedResourceDeclAttr(x.ptr)
+end
+Base.cconvert(::Type{CXHLSLAssociatedResourceDeclAttr}, x::AbstractHLSLAssociatedResourceDeclAttr) = x
+Base.unsafe_convert(::Type{CXHLSLColumnMajorAttr}, x::AbstractHLSLColumnMajorAttr) = CXHLSLColumnMajorAttr(x.ptr)
+Base.cconvert(::Type{CXHLSLColumnMajorAttr}, x::AbstractHLSLColumnMajorAttr) = x
 Base.unsafe_convert(::Type{CXHLSLContainedTypeAttr}, x::AbstractHLSLContainedTypeAttr) = CXHLSLContainedTypeAttr(x.ptr)
 Base.cconvert(::Type{CXHLSLContainedTypeAttr}, x::AbstractHLSLContainedTypeAttr) = x
 function Base.unsafe_convert(::Type{CXHLSLControlFlowHintAttr},
@@ -451,6 +479,10 @@ function Base.unsafe_convert(::Type{CXHLSLGroupSharedAddressSpaceAttr},
     return CXHLSLGroupSharedAddressSpaceAttr(x.ptr)
 end
 Base.cconvert(::Type{CXHLSLGroupSharedAddressSpaceAttr}, x::AbstractHLSLGroupSharedAddressSpaceAttr) = x
+Base.unsafe_convert(::Type{CXHLSLIsArrayAttr}, x::AbstractHLSLIsArrayAttr) = CXHLSLIsArrayAttr(x.ptr)
+Base.cconvert(::Type{CXHLSLIsArrayAttr}, x::AbstractHLSLIsArrayAttr) = x
+Base.unsafe_convert(::Type{CXHLSLIsCounterAttr}, x::AbstractHLSLIsCounterAttr) = CXHLSLIsCounterAttr(x.ptr)
+Base.cconvert(::Type{CXHLSLIsCounterAttr}, x::AbstractHLSLIsCounterAttr) = x
 Base.unsafe_convert(::Type{CXHLSLLoopHintAttr}, x::AbstractHLSLLoopHintAttr) = CXHLSLLoopHintAttr(x.ptr)
 Base.cconvert(::Type{CXHLSLLoopHintAttr}, x::AbstractHLSLLoopHintAttr) = x
 Base.unsafe_convert(::Type{CXHLSLNumThreadsAttr}, x::AbstractHLSLNumThreadsAttr) = CXHLSLNumThreadsAttr(x.ptr)
@@ -459,12 +491,15 @@ Base.unsafe_convert(::Type{CXHLSLPackOffsetAttr}, x::AbstractHLSLPackOffsetAttr)
 Base.cconvert(::Type{CXHLSLPackOffsetAttr}, x::AbstractHLSLPackOffsetAttr) = x
 Base.unsafe_convert(::Type{CXHLSLParamModifierAttr}, x::AbstractHLSLParamModifierAttr) = CXHLSLParamModifierAttr(x.ptr)
 Base.cconvert(::Type{CXHLSLParamModifierAttr}, x::AbstractHLSLParamModifierAttr) = x
+function Base.unsafe_convert(::Type{CXHLSLParsedSemanticAttr},
+                             x::AbstractHLSLParsedSemanticAttr)
+    return CXHLSLParsedSemanticAttr(x.ptr)
+end
+Base.cconvert(::Type{CXHLSLParsedSemanticAttr}, x::AbstractHLSLParsedSemanticAttr) = x
 Base.unsafe_convert(::Type{CXHLSLROVAttr}, x::AbstractHLSLROVAttr) = CXHLSLROVAttr(x.ptr)
 Base.cconvert(::Type{CXHLSLROVAttr}, x::AbstractHLSLROVAttr) = x
 Base.unsafe_convert(::Type{CXHLSLRawBufferAttr}, x::AbstractHLSLRawBufferAttr) = CXHLSLRawBufferAttr(x.ptr)
 Base.cconvert(::Type{CXHLSLRawBufferAttr}, x::AbstractHLSLRawBufferAttr) = x
-Base.unsafe_convert(::Type{CXHLSLResourceAttr}, x::AbstractHLSLResourceAttr) = CXHLSLResourceAttr(x.ptr)
-Base.cconvert(::Type{CXHLSLResourceAttr}, x::AbstractHLSLResourceAttr) = x
 function Base.unsafe_convert(::Type{CXHLSLResourceBindingAttr},
                              x::AbstractHLSLResourceBindingAttr)
     return CXHLSLResourceBindingAttr(x.ptr)
@@ -472,22 +507,41 @@ end
 Base.cconvert(::Type{CXHLSLResourceBindingAttr}, x::AbstractHLSLResourceBindingAttr) = x
 Base.unsafe_convert(::Type{CXHLSLResourceClassAttr}, x::AbstractHLSLResourceClassAttr) = CXHLSLResourceClassAttr(x.ptr)
 Base.cconvert(::Type{CXHLSLResourceClassAttr}, x::AbstractHLSLResourceClassAttr) = x
-function Base.unsafe_convert(::Type{CXHLSLSV_DispatchThreadIDAttr},
-                             x::AbstractHLSLSV_DispatchThreadIDAttr)
-    return CXHLSLSV_DispatchThreadIDAttr(x.ptr)
+function Base.unsafe_convert(::Type{CXHLSLResourceDimensionAttr},
+                             x::AbstractHLSLResourceDimensionAttr)
+    return CXHLSLResourceDimensionAttr(x.ptr)
 end
-Base.cconvert(::Type{CXHLSLSV_DispatchThreadIDAttr}, x::AbstractHLSLSV_DispatchThreadIDAttr) = x
-Base.unsafe_convert(::Type{CXHLSLSV_GroupIDAttr}, x::AbstractHLSLSV_GroupIDAttr) = CXHLSLSV_GroupIDAttr(x.ptr)
-Base.cconvert(::Type{CXHLSLSV_GroupIDAttr}, x::AbstractHLSLSV_GroupIDAttr) = x
-Base.unsafe_convert(::Type{CXHLSLSV_GroupIndexAttr}, x::AbstractHLSLSV_GroupIndexAttr) = CXHLSLSV_GroupIndexAttr(x.ptr)
-Base.cconvert(::Type{CXHLSLSV_GroupIndexAttr}, x::AbstractHLSLSV_GroupIndexAttr) = x
-function Base.unsafe_convert(::Type{CXHLSLSV_GroupThreadIDAttr},
-                             x::AbstractHLSLSV_GroupThreadIDAttr)
-    return CXHLSLSV_GroupThreadIDAttr(x.ptr)
-end
-Base.cconvert(::Type{CXHLSLSV_GroupThreadIDAttr}, x::AbstractHLSLSV_GroupThreadIDAttr) = x
+Base.cconvert(::Type{CXHLSLResourceDimensionAttr}, x::AbstractHLSLResourceDimensionAttr) = x
+Base.unsafe_convert(::Type{CXHLSLRowMajorAttr}, x::AbstractHLSLRowMajorAttr) = CXHLSLRowMajorAttr(x.ptr)
+Base.cconvert(::Type{CXHLSLRowMajorAttr}, x::AbstractHLSLRowMajorAttr) = x
 Base.unsafe_convert(::Type{CXHLSLShaderAttr}, x::AbstractHLSLShaderAttr) = CXHLSLShaderAttr(x.ptr)
 Base.cconvert(::Type{CXHLSLShaderAttr}, x::AbstractHLSLShaderAttr) = x
+function Base.unsafe_convert(::Type{CXHLSLUnparsedSemanticAttr},
+                             x::AbstractHLSLUnparsedSemanticAttr)
+    return CXHLSLUnparsedSemanticAttr(x.ptr)
+end
+Base.cconvert(::Type{CXHLSLUnparsedSemanticAttr}, x::AbstractHLSLUnparsedSemanticAttr) = x
+Base.unsafe_convert(::Type{CXHLSLVkBindingAttr}, x::AbstractHLSLVkBindingAttr) = CXHLSLVkBindingAttr(x.ptr)
+Base.cconvert(::Type{CXHLSLVkBindingAttr}, x::AbstractHLSLVkBindingAttr) = x
+Base.unsafe_convert(::Type{CXHLSLVkConstantIdAttr}, x::AbstractHLSLVkConstantIdAttr) = CXHLSLVkConstantIdAttr(x.ptr)
+Base.cconvert(::Type{CXHLSLVkConstantIdAttr}, x::AbstractHLSLVkConstantIdAttr) = x
+function Base.unsafe_convert(::Type{CXHLSLVkExtBuiltinInputAttr},
+                             x::AbstractHLSLVkExtBuiltinInputAttr)
+    return CXHLSLVkExtBuiltinInputAttr(x.ptr)
+end
+Base.cconvert(::Type{CXHLSLVkExtBuiltinInputAttr}, x::AbstractHLSLVkExtBuiltinInputAttr) = x
+function Base.unsafe_convert(::Type{CXHLSLVkExtBuiltinOutputAttr},
+                             x::AbstractHLSLVkExtBuiltinOutputAttr)
+    return CXHLSLVkExtBuiltinOutputAttr(x.ptr)
+end
+Base.cconvert(::Type{CXHLSLVkExtBuiltinOutputAttr}, x::AbstractHLSLVkExtBuiltinOutputAttr) = x
+Base.unsafe_convert(::Type{CXHLSLVkLocationAttr}, x::AbstractHLSLVkLocationAttr) = CXHLSLVkLocationAttr(x.ptr)
+Base.cconvert(::Type{CXHLSLVkLocationAttr}, x::AbstractHLSLVkLocationAttr) = x
+function Base.unsafe_convert(::Type{CXHLSLVkPushConstantAttr},
+                             x::AbstractHLSLVkPushConstantAttr)
+    return CXHLSLVkPushConstantAttr(x.ptr)
+end
+Base.cconvert(::Type{CXHLSLVkPushConstantAttr}, x::AbstractHLSLVkPushConstantAttr) = x
 Base.unsafe_convert(::Type{CXHLSLWaveSizeAttr}, x::AbstractHLSLWaveSizeAttr) = CXHLSLWaveSizeAttr(x.ptr)
 Base.cconvert(::Type{CXHLSLWaveSizeAttr}, x::AbstractHLSLWaveSizeAttr) = x
 Base.unsafe_convert(::Type{CXHotAttr}, x::AbstractHotAttr) = CXHotAttr(x.ptr)
@@ -505,6 +559,8 @@ end
 Base.cconvert(::Type{CXIBOutletCollectionAttr}, x::AbstractIBOutletCollectionAttr) = x
 Base.unsafe_convert(::Type{CXIFuncAttr}, x::AbstractIFuncAttr) = CXIFuncAttr(x.ptr)
 Base.cconvert(::Type{CXIFuncAttr}, x::AbstractIFuncAttr) = x
+Base.unsafe_convert(::Type{CXInferredNoReturnAttr}, x::AbstractInferredNoReturnAttr) = CXInferredNoReturnAttr(x.ptr)
+Base.cconvert(::Type{CXInferredNoReturnAttr}, x::AbstractInferredNoReturnAttr) = x
 Base.unsafe_convert(::Type{CXInitPriorityAttr}, x::AbstractInitPriorityAttr) = CXInitPriorityAttr(x.ptr)
 Base.cconvert(::Type{CXInitPriorityAttr}, x::AbstractInitPriorityAttr) = x
 Base.unsafe_convert(::Type{CXInitSegAttr}, x::AbstractInitSegAttr) = CXInitSegAttr(x.ptr)
@@ -561,6 +617,8 @@ Base.unsafe_convert(::Type{CXMSStructAttr}, x::AbstractMSStructAttr) = CXMSStruc
 Base.cconvert(::Type{CXMSStructAttr}, x::AbstractMSStructAttr) = x
 Base.unsafe_convert(::Type{CXMSVtorDispAttr}, x::AbstractMSVtorDispAttr) = CXMSVtorDispAttr(x.ptr)
 Base.cconvert(::Type{CXMSVtorDispAttr}, x::AbstractMSVtorDispAttr) = x
+Base.unsafe_convert(::Type{CXMallocSpanAttr}, x::AbstractMallocSpanAttr) = CXMallocSpanAttr(x.ptr)
+Base.cconvert(::Type{CXMallocSpanAttr}, x::AbstractMallocSpanAttr) = x
 Base.unsafe_convert(::Type{CXMaxFieldAlignmentAttr}, x::AbstractMaxFieldAlignmentAttr) = CXMaxFieldAlignmentAttr(x.ptr)
 Base.cconvert(::Type{CXMaxFieldAlignmentAttr}, x::AbstractMaxFieldAlignmentAttr) = x
 Base.unsafe_convert(::Type{CXMayAliasAttr}, x::AbstractMayAliasAttr) = CXMayAliasAttr(x.ptr)
@@ -583,6 +641,8 @@ Base.unsafe_convert(::Type{CXMipsShortCallAttr}, x::AbstractMipsShortCallAttr) =
 Base.cconvert(::Type{CXMipsShortCallAttr}, x::AbstractMipsShortCallAttr) = x
 Base.unsafe_convert(::Type{CXModeAttr}, x::AbstractModeAttr) = CXModeAttr(x.ptr)
 Base.cconvert(::Type{CXModeAttr}, x::AbstractModeAttr) = x
+Base.unsafe_convert(::Type{CXModularFormatAttr}, x::AbstractModularFormatAttr) = CXModularFormatAttr(x.ptr)
+Base.cconvert(::Type{CXModularFormatAttr}, x::AbstractModularFormatAttr) = x
 Base.unsafe_convert(::Type{CXMustTailAttr}, x::AbstractMustTailAttr) = CXMustTailAttr(x.ptr)
 Base.cconvert(::Type{CXMustTailAttr}, x::AbstractMustTailAttr) = x
 Base.unsafe_convert(::Type{CXNSConsumedAttr}, x::AbstractNSConsumedAttr) = CXNSConsumedAttr(x.ptr)
@@ -603,8 +663,6 @@ end
 Base.cconvert(::Type{CXNSReturnsNotRetainedAttr}, x::AbstractNSReturnsNotRetainedAttr) = x
 Base.unsafe_convert(::Type{CXNSReturnsRetainedAttr}, x::AbstractNSReturnsRetainedAttr) = CXNSReturnsRetainedAttr(x.ptr)
 Base.cconvert(::Type{CXNSReturnsRetainedAttr}, x::AbstractNSReturnsRetainedAttr) = x
-Base.unsafe_convert(::Type{CXNVPTXKernelAttr}, x::AbstractNVPTXKernelAttr) = CXNVPTXKernelAttr(x.ptr)
-Base.cconvert(::Type{CXNVPTXKernelAttr}, x::AbstractNVPTXKernelAttr) = x
 Base.unsafe_convert(::Type{CXNakedAttr}, x::AbstractNakedAttr) = CXNakedAttr(x.ptr)
 Base.cconvert(::Type{CXNakedAttr}, x::AbstractNakedAttr) = x
 Base.unsafe_convert(::Type{CXNoAliasAttr}, x::AbstractNoAliasAttr) = CXNoAliasAttr(x.ptr)
@@ -625,6 +683,8 @@ Base.unsafe_convert(::Type{CXNoDuplicateAttr}, x::AbstractNoDuplicateAttr) = CXN
 Base.cconvert(::Type{CXNoDuplicateAttr}, x::AbstractNoDuplicateAttr) = x
 Base.unsafe_convert(::Type{CXNoEscapeAttr}, x::AbstractNoEscapeAttr) = CXNoEscapeAttr(x.ptr)
 Base.cconvert(::Type{CXNoEscapeAttr}, x::AbstractNoEscapeAttr) = x
+Base.unsafe_convert(::Type{CXNoFieldProtectionAttr}, x::AbstractNoFieldProtectionAttr) = CXNoFieldProtectionAttr(x.ptr)
+Base.cconvert(::Type{CXNoFieldProtectionAttr}, x::AbstractNoFieldProtectionAttr) = x
 Base.unsafe_convert(::Type{CXNoInlineAttr}, x::AbstractNoInlineAttr) = CXNoInlineAttr(x.ptr)
 Base.cconvert(::Type{CXNoInlineAttr}, x::AbstractNoInlineAttr) = x
 function Base.unsafe_convert(::Type{CXNoInstrumentFunctionAttr},
@@ -638,6 +698,8 @@ Base.unsafe_convert(::Type{CXNoMicroMipsAttr}, x::AbstractNoMicroMipsAttr) = CXN
 Base.cconvert(::Type{CXNoMicroMipsAttr}, x::AbstractNoMicroMipsAttr) = x
 Base.unsafe_convert(::Type{CXNoMips16Attr}, x::AbstractNoMips16Attr) = CXNoMips16Attr(x.ptr)
 Base.cconvert(::Type{CXNoMips16Attr}, x::AbstractNoMips16Attr) = x
+Base.unsafe_convert(::Type{CXNoOutlineAttr}, x::AbstractNoOutlineAttr) = CXNoOutlineAttr(x.ptr)
+Base.cconvert(::Type{CXNoOutlineAttr}, x::AbstractNoOutlineAttr) = x
 Base.unsafe_convert(::Type{CXNoProfileFunctionAttr}, x::AbstractNoProfileFunctionAttr) = CXNoProfileFunctionAttr(x.ptr)
 Base.cconvert(::Type{CXNoProfileFunctionAttr}, x::AbstractNoProfileFunctionAttr) = x
 Base.unsafe_convert(::Type{CXNoRandomizeLayoutAttr}, x::AbstractNoRandomizeLayoutAttr) = CXNoRandomizeLayoutAttr(x.ptr)
@@ -679,6 +741,8 @@ Base.unsafe_convert(::Type{CXNonBlockingAttr}, x::AbstractNonBlockingAttr) = CXN
 Base.cconvert(::Type{CXNonBlockingAttr}, x::AbstractNonBlockingAttr) = x
 Base.unsafe_convert(::Type{CXNonNullAttr}, x::AbstractNonNullAttr) = CXNonNullAttr(x.ptr)
 Base.cconvert(::Type{CXNonNullAttr}, x::AbstractNonNullAttr) = x
+Base.unsafe_convert(::Type{CXNonStringAttr}, x::AbstractNonStringAttr) = CXNonStringAttr(x.ptr)
+Base.cconvert(::Type{CXNonStringAttr}, x::AbstractNonStringAttr) = x
 Base.unsafe_convert(::Type{CXNotTailCalledAttr}, x::AbstractNotTailCalledAttr) = CXNotTailCalledAttr(x.ptr)
 Base.cconvert(::Type{CXNotTailCalledAttr}, x::AbstractNotTailCalledAttr) = x
 Base.unsafe_convert(::Type{CXOMPAllocateDeclAttr}, x::AbstractOMPAllocateDeclAttr) = CXOMPAllocateDeclAttr(x.ptr)
@@ -701,8 +765,18 @@ end
 Base.cconvert(::Type{CXOMPDeclareTargetDeclAttr}, x::AbstractOMPDeclareTargetDeclAttr) = x
 Base.unsafe_convert(::Type{CXOMPDeclareVariantAttr}, x::AbstractOMPDeclareVariantAttr) = CXOMPDeclareVariantAttr(x.ptr)
 Base.cconvert(::Type{CXOMPDeclareVariantAttr}, x::AbstractOMPDeclareVariantAttr) = x
+function Base.unsafe_convert(::Type{CXOMPGroupPrivateDeclAttr},
+                             x::AbstractOMPGroupPrivateDeclAttr)
+    return CXOMPGroupPrivateDeclAttr(x.ptr)
+end
+Base.cconvert(::Type{CXOMPGroupPrivateDeclAttr}, x::AbstractOMPGroupPrivateDeclAttr) = x
 Base.unsafe_convert(::Type{CXOMPReferencedVarAttr}, x::AbstractOMPReferencedVarAttr) = CXOMPReferencedVarAttr(x.ptr)
 Base.cconvert(::Type{CXOMPReferencedVarAttr}, x::AbstractOMPReferencedVarAttr) = x
+function Base.unsafe_convert(::Type{CXOMPTargetIndirectCallAttr},
+                             x::AbstractOMPTargetIndirectCallAttr)
+    return CXOMPTargetIndirectCallAttr(x.ptr)
+end
+Base.cconvert(::Type{CXOMPTargetIndirectCallAttr}, x::AbstractOMPTargetIndirectCallAttr) = x
 function Base.unsafe_convert(::Type{CXOMPThreadPrivateDeclAttr},
                              x::AbstractOMPThreadPrivateDeclAttr)
     return CXOMPThreadPrivateDeclAttr(x.ptr)
@@ -818,6 +892,16 @@ function Base.unsafe_convert(::Type{CXObjCSubclassingRestrictedAttr},
     return CXObjCSubclassingRestrictedAttr(x.ptr)
 end
 Base.cconvert(::Type{CXObjCSubclassingRestrictedAttr}, x::AbstractObjCSubclassingRestrictedAttr) = x
+function Base.unsafe_convert(::Type{CXOpenACCRoutineAnnotAttr},
+                             x::AbstractOpenACCRoutineAnnotAttr)
+    return CXOpenACCRoutineAnnotAttr(x.ptr)
+end
+Base.cconvert(::Type{CXOpenACCRoutineAnnotAttr}, x::AbstractOpenACCRoutineAnnotAttr) = x
+function Base.unsafe_convert(::Type{CXOpenACCRoutineDeclAttr},
+                             x::AbstractOpenACCRoutineDeclAttr)
+    return CXOpenACCRoutineDeclAttr(x.ptr)
+end
+Base.cconvert(::Type{CXOpenACCRoutineDeclAttr}, x::AbstractOpenACCRoutineDeclAttr) = x
 Base.unsafe_convert(::Type{CXOpenCLAccessAttr}, x::AbstractOpenCLAccessAttr) = CXOpenCLAccessAttr(x.ptr)
 Base.cconvert(::Type{CXOpenCLAccessAttr}, x::AbstractOpenCLAccessAttr) = x
 function Base.unsafe_convert(::Type{CXOpenCLConstantAddressSpaceAttr},
@@ -850,8 +934,6 @@ function Base.unsafe_convert(::Type{CXOpenCLIntelReqdSubGroupSizeAttr},
     return CXOpenCLIntelReqdSubGroupSizeAttr(x.ptr)
 end
 Base.cconvert(::Type{CXOpenCLIntelReqdSubGroupSizeAttr}, x::AbstractOpenCLIntelReqdSubGroupSizeAttr) = x
-Base.unsafe_convert(::Type{CXOpenCLKernelAttr}, x::AbstractOpenCLKernelAttr) = CXOpenCLKernelAttr(x.ptr)
-Base.cconvert(::Type{CXOpenCLKernelAttr}, x::AbstractOpenCLKernelAttr) = x
 function Base.unsafe_convert(::Type{CXOpenCLLocalAddressSpaceAttr},
                              x::AbstractOpenCLLocalAddressSpaceAttr)
     return CXOpenCLLocalAddressSpaceAttr(x.ptr)
@@ -866,6 +948,8 @@ Base.unsafe_convert(::Type{CXOpenCLUnrollHintAttr}, x::AbstractOpenCLUnrollHintA
 Base.cconvert(::Type{CXOpenCLUnrollHintAttr}, x::AbstractOpenCLUnrollHintAttr) = x
 Base.unsafe_convert(::Type{CXOptimizeNoneAttr}, x::AbstractOptimizeNoneAttr) = CXOptimizeNoneAttr(x.ptr)
 Base.cconvert(::Type{CXOptimizeNoneAttr}, x::AbstractOptimizeNoneAttr) = x
+Base.unsafe_convert(::Type{CXOverflowBehaviorAttr}, x::AbstractOverflowBehaviorAttr) = CXOverflowBehaviorAttr(x.ptr)
+Base.cconvert(::Type{CXOverflowBehaviorAttr}, x::AbstractOverflowBehaviorAttr) = x
 Base.unsafe_convert(::Type{CXOverloadableAttr}, x::AbstractOverloadableAttr) = CXOverloadableAttr(x.ptr)
 Base.cconvert(::Type{CXOverloadableAttr}, x::AbstractOverloadableAttr) = x
 Base.unsafe_convert(::Type{CXOverrideAttr}, x::AbstractOverrideAttr) = CXOverrideAttr(x.ptr)
@@ -889,8 +973,17 @@ end
 Base.cconvert(::Type{CXPatchableFunctionEntryAttr}, x::AbstractPatchableFunctionEntryAttr) = x
 Base.unsafe_convert(::Type{CXPcsAttr}, x::AbstractPcsAttr) = CXPcsAttr(x.ptr)
 Base.cconvert(::Type{CXPcsAttr}, x::AbstractPcsAttr) = x
+Base.unsafe_convert(::Type{CXPersonalityAttr}, x::AbstractPersonalityAttr) = CXPersonalityAttr(x.ptr)
+Base.cconvert(::Type{CXPersonalityAttr}, x::AbstractPersonalityAttr) = x
 Base.unsafe_convert(::Type{CXPointerAttr}, x::AbstractPointerAttr) = CXPointerAttr(x.ptr)
 Base.cconvert(::Type{CXPointerAttr}, x::AbstractPointerAttr) = x
+Base.unsafe_convert(::Type{CXPointerAuthAttr}, x::AbstractPointerAuthAttr) = CXPointerAuthAttr(x.ptr)
+Base.cconvert(::Type{CXPointerAuthAttr}, x::AbstractPointerAuthAttr) = x
+function Base.unsafe_convert(::Type{CXPointerFieldProtectionAttr},
+                             x::AbstractPointerFieldProtectionAttr)
+    return CXPointerFieldProtectionAttr(x.ptr)
+end
+Base.cconvert(::Type{CXPointerFieldProtectionAttr}, x::AbstractPointerFieldProtectionAttr) = x
 function Base.unsafe_convert(::Type{CXPragmaClangBSSSectionAttr},
                              x::AbstractPragmaClangBSSSectionAttr)
     return CXPragmaClangBSSSectionAttr(x.ptr)
@@ -938,12 +1031,19 @@ Base.unsafe_convert(::Type{CXPureAttr}, x::AbstractPureAttr) = CXPureAttr(x.ptr)
 Base.cconvert(::Type{CXPureAttr}, x::AbstractPureAttr) = x
 Base.unsafe_convert(::Type{CXRISCVInterruptAttr}, x::AbstractRISCVInterruptAttr) = CXRISCVInterruptAttr(x.ptr)
 Base.cconvert(::Type{CXRISCVInterruptAttr}, x::AbstractRISCVInterruptAttr) = x
+Base.unsafe_convert(::Type{CXRISCVVLSCCAttr}, x::AbstractRISCVVLSCCAttr) = CXRISCVVLSCCAttr(x.ptr)
+Base.cconvert(::Type{CXRISCVVLSCCAttr}, x::AbstractRISCVVLSCCAttr) = x
 Base.unsafe_convert(::Type{CXRISCVVectorCCAttr}, x::AbstractRISCVVectorCCAttr) = CXRISCVVectorCCAttr(x.ptr)
 Base.cconvert(::Type{CXRISCVVectorCCAttr}, x::AbstractRISCVVectorCCAttr) = x
 Base.unsafe_convert(::Type{CXRandomizeLayoutAttr}, x::AbstractRandomizeLayoutAttr) = CXRandomizeLayoutAttr(x.ptr)
 Base.cconvert(::Type{CXRandomizeLayoutAttr}, x::AbstractRandomizeLayoutAttr) = x
 Base.unsafe_convert(::Type{CXReadOnlyPlacementAttr}, x::AbstractReadOnlyPlacementAttr) = CXReadOnlyPlacementAttr(x.ptr)
 Base.cconvert(::Type{CXReadOnlyPlacementAttr}, x::AbstractReadOnlyPlacementAttr) = x
+function Base.unsafe_convert(::Type{CXReentrantCapabilityAttr},
+                             x::AbstractReentrantCapabilityAttr)
+    return CXReentrantCapabilityAttr(x.ptr)
+end
+Base.cconvert(::Type{CXReentrantCapabilityAttr}, x::AbstractReentrantCapabilityAttr) = x
 Base.unsafe_convert(::Type{CXRegCallAttr}, x::AbstractRegCallAttr) = CXRegCallAttr(x.ptr)
 Base.cconvert(::Type{CXRegCallAttr}, x::AbstractRegCallAttr) = x
 Base.unsafe_convert(::Type{CXReinitializesAttr}, x::AbstractReinitializesAttr) = CXReinitializesAttr(x.ptr)
@@ -969,8 +1069,12 @@ Base.unsafe_convert(::Type{CXReturnsNonNullAttr}, x::AbstractReturnsNonNullAttr)
 Base.cconvert(::Type{CXReturnsNonNullAttr}, x::AbstractReturnsNonNullAttr) = x
 Base.unsafe_convert(::Type{CXReturnsTwiceAttr}, x::AbstractReturnsTwiceAttr) = CXReturnsTwiceAttr(x.ptr)
 Base.cconvert(::Type{CXReturnsTwiceAttr}, x::AbstractReturnsTwiceAttr) = x
+Base.unsafe_convert(::Type{CXRootSignatureAttr}, x::AbstractRootSignatureAttr) = CXRootSignatureAttr(x.ptr)
+Base.cconvert(::Type{CXRootSignatureAttr}, x::AbstractRootSignatureAttr) = x
 Base.unsafe_convert(::Type{CXSPtrAttr}, x::AbstractSPtrAttr) = CXSPtrAttr(x.ptr)
 Base.cconvert(::Type{CXSPtrAttr}, x::AbstractSPtrAttr) = x
+Base.unsafe_convert(::Type{CXSYCLExternalAttr}, x::AbstractSYCLExternalAttr) = CXSYCLExternalAttr(x.ptr)
+Base.cconvert(::Type{CXSYCLExternalAttr}, x::AbstractSYCLExternalAttr) = x
 Base.unsafe_convert(::Type{CXSYCLKernelAttr}, x::AbstractSYCLKernelAttr) = CXSYCLKernelAttr(x.ptr)
 Base.cconvert(::Type{CXSYCLKernelAttr}, x::AbstractSYCLKernelAttr) = x
 function Base.unsafe_convert(::Type{CXSYCLKernelEntryPointAttr},
@@ -990,11 +1094,6 @@ Base.unsafe_convert(::Type{CXSentinelAttr}, x::AbstractSentinelAttr) = CXSentine
 Base.cconvert(::Type{CXSentinelAttr}, x::AbstractSentinelAttr) = x
 Base.unsafe_convert(::Type{CXSetTypestateAttr}, x::AbstractSetTypestateAttr) = CXSetTypestateAttr(x.ptr)
 Base.cconvert(::Type{CXSetTypestateAttr}, x::AbstractSetTypestateAttr) = x
-function Base.unsafe_convert(::Type{CXSharedTrylockFunctionAttr},
-                             x::AbstractSharedTrylockFunctionAttr)
-    return CXSharedTrylockFunctionAttr(x.ptr)
-end
-Base.cconvert(::Type{CXSharedTrylockFunctionAttr}, x::AbstractSharedTrylockFunctionAttr) = x
 Base.unsafe_convert(::Type{CXSizedByAttr}, x::AbstractSizedByAttr) = CXSizedByAttr(x.ptr)
 Base.cconvert(::Type{CXSizedByAttr}, x::AbstractSizedByAttr) = x
 Base.unsafe_convert(::Type{CXSizedByOrNullAttr}, x::AbstractSizedByOrNullAttr) = CXSizedByOrNullAttr(x.ptr)
@@ -1004,6 +1103,11 @@ function Base.unsafe_convert(::Type{CXSpeculativeLoadHardeningAttr},
     return CXSpeculativeLoadHardeningAttr(x.ptr)
 end
 Base.cconvert(::Type{CXSpeculativeLoadHardeningAttr}, x::AbstractSpeculativeLoadHardeningAttr) = x
+function Base.unsafe_convert(::Type{CXStackProtectorIgnoreAttr},
+                             x::AbstractStackProtectorIgnoreAttr)
+    return CXStackProtectorIgnoreAttr(x.ptr)
+end
+Base.cconvert(::Type{CXStackProtectorIgnoreAttr}, x::AbstractStackProtectorIgnoreAttr) = x
 Base.unsafe_convert(::Type{CXStandaloneDebugAttr}, x::AbstractStandaloneDebugAttr) = CXStandaloneDebugAttr(x.ptr)
 Base.cconvert(::Type{CXStandaloneDebugAttr}, x::AbstractStandaloneDebugAttr) = x
 Base.unsafe_convert(::Type{CXStdCallAttr}, x::AbstractStdCallAttr) = CXStdCallAttr(x.ptr)
@@ -1063,10 +1167,14 @@ Base.unsafe_convert(::Type{CXSwiftNameAttr}, x::AbstractSwiftNameAttr) = CXSwift
 Base.cconvert(::Type{CXSwiftNameAttr}, x::AbstractSwiftNameAttr) = x
 Base.unsafe_convert(::Type{CXSwiftNewTypeAttr}, x::AbstractSwiftNewTypeAttr) = CXSwiftNewTypeAttr(x.ptr)
 Base.cconvert(::Type{CXSwiftNewTypeAttr}, x::AbstractSwiftNewTypeAttr) = x
+Base.unsafe_convert(::Type{CXSwiftNullabilityAttr}, x::AbstractSwiftNullabilityAttr) = CXSwiftNullabilityAttr(x.ptr)
+Base.cconvert(::Type{CXSwiftNullabilityAttr}, x::AbstractSwiftNullabilityAttr) = x
 Base.unsafe_convert(::Type{CXSwiftObjCMembersAttr}, x::AbstractSwiftObjCMembersAttr) = CXSwiftObjCMembersAttr(x.ptr)
 Base.cconvert(::Type{CXSwiftObjCMembersAttr}, x::AbstractSwiftObjCMembersAttr) = x
 Base.unsafe_convert(::Type{CXSwiftPrivateAttr}, x::AbstractSwiftPrivateAttr) = CXSwiftPrivateAttr(x.ptr)
 Base.cconvert(::Type{CXSwiftPrivateAttr}, x::AbstractSwiftPrivateAttr) = x
+Base.unsafe_convert(::Type{CXSwiftTypeAttr}, x::AbstractSwiftTypeAttr) = CXSwiftTypeAttr(x.ptr)
+Base.cconvert(::Type{CXSwiftTypeAttr}, x::AbstractSwiftTypeAttr) = x
 function Base.unsafe_convert(::Type{CXSwiftVersionedAdditionAttr},
                              x::AbstractSwiftVersionedAdditionAttr)
     return CXSwiftVersionedAdditionAttr(x.ptr)
@@ -1244,6 +1352,8 @@ Base.cconvert(::Type{CXVerbatimLineComment}, x::AbstractVerbatimLineComment) = x
 # core/AST/Decl.jl
 Base.unsafe_convert(::Type{CXBlockDecl}, x::AbstractBlockDecl) = CXBlockDecl(x.ptr)
 Base.cconvert(::Type{CXBlockDecl}, x::AbstractBlockDecl) = x
+Base.unsafe_convert(::Type{CXCXXExpansionStmtDecl}, x::AbstractCXXExpansionStmtDecl) = CXCXXExpansionStmtDecl(x.ptr)
+Base.cconvert(::Type{CXCXXExpansionStmtDecl}, x::AbstractCXXExpansionStmtDecl) = x
 Base.unsafe_convert(::Type{CXCapturedDecl}, x::AbstractCapturedDecl) = CXCapturedDecl(x.ptr)
 Base.cconvert(::Type{CXCapturedDecl}, x::AbstractCapturedDecl) = x
 Base.unsafe_convert(::Type{CXDeclaratorDecl}, x::AbstractDeclaratorDecl) = CXDeclaratorDecl(x.ptr)
@@ -1254,6 +1364,11 @@ Base.unsafe_convert(::Type{CXEnumConstantDecl}, x::AbstractEnumConstantDecl) = C
 Base.cconvert(::Type{CXEnumConstantDecl}, x::AbstractEnumConstantDecl) = x
 Base.unsafe_convert(::Type{CXEnumDecl}, x::AbstractEnumDecl) = CXEnumDecl(x.ptr)
 Base.cconvert(::Type{CXEnumDecl}, x::AbstractEnumDecl) = x
+function Base.unsafe_convert(::Type{CXExplicitInstantiationDecl},
+                             x::AbstractExplicitInstantiationDecl)
+    return CXExplicitInstantiationDecl(x.ptr)
+end
+Base.cconvert(::Type{CXExplicitInstantiationDecl}, x::AbstractExplicitInstantiationDecl) = x
 Base.unsafe_convert(::Type{CXExportDecl}, x::AbstractExportDecl) = CXExportDecl(x.ptr)
 Base.cconvert(::Type{CXExportDecl}, x::AbstractExportDecl) = x
 Base.unsafe_convert(::Type{CXExternCContextDecl}, x::AbstractExternCContextDecl) = CXExternCContextDecl(x.ptr)
@@ -1271,6 +1386,8 @@ end
 Base.cconvert(::Type{CXFunctionDecl_DefaultedFunctionInfo}, x::AbstractDefaultedFunctionInfo) = x
 Base.unsafe_convert(::Type{CXHLSLBufferDecl}, x::AbstractHLSLBufferDecl) = CXHLSLBufferDecl(x.ptr)
 Base.cconvert(::Type{CXHLSLBufferDecl}, x::AbstractHLSLBufferDecl) = x
+Base.unsafe_convert(::Type{CXHLSLRootSignatureDecl}, x::AbstractHLSLRootSignatureDecl) = CXHLSLRootSignatureDecl(x.ptr)
+Base.cconvert(::Type{CXHLSLRootSignatureDecl}, x::AbstractHLSLRootSignatureDecl) = x
 Base.unsafe_convert(::Type{CXImplicitParamDecl}, x::AbstractImplicitParamDecl) = CXImplicitParamDecl(x.ptr)
 Base.cconvert(::Type{CXImplicitParamDecl}, x::AbstractImplicitParamDecl) = x
 Base.unsafe_convert(::Type{CXImportDecl}, x::AbstractImportDecl) = CXImportDecl(x.ptr)
@@ -1281,8 +1398,16 @@ Base.unsafe_convert(::Type{CXLabelDecl}, x::AbstractLabelDecl) = CXLabelDecl(x.p
 Base.cconvert(::Type{CXLabelDecl}, x::AbstractLabelDecl) = x
 Base.unsafe_convert(::Type{CXNamedDecl}, x::AbstractNamedDecl) = CXNamedDecl(x.ptr)
 Base.cconvert(::Type{CXNamedDecl}, x::AbstractNamedDecl) = x
+Base.unsafe_convert(::Type{CXNamespaceBaseDecl}, x::AbstractNamespaceBaseDecl) = CXNamespaceBaseDecl(x.ptr)
+Base.cconvert(::Type{CXNamespaceBaseDecl}, x::AbstractNamespaceBaseDecl) = x
 Base.unsafe_convert(::Type{CXNamespaceDecl}, x::AbstractNamespaceDecl) = CXNamespaceDecl(x.ptr)
 Base.cconvert(::Type{CXNamespaceDecl}, x::AbstractNamespaceDecl) = x
+Base.unsafe_convert(::Type{CXOMPGroupPrivateDecl}, x::AbstractOMPGroupPrivateDecl) = CXOMPGroupPrivateDecl(x.ptr)
+Base.cconvert(::Type{CXOMPGroupPrivateDecl}, x::AbstractOMPGroupPrivateDecl) = x
+Base.unsafe_convert(::Type{CXOpenACCDeclareDecl}, x::AbstractOpenACCDeclareDecl) = CXOpenACCDeclareDecl(x.ptr)
+Base.cconvert(::Type{CXOpenACCDeclareDecl}, x::AbstractOpenACCDeclareDecl) = x
+Base.unsafe_convert(::Type{CXOpenACCRoutineDecl}, x::AbstractOpenACCRoutineDecl) = CXOpenACCRoutineDecl(x.ptr)
+Base.cconvert(::Type{CXOpenACCRoutineDecl}, x::AbstractOpenACCRoutineDecl) = x
 Base.unsafe_convert(::Type{CXOutlinedFunctionDecl}, x::AbstractOutlinedFunctionDecl) = CXOutlinedFunctionDecl(x.ptr)
 Base.cconvert(::Type{CXOutlinedFunctionDecl}, x::AbstractOutlinedFunctionDecl) = x
 Base.unsafe_convert(::Type{CXParmVarDecl}, x::AbstractParmVarDecl) = CXParmVarDecl(x.ptr)
@@ -1659,8 +1784,6 @@ Base.unsafe_convert(::Type{CXStmtExpr}, x::AbstractStmtExpr) = CXStmtExpr(x.ptr)
 Base.cconvert(::Type{CXStmtExpr}, x::AbstractStmtExpr) = x
 Base.unsafe_convert(::Type{CXStringLiteral}, x::AbstractStringLiteral) = CXStringLiteral(x.ptr)
 Base.cconvert(::Type{CXStringLiteral}, x::AbstractStringLiteral) = x
-Base.unsafe_convert(::Type{CXTypoExpr}, x::AbstractTypoExpr) = CXTypoExpr(x.ptr)
-Base.cconvert(::Type{CXTypoExpr}, x::AbstractTypoExpr) = x
 function Base.unsafe_convert(::Type{CXUnaryExprOrTypeTraitExpr},
                              x::AbstractUnaryExprOrTypeTraitExpr)
     return CXUnaryExprOrTypeTraitExpr(x.ptr)
@@ -1952,19 +2075,47 @@ Base.unsafe_convert(::Type{CXArraySectionExpr}, x::AbstractArraySectionExpr) = C
 Base.cconvert(::Type{CXArraySectionExpr}, x::AbstractArraySectionExpr) = x
 Base.unsafe_convert(::Type{CXCStyleCastExpr}, x::AbstractCStyleCastExpr) = CXCStyleCastExpr(x.ptr)
 Base.cconvert(::Type{CXCStyleCastExpr}, x::AbstractCStyleCastExpr) = x
+function Base.unsafe_convert(::Type{CXCXXExpansionSelectExpr},
+                             x::AbstractCXXExpansionSelectExpr)
+    return CXCXXExpansionSelectExpr(x.ptr)
+end
+Base.cconvert(::Type{CXCXXExpansionSelectExpr}, x::AbstractCXXExpansionSelectExpr) = x
+function Base.unsafe_convert(::Type{CXCXXExpansionStmtInstantiation},
+                             x::AbstractCXXExpansionStmtInstantiation)
+    return CXCXXExpansionStmtInstantiation(x.ptr)
+end
+Base.cconvert(::Type{CXCXXExpansionStmtInstantiation}, x::AbstractCXXExpansionStmtInstantiation) = x
+function Base.unsafe_convert(::Type{CXCXXExpansionStmtPattern},
+                             x::AbstractCXXExpansionStmtPattern)
+    return CXCXXExpansionStmtPattern(x.ptr)
+end
+Base.cconvert(::Type{CXCXXExpansionStmtPattern}, x::AbstractCXXExpansionStmtPattern) = x
 Base.unsafe_convert(::Type{CXCXXParenListInitExpr}, x::AbstractCXXParenListInitExpr) = CXCXXParenListInitExpr(x.ptr)
 Base.cconvert(::Type{CXCXXParenListInitExpr}, x::AbstractCXXParenListInitExpr) = x
+Base.unsafe_convert(::Type{CXCXXReflectExpr}, x::AbstractCXXReflectExpr) = CXCXXReflectExpr(x.ptr)
+Base.cconvert(::Type{CXCXXReflectExpr}, x::AbstractCXXReflectExpr) = x
 function Base.unsafe_convert(::Type{CXConceptSpecializationExpr},
                              x::AbstractConceptSpecializationExpr)
     return CXConceptSpecializationExpr(x.ptr)
 end
 Base.cconvert(::Type{CXConceptSpecializationExpr}, x::AbstractConceptSpecializationExpr) = x
+Base.unsafe_convert(::Type{CXDeferStmt}, x::AbstractDeferStmt) = CXDeferStmt(x.ptr)
+Base.cconvert(::Type{CXDeferStmt}, x::AbstractDeferStmt) = x
 Base.unsafe_convert(::Type{CXEmbedExpr}, x::AbstractEmbedExpr) = CXEmbedExpr(x.ptr)
 Base.cconvert(::Type{CXEmbedExpr}, x::AbstractEmbedExpr) = x
 Base.unsafe_convert(::Type{CXExprWithCleanups}, x::AbstractExprWithCleanups) = CXExprWithCleanups(x.ptr)
 Base.cconvert(::Type{CXExprWithCleanups}, x::AbstractExprWithCleanups) = x
 Base.unsafe_convert(::Type{CXHLSLOutArgExpr}, x::AbstractHLSLOutArgExpr) = CXHLSLOutArgExpr(x.ptr)
 Base.cconvert(::Type{CXHLSLOutArgExpr}, x::AbstractHLSLOutArgExpr) = x
+Base.unsafe_convert(::Type{CXLoopControlStmt}, x::AbstractLoopControlStmt) = CXLoopControlStmt(x.ptr)
+Base.cconvert(::Type{CXLoopControlStmt}, x::AbstractLoopControlStmt) = x
+Base.unsafe_convert(::Type{CXMatrixElementExpr}, x::AbstractMatrixElementExpr) = CXMatrixElementExpr(x.ptr)
+Base.cconvert(::Type{CXMatrixElementExpr}, x::AbstractMatrixElementExpr) = x
+function Base.unsafe_convert(::Type{CXMatrixSingleSubscriptExpr},
+                             x::AbstractMatrixSingleSubscriptExpr)
+    return CXMatrixSingleSubscriptExpr(x.ptr)
+end
+Base.cconvert(::Type{CXMatrixSingleSubscriptExpr}, x::AbstractMatrixSingleSubscriptExpr) = x
 Base.unsafe_convert(::Type{CXOMPArrayShapingExpr}, x::AbstractOMPArrayShapingExpr) = CXOMPArrayShapingExpr(x.ptr)
 Base.cconvert(::Type{CXOMPArrayShapingExpr}, x::AbstractOMPArrayShapingExpr) = x
 Base.unsafe_convert(::Type{CXOMPAssumeDirective}, x::AbstractOMPAssumeDirective) = CXOMPAssumeDirective(x.ptr)
@@ -1982,6 +2133,22 @@ end
 Base.cconvert(::Type{CXOMPCancellationPointDirective}, x::AbstractOMPCancellationPointDirective) = x
 Base.unsafe_convert(::Type{CXOMPCanonicalLoop}, x::AbstractOMPCanonicalLoop) = CXOMPCanonicalLoop(x.ptr)
 Base.cconvert(::Type{CXOMPCanonicalLoop}, x::AbstractOMPCanonicalLoop) = x
+function Base.unsafe_convert(::Type{CXOMPCanonicalLoopNestTransformationDirective},
+                             x::AbstractOMPCanonicalLoopNestTransformationDirective)
+    return CXOMPCanonicalLoopNestTransformationDirective(x.ptr)
+end
+function Base.cconvert(::Type{CXOMPCanonicalLoopNestTransformationDirective},
+                       x::AbstractOMPCanonicalLoopNestTransformationDirective)
+    return x
+end
+function Base.unsafe_convert(::Type{CXOMPCanonicalLoopSequenceTransformationDirective},
+                             x::AbstractOMPCanonicalLoopSequenceTransformationDirective)
+    return CXOMPCanonicalLoopSequenceTransformationDirective(x.ptr)
+end
+function Base.cconvert(::Type{CXOMPCanonicalLoopSequenceTransformationDirective},
+                       x::AbstractOMPCanonicalLoopSequenceTransformationDirective)
+    return x
+end
 Base.unsafe_convert(::Type{CXOMPCriticalDirective}, x::AbstractOMPCriticalDirective) = CXOMPCriticalDirective(x.ptr)
 Base.cconvert(::Type{CXOMPCriticalDirective}, x::AbstractOMPCriticalDirective) = x
 Base.unsafe_convert(::Type{CXOMPDepobjDirective}, x::AbstractOMPDepobjDirective) = CXOMPDepobjDirective(x.ptr)
@@ -2021,6 +2188,8 @@ Base.unsafe_convert(::Type{CXOMPForDirective}, x::AbstractOMPForDirective) = CXO
 Base.cconvert(::Type{CXOMPForDirective}, x::AbstractOMPForDirective) = x
 Base.unsafe_convert(::Type{CXOMPForSimdDirective}, x::AbstractOMPForSimdDirective) = CXOMPForSimdDirective(x.ptr)
 Base.cconvert(::Type{CXOMPForSimdDirective}, x::AbstractOMPForSimdDirective) = x
+Base.unsafe_convert(::Type{CXOMPFuseDirective}, x::AbstractOMPFuseDirective) = CXOMPFuseDirective(x.ptr)
+Base.cconvert(::Type{CXOMPFuseDirective}, x::AbstractOMPFuseDirective) = x
 function Base.unsafe_convert(::Type{CXOMPGenericLoopDirective},
                              x::AbstractOMPGenericLoopDirective)
     return CXOMPGenericLoopDirective(x.ptr)
@@ -2039,11 +2208,6 @@ Base.unsafe_convert(::Type{CXOMPLoopBasedDirective}, x::AbstractOMPLoopBasedDire
 Base.cconvert(::Type{CXOMPLoopBasedDirective}, x::AbstractOMPLoopBasedDirective) = x
 Base.unsafe_convert(::Type{CXOMPLoopDirective}, x::AbstractOMPLoopDirective) = CXOMPLoopDirective(x.ptr)
 Base.cconvert(::Type{CXOMPLoopDirective}, x::AbstractOMPLoopDirective) = x
-function Base.unsafe_convert(::Type{CXOMPLoopTransformationDirective},
-                             x::AbstractOMPLoopTransformationDirective)
-    return CXOMPLoopTransformationDirective(x.ptr)
-end
-Base.cconvert(::Type{CXOMPLoopTransformationDirective}, x::AbstractOMPLoopTransformationDirective) = x
 Base.unsafe_convert(::Type{CXOMPMaskedDirective}, x::AbstractOMPMaskedDirective) = CXOMPMaskedDirective(x.ptr)
 Base.cconvert(::Type{CXOMPMaskedDirective}, x::AbstractOMPMaskedDirective) = x
 function Base.unsafe_convert(::Type{CXOMPMaskedTaskLoopDirective},
@@ -2138,6 +2302,10 @@ Base.unsafe_convert(::Type{CXOMPSimdDirective}, x::AbstractOMPSimdDirective) = C
 Base.cconvert(::Type{CXOMPSimdDirective}, x::AbstractOMPSimdDirective) = x
 Base.unsafe_convert(::Type{CXOMPSingleDirective}, x::AbstractOMPSingleDirective) = CXOMPSingleDirective(x.ptr)
 Base.cconvert(::Type{CXOMPSingleDirective}, x::AbstractOMPSingleDirective) = x
+Base.unsafe_convert(::Type{CXOMPSplitDirective}, x::AbstractOMPSplitDirective) = CXOMPSplitDirective(x.ptr)
+Base.cconvert(::Type{CXOMPSplitDirective}, x::AbstractOMPSplitDirective) = x
+Base.unsafe_convert(::Type{CXOMPStripeDirective}, x::AbstractOMPStripeDirective) = CXOMPStripeDirective(x.ptr)
+Base.cconvert(::Type{CXOMPStripeDirective}, x::AbstractOMPStripeDirective) = x
 function Base.unsafe_convert(::Type{CXOMPTargetDataDirective},
                              x::AbstractOMPTargetDataDirective)
     return CXOMPTargetDataDirective(x.ptr)
@@ -2318,6 +2486,8 @@ Base.unsafe_convert(::Type{CXObjCIvarRefExpr}, x::AbstractObjCIvarRefExpr) = CXO
 Base.cconvert(::Type{CXObjCIvarRefExpr}, x::AbstractObjCIvarRefExpr) = x
 Base.unsafe_convert(::Type{CXObjCMessageExpr}, x::AbstractObjCMessageExpr) = CXObjCMessageExpr(x.ptr)
 Base.cconvert(::Type{CXObjCMessageExpr}, x::AbstractObjCMessageExpr) = x
+Base.unsafe_convert(::Type{CXObjCObjectLiteral}, x::AbstractObjCObjectLiteral) = CXObjCObjectLiteral(x.ptr)
+Base.cconvert(::Type{CXObjCObjectLiteral}, x::AbstractObjCObjectLiteral) = x
 Base.unsafe_convert(::Type{CXObjCPropertyRefExpr}, x::AbstractObjCPropertyRefExpr) = CXObjCPropertyRefExpr(x.ptr)
 Base.cconvert(::Type{CXObjCPropertyRefExpr}, x::AbstractObjCPropertyRefExpr) = x
 Base.unsafe_convert(::Type{CXObjCProtocolExpr}, x::AbstractObjCProtocolExpr) = CXObjCProtocolExpr(x.ptr)
@@ -2340,6 +2510,13 @@ function Base.unsafe_convert(::Type{CXOpenACCAsteriskSizeExpr},
     return CXOpenACCAsteriskSizeExpr(x.ptr)
 end
 Base.cconvert(::Type{CXOpenACCAsteriskSizeExpr}, x::AbstractOpenACCAsteriskSizeExpr) = x
+function Base.unsafe_convert(::Type{CXOpenACCAtomicConstruct},
+                             x::AbstractOpenACCAtomicConstruct)
+    return CXOpenACCAtomicConstruct(x.ptr)
+end
+Base.cconvert(::Type{CXOpenACCAtomicConstruct}, x::AbstractOpenACCAtomicConstruct) = x
+Base.unsafe_convert(::Type{CXOpenACCCacheConstruct}, x::AbstractOpenACCCacheConstruct) = CXOpenACCCacheConstruct(x.ptr)
+Base.cconvert(::Type{CXOpenACCCacheConstruct}, x::AbstractOpenACCCacheConstruct) = x
 function Base.unsafe_convert(::Type{CXOpenACCCombinedConstruct},
                              x::AbstractOpenACCCombinedConstruct)
     return CXOpenACCCombinedConstruct(x.ptr)
@@ -2398,6 +2575,11 @@ function Base.unsafe_convert(::Type{CXSYCLUniqueStableNameExpr},
     return CXSYCLUniqueStableNameExpr(x.ptr)
 end
 Base.cconvert(::Type{CXSYCLUniqueStableNameExpr}, x::AbstractSYCLUniqueStableNameExpr) = x
+function Base.unsafe_convert(::Type{CXUnresolvedSYCLKernelCallStmt},
+                             x::AbstractUnresolvedSYCLKernelCallStmt)
+    return CXUnresolvedSYCLKernelCallStmt(x.ptr)
+end
+Base.cconvert(::Type{CXUnresolvedSYCLKernelCallStmt}, x::AbstractUnresolvedSYCLKernelCallStmt) = x
 
 # core/AST/TemplateBase.jl
 function Base.unsafe_convert(::Type{CXASTTemplateArgumentListInfo},
@@ -2510,15 +2692,8 @@ function Base.unsafe_convert(::Type{CXDependentSizedMatrixType},
     return CXDependentSizedMatrixType(x.ptr)
 end
 Base.cconvert(::Type{CXDependentSizedMatrixType}, x::AbstractDependentSizedMatrixType) = x
-function Base.unsafe_convert(::Type{CXDependentTemplateSpecializationType},
-                             x::AbstractDependentTemplateSpecializationType)
-    return CXDependentTemplateSpecializationType(x.ptr)
-end
-Base.cconvert(::Type{CXDependentTemplateSpecializationType}, x::AbstractDependentTemplateSpecializationType) = x
 Base.unsafe_convert(::Type{CXDependentVectorType}, x::AbstractDependentVectorType) = CXDependentVectorType(x.ptr)
 Base.cconvert(::Type{CXDependentVectorType}, x::AbstractDependentVectorType) = x
-Base.unsafe_convert(::Type{CXElaboratedType}, x::AbstractElaboratedType) = CXElaboratedType(x.ptr)
-Base.cconvert(::Type{CXElaboratedType}, x::AbstractElaboratedType) = x
 Base.unsafe_convert(::Type{CXEnumType}, x::AbstractEnumType) = CXEnumType(x.ptr)
 Base.cconvert(::Type{CXEnumType}, x::AbstractEnumType) = x
 Base.unsafe_convert(::Type{CXExtVectorType}, x::AbstractExtVectorType) = CXExtVectorType(x.ptr)
@@ -2534,6 +2709,8 @@ function Base.unsafe_convert(::Type{CXHLSLAttributedResourceType},
     return CXHLSLAttributedResourceType(x.ptr)
 end
 Base.cconvert(::Type{CXHLSLAttributedResourceType}, x::AbstractHLSLAttributedResourceType) = x
+Base.unsafe_convert(::Type{CXHLSLInlineSpirvType}, x::AbstractHLSLInlineSpirvType) = CXHLSLInlineSpirvType(x.ptr)
+Base.cconvert(::Type{CXHLSLInlineSpirvType}, x::AbstractHLSLInlineSpirvType) = x
 Base.unsafe_convert(::Type{CXIncompleteArrayType}, x::AbstractIncompleteArrayType) = CXIncompleteArrayType(x.ptr)
 Base.cconvert(::Type{CXIncompleteArrayType}, x::AbstractIncompleteArrayType) = x
 Base.unsafe_convert(::Type{CXInjectedClassNameType}, x::AbstractInjectedClassNameType) = CXInjectedClassNameType(x.ptr)
@@ -2554,6 +2731,8 @@ Base.unsafe_convert(::Type{CXObjCObjectType}, x::AbstractObjCObjectType) = CXObj
 Base.cconvert(::Type{CXObjCObjectType}, x::AbstractObjCObjectType) = x
 Base.unsafe_convert(::Type{CXObjCTypeParamType}, x::AbstractObjCTypeParamType) = CXObjCTypeParamType(x.ptr)
 Base.cconvert(::Type{CXObjCTypeParamType}, x::AbstractObjCTypeParamType) = x
+Base.unsafe_convert(::Type{CXOverflowBehaviorType}, x::AbstractOverflowBehaviorType) = CXOverflowBehaviorType(x.ptr)
+Base.cconvert(::Type{CXOverflowBehaviorType}, x::AbstractOverflowBehaviorType) = x
 Base.unsafe_convert(::Type{CXPackExpansionType}, x::AbstractPackExpansionType) = CXPackExpansionType(x.ptr)
 Base.cconvert(::Type{CXPackExpansionType}, x::AbstractPackExpansionType) = x
 Base.unsafe_convert(::Type{CXPackIndexingType}, x::AbstractPackIndexingType) = CXPackIndexingType(x.ptr)
@@ -2564,6 +2743,8 @@ Base.unsafe_convert(::Type{CXPipeType}, x::AbstractPipeType) = CXPipeType(x.ptr)
 Base.cconvert(::Type{CXPipeType}, x::AbstractPipeType) = x
 Base.unsafe_convert(::Type{CXPointerType}, x::AbstractPointerType) = CXPointerType(x.ptr)
 Base.cconvert(::Type{CXPointerType}, x::AbstractPointerType) = x
+Base.unsafe_convert(::Type{CXPredefinedSugarType}, x::AbstractPredefinedSugarType) = CXPredefinedSugarType(x.ptr)
+Base.cconvert(::Type{CXPredefinedSugarType}, x::AbstractPredefinedSugarType) = x
 Base.unsafe_convert(::Type{CXQualType}, x::AbstractQualType) = CXQualType(x.ptr)
 Base.cconvert(::Type{CXQualType}, x::AbstractQualType) = x
 Base.unsafe_convert(::Type{CXRValueReferenceType}, x::AbstractRValueReferenceType) = CXRValueReferenceType(x.ptr)
@@ -2572,6 +2753,13 @@ Base.unsafe_convert(::Type{CXRecordType}, x::AbstractRecordType) = CXRecordType(
 Base.cconvert(::Type{CXRecordType}, x::AbstractRecordType) = x
 Base.unsafe_convert(::Type{CXReferenceType}, x::AbstractReferenceType) = CXReferenceType(x.ptr)
 Base.cconvert(::Type{CXReferenceType}, x::AbstractReferenceType) = x
+function Base.unsafe_convert(::Type{CXSubstBuiltinTemplatePackType},
+                             x::AbstractSubstBuiltinTemplatePackType)
+    return CXSubstBuiltinTemplatePackType(x.ptr)
+end
+Base.cconvert(::Type{CXSubstBuiltinTemplatePackType}, x::AbstractSubstBuiltinTemplatePackType) = x
+Base.unsafe_convert(::Type{CXSubstPackType}, x::AbstractSubstPackType) = CXSubstPackType(x.ptr)
+Base.cconvert(::Type{CXSubstPackType}, x::AbstractSubstPackType) = x
 function Base.unsafe_convert(::Type{CXSubstTemplateTypeParmPackType},
                              x::AbstractSubstTemplateTypeParmPackType)
     return CXSubstTemplateTypeParmPackType(x.ptr)
@@ -2623,8 +2811,13 @@ Base.unsafe_convert(::Type{CXAttributedTypeLoc}, x::AbstractAttributedTypeLoc) =
 Base.cconvert(::Type{CXAttributedTypeLoc}, x::AbstractAttributedTypeLoc) = x
 Base.unsafe_convert(::Type{CXBuiltinTypeLoc}, x::AbstractBuiltinTypeLoc) = CXBuiltinTypeLoc(x.ptr)
 Base.cconvert(::Type{CXBuiltinTypeLoc}, x::AbstractBuiltinTypeLoc) = x
-Base.unsafe_convert(::Type{CXElaboratedTypeLoc}, x::AbstractElaboratedTypeLoc) = CXElaboratedTypeLoc(x.ptr)
-Base.cconvert(::Type{CXElaboratedTypeLoc}, x::AbstractElaboratedTypeLoc) = x
+function Base.unsafe_convert(::Type{CXDeducedTemplateSpecializationTypeLoc},
+                             x::AbstractDeducedTemplateSpecializationTypeLoc)
+    return CXDeducedTemplateSpecializationTypeLoc(x.ptr)
+end
+Base.cconvert(::Type{CXDeducedTemplateSpecializationTypeLoc}, x::AbstractDeducedTemplateSpecializationTypeLoc) = x
+Base.unsafe_convert(::Type{CXDependentNameTypeLoc}, x::AbstractDependentNameTypeLoc) = CXDependentNameTypeLoc(x.ptr)
+Base.cconvert(::Type{CXDependentNameTypeLoc}, x::AbstractDependentNameTypeLoc) = x
 Base.unsafe_convert(::Type{CXFunctionTypeLoc}, x::AbstractFunctionTypeLoc) = CXFunctionTypeLoc(x.ptr)
 Base.cconvert(::Type{CXFunctionTypeLoc}, x::AbstractFunctionTypeLoc) = x
 function Base.unsafe_convert(::Type{CXLValueReferenceTypeLoc},
@@ -2645,6 +2838,8 @@ function Base.unsafe_convert(::Type{CXRValueReferenceTypeLoc},
     return CXRValueReferenceTypeLoc(x.ptr)
 end
 Base.cconvert(::Type{CXRValueReferenceTypeLoc}, x::AbstractRValueReferenceTypeLoc) = x
+Base.unsafe_convert(::Type{CXTagTypeLoc}, x::AbstractTagTypeLoc) = CXTagTypeLoc(x.ptr)
+Base.cconvert(::Type{CXTagTypeLoc}, x::AbstractTagTypeLoc) = x
 function Base.unsafe_convert(::Type{CXTemplateSpecializationTypeLoc},
                              x::AbstractTemplateSpecializationTypeLoc)
     return CXTemplateSpecializationTypeLoc(x.ptr)
@@ -2654,6 +2849,15 @@ Base.unsafe_convert(::Type{CXTypeLoc}, x::AbstractTypeLoc) = CXTypeLoc(x.ptr)
 Base.cconvert(::Type{CXTypeLoc}, x::AbstractTypeLoc) = x
 Base.unsafe_convert(::Type{CXTypeSpecTypeLoc}, x::AbstractTypeSpecTypeLoc) = CXTypeSpecTypeLoc(x.ptr)
 Base.cconvert(::Type{CXTypeSpecTypeLoc}, x::AbstractTypeSpecTypeLoc) = x
+Base.unsafe_convert(::Type{CXTypedefTypeLoc}, x::AbstractTypedefTypeLoc) = CXTypedefTypeLoc(x.ptr)
+Base.cconvert(::Type{CXTypedefTypeLoc}, x::AbstractTypedefTypeLoc) = x
+function Base.unsafe_convert(::Type{CXUnresolvedUsingTypeLoc},
+                             x::AbstractUnresolvedUsingTypeLoc)
+    return CXUnresolvedUsingTypeLoc(x.ptr)
+end
+Base.cconvert(::Type{CXUnresolvedUsingTypeLoc}, x::AbstractUnresolvedUsingTypeLoc) = x
+Base.unsafe_convert(::Type{CXUsingTypeLoc}, x::AbstractUsingTypeLoc) = CXUsingTypeLoc(x.ptr)
+Base.cconvert(::Type{CXUsingTypeLoc}, x::AbstractUsingTypeLoc) = x
 
 # core/AST/VTableBuilder.jl
 Base.unsafe_convert(::Type{CXItaniumVTableContext}, x::AbstractItaniumVTableContext) = CXItaniumVTableContext(x.ptr)

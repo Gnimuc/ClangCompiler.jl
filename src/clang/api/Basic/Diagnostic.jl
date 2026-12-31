@@ -29,13 +29,23 @@ end
 # DiagnosticsEngine
 DiagnosticsEngine() = DiagnosticsEngine(create_diagnostics_engine())
 
+"""
+    DiagnosticsEngine(opts::DiagnosticOptions, client=TextDiagnosticPrinter(opts), should_own_client=true)
+    DiagnosticsEngine(ids::DiagnosticIDs, opts::DiagnosticOptions, client=TextDiagnosticPrinter(opts), should_own_client=true)
+Create an engine that reads its settings from `opts` and reports to `client`.
+
+`opts` is borrowed by plain reference, by the engine and by a [`TextDiagnosticPrinter`](@ref)
+alike, so it has to outlive both: dispose the engine first and `opts` after it.
+
+This function allocates and one should call `dispose` to release the resources after using this object.
+"""
 function DiagnosticsEngine(opts::DiagnosticOptions, client::AbstractDiagnosticConsumer=TextDiagnosticPrinter(opts), should_own_client=true)
     ids = create_diagnostic_ids()
     engine = clang_DiagnosticsEngine_create(ids, opts, client, should_own_client)
     @assert engine != C_NULL "Failed to create DiagnosticsEngine"
     # The table was minted here and nothing else will ever hold this reference, so give it
     # up now that the engine holds one of its own. It is freed when the engine is. `opts` is
-    # the caller's and is left alone.
+    # the caller's and is left alone: the engine keeps a plain reference to it.
     clang_DiagnosticIDs_dispose(ids)
     return DiagnosticsEngine(engine)
 end
@@ -48,7 +58,13 @@ end
 
 """
     create_diagnostics_engine() -> CXDiagnosticsEngine
-Return a pointer to a `clang::DiagnosticsEngine` object.
+Return a pointer to a `clang::DiagnosticsEngine` object with default options, printing to
+standard error.
+
+The options are created here and never freed. The engine only borrows them, and it is
+reference counted -- a `CompilerInstance` it was lent to can keep it alive past the caller's
+`dispose` -- so there is no moment at which freeing them is known to be safe. A caller who
+creates engines in number should pass its own [`DiagnosticOptions`](@ref) instead.
 """
 function create_diagnostics_engine()
     ids = create_diagnostic_ids()
@@ -57,11 +73,9 @@ function create_diagnostics_engine()
     should_own_client = true
     engine = clang_DiagnosticsEngine_create(ids, opts, client, should_own_client)
     @assert engine != C_NULL "Failed to create DiagnosticsEngine"
-    # Everything above was minted here and no caller ever sees it, so give up the references
-    # this function holds. The printer and the engine keep their own, so the table and the
-    # options stay alive exactly as long as the engine does and are freed with it.
+    # The table was minted here and no caller ever sees it, so give up the reference this
+    # function holds. The engine keeps its own, so the table is freed with it.
     clang_DiagnosticIDs_dispose(ids)
-    dispose(opts)
     return engine
 end
 
@@ -86,11 +100,6 @@ end
 function clear(x::AbstractDiagnosticConsumer)
     @check_ptrs x
     return clang_DiagnosticConsumer_clear(x)
-end
-
-function finish(x::AbstractDiagnosticConsumer)
-    @check_ptrs x
-    return clang_DiagnosticConsumer_finish(x)
 end
 
 function IncludeInDiagnosticCounts(x::AbstractDiagnosticConsumer)

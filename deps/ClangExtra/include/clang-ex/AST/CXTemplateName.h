@@ -108,11 +108,7 @@ clang_QualifiedTemplateName_getUnderlyingTemplate(CXQualifiedTemplateName QTN);
 // Julia wrappers restate both as @assert.
 CXNestedNameSpecifier clang_DependentTemplateName_getQualifier(CXDependentTemplateName DTN);
 
-bool clang_DependentTemplateName_isIdentifier(CXDependentTemplateName DTN);
-
 CXIdentifierInfo clang_DependentTemplateName_getIdentifier(CXDependentTemplateName DTN);
-
-bool clang_DependentTemplateName_isOverloadedOperator(CXDependentTemplateName DTN);
 
 CXOverloadedOperatorKind
 clang_DependentTemplateName_getOperator(CXDependentTemplateName DTN);

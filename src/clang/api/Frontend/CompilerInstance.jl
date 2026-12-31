@@ -2,11 +2,28 @@
 CompilerInstance() = CompilerInstance(create_compiler_instance())
 
 """
-    create_compiler_instance() -> CXCompilerInstance
-Return a pointer to a `clang::CompilerInstance` object.
+    CompilerInstance(cinv::CompilerInvocation) -> CompilerInstance
+Create an instance that runs `cinv`. An instance is bound to its invocation for life, so the
+command line has to be parsed before the instance exists, through a
+[`DiagnosticsEngine`](@ref) of its own.
+
+`cinv` is adopted: it is freed with the instance and must not be disposed.
+
+This function allocates and one should call `dispose` to release the resources after using this object.
 """
-function create_compiler_instance()
-    instance = clang_CompilerInstance_create()
+function CompilerInstance(cinv::CompilerInvocation)
+    @check_ptrs cinv
+    return CompilerInstance(create_compiler_instance(cinv))
+end
+
+"""
+    create_compiler_instance() -> CXCompilerInstance
+    create_compiler_instance(cinv::CompilerInvocation) -> CXCompilerInstance
+Return a pointer to a `clang::CompilerInstance` object that has adopted `cinv`, or that owns a
+default invocation when none is given.
+"""
+function create_compiler_instance(cinv::CompilerInvocation=CompilerInvocation(CXCompilerInvocation(C_NULL)))
+    instance = clang_CompilerInstance_create(cinv)
     @assert instance != C_NULL "Failed to create a CompilerInstance object."
     return instance
 end
@@ -54,7 +71,7 @@ function setShowPresumedLoc(ci::CompilerInstance, should_show::Bool=true)
     return setShowPresumedLoc(opt, should_show)
 end
 
-function setShowColors(ci::CompilerInstance, should_show::Bool=true)
+function setShowColors(ci::CompilerInstance, should_show::Union{Bool,CXShowColorsKind}=true)
     opt = getDiagnosticOpts(ci)
     return setShowColors(opt, should_show)
 end
@@ -133,15 +150,16 @@ function setSourceManager(ci::CompilerInstance, src_mgr::SourceManager)
     return clang_CompilerInstance_setSourceManager(ci, src_mgr)
 end
 
-function createSourceManager(ci::CompilerInstance, src_mgr::FileManager)
-    @check_ptrs ci src_mgr
-    @assert hasDiagnostics(ci) "CompilerInstance has no diagnostics."
-    return clang_CompilerInstance_createSourceManager(ci, src_mgr)
-end
-
+"""
+    createSourceManager(ci::CompilerInstance)
+Create the source manager `ci` will use, over its own file manager and diagnostics engine. The
+instance must have both, and keeps ownership of the result.
+"""
 function createSourceManager(ci::CompilerInstance)
-    file_mgr = getFileManager(ci)
-    return createSourceManager(ci, file_mgr)
+    @check_ptrs ci
+    @assert hasDiagnostics(ci) "CompilerInstance has no diagnostics."
+    @assert hasFileManager(ci) "CompilerInstance has no file manager."
+    return clang_CompilerInstance_createSourceManager(ci)
 end
 
 function setMainFileID(ci::CompilerInstance, filename::AbstractString, open_file::Bool=true)
@@ -161,20 +179,9 @@ This function allocates and one should call `dispose` to release the resources a
 getMainFileID(ci::CompilerInstance) = getMainFileID(getSourceManager(ci))
 
 # Invocation
-function hasInvocation(ci::CompilerInstance)
-    @check_ptrs ci
-    return clang_CompilerInstance_hasInvocation(ci)
-end
-
 function getInvocation(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "CompilerInstance has no invocation"
     return CompilerInvocation(clang_CompilerInstance_getInvocation(ci))
-end
-
-function setInvocation(ci::CompilerInstance, cinv::CompilerInvocation)
-    @check_ptrs ci cinv
-    return clang_CompilerInstance_setInvocation(ci, cinv)
 end
 
 # Target
@@ -405,15 +412,13 @@ function PrintStats(ci::CompilerInstance, ::Type{ASTConsumer})
 end
 
 # Forwarding options
-# Every accessor here forwards through `CompilerInstance::Invocation` with an
-# unchecked dereference, hence the `hasInvocation` assertion.
+# Every accessor here is a view into the instance's own invocation.
 """
     getAnalyzerOpts(ci::CompilerInstance) -> AnalyzerOptions
 Return the `clang::AnalyzerOptions` of this instance's invocation (borrowed view).
 """
 function getAnalyzerOpts(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
     return AnalyzerOptions(clang_CompilerInstance_getAnalyzerOpts(ci))
 end
 
@@ -423,7 +428,6 @@ Return the `clang::DependencyOutputOptions` of this instance's invocation (borro
 """
 function getDependencyOutputOpts(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
     return DependencyOutputOptions(clang_CompilerInstance_getDependencyOutputOpts(ci))
 end
 
@@ -433,7 +437,6 @@ Return the `clang::FileSystemOptions` of this instance's invocation (borrowed vi
 """
 function getFileSystemOpts(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
     return FileSystemOptions(clang_CompilerInstance_getFileSystemOpts(ci))
 end
 
@@ -443,7 +446,6 @@ Return the `clang::PreprocessorOutputOptions` of this instance's invocation (bor
 """
 function getPreprocessorOutputOpts(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
     return PreprocessorOutputOptions(clang_CompilerInstance_getPreprocessorOutputOpts(ci))
 end
 
@@ -454,7 +456,6 @@ Return whether the global module index should be (re)built.
 """
 function shouldBuildGlobalModuleIndex(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
     return clang_CompilerInstance_shouldBuildGlobalModuleIndex(ci)
 end
 
@@ -477,17 +478,6 @@ function hadModuleLoaderFatalFailure(ci::CompilerInstance)
 end
 
 """
-    getSpecificModuleCachePath(ci::CompilerInstance) -> String
-Return the module cache path specialized with the invocation's module hash, or an
-empty string when no module cache path is configured.
-"""
-function getSpecificModuleCachePath(ci::CompilerInstance)
-    @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
-    return get_string(clang_CompilerInstance_getSpecificModuleCachePath(ci))
-end
-
-"""
     createPCHExternalASTSource(ci::CompilerInstance, path::AbstractString,
                                disable_validation=CXDisableValidationForModuleKind_None,
                                allow_pch_with_compiler_errors::Bool=false) -> Nothing
@@ -505,13 +495,12 @@ make a mismatch non-fatal: with the PCH kind disabled clang builds the reader wi
 that does not diagnose either, so a mismatched PCH loads silently.
 `allow_pch_with_compiler_errors` accepts a PCH whose own compilation reported errors.
 
-`ci` must have an invocation, a preprocessor and an AST context. One further precondition
+`ci` must have a preprocessor and an AST context. One further precondition
 cannot be asserted, because nothing publishes it: the reader is attached to the AST context,
 so this must run before anything parses into that context.
 """
 function createPCHExternalASTSource(ci::CompilerInstance, path::AbstractString, disable_validation=CXDisableValidationForModuleKind_None, allow_pch_with_compiler_errors::Bool=false)
     @check_ptrs ci
-    @assert hasInvocation(ci) "CompilerInstance has no invocation"
     @assert hasPreprocessor(ci) "CompilerInstance has no preprocessor"
     @assert hasASTContext(ci) "CompilerInstance has no AST context"
     # The two trailing parameters are clang's deserialization-listener hook. Nothing in this
@@ -540,7 +529,6 @@ through the instance's diagnostics engine.
 """
 function createTarget(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
     @assert hasDiagnostics(ci) "the compiler instance must have a diagnostics engine"
     return clang_CompilerInstance_createTarget(ci)
 end
@@ -587,12 +575,10 @@ end
 # Plugins
 """
     LoadRequestedPlugins(ci::CompilerInstance)
-Load the frontend plugins named by the invocation's frontend options. `ci` must
-have an invocation.
+Load the frontend plugins named by the invocation's frontend options.
 """
 function LoadRequestedPlugins(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
     return clang_CompilerInstance_LoadRequestedPlugins(ci)
 end
 
@@ -707,17 +693,13 @@ end
 """
     getAPINotesOpts(ci::CompilerInstance) -> APINotesOptions
 Return the `clang::APINotesOptions` of this instance's invocation (borrowed view — the
-object belongs to the invocation, never `dispose` it). The instance must have an
-invocation: `CompilerInstance` forwards through an unchecked `Invocation->` dereference,
-hence the `hasInvocation` assertion.
+object belongs to the invocation, never `dispose` it).
 
-The view's lifetime is whoever ends up owning the invocation, not the caller:
-`setInvocation` rewraps the raw handle in a fresh `shared_ptr`, and
+The view lives as long as the instance, which is not always the caller's to say:
 `clang_Interpreter_create` consumes the whole `CompilerInstance` even when it fails.
 """
 function getAPINotesOpts(ci::CompilerInstance)
     @check_ptrs ci
-    @assert hasInvocation(ci) "the compiler instance must have an invocation"
     return APINotesOptions(clang_CompilerInstance_getAPINotesOpts(ci))
 end
 

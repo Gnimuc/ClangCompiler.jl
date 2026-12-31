@@ -39,11 +39,12 @@ LLVM_CLANG_C_EXTERN_C_BEGIN
 #include "clang-ex/AST/TypeNodes.inc"
 
 // TypeLoc classes with no TypeNodes.inc counterpart: the qualified wrapper and the
-// payload-bearing intermediates, all four cast by hand in CXTypeLoc.h.
+// payload-bearing intermediates, all five cast by hand in CXTypeLoc.h.
 typedef struct CXQualifiedTypeLocImpl *CXQualifiedTypeLoc;
 typedef struct CXTypeSpecTypeLocImpl *CXTypeSpecTypeLoc;
 typedef struct CXFunctionTypeLocImpl *CXFunctionTypeLoc;
 typedef struct CXArrayTypeLocImpl *CXArrayTypeLoc;
+typedef struct CXTagTypeLocImpl *CXTagTypeLoc;
 
 // ADT
 typedef struct {

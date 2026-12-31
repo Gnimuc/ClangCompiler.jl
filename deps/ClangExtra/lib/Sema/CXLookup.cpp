@@ -48,8 +48,8 @@ CXLookupResultKind clang_LookupResult_getResultKind(CXLookupResult LR) {
       reinterpret_cast<clang::LookupResult *>(LR)->getResultKind());
 }
 
-CXAmbiguityKind clang_LookupResult_getAmbiguityKind(CXLookupResult LR) {
-  return static_cast<CXAmbiguityKind>(
+CXLookupAmbiguityKind clang_LookupResult_getAmbiguityKind(CXLookupResult LR) {
+  return static_cast<CXLookupAmbiguityKind>(
       reinterpret_cast<clang::LookupResult *>(LR)->getAmbiguityKind());
 }
 

@@ -237,11 +237,19 @@ CXSourceLocation_ clang_IndirectGotoStmt_getGotoLoc(CXIndirectGotoStmt S);
 
 CXSourceLocation_ clang_IndirectGotoStmt_getStarLoc(CXIndirectGotoStmt S);
 
-// ContinueStmt
-CXSourceLocation_ clang_ContinueStmt_getContinueLoc(CXContinueStmt S);
+// LoopControlStmt
+// Base of ContinueStmt and BreakStmt. C2y lets either name the loop it leaves, in which
+// case there is a label target; the label accessors are NULL/invalid for a plain one.
+CXSourceLocation_ clang_LoopControlStmt_getKwLoc(CXLoopControlStmt S);
 
-// BreakStmt
-CXSourceLocation_ clang_BreakStmt_getBreakLoc(CXBreakStmt S);
+bool clang_LoopControlStmt_hasLabelTarget(CXLoopControlStmt S);
+
+CXSourceLocation_ clang_LoopControlStmt_getLabelLoc(CXLoopControlStmt S);
+
+CXLabelDecl clang_LoopControlStmt_getLabelDecl(CXLoopControlStmt S);
+
+// The loop or switch statement a labelled continue/break targets, or NULL.
+CXStmt clang_LoopControlStmt_getNamedLoopOrSwitch(CXLoopControlStmt S);
 
 // ReturnStmt
 CXSourceLocation_ clang_ReturnStmt_getReturnLoc(CXReturnStmt S);
@@ -381,7 +389,11 @@ unsigned clang_AsmStmt_getNumClobbers(CXAsmStmt S);
 CXString clang_AsmStmt_getClobber(CXAsmStmt S, unsigned I);
 
 // GCCAsmStmt
-CXStringLiteral clang_GCCAsmStmt_getAsmString(CXGCCAsmStmt S);
+CXString clang_GCCAsmStmt_getAsmString(CXGCCAsmStmt S);
+
+// The template, constraint and clobber operands are Exprs rather than StringLiterals:
+// C++26 lets each be a parenthesised constant expression that evaluates to a string.
+CXExpr clang_GCCAsmStmt_getAsmStringExpr(CXGCCAsmStmt S);
 
 // Symbolic [name] of an operand, empty when it has none.
 // Precondition: I < clang_AsmStmt_getNumOutputs(S).
@@ -416,19 +428,19 @@ void clang_GCCAsmStmt_setInputExpr(CXGCCAsmStmt S, unsigned I, CXExpr E);
 CXIdentifierInfo clang_GCCAsmStmt_getOutputIdentifier(CXGCCAsmStmt S, unsigned I);
 
 // Precondition: I < clang_AsmStmt_getNumOutputs(S).
-CXStringLiteral clang_GCCAsmStmt_getOutputConstraintLiteral(CXGCCAsmStmt S, unsigned I);
+CXExpr clang_GCCAsmStmt_getOutputConstraintExpr(CXGCCAsmStmt S, unsigned I);
 
 // Precondition: I < clang_AsmStmt_getNumInputs(S).
 CXIdentifierInfo clang_GCCAsmStmt_getInputIdentifier(CXGCCAsmStmt S, unsigned I);
 
 // Precondition: I < clang_AsmStmt_getNumInputs(S).
-CXStringLiteral clang_GCCAsmStmt_getInputConstraintLiteral(CXGCCAsmStmt S, unsigned I);
+CXExpr clang_GCCAsmStmt_getInputConstraintExpr(CXGCCAsmStmt S, unsigned I);
 
 // Precondition: I < clang_GCCAsmStmt_getNumLabels(S).
 CXIdentifierInfo clang_GCCAsmStmt_getLabelIdentifier(CXGCCAsmStmt S, unsigned I);
 
 // Precondition: I < clang_AsmStmt_getNumClobbers(S).
-CXStringLiteral clang_GCCAsmStmt_getClobberStringLiteral(CXGCCAsmStmt S, unsigned I);
+CXExpr clang_GCCAsmStmt_getClobberExpr(CXGCCAsmStmt S, unsigned I);
 
 // MSAsmStmt
 CXString clang_MSAsmStmt_getAsmString(CXMSAsmStmt S);
@@ -444,9 +456,6 @@ CXSourceLocation_ clang_MSAsmStmt_getLBraceLoc(CXMSAsmStmt S);
 CXExpr clang_ValueStmt_getExprStmt(CXValueStmt S);
 
 // CompoundStmt
-// GNU statement-expression result: the last non-null child statement, or a null
-// handle when the body is empty (total, no precondition).
-CXStmt clang_CompoundStmt_getStmtExprResult(CXCompoundStmt S);
 
 // IndirectGotoStmt
 CXExpr clang_IndirectGotoStmt_getTarget(CXIndirectGotoStmt S);
@@ -607,11 +616,8 @@ void clang_DefaultStmt_setSubStmt(CXDefaultStmt S, CXStmt Sub);
 // LabelStmt
 void clang_LabelStmt_setSubStmt(CXLabelStmt S, CXStmt Sub);
 
-// ContinueStmt
-void clang_ContinueStmt_setContinueLoc(CXContinueStmt S, CXSourceLocation_ Loc);
-
-// BreakStmt
-void clang_BreakStmt_setBreakLoc(CXBreakStmt S, CXSourceLocation_ Loc);
+// LoopControlStmt
+void clang_LoopControlStmt_setKwLoc(CXLoopControlStmt S, CXSourceLocation_ Loc);
 
 // ReturnStmt
 void clang_ReturnStmt_setRetValue(CXReturnStmt S, CXExpr E);
@@ -830,7 +836,7 @@ unsigned clang_Stmt_getProfileHash(CXStmt S, CXASTContext Ctx, bool Canonical,
                                    bool ProfileLambdaExpr);
 
 // GCCAsmStmt
-void clang_GCCAsmStmt_setAsmString(CXGCCAsmStmt S, CXStringLiteral E);
+void clang_GCCAsmStmt_setAsmStringExpr(CXGCCAsmStmt S, CXExpr E);
 
 // MSAsmStmt
 // Number of raw preprocessor tokens making up the __asm block.
@@ -1140,10 +1146,10 @@ CXCapturedStmt clang_CapturedStmt_CreateDeserialized(CXASTContext Ctx,
 CXGCCAsmStmt clang_GCCAsmStmt_Create(CXASTContext Ctx, CXSourceLocation_ AsmLoc,
                                      bool IsSimple, bool IsVolatile, unsigned NumOutputs,
                                      unsigned NumInputs, const CXIdentifierInfo *Names,
-                                     const CXStringLiteral *Constraints,
-                                     const CXExpr *Exprs, CXStringLiteral AsmStr,
-                                     unsigned NumClobbers, const CXStringLiteral *Clobbers,
-                                     unsigned NumLabels, CXSourceLocation_ RParenLoc);
+                                     const CXExpr *Constraints, const CXExpr *Exprs,
+                                     CXExpr AsmStr, unsigned NumClobbers,
+                                     const CXExpr *Clobbers, unsigned NumLabels,
+                                     CXSourceLocation_ RParenLoc);
 
 // MSAsmStmt
 // Build the MS-style `__asm { ... }` block from its operand arrays -- also a public
